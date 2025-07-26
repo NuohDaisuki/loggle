@@ -9,8 +9,9 @@
 ├── docker-compose.yml  # Docker Compose 설정 파일
 ├── init/               # 데이터베이스 초기화 스크립트
 │   └── 01-init.sql
-├── .env.dev            # 개발 환경용 환경 변수 파일
-├── .env.prod           # 운영 환경용 환경 변수 파일
+├── .env.dev            # 개발 환경용 환경 변수 파일 (Git에 커밋되지 않음)
+├── .env.prod           # 운영 환경용 환경 변수 파일 (Git에 커밋되지 않음)
+├── .env.example        # 환경 변수 예시 파일 (Git에 커밋됨)
 └── README.md           # 현재 문서
 ```
 
@@ -38,7 +39,7 @@
 아래 명령어는 `dev` 환경 변수 파일을 사용하여 개발용 데이터베이스를 실행합니다.
 
 ```bash
-docker-compose --env-file .env.dev up -d
+docker compose --env-file .env.dev up -d
 ```
 
 ### 운영 환경 실행
@@ -46,7 +47,17 @@ docker-compose --env-file .env.dev up -d
 아래 명령어는 `prod` 환경 변수 파일을 사용하여 운영용 데이터베이스를 실행합니다.
 
 ```bash
-docker-compose --env-file .env.prod up -d
+docker compose --env-file .env.prod up -d
+```
+
+### 환경 변수 설정
+
+프로젝트를 실행하기 전에 `.env.example` 파일을 참조하여 `.env.dev` 또는 `.env.prod` 파일을 생성하고 필요한 환경 변수를 설정해야 합니다.
+
+```bash
+cp .env.example .env.dev
+# 또는
+cp .env.example .env.prod
 ```
 
 ### 데이터베이스 접속
