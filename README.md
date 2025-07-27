@@ -1,0 +1,79 @@
+# Loggle Frontend
+
+Loggle 프론트엔드 개발을 위한 레포지토리입니다.
+
+## 기술스택
+
+- `React` + `Vite` + `TypeScript`
+- `Tailwind CSS`: 스타일링
+- `Zustand`: 글로벌 상태 관리
+- `Axios`: API 통신
+- `msw`: API Mocking Test
+
+## 실행 방법
+
+- 최초 실행 시
+
+```bash
+cd loggle-front          # 루트 디렉토리로 이동
+
+npm install              # 최초 1회만 실행 (의존성 설치)
+npm run dev              # 개발 서버 실행
+```
+
+## 개발 서버
+
+- 기본 주소: http://localhost:5173
+- 포트는 `vite.config.ts`에서 변경 가능
+
+## Vscode 추천 확장
+
+- ESLint
+- Prettier
+- Tailwind CSS IntelliSense
+
+## 프로젝트 구조 (***수정 예정)
+
+```bash
+src/
+├── components/                # 재사용성 기준으로 분리된 컴포넌트
+│   ├── atoms/                 # 버튼, 라벨, 인풋 등 최소 단위
+│   ├── molecules/             # atom들의 조합 (예: 인풋+버튼)
+│   ├── organisms/             # 복잡한 UI 구조 (예: 로그인 폼)
+│   └── templates/             # 페이지 레이아웃 구조
+├── pages/                     # 실제 라우팅 단위
+│
+├── stores/                    # Zustand 등 전역 상태관리 (기존 sample.store.ts 등 통합)
+├── apis/                      # API 호출 함수 정리
+│   ├── sample.api.ts
+│   └── sample2.api.ts
+├── apis/                      # API 호출 함수 정리
+│   └── user.api.ts            # getUserById, updateUser 등
+├── services/                  # API 호출을 포함한 비즈니스 흐름을 구성
+│   └── user.service.ts        # getUserProfile, isUserLoggedIn 등
+├── types/                     # 전역 타입 정의
+├── lib/                       # axios 인스턴스 등 유틸
+├── styles/                    # global.css, tailwind.css 등
+├── router/                    # App.tsx에서 분리된 라우팅 정의
+├── App.tsx
+└── main.tsx
+```
+
+## 코드 규칙
+
+### 네이밍
+
+- 컴포넌트 파일명: `UpperCamelCase.tsx`
+- 그 외(함수, 폴더 등): `lowerCamelCase`
+
+### 함수 정의
+
+- 함수 표현식으로 통일
+
+```tsx
+// ✅ 함수 표현식
+const Component = () => {};
+
+// ❌ 함수 선언문
+function Component() {}
+```
