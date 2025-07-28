@@ -42,33 +42,40 @@ public class UserController {
             @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     @GetMapping
-    public ResponseEntity<UserResponseDto> getMyInfo() {
-        return ResponseEntity.ok(userService.getMyUserInfo());
+    public ResponseEntity<UserResponseDto> getMyInfo(
+            @Parameter(description = "사용자 ID", required = true)
+            @RequestHeader("X-User-Id") Long userId
+    ) {
+        return ResponseEntity.ok(userService.getMyUserInfo(userId));
     }
 
     @Operation(summary = "회원 정보 수정", description = "닉네임 또는 프로필 정보를 수정합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "회원 정보 수정 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-            @ApiResponse(responseCode = "401", description = "인증 실패"),
             @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     @PatchMapping
     public ResponseEntity<UserResponseDto> updateUser(
+            @Parameter(description = "사용자 ID", required = true)
+            @RequestHeader("X-User-Id") Long userId,
             @Valid @RequestBody UserUpdateRequestDto requestDto
     ) {
-        return ResponseEntity.ok(userService.updateUser(requestDto));
+        return ResponseEntity.ok(userService.updateUser(userId, requestDto));
     }
 
-    @Operation(summary = "회원 탈퇴", description = "현재 로그인한 사용자의 계정을 삭제합니다.")
+    @Operation(summary = "회원 탈퇴", description = "사용자 계정을 삭제합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "회원 삭제 성공"),
-            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
             @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     @DeleteMapping
-    public ResponseEntity<String> deleteUser() {
-        userService.deleteUser();
+    public ResponseEntity<String> deleteUser(
+            @Parameter(description = "사용자 ID", required = true)
+            @RequestHeader("X-User-Id") Long userId
+    ) {
+        userService.deleteUser(userId);
         return ResponseEntity.ok("회원 삭제 성공");
     }
 }

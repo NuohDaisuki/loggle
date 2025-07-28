@@ -1,6 +1,6 @@
 package com.loggle.backend.domain.user.entity;
 
-import com.loggle.backend.global.BaseEntity;
+import com.loggle.backend.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
