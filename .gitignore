@@ -1,0 +1,196 @@
+# ===========================================
+# 전역 .gitignore (모노레포 최상위)
+# ===========================================
+
+# 환경변수 및 설정 파일
+.env
+.env.*
+!.env.example
+.envrc
+
+# ===========================================
+# 운영체제
+# ===========================================
+
+## macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+
+## Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+## Linux
+*~
+.directory
+.fuse_hidden*
+.nfs*
+
+# ===========================================
+# IDE 및 에디터
+# ===========================================
+
+## VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+## JetBrains (IntelliJ, WebStorm, PyCharm 등)
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+## Vim
+*.swp
+*.swo
+*~
+.vimrc.local
+
+## Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+## Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+## Atom
+.ftpconfig
+.sftpconfig
+
+# ===========================================
+# 로그 및 임시 파일
+# ===========================================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ===========================================
+# 백업 및 압축 파일
+# ===========================================
+*.bak
+*.backup
+*.orig
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.tar
+*.gz
+*.bz2
+*.xz
+
+# ===========================================
+# 보안 관련 파일
+# ===========================================
+# 인증서 및 키 파일
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+*.cer
+*.der
+
+# SSH 키
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+
+# GPG 키
+*.gpg
+*.asc
+
+# ===========================================
+# 도커 관련
+# ===========================================
+.dockerignore.bak
+docker-compose.override.yml
+.docker/
+
+# ===========================================
+# 캐시 및 빌드 아티팩트 (전역적인 것만)
+# ===========================================
+.cache/
+*.cache
+.nyc_output/
+coverage/
+.sass-cache/
+.parcel-cache/
+
+# ===========================================
+# 문서 생성 임시 파일
+# ===========================================
+docs/build/
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.out
+*.nav
+*.snm
+
+# ===========================================
+# 프로젝트 관리 도구
+# ===========================================
+# 태스크 러너
+.grunt/
+.gulp/
+
+# 패키지 매니저 (전역 캐시만)
+.yarn/
+.pnp.*
+
+# ===========================================
+# 기타
+# ===========================================
+# 에러 리포트
+*.crash
+*.dump
+
+# 프로파일링
+*.prof
+
+# 테스트 결과
+test-results/
+junit.xml
+
+# 임시 디렉터리
+tmp/
+temp/
+
+# AI 지시문서
+GEMINI.md
+CLAUDE.md
