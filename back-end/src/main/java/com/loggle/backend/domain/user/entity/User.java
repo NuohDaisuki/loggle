@@ -29,7 +29,7 @@ public class User extends BaseEntity {
         return User.builder()
                 .email(email)
                 .nickname(nickname)
-                .profile(profile)
+                .profile(profile) // null이면 null 그대로 들어감
                 .build();
     }
 
