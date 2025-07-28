@@ -1,7 +1,8 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
-import { PanelLeftIcon } from "lucide-react"
+// import { PanelLeftIcon } from "lucide-react"
+import {FaAnglesLeft, FaAnglesRight} from "react-icons/fa6"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
@@ -25,8 +26,8 @@ import {
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "18rem"
+const SIDEBAR_WIDTH = "13rem"
+const SIDEBAR_WIDTH_MOBILE = "15rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
@@ -271,7 +272,18 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      <FaAnglesLeft className='group-data-[collapsible=icon]:hidden'/>
+      {/* 로고 (hover하면 숨김) */}
+      <img
+        src="/favicon.svg"
+        alt="Logo"
+        className="w-5 absolute transition-opacity duration-200 opacity-100 group-hover:opacity-0 group-data-[collapsible=]:hidden"
+      />
+
+      {/* hover하면 보임 */}
+      <FaAnglesRight
+        className="w-5 absolute transition-opacity duration-200 opacity-0 group-hover:opacity-100 group-data-[collapsible=]:hidden"
+      />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )

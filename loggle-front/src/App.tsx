@@ -1,17 +1,13 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-
-function App() {
+export default function App({ children }: { children: React.ReactNode }) {
   return (
-    <div>
-      <SidebarProvider>
-        <AppSidebar />
-        <main>
-          <SidebarTrigger />
-        </main>
-      </SidebarProvider>
-    </div>
-  );
-}
+    <SidebarProvider>
+      <AppSidebar />
+      <main>
 
-export default App;
+        {children}
+      </main>
+    </SidebarProvider>
+  )
+}
