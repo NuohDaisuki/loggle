@@ -11,10 +11,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserUpdateRequestDto {
 
-    @Schema(description = "변경할 닉네임", example = "업데이트닉")
-    @Size(min = 1, max = 20, message = "닉네임은 1~20자 이내여야 합니다.")
-    private String nickname;
+	@Schema(description = "변경할 닉네임", example = "업데이트닉")
+	@Size(min = 1, max = 20, message = "닉네임은 1~20자 이내여야 합니다.")
+	private String nickname;
 
-    @Schema(description = "변경할 프로필 이미지 URL", example = "https://cdn.example.com/new-profile.jpg")
-    private String profile;
+	@Schema(description = "변경할 프로필 이미지 URL", example = "https://cdn.example.com/new-profile.jpg")
+	private String profile;
 }
