@@ -19,7 +19,10 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     /**
-     * 잘못된 요청 처리: IllegalArgumentException
+     * [Bad Request - 400]
+     * - 개발자가 직접 throw 하는 경우에 발생
+     * - 주로 로직상 유효하지 않은 값이나 조건이 위반됐을 때 사용
+     *   예: if (age < 0) throw new IllegalArgumentException("나이는 음수가 될 수 없습니다")
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException ex) {
@@ -31,7 +34,14 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 권한 없음: Spring Security에서 AccessDeniedException 발생
+     * [Forbidden - 403]
+     * - 인증은 되었지만 권한이 없을 때 발생
+     *
+     * [자동 발생]
+     * - Spring Security 필터 체인에서 권한 체크 실패 시 자동 발생
+     * [수동 발생]
+     * - 서비스/도메인 로직에서 권한 없는 리소스 접근 시 개발자가 직접 throw
+     *   예: throw new AccessDeniedException("해당 개발일지에 접근 권한이 없습니다.")
      */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
@@ -43,7 +53,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 리소스를 찾을 수 없음: NoSuchElementException
+     * [Not Found - 404]
+     * - 주로 리포지토리에서 데이터가 존재하지 않을 때 발생
+     *
+     * [수동 발생]
+     * - 개발자가 .orElseThrow()나 기타 조건문으로 수동 throw
+     *   예: userRepository.findById(id).orElseThrow(() -> new NoSuchElementException(...))
      */
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NoSuchElementException ex) {
@@ -55,7 +70,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 중복 리소스 등록 시: DuplicateKeyException
+     * [Conflict - 409]
+     * - 유니크 제약 조건 등 중복 데이터 삽입 시 발생
+     *
+     * [자동 발생]
+     * - DB에 중복된 키를 삽입 시 내부적으로 DuplicateKeyException 또는 DataIntegrityViolationException 발생 가능
      */
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ErrorResponse> handleConflict(DuplicateKeyException ex) {
@@ -65,7 +84,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * DTO 유효성 검사 실패: @Valid 적용된 객체에서 필드 오류 발생
+     * [Bad Request - 400]
+     * - DTO 바인딩 실패 시 자동으로 발생 (DTO 유효성 검사)
+     *
+     * [자동 발생]
+     * - @RequestBody + @Valid 조합 시 유효성 검사 실패
+     *   예: @NotBlank, @Size(min=1) 등 위반 → 필드 오류 목록 반환됨
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
@@ -77,7 +101,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * @RequestParam, @PathVariable 등에서 타입 변환 실패 시
+     * [Bad Request - 400]
+     * - @RequestParam, @PathVariable 등의 타입 변환 실패 시 자동 발생
+     *
+     * [자동 발생]
+     * - 예: /api?age=abc → int age 파싱 실패 시
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
@@ -90,7 +118,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 단일 필드 검증 실패: @RequestParam, @PathVariable의 제약조건 위반 시
+     * [Bad Request - 400]
+     * - 단일 필드 제약조건(@Min, @Pattern 등) 위반 시 자동 발생
+     *
+     * [자동 발생]
+     * - @RequestParam, @PathVariable 등에서 검증 어노테이션이 붙은 경우
+     *   예: @Min(1) Long id → id=0 요청 시
      */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
@@ -102,7 +135,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 처리되지 않은 모든 예외 (가장 마지막에 둬야 함)
+     * [Internal Server Error - 500]
+     * - 위에서 처리되지 않은 모든 예외를 포괄
+     * - 가장 마지막에 선언해야 가장 늦게 매핑됨
+     *
+     * [자동 발생]
+     * - RuntimeException 또는 기타 예상치 못한 모든 오류
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAll(Exception ex) {

@@ -1,2 +1,11 @@
-package com.loggle.backend.global.util;public class EntityValidator {
+package com.loggle.backend.global.util;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class EntityValidator {
+
+
 }
