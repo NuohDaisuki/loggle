@@ -20,7 +20,9 @@ public class UserService {
     private final EntityValidator entityValidator;
 
     public UserResponseDto createUser(UserCreateRequestDto dto) {
-        // 이미 등록된 유저면 무시하거나 예외 처리할 수 있음
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException("이미 등록된 이메일입니다.");
+        }
         User user = User.create(dto.getEmail(), dto.getNickname(), dto.getProfile());
 
         userRepository.save(user);
@@ -39,6 +41,10 @@ public class UserService {
 
         if (dto.getNickname() != null) user.updateNickname(dto.getNickname());
         if (dto.getProfile() != null) user.updateProfile(dto.getProfile());
+
+        // Spring Data JPA는 트랜잭션 범위 안에서 조회한 엔티티 객체의 필드 값이 바뀌면,
+        // 트랜잭션 커밋 시 자동으로 UPDATE 쿼리를 실행해줘
+        // 즉, 레포지토리.save 안해도 자동으로 해줌!
 
         return userMapper.toDto(user);
     }
