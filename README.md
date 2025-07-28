@@ -32,7 +32,7 @@ npm run dev              # 개발 서버 실행
 - Prettier
 - Tailwind CSS IntelliSense
 
-## 프로젝트 구조 (***수정 예정)
+## 프로젝트 구조
 
 ```bash
 src/
@@ -45,16 +45,14 @@ src/
 │
 ├── stores/                    # Zustand 등 전역 상태관리 (기존 sample.store.ts 등 통합)
 ├── apis/                      # API 호출 함수 정리
-│   ├── sample.api.ts
-│   └── sample2.api.ts
-├── apis/                      # API 호출 함수 정리
 │   └── user.api.ts            # getUserById, updateUser 등
 ├── services/                  # API 호출을 포함한 비즈니스 흐름을 구성
 │   └── user.service.ts        # getUserProfile, isUserLoggedIn 등
 ├── types/                     # 전역 타입 정의
 ├── lib/                       # axios 인스턴스 등 유틸
 ├── styles/                    # global.css, tailwind.css 등
-├── router/                    # App.tsx에서 분리된 라우팅 정의
+├── routes/                    # App.tsx에서 분리된 라우팅 정의
+├── utils/                     # 단순 유틸리티 함수 모음 (숫자 계산, 문자열 처리 등)
 ├── App.tsx
 └── main.tsx
 ```
