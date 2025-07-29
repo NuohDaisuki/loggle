@@ -79,6 +79,11 @@ dependencies {
 
     // MapStruct test 오류 방지 (optional)
     testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+
+    // 객체 리스트를 한 칼럼에 넣기위해, Hibernate에서 커스텀 타입(예: jsonb)을 매핑하기 위해 필요
+    implementation 'org.hibernate.orm:hibernate-core:6.4.4.Final'
+    implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
+
 }
 
 dependencyManagement {
