@@ -9,11 +9,12 @@ spring:
     hibernate:
       ddi-auto: update
 
-  redis:
-    host: ${REDIS_DEV_HOST}
-    port: ${REDIS_DEV_PORT}
-    username: ${REDIS_DEV_USERNAME}
-    password: ${REDIS_DEV_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_DEV_HOST}
+      port: ${REDIS_DEV_PORT}
+      username: ${REDIS_DEV_USERNAME}
+      password: ${REDIS_DEV_PASSWORD}
 
 logging:
   level:
