@@ -1,8 +1,8 @@
 import { EmailInput, PasswordInput } from '../atoms/Input';
 // import googleIcon from "../../assets/google.logo.png";  // 제거
 import { useState } from 'react';
-import userService from '@/services/userService';
-import { toast } from 'react-toastify';
+// import userService from '@/services/userService';
+// import { toast } from 'react-toastify'; //toast 알림 박스 (alert대신 예쁘게 안내 가능)
 import useUserAuthStore from '@/store/userAuthStore';
 import { useNavigate, Link } from 'react-router-dom';
 
@@ -12,9 +12,9 @@ interface LoginData {
 }
 
 // 이메일 형식 검증
-const validateEmail = (email: string) => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-};
+// const validateEmail = (email: string) => {
+//   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+// };
 
 const LoginForm = () => {
   const navigate = useNavigate();
@@ -113,8 +113,15 @@ const LoginForm = () => {
   //   };
 
   return (
-    <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[25rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
+    <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
       <form className='lg:block'>
+        <div className='flex justify-center mb-[2rem]'>
+          <img
+            src='/textlogo.svg'
+            alt='Loggle Logo'
+            className='w-[40%] max-w-[17.5rem] cursor-pointer'
+          />
+        </div>
         <div className='space-y-[0.375rem] sm:space-y-[0.5rem] '>
           <EmailInput
             id='login-email'
