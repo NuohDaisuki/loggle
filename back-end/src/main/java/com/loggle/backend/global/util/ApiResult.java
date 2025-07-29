@@ -6,8 +6,6 @@ import lombok.Getter;
 @Getter
 @Schema(description = "기본 API 응답")
 public class ApiResult<T> {
-	
-	private final boolean success = true; // 항상 true
 
 	@Schema(description = "응답 메시지")
 	private final String message;
