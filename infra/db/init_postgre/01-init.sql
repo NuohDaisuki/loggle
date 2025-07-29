@@ -48,11 +48,11 @@ CREATE TABLE retrospective_members (
     retro_project_id BIGINT NOT NULL REFERENCES retrospective_project(retro_project_id),
     is_admin BOOLEAN NOT NULL,
     joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, space_id)
+    PRIMARY KEY (user_id, retro_project_id)
 );
 
--- 6. 개인 프로젝트
-CREATE TABLE project (
+-- 6. 개발일지 프로젝트
+CREATE TABLE devlog_project (
     devlog_project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES "user"(user_id),
     name VARCHAR(255),
@@ -64,24 +64,20 @@ CREATE TABLE project (
 );
 
 -- 7. 레포지토리 주소
-CREATE TABLE repository (
+CREATE TABLE git_repo (
     repo_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES "user"(user_id),
+    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id),
     url VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     type VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE project_repositories (
-    repo_id BIGINT NOT NULL REFERENCES repository(repo_id),
-    devlog_project_id BIGINT NOT NULL REFERENCES project(devlog_project_id),
-    PRIMARY KEY (repo_id, devlog_project_id)
-);
 
 -- 8. 개발일지
 CREATE TABLE devlog (
     devlog_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    devlog_project_id BIGINT NOT NULL REFERENCES project(devlog_project_id),
+    devlog_project_id BIGINT NOT NULL REFERENCES  devlog_project(devlog_project_id),
     user_id BIGINT NOT NULL REFERENCES "user"(user_id),
     title VARCHAR(255),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -99,10 +95,10 @@ CREATE TABLE devlog_favorites (
 
 -- 10. 도장 (스탬프)
 CREATE TABLE stamp (
-    stamp_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES "user"(user_id),
-    devlog_id BIGINT NOT NULL REFERENCES devlog(devlog_id),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+   stamp_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   user_id BIGINT NOT NULL REFERENCES "user"(user_id),
+   devlog_id BIGINT NOT NULL REFERENCES devlog(devlog_id),
+   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 11. 태그
@@ -129,7 +125,7 @@ CREATE TABLE git_token (
 
 -- 14. Git 연동
 CREATE TABLE git_devproject (
-    devlog_project_id BIGINT NOT NULL REFERENCES project(devlog_project_id),
+    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id),
     token_id BIGINT NOT NULL REFERENCES git_token(token_id),
     PRIMARY KEY (devlog_project_id, token_id)
 );
@@ -137,6 +133,5 @@ CREATE TABLE git_devproject (
 -- 15. Git 커밋
 CREATE TABLE git_commit (
     commit_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    devlog_project_id BIGINT NOT NULL REFERENCES project(devlog_project_id),
-    field VARCHAR(255) -- 커밋 저장할 데이터 칼럼들,,,
+    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id)
 );
