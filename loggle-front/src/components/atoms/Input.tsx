@@ -46,7 +46,7 @@ export const Input = ({
       <div className='flex justify-between items-center'>
         <label
           htmlFor={id}
-          className='block text-base font-medium text-gray-900 sm:text-lg'
+          className='block text-base font-medium text-gray-900'
         >
           {label}
         </label>

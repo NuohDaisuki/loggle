@@ -39,7 +39,14 @@ const Profile = () => {
 							`}
             />
           )}
-          <span className='text-sm font-semibold'>마이페이지</span>
+          {/* <span className='text-sm font-semibold'>{userInfo?.nickname}</span>
+          <span className='text-sm font-semibold'>{userInfo?.email}</span> */}
+          <div>
+            <span className='block text-sm font-semibold'>로그냥</span>
+            <span className='hidden lg:block text-xs font-semibold'>
+              ssafy@loggle.com
+            </span>
+          </div>
         </Link>
 
         {/* 가운데 정렬된 선 */}

@@ -1,42 +1,40 @@
-/* tailwind.css */
 @import "tailwindcss";
 
 @theme {
   /* primary */
-  --color-primary: oklch(79.9% 0.138 42.8),
-  --color-primary-dark: oklch(65.1% 0.214 38.3),
-  --color-primary-bg: oklch(95.2% 0.045 42.8),
-  --color-primary-10: oklch(98.5% 0.022 42.0),
-  --color-primary-20: oklch(97.0% 0.052 42.5),
-  --color-primary-30: oklch(94.8% 0.090 42.7),
-  --color-primary-40: oklch(92.5% 0.115 42.7),
+  --color-primary: var(--primary);                       /* #F5A281 */
+  --color-primary-dark: var(--primary-dark);             /* #F37C4C */
+  --color-primary-bg: var(--primary-bg);                 /* #FCE3D9 */
+  --color-primary-10: var(--primary-10);                 /* #FEF6F2 */
+  --color-primary-20: var(--primary-20);                 /* #FFE6DC */
+  --color-primary-30: var(--primary-30);                 /* #FACDB8 */
+  --color-primary-40: var(--primary-40);                 /* #F8BEA7 */
 
-  /* duty-day */
-  --color-duty-day: oklch(70.1% 0.170 140.0),
-  --color-duty-day-dark: oklch(60.5% 0.220 140.0),
-  --color-duty-day-bg: oklch(88.3% 0.085 140.0),
+  /* base colors */
+  --color-base-background: var(--base-background);       /* #F9F9F9 */
+  --color-base-foreground: var(--base-foreground);       /* #4D4D4D */
+  --color-base-muted: var(--base-muted);                 /* #D9D9D9 */
+  --color-base-muted-30: var(--base-muted-30);           /* #F4F4F4 */
+  --color-base-transparent: var(--base-transparent);     /* #D9D9D900 */
+  --color-base-white: var(--base-white);                 /* #FFFFFF */
+  --color-base-black: var(--base-black);                 /* #000000 */
+}
 
-  /* duty-evening */
-  --color-duty-evening: oklch(75.0% 0.185 20.0),
-  --color-duty-evening-dark: oklch(62.3% 0.230 20.0),
-  --color-duty-evening-bg: oklch(94.5% 0.095 20.0),
-
-  /* duty-night */
-  --color-duty-night: oklch(60.0% 0.270 265.0),
-  --color-duty-night-dark: oklch( fiftyish ), /* 실전값 복사 필요 */
-  --color-duty-night-bg: oklch(90.0% 0.120 265.0),
-
-  /* duty-off */
-  --color-duty-off: oklch(50.0% 0.020 80.0),
-  --color-duty-off-dark: oklch(40.0% 0.035 80.0),
-  --color-duty-off-bg: oklch(90.5% 0.045 80.0),
-
-  /* base */
-  --color-base-background: oklch(98.0% 0.003 260.0),
-  --color-base-foreground: oklch(55.0% 0 0),
-  --color-base-muted: oklch(90.0% 0.005 0),
-  --color-base-muted-30: oklch(95.0% 0.003 0),
-  --color-base-transparent: oklch(90.0% 0 0 / 0),
-  --color-base-white: oklch(100% 0 0),
-  --color-base-black: oklch(0% 0 0),
+@layer base {
+  :root {
+    --primary: #ffc400;
+    --primary-dark: #976f00;
+    --primary-bg: #fff4ce;
+    --primary-10: #ffeba8;
+    --primary-20: #ffc400;
+    --primary-30: #ffe180;
+    --primary-40: #ffda62;
+    --base-background: #F9F9F9;
+    --base-foreground: #4D4D4D;
+    --base-muted: #D9D9D9;
+    --base-muted-30: #F4F4F4;
+    --base-transparent: #D9D9D900;
+    --base-white: #FFFFFF;
+    --base-black: #000000;
+  }
 }

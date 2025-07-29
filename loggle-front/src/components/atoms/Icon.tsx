@@ -9,6 +9,7 @@ import {
   FaChevronUp,
   FaArrowRightFromBracket,
   FaCat,
+  FaX,
 } from 'react-icons/fa6';
 
 import CustomLoggleIcon from './CustomLoggleIcon';
@@ -18,12 +19,15 @@ const iconComponents = {
   file: FaFileLines,
   bulb: FaLightbulb,
   user: FaUser,
-  hospital: FaCircleQuestion,
+  help: FaCircleQuestion,
   setting: FaGear,
   up: FaChevronUp,
   logout: FaArrowRightFromBracket,
+  close: FaX,
   cat: FaCat,
 };
+
+export { iconComponents };
 
 export type IconName = keyof typeof iconComponents;
 
