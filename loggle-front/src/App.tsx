@@ -1,13 +1,12 @@
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/app-sidebar"
-export default function App({ children }: { children: React.ReactNode }) {
-  return (
-    <SidebarProvider>
-      <AppSidebar/>
-      <main>
+import { useState } from 'react'
+import Router from "@/routes/Router"
 
-        {children}
-      </main>
-    </SidebarProvider>
+function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <><Router/></>
   )
 }
+
+export default App

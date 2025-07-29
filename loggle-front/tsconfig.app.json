@@ -1,12 +1,10 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": ".", // 기본 경로는 프로젝트 루트
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["src/*"] // '@'는 'src' 디렉토리를 가리킴
     },
-  
+
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2022",
     "useDefineForClassFields": true,
