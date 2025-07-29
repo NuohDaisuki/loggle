@@ -14,7 +14,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -57,30 +56,30 @@ const items = [
 export function AppSidebar() {
   return (
     <Sidebar collapsible='icon'>
-      <SidebarHeader>
+      <SidebarHeader >
         <SidebarMenu>
           <SidebarMenuItem className='flex items-center justify-between'>
-            <SidebarMenuButton size='default' asChild>
+            <SidebarMenuButton size='lg' asChild>
               <a
                 href='/'
-                className='flex items-center group-data-[collapsible=icon]:hidden'
+                className='flex items-center group-data-[collapsible=icon]:hidden pl-5'
               >
-                <img src='/favicon.svg' alt='Logo' className='w-5' />
+                <img src='/favicon.svg' alt='Logo' className='w-5'/>
                 <span className='ml-1'>로글</span>
               </a>
             </SidebarMenuButton>
-            <SidebarTrigger />
+            <SidebarTrigger size='lg' />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent className='mt-10'>
+      <SidebarContent className='mt-30'>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title} className='mt-3'>
-                  <SidebarMenuButton size='sm' asChild>
-                    <a href={item.url}>
+                  <SidebarMenuButton size='default' asChild>
+                    <a href={item.url} className='pl-5'>
                       <item.icon />
                       <span>{item.title}</span>
                     </a>
@@ -96,7 +95,7 @@ export function AppSidebar() {
           <SidebarMenuItem> */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild={undefined}>
-            <SidebarMenuButton size='sm'>
+            <SidebarMenuButton size='default'>
               <FaCat /> Username
               <FaChevronUp className='ml-auto' />
             </SidebarMenuButton>
