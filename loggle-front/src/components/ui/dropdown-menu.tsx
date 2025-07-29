@@ -98,7 +98,7 @@ function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="size-4" />
+          {/* <FaCheckIcon className="size-4" /> */}
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -215,7 +215,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-4" />
+      {/* <ChevronRightIcon className="ml-auto size-4" /> */}
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

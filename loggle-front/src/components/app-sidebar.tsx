@@ -1,96 +1,85 @@
 import {
-  Calendar,
-  Home,
-  Inbox,
-  Search,
-  Settings,
-  ChevronDown,
-} from 'lucide-react';
+  FaFileLines,
+  FaLightbulb,
+  FaUser,
+  FaCircleQuestion,
+  FaGear,
+  FaChevronUp,
+  FaArrowRightFromBracket,
+  FaCat,
+} from 'react-icons/fa6';
 
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarHeader,
   SidebarFooter,
+  SidebarTrigger,
+  SidebarHeader,
 } from '@/components/ui/sidebar';
 
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
 
 // Menu items.
 const items = [
   {
-    title: 'Home',
+    title: '개발일지',
     url: '#',
-    icon: Home,
+    icon: FaFileLines,
   },
   {
-    title: 'Inbox',
+    title: '회고',
     url: '#',
-    icon: Inbox,
+    icon: FaLightbulb,
   },
   {
-    title: 'Calendar',
+    title: 'Help',
     url: '#',
-    icon: Calendar,
-  },
-  {
-    title: 'Search',
-    url: '#',
-    icon: Search,
+    icon: FaCircleQuestion,
   },
   {
     title: 'Settings',
     url: '#',
-    icon: Settings,
+    icon: FaGear,
   },
 ];
 
 export function AppSidebar() {
   return (
-    <Sidebar>
-      <SidebarHeader>
+    <Sidebar collapsible='icon'>
+      <SidebarHeader >
         <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton>
-                  Select Workspace
-                  <ChevronDown className='ml-auto' />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className='w-[--radix-popper-anchor-width]'>
-                <DropdownMenuItem>
-                  <span>Acme Inc</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span>Acme Corp.</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <SidebarMenuItem className='flex items-center justify-between'>
+            <SidebarMenuButton size='lg' asChild>
+              <a
+                href='/'
+                className='flex items-center group-data-[collapsible=icon]:hidden pl-5'
+              >
+                <img src='/favicon.svg' alt='Logo' className='w-5'/>
+                <span className='ml-1'>로글</span>
+              </a>
+            </SidebarMenuButton>
+            <SidebarTrigger size='lg' />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-
-      <SidebarContent>
+      <SidebarContent className='mt-30'>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <a href={item.url}>
+                <SidebarMenuItem key={item.title} className='mt-3'>
+                  <SidebarMenuButton size='default' asChild>
+                    <a href={item.url} className='pl-5'>
                       <item.icon />
                       <span>{item.title}</span>
                     </a>
@@ -102,29 +91,31 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton>Username</SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side='top'
-                className='w-[--radix-popper-anchor-width]'
-              >
-                <DropdownMenuItem>
-                  <span>Account</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span>Billing</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span>Sign out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        {/* <SidebarMenu>
+          <SidebarMenuItem> */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild={undefined}>
+            <SidebarMenuButton size='default'>
+              <FaCat /> Username
+              <FaChevronUp className='ml-auto' />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side='top'
+            className='w-[--radix-popper-anchor-width]'
+          >
+            <DropdownMenuItem>
+              <FaUser />
+              <span>마이페이지</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <FaArrowRightFromBracket />
+              <span>로그아웃</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {/* </SidebarMenuItem>
+        </SidebarMenu> */}
       </SidebarFooter>
     </Sidebar>
   );
