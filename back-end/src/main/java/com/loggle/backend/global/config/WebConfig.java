@@ -10,7 +10,7 @@ public class WebConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/**")
-			.allowedOrigins("*")        // 모든 도메인 허용 (개발 환경)
+			.allowedOriginPatterns("*")        // 모든 도메인 허용 (개발 환경)
 			.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 			.allowedHeaders("*")        // 모든 헤더 허용
 			.allowCredentials(true);    // 인증 정보 허용 (쿠키 등)
