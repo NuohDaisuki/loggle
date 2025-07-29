@@ -9,8 +9,8 @@ type ButtonColor =
   // | 'day'
   // | 'off'
   | 'muted'
-  | 'secondary';
-  // | 'tertiary';
+  | 'secondary'
+  | 'tertiary';
 
 interface ButtonProps {
   size?: ButtonSize;
@@ -111,11 +111,11 @@ const colorStyles: Record<
     hover: 'hover:bg-secondary hover:text-white',
     pressed: 'active:bg-secondary-dark active:text-white',
   },
-  // tertiary: {
-  //   active: 'bg-tertiary-bg text-tertiary',
-  //   hover: 'hover:bg-tertiary hover:text-white',
-  //   pressed: 'active:bg-tertiary-dark active:text-white',
-  // },
+  tertiary: {
+    active: 'bg-tertiary-bg text-tertiary',
+    hover: 'hover:bg-tertiary hover:text-white',
+    pressed: 'active:bg-tertiary-dark active:text-white',
+  },
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

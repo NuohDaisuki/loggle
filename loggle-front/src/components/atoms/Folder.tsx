@@ -8,8 +8,8 @@ type FolderColor =
   // | 'day'
   // | 'off'
   | 'muted'
-  | 'secondary';
-  // | 'tertiary';
+  | 'secondary'
+  | 'tertiary';
 
 interface FolderProps {
   size?: FolderSize;
@@ -68,11 +68,11 @@ const colorStyles: Record<
     hover: 'hover:bg-stone-700 hover:text-white',
     pressed: 'active:bg-stone-900 active:text-white',
   },
-  // tertiary: {
-  //   active: 'bg-tertiary-bg text-tertiary',
-  //   hover: 'hover:bg-tertiary hover:text-white',
-  //   pressed: 'active:bg-tertiary-dark active:text-white',
-  // },
+  tertiary: {
+    active: 'bg-tertiary-bg text-tertiary',
+    hover: 'hover:bg-tertiary hover:text-white',
+    pressed: 'active:bg-tertiary-dark active:text-white',
+  },
 };
 
 export const Folder = React.forwardRef<HTMLDivElement, FolderProps>(
