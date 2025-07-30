@@ -1,4 +1,4 @@
-package com.loggle.backend.global.entity;
+package com.loggle.backend.global.util;
 
 import java.time.LocalDateTime;
 
