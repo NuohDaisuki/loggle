@@ -16,6 +16,7 @@ public class DevlogProjectResponseDto {
 	private String name;
 	private String description;
 	private LocalDateTime createdAt;
+	private LocalDateTime updatedAt;
 	private LocalDateTime lastDevlogAt;
 	private LocalDateTime lastCommitAt;
 	private boolean isWrittenToday;

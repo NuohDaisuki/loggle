@@ -13,6 +13,7 @@ public class DevlogProjectMapper {
 			.lastDevlogAt(project.getLastDevlogAt())
 			.lastCommitAt(project.getLastCommitAt())
 			.createdAt(project.getCreatedAt())
+			.updatedAt(project.getUpdatedAt())
 			.isWrittenToday(isWrittenToday)
 			.repositories(project.getRepositories())
 			.build();
