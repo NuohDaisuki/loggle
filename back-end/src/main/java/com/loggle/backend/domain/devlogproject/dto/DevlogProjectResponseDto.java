@@ -3,8 +3,6 @@ package com.loggle.backend.domain.devlogproject.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.loggle.backend.domain.devlogproject.entity.RepoInfo;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,5 +19,5 @@ public class DevlogProjectResponseDto {
 	private LocalDateTime lastDevlogAt;
 	private LocalDateTime lastCommitAt;
 	private boolean isWrittenToday;
-	private List<RepoInfo> repositories;
+	private List<RepoInfoDto> repositories;
 }

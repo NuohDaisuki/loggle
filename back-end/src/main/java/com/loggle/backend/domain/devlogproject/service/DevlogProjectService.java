@@ -5,44 +5,45 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.loggle.backend.domain.devlogproject.dto.DevlogProjectCreateRequestDto;
+import com.loggle.backend.domain.devlogproject.dto.DevlogProjectRequestDto;
 import com.loggle.backend.domain.devlogproject.dto.DevlogProjectResponseDto;
+import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
-import com.loggle.backend.domain.devlogproject.entity.RepoInfo;
 import com.loggle.backend.domain.devlogproject.mapper.DevlogProjectMapper;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional // 기본: create/update/delete (쓰기, 삭제)
 public class DevlogProjectService {
 
 	private final DevlogProjectRepository devlogProjectRepository;
 	private final EntityValidator entityValidator;
 
-	@Transactional
-	public void create(Long userId, DevlogProjectCreateRequestDto request) {
+	public void create(Long userId, DevlogProjectRequestDto request) {
 		User user = entityValidator.validateUser(userId);
 
-		List<RepoInfo> repoInfos = request.getRepositories().stream()
-			.map(dto -> new RepoInfo(dto.getType(), dto.getUrl()))
+		List<RepoInfoDto> repoInfoDtos = request.getRepositories().stream()
+			.map(dto -> new RepoInfoDto(dto.getType(), dto.getUrl()))
 			.collect(Collectors.toList());
 
 		DevlogProject project = DevlogProject.create(
 			request.getName(),
 			request.getDescription(),
 			user,
-			repoInfos
+			repoInfoDtos
 		);
 
 		devlogProjectRepository.save(project);
 	}
 
+	@Transactional(readOnly = true)
 	public List<DevlogProjectResponseDto> getAll(Long userId, String sort, String keyword) {
 		User user = entityValidator.validateUser(userId);
 
@@ -77,6 +78,7 @@ public class DevlogProjectService {
 			.collect(Collectors.toList());
 	}
 
+	@Transactional(readOnly = true)
 	public DevlogProjectResponseDto getById(Long userId, Long projectId) {
 		User user = entityValidator.validateUser(userId);
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
@@ -92,20 +94,18 @@ public class DevlogProjectService {
 		return false;
 	}
 
-	@Transactional
-	public void update(Long userId, Long projectId, DevlogProjectCreateRequestDto request) {
+	public void update(Long userId, Long projectId, DevlogProjectRequestDto request) {
 		User user = entityValidator.validateUser(userId);
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		entityValidator.validateDevlogProjectOwnership(project, user);
 
-		List<RepoInfo> repoInfos = request.getRepositories().stream()
-			.map(dto -> new RepoInfo(dto.getType(), dto.getUrl()))
+		List<RepoInfoDto> repoInfoDtos = request.getRepositories().stream()
+			.map(dto -> new RepoInfoDto(dto.getType(), dto.getUrl()))
 			.collect(Collectors.toList());
 
-		project.update(request.getName(), request.getDescription(), repoInfos);
+		project.update(request.getName(), request.getDescription(), repoInfoDtos);
 	}
 
-	@Transactional
 	public void delete(Long userId, Long projectId) {
 		User user = entityValidator.validateUser(userId);
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);

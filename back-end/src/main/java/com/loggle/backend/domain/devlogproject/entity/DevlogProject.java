@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.hibernate.annotations.Type;
 
+import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.BaseEntity;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
@@ -49,10 +50,10 @@ public class DevlogProject extends BaseEntity {
 	// 레포지토리 리스트 (JSONB로 저장)
 	@Type(JsonBinaryType.class)
 	@Column(columnDefinition = "jsonb")
-	private List<RepoInfo> repositories;
+	private List<RepoInfoDto> repositories;
 
 	// == 팩토리 ==
-	public static DevlogProject create(String name, String description, User user, List<RepoInfo> repositories) {
+	public static DevlogProject create(String name, String description, User user, List<RepoInfoDto> repositories) {
 		return DevlogProject.builder()
 			.name(name)
 			.description(description)
@@ -62,7 +63,7 @@ public class DevlogProject extends BaseEntity {
 	}
 
 	// == 수정 로직 ==
-	public void update(String name, String description, List<RepoInfo> repositories) {
+	public void update(String name, String description, List<RepoInfoDto> repositories) {
 		this.name = name;
 		this.description = description;
 		this.repositories = repositories;
