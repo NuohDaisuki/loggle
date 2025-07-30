@@ -1,13 +1,33 @@
 import { Folder } from '@/components/atoms/Folder';
 import ProjectFolders from '@/components/organisms/ProjectFolders';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
+import DevLogList from '@/components/organisms/DevLogList';
+import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  //즐겨찾기
+  const [logs, setLogs] = useState(initialLogs);
+  const handleToggleFavorite = (id: number) => {
+    setLogs((prev) =>
+      prev.map((log) =>
+        log.id === id ? { ...log, isFavorite: !log.isFavorite } : log
+      )
+    );
+  };
+  // 페이지네이션
+  const [page, setPage] = useState(1);
+  const logsPerPage = 10;
+  const pagedLogs = useMemo(() => {
+    const startIdx = (page - 1) * logsPerPage;
+    return logs.slice(startIdx, startIdx + logsPerPage);
+  }, [logs, page]);
+  const totalPages = Math.ceil(logs.length / logsPerPage);
+
   return (
     <>
       <SEO title='마이페이지 | Loggle' description='로글의 마이페이지입니다.' />
@@ -32,6 +52,26 @@ const Home = () => {
           </button>
           <h1>홈페이지</h1>
           <ProjectFolders />
+          <DevLogList
+            logs={pagedLogs /* 개발일지 데이터 배열 넣기 */}
+            onToggleFavorite={handleToggleFavorite}
+          />
+          {/* 페이지네이션 UI */}
+          <div className='flex justify-center space-x-2 mt-4'>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+              <button
+                key={num}
+                onClick={() => setPage(num)}
+                className={`px-3 py-1 rounded ${
+                  num === page ? 'bg-primary text-white' : 'bg-gray-200'
+                }`}
+                aria-current={num === page ? 'page' : undefined}
+                type='button'
+              >
+                {num}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </>

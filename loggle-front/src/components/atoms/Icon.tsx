@@ -10,6 +10,8 @@ import {
   FaArrowRightFromBracket,
   FaCat,
   FaX,
+  FaStar,
+  FaRegStar,
 } from 'react-icons/fa6';
 
 import CustomLoggleIcon from './CustomLoggleIcon';
@@ -25,6 +27,8 @@ const iconComponents = {
   logout: FaArrowRightFromBracket,
   close: FaX,
   cat: FaCat,
+  star: FaRegStar,
+  starFilled: FaStar,
 };
 
 export { iconComponents };
