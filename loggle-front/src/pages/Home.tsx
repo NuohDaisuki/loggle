@@ -1,10 +1,10 @@
-import { Folder } from '@/components/atoms/Folder';
 import ProjectFolders from '@/components/organisms/ProjectFolders';
 import { useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
+import Calendar from '@/components/organisms/Calendar';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -32,6 +32,23 @@ const Home = () => {
           </button>
           <h1>홈페이지</h1>
           <ProjectFolders />
+          <div className='flex flex-col xl:flex-row gap-[1rem] w-full'>
+            <Calendar
+              onDateSelect={function (date: Date): void {
+                throw new Error('Function not implemented.');
+              }}
+              selectedDate={null}
+              dutyData={null}
+            />
+            <Calendar
+              onDateSelect={function (date: Date): void {
+                throw new Error('Function not implemented.');
+              }}
+              selectedDate={null}
+              dutyData={null}
+            />
+            {/* <DevlogList /> */}
+          </div>
         </div>
       </div>
     </>
