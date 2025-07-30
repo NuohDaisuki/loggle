@@ -1,10 +1,10 @@
-import { Folder } from '@/components/atoms/Folder';
 import ProjectFolders from '@/components/organisms/ProjectFolders';
 import { useState, useMemo } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
+import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 
@@ -52,6 +52,23 @@ const Home = () => {
           </button>
           <h1>홈페이지</h1>
           <ProjectFolders />
+          <div className='flex flex-col xl:flex-row gap-[1rem] w-full'>
+            <Calendar
+              onDateSelect={function (date: Date): void {
+                throw new Error('Function not implemented.');
+              }}
+              selectedDate={null}
+              dutyData={null}
+            />
+            <Calendar
+              onDateSelect={function (date: Date): void {
+                throw new Error('Function not implemented.');
+              }}
+              selectedDate={null}
+              dutyData={null}
+            />
+            {/* <DevlogList /> */}
+          </div>
           <DevLogList
             logs={pagedLogs /* 개발일지 데이터 배열 넣기 */}
             onToggleFavorite={handleToggleFavorite}
