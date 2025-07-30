@@ -78,7 +78,7 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
                   {log.hashtags.map((tag) => (
                     <span
                       key={tag}
-                      className='bg-blue-100 text-blue-700 text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
+                      className='bg-yellow-100 text-yellow-500 text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
                     >
                       #{tag}
                     </span>
