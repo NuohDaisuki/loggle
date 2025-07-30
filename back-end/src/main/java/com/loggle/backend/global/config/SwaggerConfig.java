@@ -1,5 +1,6 @@
 package com.loggle.backend.global.config;
 
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,11 +27,11 @@ public class SwaggerConfig {
 	}
 
 	// Grouped API (선택사항): API 경로 그룹핑
-	// @Bean
-	// public GroupedOpenApi publicApi() {
-	// 	return GroupedOpenApi.builder()
-	// 		.group("v1")
-	// 		.pathsToMatch("/api/v1/**")
-	// 		.build();
-	// }
+	@Bean
+	public GroupedOpenApi publicApi() {
+		return GroupedOpenApi.builder()
+			.group("v1")
+			.pathsToMatch("/api/v1/**")
+			.build();
+	}
 }

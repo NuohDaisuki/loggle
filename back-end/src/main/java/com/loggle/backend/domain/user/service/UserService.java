@@ -2,7 +2,6 @@ package com.loggle.backend.domain.user.service;
 
 import org.springframework.stereotype.Service;
 
-import com.loggle.backend.domain.user.dto.UserCreateRequestDto;
 import com.loggle.backend.domain.user.dto.UserResponseDto;
 import com.loggle.backend.domain.user.dto.UserUpdateRequestDto;
 import com.loggle.backend.domain.user.entity.User;
@@ -19,17 +18,6 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
 	private final EntityValidator entityValidator;
-
-	public UserResponseDto createUser(UserCreateRequestDto dto) {
-		if (userRepository.existsByEmail(dto.getEmail())) {
-			throw new IllegalArgumentException("이미 등록된 이메일입니다.");
-		}
-		User user = User.create(dto.getEmail(), dto.getNickname(), dto.getProfile());
-
-		userRepository.save(user);
-
-		return userMapper.toDto(user);
-	}
 
 	public UserResponseDto getMyUserInfo(Long userId) {
 		User user = entityValidator.validateUser(userId);
