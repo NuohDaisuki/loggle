@@ -1,0 +1,16 @@
+# Environments
+.env
+poc-env/
+
+# Data files
+*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE / Editor specific
+.vscode/
+.idea/
