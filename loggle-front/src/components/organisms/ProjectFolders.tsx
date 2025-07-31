@@ -1,20 +1,15 @@
-import { exampleProjects } from '@/data/projectData';
 import { Folder } from '../atoms/Folder';
 import { useState, useEffect } from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
+import type { ProjectData } from '@/data/projectData';
 
-interface ProjectData {
-  devlog_project_id: number;
-  name: string;
-  description: string;
-  createdAt: string;
+interface ProjectFoldersProps {
+  projects: ProjectData[];
 }
 
-const ProjectFolders = () => {
+const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(5);
-  const [projectData, setProjectData] = useState<ProjectData[]>([]);
-  const [loading, setLoading] = useState(true);
 
   // 반응형으로 보여줄 아이템 개수 설정
   const updateItemsPerView = () => {
@@ -30,13 +25,6 @@ const ProjectFolders = () => {
     }
   };
 
-  // 프로젝트 데이터 가져오기 (임시 데이터)
-  useEffect(() => {
-    // 실제로는 API 호출을 여기서 할 것
-    setProjectData(exampleProjects);
-    setLoading(false);
-  }, []);
-
   // 컴포넌트 마운트 시와 리사이즈 시 아이템 개수 업데이트
   useEffect(() => {
     updateItemsPerView();
@@ -51,13 +39,13 @@ const ProjectFolders = () => {
 
   // currentIndex가 새로운 itemsPerView에 맞게 조정
   useEffect(() => {
-    const maxIndex = Math.max(0, projectData.length - itemsPerView);
+    const maxIndex = Math.max(0, projects.length - itemsPerView);
     if (currentIndex > maxIndex) {
       setCurrentIndex(maxIndex);
     }
-  }, [itemsPerView, currentIndex, projectData.length]);
+  }, [itemsPerView, currentIndex, projects.length]);
 
-  const maxIndex = Math.max(0, projectData.length - itemsPerView);
+  const maxIndex = Math.max(0, projects.length - itemsPerView);
 
   const nextSlide = () => {
     setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
@@ -67,15 +55,15 @@ const ProjectFolders = () => {
     setCurrentIndex((prev) => Math.max(prev - 1, 0));
   };
 
-  const visibleProjects = projectData.slice(
+  const visibleProjects = projects.slice(
     currentIndex,
     currentIndex + itemsPerView
   );
 
-  if (loading) {
+  if (projects.length === 0) {
     return (
       <div className='flex justify-center items-center h-32'>
-        <div className='text-gray-500'>로딩 중...</div>
+        <div className='text-gray-500'>프로젝트가 없습니다.</div>
       </div>
     );
   }
@@ -104,20 +92,31 @@ const ProjectFolders = () => {
       )}
 
       {/* 프로젝트 폴더 컨테이너 */}
-      <div className='flex justify-center gap-3 overflow-hidden'>
+      <div className='flex justify-center gap-4 overflow-hidden'>
         {visibleProjects.map((project, idx) => (
           <Folder
             key={project.devlog_project_id}
-            color='secondary'
+            color='amber'
             size='xl'
-            className='m-1 flex-shrink-0'
+            className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg'
           >
             <div className='flex flex-col w-full h-full'>
-              <span className='text-sm font-semibold mb-auto truncate max-w-[7rem] text-center'>
-                {project.name}
-              </span>
-              <div className='flex-1 flex items-center justify-center'>
-                <img src='cats/cat1.png' width={40} alt={project.name} />
+              <div className='flex-1 flex items-center justify-center mb-2'>
+                <div className='relative'>
+                  <img
+                    src='cats/cat1.png'
+                    width={32}
+                    height={32}
+                    alt={project.name}
+                    className='rounded-full'
+                  />
+                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-white'></div>
+                </div>
+              </div>
+              <div className='text-center'>
+                <span className='text-xs font-medium text-gray-700 leading-tight line-clamp-2'>
+                  {project.name}
+                </span>
               </div>
             </div>
           </Folder>

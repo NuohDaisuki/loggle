@@ -7,7 +7,10 @@ import { IoMdMenu } from 'react-icons/io';
 import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
-import { exampleProjects as initialProjects } from '@/data/projectData'; //리스트에 표시할 예시데이터
+import { exampleProjects as initialProjects } from '@/data/projectData';
+import type { ProjectData } from '@/data/projectData';
+import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
+import type { CatPawStamp } from '@/data/catPawStamp';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -28,6 +31,12 @@ const Home = () => {
     return logs.slice(startIdx, startIdx + logsPerPage);
   }, [logs, page]);
   const totalPages = Math.ceil(logs.length / logsPerPage);
+
+  // 프로젝트 데이터
+  const [projects] = useState<ProjectData[]>(initialProjects);
+
+  // 고양이 발바닥 도장 데이터
+  const [catPawStamps] = useState<CatPawStamp[]>(initialCatPawStamps);
 
   return (
     <>
@@ -64,9 +73,7 @@ const Home = () => {
               </div>
               <div className='flex items-center gap-2'>
                 {/* <div className='w-2 h-2 bg-green-500 rounded-full animate-pulse'></div>
-                <span className='text-sm text-gray-600 hidden sm:block'>
-                  온라인
-                </span> */}
+                <span className='text-sm text-gray-600 hidden sm:block'>온라인</span> */}
               </div>
             </div>
           </div>
@@ -76,10 +83,10 @@ const Home = () => {
             {/* 프로젝트 폴더 섹션 */}
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
               <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
-                <div className='w-1 h-6 bg-primary rounded-full'></div>
+                <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                 프로젝트 폴더
               </h2>
-              <ProjectFolders />
+              <ProjectFolders projects={projects} />
             </section>
 
             {/* 캘린더와 개발일지 섹션 */}
@@ -87,7 +94,7 @@ const Home = () => {
               {/* 캘린더 섹션 */}
               <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
                 <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
-                  <div className='w-1 h-6 bg-blue-500 rounded-full'></div>
+                  <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   일정 관리
                 </h2>
                 <div className='overflow-hidden rounded-xl'>
@@ -97,6 +104,7 @@ const Home = () => {
                     }}
                     selectedDate={null}
                     dutyData={null}
+                    catPawStamps={catPawStamps}
                   />
                 </div>
               </section>
@@ -104,7 +112,7 @@ const Home = () => {
               {/* 개발일지 섹션 */}
               <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
                 <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
-                  <div className='w-1 h-6 bg-purple-500 rounded-full'></div>
+                  <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   최근 개발일지
                 </h2>
                 <div className='space-y-4'>
