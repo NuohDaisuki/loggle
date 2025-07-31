@@ -116,7 +116,7 @@ const Calendar = ({
           >
             <IoIosArrowBack className='w-6 h-6' />
           </button>
-          <h2 className='text-base-foreground text-[1rem] font-medium whitespace-nowrap'>
+          <h2 className='text-base-foreground text-[1rem] font-semibold whitespace-nowrap'>
             {currentDate.getFullYear()}년 {currentDate.getMonth() + 1}월
           </h2>
           <button
@@ -129,7 +129,9 @@ const Calendar = ({
         <div className='flex gap-2 w-full sm:w-[11.25rem] justify-end sm:justify-end shrink-0'>
           <Button
             color='primary'
-            className='whitespace-nowrap px-7 w-[45%] sm:w-auto text-base'
+            size='xs'
+            width='fit'
+            className='whitespace-nowrap'
             //onClick={() => goToday(true)}
           >
             Today
@@ -168,7 +170,7 @@ const Calendar = ({
               <div
                 key={`prev-${day}`}
                 className={`
-									min-h-[64px] lg:min-h-[80px] 
+									min-h-[40px] lg:min-h-[60px] 
 									p-2 lg:p-3 
 									relative bg-gray-50 cursor-not-allowed
 								`}
@@ -192,7 +194,7 @@ const Calendar = ({
                   onDateSelect(newDate);
                 }}
                 className={`
-									min-h-[64px] lg:min-h-[80px] 
+									min-h-[40px] lg:min-h-[60px] 
 									p-2 lg:p-3 
 									relative cursor-pointer hover:bg-gray-50
 									${
@@ -215,8 +217,8 @@ const Calendar = ({
                   ),
                   day
                 ) && ( */}
-                <div className='absolute inset-0 flex items-center justify-center'>
-                  <div className='w-8 h-8 rounded-full bg-pink-50 flex items-center justify-center'>
+                <div className='absolute bottom-1 right-1 lg:bottom-2 lg:right-2'>
+                  <div className='w-6 h-6 sm:w-7 sm:h-7 lg:w-6 lg:h-6 rounded-full bg-pink-50 flex items-center justify-center'>
                     <CatPawBadge size='xs' />
                   </div>
                 </div>
@@ -229,7 +231,7 @@ const Calendar = ({
               <div
                 key={`next-${day}`}
                 className={`
-									min-h-[64px] lg:min-h-[80px] 
+									min-h-[40px] lg:min-h-[60px] 
 									p-2 lg:p-3 
 									relative bg-gray-50 cursor-not-allowed
 								`}

@@ -38,8 +38,6 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
 
   return (
     <div className='bg-white rounded-xl p-5 shadow-lg max-w-3xl mx-auto'>
-      {/* 리스트 상단 타이틀 */}
-      <h2 className='text-xl font-bold mb-4'>개발일지 기록</h2>
       {sortedLogs.length === 0 ? (
         <div className='text-center text-gray-500 py-10'>
           개발일지가 없습니다.
@@ -70,15 +68,15 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
               </button>
 
               {/* 제목/해시태그 묶음 - 바로 이 부분이 핵심 */}
-              <div className='flex flex-col md:flex-row md:items-center flex-1 min-w-0'>
-                <h3 className='text-base font-semibold truncate'>
+              <div className='flex flex-col md:flex-row md:items-center xl:flex-col xl:items-start flex-1 min-w-0'>
+                <div className='text-sm font-semibold truncate'>
                   {log.title}
-                </h3>
-                <div className='mt-1 md:mt-0 md:ml-8 flex flex-wrap gap-2'>
+                </div>
+                <div className='mt-1 md:mt-0 flex flex-wrap gap-2'>
                   {log.hashtags.map((tag) => (
                     <span
                       key={tag}
-                      className='bg-blue-100 text-blue-700 text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
+                      className='bg-blue-100 text-blue-700 text-[8px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap'
                     >
                       #{tag}
                     </span>
