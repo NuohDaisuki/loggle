@@ -1,9 +1,18 @@
 import { HiExclamationCircle, HiMagnifyingGlass } from 'react-icons/hi2';
 
+//Input 아톰에 Textaarea 통합관리
 export interface InputProps {
   id: string;
   name: string;
-  type?: string;
+  //문자열 literal 타입 지정
+  type?:
+    | 'text'
+    | 'email'
+    | 'password'
+    | 'number'
+    | 'date'
+    | 'search'
+    | 'textarea';
   label: string;
   placeholder?: string;
   helpText?: string;
@@ -12,11 +21,21 @@ export interface InputProps {
   optional?: boolean;
   defaultValue?: string;
   value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange?: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
   required?: boolean;
-  onInvalid?: (e: React.InvalidEvent<HTMLInputElement>) => void;
-  onInput?: (e: React.FormEvent<HTMLInputElement>) => void;
-  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onInvalid?: (
+    e: React.InvalidEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
+  onInput?: (
+    e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
+  onFocus?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
+  rows?: number; // textarea 전용 (기본은 4)
+  className?: string; // 추가 클래스 네임 허용
 }
 
 export const Input = ({
@@ -33,61 +52,104 @@ export const Input = ({
   value,
   onChange,
   required,
-  onInvalid,
+  //onInvalid,
   onInput,
   onFocus,
+  rows = 4,
+  className = '',
 }: InputProps) => {
-  const inputClasses = error
-    ? 'col-start-1 row-start-1 block w-full rounded-md bg-white py-2.5 pr-10 pl-3 text-base text-red-900 outline outline-[0.125rem] outline-red-300/50 placeholder:text-red-300 focus:outline-[0.125rem] focus:outline-red-600/50 sm:py-3 sm:text-lg'
-    : 'block w-full rounded-md bg-white px-3 py-2.5 text-base text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-lg';
+  const isTextArea = type === 'textarea';
+
+  const baseClasses =
+    'block w-full rounded-md bg-white outline outline-[0.125rem] focus:outline-[0.125rem] sm:text-sm';
+  const errorClasses =
+    'text-red-900 outline-red-300/50 placeholder:text-red-300 focus:outline-red-600/50';
+  const normalClasses =
+    'text-gray-900 outline-gray-300/50 placeholder:text-gray-400 focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50';
+
+  const inputClasses = isTextArea
+    ? `${baseClasses} py-1.5 px-3 text-sm ${
+        error ? errorClasses : normalClasses
+      } sm:text-sm/6 ${className}`
+    : `${baseClasses} px-3 py-2.5 text-sm ${
+        error ? errorClasses : normalClasses
+      } sm:py-3 ${className}`;
 
   return (
-    <div>
+    <div className='w-full'>
       <div className='flex justify-between items-center'>
         <label
           htmlFor={id}
-          className='block text-base font-medium text-gray-900'
+          className='block text-sm font-medium text-gray-900 sm:text-lg'
         >
           {label}
         </label>
         {error && (
-          <span className='text-sm text-red-600 sm:text-base'>{error}</span>
+          <span className='text-sm text-red-600 sm:text-sm'>{error}</span>
         )}
         {optional && (
           <span
             id={`${id}-optional`}
-            className='text-sm text-gray-500 sm:text-base'
+            className='text-sm text-gray-500 sm:text-sm'
           >
             Optional
           </span>
         )}
       </div>
       <div className={`mt-1 sm:mt-2 ${error ? 'grid grid-cols-1' : ''}`}>
-        <input
-          id={id}
-          name={name}
-          type={type}
-          defaultValue={defaultValue}
-          value={value}
-          placeholder={placeholder}
-          disabled={disabled}
-          onChange={onChange}
-          required={required}
-          onInvalid={onInvalid}
-          onInput={onInput}
-          onFocus={onFocus}
-          aria-invalid={error ? 'true' : undefined}
-          aria-describedby={
-            error
-              ? `${id}-error`
-              : helpText
-                ? `${id}-description`
-                : optional
-                  ? `${id}-optional`
-                  : undefined
-          }
-          className={inputClasses}
-        />
+        {isTextArea ? (
+          <textarea
+            id={id}
+            name={name}
+            rows={rows}
+            defaultValue={defaultValue}
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            onChange={onChange}
+            required={required}
+            //onInvalid={onInvalid}
+            onInput={onInput}
+            onFocus={onFocus}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={
+              error
+                ? `${id}-error`
+                : helpText
+                  ? `${id}-description`
+                  : optional
+                    ? `${id}-optional`
+                    : undefined
+            }
+            className={inputClasses}
+          />
+        ) : (
+          <input
+            id={id}
+            name={name}
+            type={type}
+            defaultValue={defaultValue}
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            onChange={onChange}
+            required={required}
+            //onInvalid={onInvalid}
+            onInput={onInput}
+            onFocus={onFocus}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={
+              error
+                ? `${id}-error`
+                : helpText
+                  ? `${id}-description`
+                  : optional
+                    ? `${id}-optional`
+                    : undefined
+            }
+            className={inputClasses}
+          />
+        )}
         {error && (
           <HiExclamationCircle
             aria-hidden='true'
@@ -98,7 +160,7 @@ export const Input = ({
       {helpText && !error && (
         <p
           id={`${id}-description`}
-          className='mt-2 text-base text-gray-500 sm:text-lg'
+          className='mt-2 text-base text-gray-500 sm:text-sm'
         >
           {helpText}
         </p>
@@ -131,7 +193,9 @@ interface NumberInputProps extends Omit<InputProps, 'type'> {
   min?: number;
   max?: number;
   value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange?: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
 }
 
 export const NumberInput = ({
@@ -242,8 +306,8 @@ export const TextArea = ({
   className,
 }: TextAreaProps) => {
   const textAreaClasses = error
-    ? 'block w-full rounded-md bg-white py-1.5 text-base text-red-900 outline outline-[0.125rem] outline-red-300/50 placeholder:text-red-300 focus:outline-[0.125rem] focus:outline-red-600/50 sm:text-sm/6'
-    : 'block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:text-sm/6';
+    ? 'block w-full rounded-md bg-white py-1.5 text-sm text-red-900 outline outline-[0.125rem] outline-red-300/50 placeholder:text-red-300 focus:outline-[0.125rem] focus:outline-red-600/50 sm:text-sm/6'
+    : 'block w-full rounded-md bg-white px-3 py-1.5 text-sm text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:text-sm/6';
 
   return (
     <div>
@@ -381,7 +445,7 @@ export const Select = ({
 }: SelectProps) => {
   const selectClasses = error
     ? 'block w-full rounded-md bg-white py-2.5 pl-3 pr-10 text-base text-red-900 outline outline-[0.125rem] outline-red-300/50 focus:outline-[0.125rem] focus:outline-red-600/50 sm:py-3 sm:text-lg'
-    : 'block w-full rounded-md bg-white px-3 py-2.5 text-base text-gray-900 outline outline-[0.125rem] outline-gray-300/50 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-lg ' +
+    : 'block w-full rounded-md bg-white px-3 py-2.5 text-base text-gray-900 outline outline-[0.125rem] outline-gray-300/50 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-sm ' +
       (value ? 'text-center font-bold text-primary' : '');
 
   return (
