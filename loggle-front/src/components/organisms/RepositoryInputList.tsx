@@ -90,7 +90,7 @@ export const RepositoryInputList: React.FC<Props> = ({
               // 기본상태 검정, 호버시 레드, flex 수직중앙, 수평중앙 정렬
               // 글자크기, 너비, 높이, 좌우패딩, 원형모서리, 색상애니적용, 애니지속시간ms
               className='text-black hover:text-red-500 
-              flex items-end justify-center text-3xl w-8 h-15
+              flex items-end justify-center cursor-pointer text-3xl w-8 h-15
               px-2 rounded-full transition-colors duration-150'
             >
               ×
