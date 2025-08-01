@@ -1,0 +1,65 @@
+services:
+  postgres-staging:
+    image: postgres:17.5
+    container_name: postgres-staging
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./init_postgre:/docker-entrypoint-initdb.d
+      - postgres_staging_data:/var/lib/postgresql/data
+    networks:
+      - staging-network
+
+  redis-staging:
+    image: redis:7.4.5-alpine
+    container_name: redis-staging
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_staging_data:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    networks:
+      - staging-network
+
+  frontend-staging:
+    image: registry.loggle.ideasidus.dev/loggle-frontend:staging
+    container_name: loggle-frontend-staging
+    restart: unless-stopped
+    networks:
+      - staging-network
+      - nginx-proxy-manager_default
+
+  backend-staging:
+    image: registry.loggle.ideasidus.dev/loggle-backend:staging
+    container_name: loggle-backend-staging
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-staging:5432/myapp_staging
+      SPRING_DATASOURCE_USERNAME: myapp_user
+      SPRING_DATASOURCE_PASSWORD: staging_password
+      SPRING_REDIS_HOST: redis-staging
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - postgres-staging
+      - redis-staging
+    networks:
+      - staging-network
+      - nginx-proxy-manager_default
+
+volumes:
+  postgres_staging_data:
+  redis_staging_data:
+
+networks:
+  staging-network:
+    driver: bridge
+  nginx-proxy-manager_default:
+    external: true
