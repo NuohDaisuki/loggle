@@ -1,12 +1,15 @@
-import { useState } from 'react'
-import Router from "@/routes/Router"
+import { useState } from 'react';
+import Router from '@/routes/Router';
+// App.tsx 또는 라우터 설정 파일에 추가
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
 
   return (
-    <><Router/></>
-  )
+    <>
+      <Router />
+    </>
+  );
 }
 
-export default App
+export default App;

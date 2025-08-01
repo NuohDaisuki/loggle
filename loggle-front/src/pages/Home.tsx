@@ -6,10 +6,15 @@ import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
+import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
+import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
+
 import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // 모달 상태 추가
+  const [showCreateModal, setShowCreateModal] = useState(false);
   //즐겨찾기
   const [logs, setLogs] = useState(initialLogs);
   const handleToggleFavorite = (id: number) => {
@@ -27,6 +32,12 @@ const Home = () => {
     return logs.slice(startIdx, startIdx + logsPerPage);
   }, [logs, page]);
   const totalPages = Math.ceil(logs.length / logsPerPage);
+
+  // 개발일지 생성 핸들러
+  const handleCreateDevLog = () => {
+    console.log('개발일지 생성 로직 구현 예정');
+    // 여기에 실제 개발일지 생성 로직 추가
+  };
 
   return (
     <>
@@ -50,7 +61,25 @@ const Home = () => {
           >
             <IoMdMenu className='w-6 h-6 text-gray-600' />
           </button>
-          <h1>홈페이지</h1>
+          <h1>
+            {/* 개발일지 섹션 - 가로 배치 */}
+            <div className='flex items-start gap-4 mt-8'>
+              홈페이지
+              {/* 버튼 영역 */}
+              <div className='flex-shrink-0'>
+                <Button
+                  size='sm'
+                  width='fit'
+                  color='primary'
+                  onClick={() => setShowCreateModal(true)}
+                  className='flex items-center gap-2'
+                >
+                  <span>+</span>
+                  개발일지 생성하기
+                </Button>
+              </div>
+            </div>
+          </h1>
           <ProjectFolders />
           <div className='flex flex-col xl:flex-row gap-[1rem] w-full'>
             <Calendar
@@ -69,28 +98,43 @@ const Home = () => {
             />
             {/* <DevlogList /> */}
           </div>
-          <DevLogList
-            logs={pagedLogs /* 개발일지 데이터 배열 넣기 */}
-            onToggleFavorite={handleToggleFavorite}
-          />
-          {/* 페이지네이션 UI */}
-          <div className='flex justify-center space-x-2 mt-4'>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-              <button
-                key={num}
-                onClick={() => setPage(num)}
-                className={`px-3 py-1 rounded ${
-                  num === page ? 'bg-primary text-white' : 'bg-gray-200'
-                }`}
-                aria-current={num === page ? 'page' : undefined}
-                type='button'
-              >
-                {num}
-              </button>
-            ))}
+          <div>
+            <DevLogList
+              logs={pagedLogs /* 개발일지 데이터 배열 넣기 */}
+              onToggleFavorite={handleToggleFavorite}
+            />
+            {/* 페이지네이션 UI */}
+            <div className='flex justify-center space-x-2 mt-4'>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (num) => (
+                  <button
+                    key={num}
+                    onClick={() => setPage(num)}
+                    className={`px-3 py-1 rounded ${
+                      num === page ? 'bg-primary text-white' : 'bg-gray-200'
+                    }`}
+                    aria-current={num === page ? 'page' : undefined}
+                    type='button'
+                  >
+                    {num}
+                  </button>
+                )
+              )}
+            </div>
           </div>
         </div>
       </div>
+      {/* 개발일지 생성 확인 모달 */}
+      <ConfirmModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onConfirm={handleCreateDevLog}
+        title='개발일지 생성'
+        message='새로운 개발일지를 생성하시겠습니까?'
+        confirmText='생성하기'
+        cancelText='취소'
+        confirmColor='primary'
+      />
     </>
   );
 };
