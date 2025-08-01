@@ -31,24 +31,33 @@ export const Select: React.FC<SelectProps> = ({
   optional,
 }) => {
   const selectClasses = [
-    'block w-full rounded-md bg-white py-3.5 pl-2 pr-5 text-sm outline outline-1',
+    // 블록, 너비 100%, 중간둥근모서리, 흰배경,
+    // 상하패딩, 왼쪽패딩, 오른쪽패딩, 작은글자, 아웃라인스타일
+    'block rounded-md bg-white py-3 pl-2 pr-5 text-sm outline outline-1',
     error
-      ? 'text-red-900 outline-red-300 focus:outline-red-600'
-      : 'text-gray-900 outline-gray-300 focus:outline-primary',
+      ? // 매우 진한 red, 연빨강 아웃라인, 포커스시 red 아웃라인
+        'text-red-900 outline-red-300 focus:outline-red-600'
+      : // 매우 진한 회색텍스트, 연한 회색 아웃라인, 포커스시 프라이머리 아웃라인
+        'text-gray-900 outline-gray-300 focus:outline-primary',
     'appearance-none cursor-pointer', // 브라우저 기본 스타일 제거 & 커서 변경
     disabled
-      ? 'cursor-not-allowed bg-gray-50 text-gray-500 outline-gray-200'
+      ? // 금지 커서 표시, 연한 회색 배경, 중간 회색 텍스트, 연한회색 아웃라인
+        'cursor-not-allowed bg-gray-50 text-gray-500 outline-gray-200'
       : '',
-    value ? 'text-left font-bold text-primary' : '',
+    //텍스트 왼쪽정렬,
+    value ? 'text-left text-xs min-w-full' : '',
   ].join(' ');
 
   return (
     <div>
-      {/* 라벨 영역 */}
-      <div className='flex justify-between items-center'>
+      {/* 라벨 영역 : 라벨, 에러메시지, Optional텍스트 가로배치
+      flex 자식요소 양끝분산배치 수직중앙정렬*/}
+      <div className='flex justify-between items-center mb-2'>
         <label
           htmlFor={id}
-          className='block text-base font-medium text-gray-900 sm:text-lg'
+          // 블록요소, 기본크기, 굵기500, 매우진한회색 작은화면 글자크기 18px
+          // Select 필드라벨, 반응형 크기 조정
+          className='block text-base font-medium text-black-900 sm:text-lg'
         >
           {label}
         </label>
@@ -60,7 +69,8 @@ export const Select: React.FC<SelectProps> = ({
         )}
       </div>
 
-      {/* select와 커스텀 화살표 아이콘 감싸는 영역 */}
+      {/* select 요소와 커스텀 화살표 아이콘을 감싸는 위치 기준 컨테이너 
+      상대위치지정, 블록레벨, 너비 100%, 최소너비0*/}
       <div className='relative block w-full min-w-0'>
         <select
           id={id}
@@ -84,7 +94,8 @@ export const Select: React.FC<SelectProps> = ({
             <option
               value=''
               disabled
-              className='text-left font-normal text-gray-900'
+              // 선택되지 않은 상태
+              className='text-left text-gray-900'
             >
               {placeholder}
             </option>
@@ -93,7 +104,7 @@ export const Select: React.FC<SelectProps> = ({
             <option
               key={option.value}
               value={option.value}
-              className='text-left font-bold'
+              className='text-left'
             >
               {option.label}
             </option>
