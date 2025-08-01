@@ -10,11 +10,22 @@ import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 
 import App from './App.tsx';
+import initMockAPI from './mocks/index.ts';
 
-createRoot(document.getElementById('root')!).render(
-  // <StrictMode>
-  <HelmetProvider>
-    <App />
-  </HelmetProvider>
-  // </StrictMode>,
-);
+async function deferRender() {
+  // 개발모드 확인하기
+  if (!import.meta.env.DEV) {
+    return;
+  }
+  await initMockAPI(); //개발모드인 경우만 msw 사용. 비동기 작업이므로 반드시 await 해야함
+}
+
+deferRender().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    // <StrictMode>
+    <HelmetProvider>
+      <App />
+    </HelmetProvider>
+    // </StrictMode>,
+  );
+});
