@@ -42,8 +42,7 @@ public class GitDevlogProjectAsyncService {
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		List<GitToken> tokens = gitTokenRepository.findAllByUser(user);
 
-		gitDevlogProjectRepository.deleteByDevlogProject_DevlogProjectId(projectId);
-
+		deleteGitDevlogProjects(projectId);
 		saveGitDevlogProjects(project, repoInfoDtos, tokens);
 	}
 
@@ -57,5 +56,9 @@ public class GitDevlogProjectAsyncService {
 			GitDevlogProject link = GitDevlogProject.create(project, matched);
 			gitDevlogProjectRepository.save(link);
 		}
+	}
+
+	public void deleteGitDevlogProjects(Long projectId) {
+		gitDevlogProjectRepository.deleteByDevlogProject_DevlogProjectId(projectId);
 	}
 }

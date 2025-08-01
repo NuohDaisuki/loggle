@@ -116,6 +116,7 @@ public class DevlogProjectService {
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		entityValidator.validateDevlogProjectOwnership(project, user);
 
+		gitDevlogProjectAsyncService.deleteGitDevlogProjects(projectId);
 		devlogProjectRepository.delete(project);
 	}
 
