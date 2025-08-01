@@ -8,7 +8,6 @@ import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
-
 import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 
 const Home = () => {
@@ -37,6 +36,9 @@ const Home = () => {
   const handleCreateDevLog = () => {
     console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
+    if (typeof window !== 'undefined') {
+      window.location.href = '/CreateDevLog';
+    }
   };
 
   return (

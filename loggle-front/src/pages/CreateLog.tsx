@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-const CreateDevLog = () => {
+const CreateLog = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -309,4 +309,4 @@ const example = 'Hello World';
   );
 };
 
-export default CreateDevLog;
+export default CreateLog;
