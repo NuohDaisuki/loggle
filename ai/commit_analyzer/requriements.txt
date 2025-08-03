@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+requests
+aiohttp
+python-dotenv
+python-dateutil
+langchain-openai
