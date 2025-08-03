@@ -325,6 +325,16 @@ async def main():
                         
                         # author 또는 committer가 인증된 사용자와 일치하는 경우만 포함
                         if commit_author == GITHUB_USERNAME or commit_committer == GITHUB_USERNAME:
+                            # merge 커밋인지 체크 (parent가 2개 이상 + message에 merge 포함)
+                            message = commit.get("commit", {}).get("message", "").lower()
+                            parent_count = len(commit.get("parents", []))
+                            is_merge = (
+                                parent_count > 1 and 
+                                ("merge branch" in message or "merge " in message)
+                            )
+                            if is_merge:
+                                continue # merge 커밋이면 무시
+                                            
                             seen_shas.add(commit["sha"])
                             all_commits.append(commit)
             

@@ -285,7 +285,7 @@ def main():
                 "api_duration_seconds": round(api_duration, 2)
             },
             "source_data": {
-                "change_summary": change_summary,
+                # "change_summary": change_summary,
                 "additional_context": additional_context,
                 "total_changes": len(records),
                 "filtered_changes": len([r for r in records if not any(keyword in r.get('message', '').lower() for keyword in ["lint", "format", "typo", "docs", "refactor", "chore"])])
