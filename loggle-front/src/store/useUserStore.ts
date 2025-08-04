@@ -1,24 +1,20 @@
-// stores/useUserStore.ts
+// userStore.ts
 import { create } from 'zustand';
 
-type User = {
-  id: number;
-  name: string;
+interface UserState {
   email: string;
-};
+  provider: string;
+  providerId: string;
+}
 
 interface UserStore {
-  user: User | null;
-  loading: boolean;
-  setUser: (user: User) => void;
+  user: UserState | null;
+  setUser: (user: UserState) => void;
   clearUser: () => void;
-  setLoading: (flag: boolean) => void;
 }
 
 export const useUserStore = create<UserStore>((set) => ({
   user: null,
-  loading: true,
   setUser: (user) => set({ user }),
   clearUser: () => set({ user: null }),
-  setLoading: (flag) => set({ loading: flag }),
 }));

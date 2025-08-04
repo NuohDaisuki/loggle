@@ -1,7 +1,7 @@
 import './styles/global.css';
 import './styles/tailwind.css';
 
-//서버 상태 관리 위한 툴이라는데 필요하면 사용(duty참고)
+//서버 상태 관리 위한 툴이라는데 필요하면 사용
 // import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 

@@ -10,6 +10,7 @@ import CreateDevLog from '@/pages/CreateLog';
 
 import type { ReactNode } from 'react';
 import LoginSuccess from '@/pages/loginSuccess';
+import ExtraInfoPage from '@/pages/ExtraInfoPage';
 
 interface ProtectedRouteProps {
   element: ReactNode;
@@ -27,6 +28,7 @@ const Router = () => {
         <Route path='/landing' element={<Landing />} />
         <Route path='/login' element={<Login />} />
         <Route path='/oauth/google' element={<LoginSuccess />} />
+        <Route path='/extra-info' element={<ExtraInfoPage />} />
 
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
