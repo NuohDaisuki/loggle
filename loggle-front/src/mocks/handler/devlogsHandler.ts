@@ -173,8 +173,8 @@ export const exampleLogs: DevLog[] = [
 ];
 
 const devlogsHandler = [
-  http.get('http://localhost:8080/posts', () => {
-    return HttpResponse.json({ exampleLogs });
+  http.get('/api/v1/devlogs', () => {
+    return HttpResponse.json({ devlogs: exampleLogs });
   }),
 ];
 
