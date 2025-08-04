@@ -21,9 +21,9 @@ class CommitData(BaseModel):
 
 class DailyReport(BaseModel):
     """일일 리포트 모델"""
-    date: str
+    period: str
     title: str
     summary: List[str]
     questions: List[Dict[str, str]]
     tags: List[str]
-    total_changes: int
+    source_data: Optional[Dict[str, Any]] = None  # 확장용

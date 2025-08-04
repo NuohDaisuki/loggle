@@ -1,5 +1,6 @@
 from pydantic import BaseModel, field_validator
 from typing import Optional, List, Dict, Any
+from app.models.responses import CommitData 
 
 class CommitAnalyzeRequest(BaseModel):
     """커밋 분석 요청"""
@@ -31,7 +32,7 @@ class CommitAnalyzeRequest(BaseModel):
 
 class ReportGenerateRequest(BaseModel):
     """리포트 생성 요청"""
-    commits_data: List[Dict[str, Any]]
+    commits_data: List[CommitData]
     
     @field_validator('commits_data')
     @classmethod
