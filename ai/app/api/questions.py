@@ -3,7 +3,7 @@ from app.models.responses import QuestionResponse
 from app.models.requests import QuestionGenerateRequest
 from app.services.question_generator import question_generator, QuestionGenerationError
 
-router = APIRouter(prefix="/api/v1", tags=["questions"])
+router = APIRouter()
 
 @router.post("/generate-question", response_model=QuestionResponse)
 async def generate_additional_question(request: QuestionGenerateRequest):
