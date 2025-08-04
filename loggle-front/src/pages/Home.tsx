@@ -81,19 +81,6 @@ const Home = () => {
                 </button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
-                  {/* 버튼 영역 */}
-                  <div className='flex-shrink-0'>
-                    <Button
-                      size='sm'
-                      width='fit'
-                      color='primary'
-                      onClick={() => setShowCreateModal(true)}
-                      className='flex items-center gap-2'
-                    >
-                      <span>+</span>
-                      개발일지 생성하기
-                    </Button>
-                  </div>
                 </h1>
               </div>
               <div className='flex items-center gap-2'>
@@ -136,9 +123,20 @@ const Home = () => {
 
               {/* 개발일지 섹션 */}
               <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-                <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
+                <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2 w-full'>
                   <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   최근 개발일지
+                  {/* 버튼 영역 */}
+                  <Button
+                    size='sm'
+                    width='fit'
+                    color='primary'
+                    onClick={() => setShowCreateModal(true)}
+                    className='flex items-center gap-2 ml-auto'
+                  >
+                    <span>+</span>
+                    개발일지 생성하기
+                  </Button>
                 </h2>
                 <div className='space-y-4'>
                   <DevLogList
