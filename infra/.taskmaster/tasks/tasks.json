@@ -1,0 +1,678 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Prepare Server Infrastructure & DNS",
+        "description": "Provision Ubuntu server, install Docker and Docker Compose, and configure DNS records for all required subdomains (jenkins, registry, staging, loggle).",
+        "details": "Ensure `ideasidus.dev` domain and DNS settings authority is available. Verify the environment supports wildcard SSL issuance. Set up A records for `jenkins.loggle.ideasidus.dev`, `registry.loggle.ideasidus.dev`, `staging.loggle.ideasidus.dev`, and `loggle.ideasidus.dev` pointing to the server IP.",
+        "testStrategy": "Verify Docker and Docker Compose installations are successful. Ping all configured subdomains to confirm DNS resolution from external networks.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Verify Domain Ownership and DNS Authority",
+            "description": "Confirm that `ideasidus.dev` domain is owned and that DNS settings can be managed.",
+            "dependencies": [],
+            "details": "Ensure access to the domain registrar or DNS provider where `ideasidus.dev`'s DNS records are managed. This is a foundational step before any DNS configuration.",
+            "status": "done",
+            "testStrategy": "Log in to the domain registrar/DNS provider and confirm `ideasidus.dev` is listed and editable."
+          },
+          {
+            "id": 2,
+            "title": "Provision Ubuntu Server",
+            "description": "Obtain and set up a new Ubuntu server instance.",
+            "dependencies": [],
+            "details": "This involves choosing a cloud provider (e.g., AWS, GCP, DigitalOcean) or a physical machine, selecting an Ubuntu LTS version, and ensuring network connectivity. Note down the server's public IP address.",
+            "status": "done",
+            "testStrategy": "SSH into the newly provisioned server to confirm access and basic OS functionality. Verify the public IP address."
+          },
+          {
+            "id": 3,
+            "title": "Install Docker Engine",
+            "description": "Install the Docker Engine on the provisioned Ubuntu server.",
+            "dependencies": [
+              "1.2"
+            ],
+            "details": "Follow official Docker installation guides for Ubuntu. Ensure Docker daemon starts automatically on boot and the current user is added to the `docker` group to run commands without `sudo`.",
+            "status": "done",
+            "testStrategy": "Run `docker run hello-world` to verify Docker is installed and running correctly."
+          },
+          {
+            "id": 4,
+            "title": "Install Docker Compose",
+            "description": "Install Docker Compose on the provisioned Ubuntu server.",
+            "dependencies": [
+              "1.3"
+            ],
+            "details": "Download the Docker Compose binary and make it executable. Ensure it's placed in a directory included in the system's PATH.",
+            "status": "done",
+            "testStrategy": "Run `docker compose version` to verify Docker Compose is installed and accessible."
+          },
+          {
+            "id": 5,
+            "title": "Configure DNS Records and Verify Wildcard SSL Support",
+            "description": "Set up A records for `jenkins.loggle.ideasidus.dev`, `registry.loggle.ideasidus.dev`, `staging.loggle.ideasidus.dev`, and `loggle.ideasidus.dev` pointing to the server IP. Simultaneously, verify the DNS environment supports wildcard SSL issuance (e.g., ACME DNS-01 challenge).",
+            "dependencies": [
+              "1.1",
+              "1.2"
+            ],
+            "details": "Access the DNS management interface for `ideasidus.dev`. Create the specified A records, ensuring they point to the public IP address of the provisioned server. Confirm that the DNS provider supports programmatic DNS record updates (e.g., via API) which is crucial for automated wildcard SSL certificate issuance (e.g., Let's Encrypt DNS-01 challenge).",
+            "status": "done",
+            "testStrategy": "Use `dig` or `nslookup` from an external network to confirm all subdomains resolve to the correct server IP. Research or test the DNS provider's capabilities for ACME DNS-01 challenge support."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Deploy Core CI/CD Services (NPM, Jenkins, Registry)",
+        "description": "Deploy Nginx Proxy Manager, Jenkins, and a private Docker Registry as Docker containers on the server, and configure NPM for reverse proxy and SSL for these services.",
+        "details": "Use provided `docker-compose.yml` files for Jenkins and Docker Registry. Configure `htpasswd` for the private registry. Ensure NPM handles HTTPS with a Let's Encrypt wildcard certificate for all services.",
+        "testStrategy": "Access Jenkins, Registry, and NPM UIs via their respective subdomains (e.g., `jenkins.loggle.ideasidus.dev`) and verify HTTPS is active. Test Docker login to the private registry using configured credentials.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Deploy Nginx Proxy Manager (NPM) Container",
+            "description": "Deploy the Nginx Proxy Manager as a Docker container on the server, ensuring its web UI is accessible for subsequent configuration.",
+            "dependencies": [],
+            "details": "Use a `docker-compose.yml` file to deploy the Nginx Proxy Manager container. Ensure necessary ports (e.g., 80, 443, 81) are exposed and mapped correctly.",
+            "status": "done",
+            "testStrategy": "Access the Nginx Proxy Manager web UI via its configured IP address and port (e.g., `http://<server_ip>:81`) to confirm it is running and accessible."
+          },
+          {
+            "id": 2,
+            "title": "Obtain and Configure Wildcard SSL Certificate in NPM",
+            "description": "Configure Nginx Proxy Manager to obtain a Let's Encrypt wildcard SSL certificate for the primary domain (e.g., `*.loggle.ideasidus.dev`) using the DNS-01 challenge.",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "Set up the required DNS records (TXT record for DNS-01 challenge) with the domain's DNS provider. Within NPM, initiate the request for a wildcard certificate, ensuring it successfully validates and is stored.",
+            "status": "done",
+            "testStrategy": "Verify that the wildcard certificate for `*.loggle.ideasidus.dev` is successfully issued and listed as active in the SSL Certificates section of the NPM UI."
+          },
+          {
+            "id": 3,
+            "title": "Deploy Jenkins and Private Docker Registry Containers",
+            "description": "Deploy Jenkins and the private Docker Registry as Docker containers on the server using their respective provided `docker-compose.yml` files.",
+            "dependencies": [],
+            "details": "Execute `docker-compose up -d` for both the Jenkins and Docker Registry `docker-compose.yml` files. Ensure containers are running and their internal ports are exposed for NPM to proxy.",
+            "status": "done",
+            "testStrategy": "Verify that both the Jenkins and Docker Registry containers are running using `docker ps` and that their internal ports are listening."
+          },
+          {
+            "id": 4,
+            "title": "Configure htpasswd for Private Docker Registry",
+            "description": "Generate `htpasswd` credentials and configure the private Docker Registry to use them for basic authentication.",
+            "dependencies": [
+              "2.3"
+            ],
+            "details": "Use the `htpasswd` utility to create a `.htpasswd` file with desired user credentials. Modify the Docker Registry's `docker-compose.yml` or configuration to enable basic authentication and point to this `.htpasswd` file.",
+            "status": "done",
+            "testStrategy": "Attempt a `docker login` command directly against the Docker Registry container's internal IP and port (e.g., `docker login <registry_ip>:<port>`) using the configured credentials to verify authentication is working."
+          },
+          {
+            "id": 5,
+            "title": "Configure NPM Proxy Hosts for Jenkins and Registry",
+            "description": "Configure Nginx Proxy Manager to act as a reverse proxy for Jenkins and the private Docker Registry, applying the wildcard SSL certificate to their respective subdomains.",
+            "dependencies": [
+              "2.2",
+              "2.3",
+              "2.4"
+            ],
+            "details": "Create two new proxy hosts in NPM: one for `jenkins.loggle.ideasidus.dev` pointing to the Jenkins container's internal IP/port, and another for `registry.loggle.ideasidus.dev` pointing to the Docker Registry container's internal IP/port. For both, select the previously obtained wildcard SSL certificate.",
+            "status": "done",
+            "testStrategy": "Access `jenkins.loggle.ideasidus.dev` and `registry.loggle.ideasidus.dev` via a web browser to verify HTTPS is active and the UIs are accessible. Perform a `docker login registry.loggle.ideasidus.dev` using the configured credentials to confirm successful authentication and proxying."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Develop & Test Application Dockerfiles",
+        "description": "Create and refine `Dockerfile`s for both React frontend and Spring Boot backend applications within the monorepo structure, ensuring they can be built and run locally.",
+        "details": "Verify `Dockerfile`s correctly package the applications and their dependencies. Ensure the `Dockerfile`s are optimized for size and build time. Test local `docker build` and `docker run` for both applications.",
+        "testStrategy": "Successfully build Docker images for both React and Spring Boot. Run containers locally and verify application access and basic functionality.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Initial React and Spring Boot Dockerfiles",
+            "description": "Develop basic `Dockerfile`s for the React frontend and Spring Boot backend applications within the monorepo structure.",
+            "dependencies": [],
+            "details": "Focus on getting a minimal working Dockerfile for each application that can package the core application files.",
+            "status": "pending",
+            "testStrategy": "N/A (initial creation, testing comes in subsequent steps)"
+          },
+          {
+            "id": 2,
+            "title": "Perform Initial Local Docker Build and Run",
+            "description": "Attempt to build Docker images and run containers locally for both React and Spring Boot using the newly created Dockerfiles.",
+            "dependencies": [
+              "3.1"
+            ],
+            "details": "Verify that `docker build` completes without errors and `docker run` starts the containers. Perform a quick check to see if the applications are accessible (e.g., React app loads in browser, Spring Boot API responds).",
+            "status": "pending",
+            "testStrategy": "Successfully execute `docker build -t <image_name> .` and `docker run -p <port>:<port> <image_name>` for both applications. Access the applications via `localhost` and confirm basic functionality."
+          },
+          {
+            "id": 3,
+            "title": "Verify Application Packaging and Dependencies within Docker",
+            "description": "Refine the Dockerfiles to ensure all necessary application files, configurations, and runtime dependencies are correctly included and accessible within the Docker images.",
+            "dependencies": [
+              "3.2"
+            ],
+            "details": "Address any issues where the application might not be fully functional or missing resources when running inside the container. This includes ensuring correct working directories, environment variables, and installed packages.",
+            "status": "pending",
+            "testStrategy": "Run containers locally and perform thorough functional testing of both React and Spring Boot applications to ensure all features work as expected within the Dockerized environment."
+          },
+          {
+            "id": 4,
+            "title": "Optimize Dockerfiles for Image Size and Build Time",
+            "description": "Implement best practices for Dockerfile optimization, such as multi-stage builds, efficient caching, and proper `.dockerignore` usage, to reduce image size and accelerate build times for both applications.",
+            "dependencies": [
+              "3.3"
+            ],
+            "details": "Analyze current image sizes and build logs. Apply techniques like using smaller base images, combining RUN commands, and leveraging build cache effectively to meet optimization goals.",
+            "status": "pending",
+            "testStrategy": "Compare image sizes and build times before and after optimization. Verify that the optimized images still function correctly after building and running."
+          },
+          {
+            "id": 5,
+            "title": "Conduct Final Local Verification and Document Dockerfile Usage",
+            "description": "Perform a final comprehensive local build and run test for both optimized Dockerfiles. Document the build process, required environment variables, and any specific run commands for local development.",
+            "dependencies": [
+              "3.4"
+            ],
+            "details": "Ensure the Dockerfiles are robust and ready for integration into CI/CD. Document any prerequisites or common issues for local setup, including how to build and run the applications locally using Docker.",
+            "status": "pending",
+            "testStrategy": "Successfully build and run both React and Spring Boot applications locally using the final Dockerfiles. Verify all application functionalities. Ensure documentation is clear and accurate for local setup."
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Configure GitLab Webhook & Initial Staging Jenkins Pipeline",
+        "description": "Set up GitLab webhook to trigger Jenkins pipeline on `develop` branch pushes. Create an initial `Jenkinsfile` that detects the `develop` branch and starts the CI/CD process.",
+        "details": "Register Jenkins pipeline URL in GitLab Webhooks settings, specifically for `push events`. Ensure Jenkins is configured to receive and process the webhook payload. The `Jenkinsfile` should include a basic stage to confirm branch detection.",
+        "testStrategy": "Push a small change to the `develop` branch in GitLab and verify that a Jenkins pipeline job is automatically triggered and starts executing.",
+        "priority": "high",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Configure Jenkins to Receive GitLab Webhooks",
+            "description": "Set up Jenkins to properly receive and process webhook payloads from GitLab, including installing necessary plugins and ensuring accessibility.",
+            "dependencies": [],
+            "details": "Install the 'GitLab Plugin' in Jenkins via 'Manage Jenkins' -> 'Manage Plugins'. Ensure the Jenkins URL is correctly configured in 'Manage Jenkins' -> 'Configure System' under 'Jenkins Location'. Verify Jenkins is accessible from GitLab (e.g., through Nginx Proxy Manager as per Task 2).",
+            "status": "pending",
+            "testStrategy": "N/A (This is a setup step, its success is verified by subsequent steps)."
+          },
+          {
+            "id": 2,
+            "title": "Create Initial Jenkins Pipeline Job",
+            "description": "Define a new Jenkins Pipeline job that will serve as the target for GitLab push events.",
+            "dependencies": [
+              "4.1"
+            ],
+            "details": "In Jenkins, create a new 'Pipeline' type job. Configure it to use SCM (Git) and point to the project repository URL. Set the 'Branches to build' to 'develop'. Configure the 'Build Triggers' to 'Build when a change is pushed to GitLab. GitLab webhook URL: ...' and ensure 'Secret Token' is generated/configured. Set the 'Pipeline' definition to 'Pipeline script from SCM' and specify 'Jenkinsfile' as the script path.",
+            "status": "pending",
+            "testStrategy": "N/A (Job creation, its functionality is tested in 4.5)."
+          },
+          {
+            "id": 3,
+            "title": "Develop Basic Jenkinsfile for Develop Branch Detection",
+            "description": "Create a `Jenkinsfile` in the project repository that includes a basic stage and logic to confirm it's running on the `develop` branch.",
+            "dependencies": [
+              "4.2"
+            ],
+            "details": "Add a `Jenkinsfile` to the root of the monorepo. The `Jenkinsfile` should define a simple declarative pipeline with at least one stage (e.g., 'Verify Branch'). This stage must use a `when` condition (e.g., `when { branch 'develop' }`) to ensure it only executes for the `develop` branch. Include a simple `echo` command within the stage to confirm execution and print the branch name.",
+            "status": "pending",
+            "testStrategy": "N/A (File creation, its functionality is tested in 4.5)."
+          },
+          {
+            "id": 4,
+            "title": "Register Webhook in GitLab for Push Events",
+            "description": "Configure the GitLab project to send push event webhooks to the Jenkins pipeline job's URL.",
+            "dependencies": [
+              "4.2"
+            ],
+            "details": "In GitLab project settings, navigate to 'Webhooks'. Add a new webhook. Set the URL to the Jenkins job's webhook endpoint (e.g., `https://jenkins.loggle.ideasidus.dev/project/<your-job-name>/buildWithParameters?token=<your-token>` or `https://jenkins.loggle.ideasidus.dev/gitlab/webhook/`). Select 'Push events' as the trigger. Ensure 'Enable SSL verification' is checked if using HTTPS. Use the secret token generated in Jenkins job configuration.",
+            "status": "pending",
+            "testStrategy": "N/A (Setup step, its success is verified by 4.5)."
+          },
+          {
+            "id": 5,
+            "title": "Test End-to-End Webhook Trigger and Pipeline Execution",
+            "description": "Verify that pushing changes to the `develop` branch in GitLab successfully triggers the Jenkins pipeline, and the pipeline correctly detects the `develop` branch.",
+            "dependencies": [
+              "4.1",
+              "4.2",
+              "4.3",
+              "4.4"
+            ],
+            "details": "Make a small, non-breaking change to a file in the project repository. Commit and push this change to the `develop` branch in GitLab. Observe the GitLab webhook history to confirm a successful delivery. Monitor the Jenkins dashboard to ensure a new build of the pipeline job is automatically triggered. Access the build console output to verify that the 'Verify Branch' stage (or equivalent) from the `Jenkinsfile` executed successfully, confirming `develop` branch detection.",
+            "status": "pending",
+            "testStrategy": "Push a small change to the `develop` branch in GitLab and verify that a Jenkins pipeline job is automatically triggered and starts executing, with the branch detection stage completing successfully and its output visible in the build logs."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Implement Image Build & Push to Private Registry in Staging Pipeline",
+        "description": "Extend the Jenkins pipeline to build Docker images for both frontend and backend applications and push them to the private Docker Registry.",
+        "details": "Integrate `docker build` commands within the `Jenkinsfile` for both React and Spring Boot. Add `docker push` commands to send the built images to `registry.loggle.ideasidus.dev`. Ensure Jenkins has necessary credentials (`htpasswd`) configured to authenticate with the registry.",
+        "testStrategy": "Trigger the pipeline via a `develop` branch push. Verify that new Docker images with appropriate tags (e.g., build number, commit hash) appear in the private registry.",
+        "priority": "high",
+        "dependencies": [
+          3,
+          4
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Configure Jenkins Credentials for Private Registry",
+            "description": "Set up `htpasswd` credentials in Jenkins to allow authentication with `registry.loggle.ideasidus.dev`.",
+            "dependencies": [],
+            "details": "Use Jenkins Credentials Manager to add a Username/Password credential (e.g., 'docker-registry-creds') for the private registry. The username and password should correspond to the `htpasswd` entry for the registry.",
+            "status": "pending",
+            "testStrategy": "Create a temporary Jenkins pipeline job to attempt a `docker login registry.loggle.ideasidus.dev` using the configured credentials and verify successful authentication."
+          },
+          {
+            "id": 2,
+            "title": "Implement Frontend Docker Image Build in Jenkinsfile",
+            "description": "Add a stage or step to the `Jenkinsfile` to build the Docker image for the React frontend application.",
+            "dependencies": [],
+            "details": "Integrate `docker build -t registry.loggle.ideasidus.dev/frontend:${BUILD_NUMBER} -f ./frontend/Dockerfile ./frontend` or similar command within the `Jenkinsfile`'s build stage for the frontend application.",
+            "status": "pending",
+            "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the frontend Docker image is successfully built locally on the Jenkins agent."
+          },
+          {
+            "id": 3,
+            "title": "Implement Backend Docker Image Build in Jenkinsfile",
+            "description": "Add a stage or step to the `Jenkinsfile` to build the Docker image for the Spring Boot backend application.",
+            "dependencies": [],
+            "details": "Integrate `docker build -t registry.loggle.ideasidus.dev/backend:${BUILD_NUMBER} -f ./backend/Dockerfile ./backend` or similar command within the `Jenkinsfile`'s build stage for the backend application.",
+            "status": "pending",
+            "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the backend Docker image is successfully built locally on the Jenkins agent."
+          },
+          {
+            "id": 4,
+            "title": "Implement Frontend Docker Image Push to Private Registry",
+            "description": "Add a stage or step to the `Jenkinsfile` to push the built frontend Docker image to `registry.loggle.ideasidus.dev`.",
+            "dependencies": [
+              "5.1",
+              "5.2"
+            ],
+            "details": "Include `docker login -u <username> -p <password> registry.loggle.ideasidus.dev` (using Jenkins credentials) and `docker push registry.loggle.ideasidus.dev/frontend:${BUILD_NUMBER}` commands in the `Jenkinsfile` after the frontend image build.",
+            "status": "pending",
+            "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the frontend image with the appropriate tag appears in `registry.loggle.ideasidus.dev`."
+          },
+          {
+            "id": 5,
+            "title": "Implement Backend Docker Image Push to Private Registry",
+            "description": "Add a stage or step to the `Jenkinsfile` to push the built backend Docker image to `registry.loggle.ideasidus.dev`.",
+            "dependencies": [
+              "5.1",
+              "5.3"
+            ],
+            "details": "Include `docker login -u <username> -p <password> registry.loggle.ideasidus.dev` (using Jenkins credentials) and `docker push registry.loggle.ideasidus.dev/backend:${BUILD_NUMBER}` commands in the `Jenkinsfile` after the backend image build.",
+            "status": "pending",
+            "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the backend image with the appropriate tag appears in `registry.loggle.ideasidus.dev`."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Implement Staging Application Deployment",
+        "description": "Add logic to the Jenkins pipeline to deploy the built applications to the Staging environment using `docker-compose.staging.yml`.",
+        "details": "The pipeline should execute `docker-compose -f /path/to/docker-compose.staging.yml up -d` or similar commands to update the Staging environment. Ensure `nginx-proxy-manager` is correctly configured to point `staging.loggle.ideasidus.dev` to the Staging application containers.",
+        "testStrategy": "Trigger the pipeline. Access `staging.loggle.ideasidus.dev` and verify the deployed application is the latest version from the `develop` branch and fully functional.",
+        "priority": "high",
+        "dependencies": [
+          5
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define docker-compose.staging.yml",
+            "description": "Create or update the `docker-compose.staging.yml` file in the repository to define the frontend and backend services for the staging environment, referencing the private Docker Registry images.",
+            "dependencies": [],
+            "details": "The file should specify service names, image paths (e.g., `registry.loggle.ideasidus.dev/loggle-frontend:latest`), exposed ports, and any necessary environment variables or volumes for staging.",
+            "status": "pending",
+            "testStrategy": "Manually review the `docker-compose.staging.yml` file for correct service definitions and image references."
+          },
+          {
+            "id": 2,
+            "title": "Configure Jenkins for Staging Server Access",
+            "description": "Set up Jenkins with the necessary credentials (e.g., SSH private key) and configurations to allow the Jenkins pipeline to securely connect to and execute commands on the staging server.",
+            "dependencies": [],
+            "details": "This involves adding a Jenkins credential for SSH access to the staging server and ensuring the Jenkins agent can use it. The staging server must have Docker and Docker Compose installed.",
+            "status": "pending",
+            "testStrategy": "Manually test SSH connectivity from the Jenkins agent to the staging server using the configured credentials."
+          },
+          {
+            "id": 3,
+            "title": "Implement Staging Deployment Stage in Jenkinsfile",
+            "description": "Add a new stage to the `Jenkinsfile` that performs the actual deployment to the staging environment by checking out the repository on the staging server and executing `docker-compose -f docker-compose.staging.yml up -d`.",
+            "dependencies": [
+              "6.1",
+              "6.2"
+            ],
+            "details": "This stage should be placed after the image build and push stage (from Task 5). It should include steps to navigate to the correct directory and run the `docker-compose` command.",
+            "status": "pending",
+            "testStrategy": "Trigger the pipeline and monitor the Jenkins console output to confirm the `docker-compose` command is executed without errors on the staging server."
+          },
+          {
+            "id": 4,
+            "title": "Configure Nginx Proxy Manager for Staging Domain",
+            "description": "Create or update the proxy host configuration in Nginx Proxy Manager (NPM) to route `staging.loggle.ideasidus.dev` to the correct internal IP and port of the deployed frontend application container on the staging server.",
+            "dependencies": [
+              "6.3"
+            ],
+            "details": "This involves accessing the NPM UI or API to add a new proxy host, specifying the domain, the forwarding host (staging server's internal IP or hostname) and port (frontend container's exposed port), and ensuring SSL is enabled.",
+            "status": "pending",
+            "testStrategy": "After the pipeline completes, attempt to access `staging.loggle.ideasidus.dev` in a browser and verify that the Nginx Proxy Manager successfully redirects to the deployed application."
+          },
+          {
+            "id": 5,
+            "title": "Validate End-to-End Staging Deployment",
+            "description": "Conduct a comprehensive test of the entire staging deployment pipeline, from a code push to the `develop` branch through to the application being fully accessible and functional at `staging.loggle.ideasidus.dev`.",
+            "dependencies": [
+              "6.1",
+              "6.2",
+              "6.3",
+              "6.4"
+            ],
+            "details": "Push a minor change to the `develop` branch, observe the Jenkins pipeline execution, and then thoroughly test the deployed application's functionality, ensuring it reflects the latest changes and all features work as expected.",
+            "status": "pending",
+            "testStrategy": "Trigger the pipeline. Access `staging.loggle.ideasidus.dev` and verify the deployed application is the latest version from the `develop` branch and fully functional."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Extend Jenkins Pipeline for Production (Main Branch)",
+        "description": "Modify the `Jenkinsfile` to include a separate stage or logic for handling `main` branch pushes, initiating the Production deployment process.",
+        "details": "The pipeline should differentiate between `develop` and `main` branch triggers, ensuring that `main` branch pushes lead to a distinct Production deployment flow. This stage will initially be a placeholder for the Blue/Green logic.",
+        "testStrategy": "Push a change to the `main` branch (without full deployment logic yet) and verify the Jenkins pipeline correctly identifies it as a `main` branch build and proceeds to the designated Production stage.",
+        "priority": "high",
+        "dependencies": [
+          6
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement Branch Detection Logic in Jenkinsfile",
+            "description": "Modify the `Jenkinsfile` to include logic that accurately identifies the current Git branch (e.g., `env.BRANCH_NAME` or `scm.branches`) at the start of the pipeline.",
+            "dependencies": [],
+            "details": "Utilize Jenkins pipeline built-in environment variables or SCM steps to determine if the current build is triggered by the `main` branch or `develop` branch. This detection will be crucial for subsequent conditional stage execution.",
+            "status": "pending",
+            "testStrategy": "Add a temporary `echo` statement in the `Jenkinsfile` to print the detected branch name. Trigger builds from both `main` and `develop` branches and verify the output correctly reflects the branch."
+          },
+          {
+            "id": 2,
+            "title": "Define Conditional Production Deployment Stage",
+            "description": "Add a new stage to the `Jenkinsfile` that is conditionally executed only when the detected branch is `main`, specifically for initiating the Production deployment flow.",
+            "dependencies": [
+              "7.1"
+            ],
+            "details": "Implement a `when` condition within the Jenkins pipeline stage definition to ensure this 'Production' stage only runs for the `main` branch. This stage will serve as the entry point for future production-specific logic.",
+            "status": "pending",
+            "testStrategy": "Trigger the pipeline with both `develop` and `main` branches. Verify that the new 'Production' stage is skipped for `develop` branch builds and successfully initiated for `main` branch builds."
+          },
+          {
+            "id": 3,
+            "title": "Add Placeholder for Production Blue/Green Logic",
+            "description": "Within the newly created conditional 'Production' stage for the `main` branch, add a simple placeholder step or message indicating where the Blue/Green deployment logic will eventually reside.",
+            "dependencies": [
+              "7.2"
+            ],
+            "details": "The placeholder can be a basic `echo` command (e.g., `echo 'Placeholder: Production Blue/Green Deployment logic goes here.'`) or a commented-out script block. The purpose is to mark the intended location for future implementation without adding actual deployment steps yet.",
+            "status": "pending",
+            "testStrategy": "Trigger a `main` branch build and inspect the Jenkins console output for the 'Production' stage. Confirm that the placeholder message or step is clearly visible and executed."
+          },
+          {
+            "id": 4,
+            "title": "Configure Jenkins Job for `main` Branch Triggers",
+            "description": "Ensure the Jenkins job associated with the `Jenkinsfile` is correctly configured to detect and trigger builds for pushes to the `main` branch.",
+            "dependencies": [],
+            "details": "Verify the SCM configuration in the Jenkins job (e.g., Git plugin settings) includes the `main` branch in its branch specifiers (e.g., `*/main` or `main`) for polling or webhook-based triggers. This ensures the pipeline is activated upon `main` branch changes.",
+            "status": "pending",
+            "testStrategy": "Push a minor, non-functional change (e.g., a README update) to the `main` branch of the repository. Observe if Jenkins automatically triggers a new build for the pipeline."
+          },
+          {
+            "id": 5,
+            "title": "End-to-End Verification of `main` Branch Pipeline Flow",
+            "description": "Perform a comprehensive end-to-end test by pushing a change to the `main` branch and verifying that the Jenkins pipeline correctly identifies it, executes the conditional 'Production' stage, and displays the placeholder logic.",
+            "dependencies": [
+              "7.1",
+              "7.2",
+              "7.3",
+              "7.4"
+            ],
+            "details": "This subtask validates the integration of all previous steps. It confirms that a `main` branch push leads to the intended pipeline execution path, including the conditional stage and its placeholder content.",
+            "status": "pending",
+            "testStrategy": "Push a small, functional change to the `main` branch. Monitor the Jenkins build log to confirm that the 'Production' stage is executed and the placeholder message is present. Additionally, push to `develop` to confirm the 'Production' stage is correctly skipped."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Develop Blue/Green Deployment Script",
+        "description": "Write a shell script (or similar) that manages the Blue/Green deployment strategy for the Production environment, including identifying active/inactive groups, deploying new versions, and health checks.",
+        "details": "The script should handle deploying new containers to the inactive group using `docker-compose.prod.yml`. It must include robust health checks (e.g., HTTP GET requests to application endpoints) before any traffic switching occurs.",
+        "testStrategy": "Manually run the script in a test environment to verify its logic for deploying to the inactive group and performing health checks. Ensure it correctly identifies the current active environment.",
+        "priority": "high",
+        "dependencies": [
+          7
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define Blue/Green Environment Structure and State Management",
+            "description": "Establish a clear directory structure or naming convention for Blue and Green Docker Compose environments. Implement a mechanism (e.g., a state file, environment variables, or port mapping) within the script to identify the currently active environment and the inactive target environment.",
+            "dependencies": [],
+            "details": "This includes defining how `docker-compose.prod.yml` will be used to manage two distinct sets of containers (e.g., `docker-compose -f docker-compose.blue.yml` and `docker-compose -f docker-compose.green.yml`, or using different project names). The script needs to read/write this state to determine the next deployment target.",
+            "status": "pending",
+            "testStrategy": "Manually run script sections to verify it correctly identifies and reports the active/inactive environments based on the defined state mechanism (e.g., by checking a state file or environment variable output)."
+          },
+          {
+            "id": 2,
+            "title": "Implement Inactive Group Deployment Logic",
+            "description": "Develop the script logic to pull new Docker images and deploy them to the identified inactive Blue or Green environment using the appropriate `docker-compose` commands.",
+            "dependencies": [
+              "8.1"
+            ],
+            "details": "The script must dynamically select the correct `docker-compose` file or project name based on the identified inactive group. It should execute `docker-compose pull` for new images and `docker-compose up -d` to bring up the new containers, ensuring existing containers for the inactive group are stopped and removed before new ones are brought up.",
+            "status": "pending",
+            "testStrategy": "Run the script in a test environment. Verify that new containers are successfully deployed to the inactive group without affecting the active group. Check container logs for successful startup and correct image versions."
+          },
+          {
+            "id": 3,
+            "title": "Develop Robust Health Check Mechanism",
+            "description": "Implement a health check function within the script that performs HTTP GET requests to specified application endpoints on the newly deployed (inactive) environment. The function should include retry logic, configurable timeouts, and clear success/failure reporting.",
+            "dependencies": [
+              "8.2"
+            ],
+            "details": "Configure the script to accept application health check URLs (e.g., `/health`, `/status`) and expected HTTP status codes (e.g., 200 OK). Use `curl` or similar tools. The script should wait for a configurable period for the application to become healthy, with multiple retries before declaring failure.",
+            "status": "pending",
+            "testStrategy": "Deploy a version with a known healthy endpoint and verify the health check passes. Deploy a version with a known unhealthy endpoint or a non-responsive application and verify the health check fails after retries/timeout, reporting the failure correctly."
+          },
+          {
+            "id": 4,
+            "title": "Implement Traffic Switch Preparation Logic",
+            "description": "Add logic to the script that, upon successful health checks of the inactive environment, prepares the necessary information or commands for the external traffic switching mechanism (e.g., Nginx Proxy Manager API calls in Task 9). This includes identifying the target port/IP of the newly active environment.",
+            "dependencies": [
+              "8.3"
+            ],
+            "details": "The script should update its internal state to mark the newly deployed environment as the 'candidate active' one. It should output or store the target endpoint (e.g., `blue_ip:port` or `green_ip:port`) that the Nginx Proxy Manager needs to point to. This subtask focuses on the script's internal readiness for the switch, not the actual API call.",
+            "status": "pending",
+            "testStrategy": "Run the script up to this point, ensuring health checks pass. Verify that the script correctly identifies and outputs the target endpoint for the newly deployed (and healthy) environment, ready for traffic redirection by an external system."
+          },
+          {
+            "id": 5,
+            "title": "Implement Basic Rollback and Cleanup Logic",
+            "description": "Develop script logic to handle basic rollback scenarios, such as reverting to the previously active environment if health checks fail or if a manual rollback is initiated. Also, include cleanup steps for old, unused containers/images after a successful deployment.",
+            "dependencies": [
+              "8.3",
+              "8.4"
+            ],
+            "details": "The script should retain the previous active environment's state or `docker-compose` setup for quick rollback. If a rollback is triggered (e.g., by health check failure), it should switch the internal state back to the previous version. Cleanup involves removing containers/images of the *old* inactive environment after a successful switch to free up resources.",
+            "status": "pending",
+            "testStrategy": "Simulate a failed health check (e.g., by deploying an unhealthy app) and verify the script attempts to revert to the previous active environment. Manually trigger the rollback logic and confirm the previous version becomes the designated active one. Verify old containers and images are cleaned up after a successful deployment and switch."
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Integrate NPM API for Production Traffic Management & Rollback",
+        "description": "Integrate the Blue/Green deployment script with the Nginx Proxy Manager API to automate traffic switching between Blue and Green environments and implement rollback logic.",
+        "details": "The script needs to call the NPM API to update the target of `loggle.ideasidus.dev` to the newly deployed (Green) environment. Implement automatic rollback to the previous (Blue) environment if health checks fail or a manual rollback option is needed. Ensure the previous version is retained for a short period for quick rollbacks.",
+        "testStrategy": "Trigger a full Production pipeline run. Verify traffic switches to the new version (`loggle.ideasidus.dev`). Simulate a failure during deployment or health check to test the automatic rollback functionality.",
+        "priority": "high",
+        "dependencies": [
+          8
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Research NPM API & Setup Authentication",
+            "description": "Investigate the Nginx Proxy Manager API documentation to understand how to programmatically update proxy host targets. Set up API key or token authentication for the deployment script.",
+            "dependencies": [],
+            "details": "Identify the specific API endpoints for managing proxy hosts (e.g., for `loggle.ideasidus.dev`). Determine the required authentication method (e.g., API key, token). Securely store and access these credentials within the Jenkins environment (potentially leveraging Task 10's scope for secure credentials).",
+            "status": "pending",
+            "testStrategy": "Successfully make a test API call to NPM (e.g., list proxy hosts) from a script using the configured authentication."
+          },
+          {
+            "id": 2,
+            "title": "Develop Script for NPM Traffic Switching",
+            "description": "Create a script that interacts with the NPM API to dynamically update the target of the `loggle.ideasidus.dev` proxy host, switching traffic between the Blue and Green environments.",
+            "dependencies": [
+              "9.1"
+            ],
+            "details": "The script should accept parameters indicating the new target IP/port of the Green environment. It must identify the `loggle.ideasidus.dev` proxy host by its domain and update its 'Forward Host' and 'Forward Port' settings via the NPM API. The script should be idempotent.",
+            "status": "pending",
+            "testStrategy": "Manually run the script with mock Blue/Green environment details and verify the `loggle.ideasidus.dev` proxy host configuration changes correctly in NPM UI."
+          },
+          {
+            "id": 3,
+            "title": "Integrate Application Health Checks",
+            "description": "Implement a mechanism within the deployment script to perform health checks on the newly deployed (Green) environment before traffic is switched.",
+            "dependencies": [
+              "9.2"
+            ],
+            "details": "Define the health check endpoint(s) for `loggle.ideasidus.dev` (both frontend and backend if applicable). The script should poll these endpoints for a defined period, with retries, to ensure the new environment is fully operational and responsive. It should return a clear success/failure status.",
+            "status": "pending",
+            "testStrategy": "Deploy a 'Green' environment, then run the health check script. Verify it correctly identifies healthy and unhealthy states. Simulate a failed health check (e.g., by stopping the application) to ensure the script reports failure."
+          },
+          {
+            "id": 4,
+            "title": "Implement Automatic & Manual Rollback Logic",
+            "description": "Develop the logic to automatically roll back to the previous (Blue) environment if health checks fail, and provide an option for manual rollback.",
+            "dependencies": [
+              "9.2",
+              "9.3"
+            ],
+            "details": "The script needs to retain information about the previous (Blue) environment's target IP/port. If health checks (from 9.3) fail, or a manual trigger is activated, the script should use the NPM API to switch `loggle.ideasidus.dev` back to the Blue environment. Ensure the previous version is retained for a short, configurable period (e.g., 24-48 hours) for quick rollbacks.",
+            "status": "pending",
+            "testStrategy": "Simulate a failed deployment (e.g., by deploying an unhealthy Green version) and verify the automatic rollback to Blue occurs. Manually trigger the rollback script and confirm traffic switches back to Blue."
+          },
+          {
+            "id": 5,
+            "title": "Integrate into Jenkins Pipeline & End-to-End Testing",
+            "description": "Integrate the developed traffic switching and rollback scripts into the main Jenkins CI/CD pipeline for `loggle.ideasidus.dev`. Perform comprehensive end-to-end testing.",
+            "dependencies": [
+              "9.1",
+              "9.2",
+              "9.3",
+              "9.4"
+            ],
+            "details": "Modify the `Jenkinsfile` to include steps for: deploying the Green environment, running health checks, calling the NPM API for traffic switch, and invoking rollback logic. Ensure proper logging and status reporting within the pipeline. This step also includes setting up the 'short period' retention for the previous version.",
+            "status": "pending",
+            "testStrategy": "Trigger a full Production pipeline run. Verify traffic switches to the new version (`loggle.ideasidus.dev`). Simulate a failure during deployment or health check to test the automatic rollback functionality. Verify manual rollback option works as expected."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Secure Credentials and Implement Error Handling/Monitoring",
+        "description": "Secure all sensitive information (DB credentials, Registry, NPM API token) using Jenkins Credentials. Add comprehensive error handling, basic monitoring, and optional manual approval steps to the pipelines.",
+        "details": "Utilize the Jenkins Credentials plugin to store all sensitive data securely. Implement `try-catch-finally` blocks or similar mechanisms within the `Jenkinsfile` for robust error handling. Integrate `Blue Ocean` for visual pipeline monitoring. Consider adding basic notifications (e.g., Slack/email) for build/deployment status.",
+        "testStrategy": "Verify sensitive data is not hardcoded in the `Jenkinsfile` or scripts. Test various pipeline failure scenarios (e.g., failed build, failed health check) to ensure error handling and rollback mechanisms function as expected. Confirm `Blue Ocean` provides clear visualization.",
+        "priority": "medium",
+        "dependencies": [
+          9
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Secure Sensitive Credentials in Jenkins",
+            "description": "Store all sensitive information (DB credentials, Registry, NPM API token) using the Jenkins Credentials plugin.",
+            "dependencies": [],
+            "details": "Identify all sensitive data currently hardcoded or insecurely stored. Create appropriate credential types (e.g., Secret Text, Username with password) in Jenkins. Update `Jenkinsfile` and associated scripts to reference these credentials securely.",
+            "status": "pending",
+            "testStrategy": "Verify sensitive data is no longer hardcoded in the `Jenkinsfile` or scripts. Confirm pipeline can successfully access and use the credentials (e.g., `docker login` to private registry, `npm publish` with token)."
+          },
+          {
+            "id": 2,
+            "title": "Implement Robust Error Handling in Jenkins Pipelines",
+            "description": "Add comprehensive error handling mechanisms (e.g., `try-catch-finally` blocks) within the `Jenkinsfile` to manage pipeline failures gracefully.",
+            "dependencies": [],
+            "details": "Analyze existing pipeline stages for potential failure points. Implement `try-catch-finally` or `script` block error handling for critical stages (e.g., build, test, deploy). Define actions for failure (e.g., cleanup, rollback, logging).",
+            "status": "pending",
+            "testStrategy": "Intentionally introduce errors in various pipeline stages (e.g., failed build, failed test, failed deployment) and verify that the error handling logic is triggered, and the pipeline behaves as expected (e.g., logs errors, performs cleanup, does not leave artifacts)."
+          },
+          {
+            "id": 3,
+            "title": "Integrate Blue Ocean for Visual Pipeline Monitoring",
+            "description": "Install and configure the Blue Ocean plugin in Jenkins to provide enhanced visual monitoring and debugging capabilities for pipelines.",
+            "dependencies": [],
+            "details": "Install the Blue Ocean plugin via Jenkins Plugin Manager. Ensure `Jenkinsfile` is compatible with Blue Ocean visualization. Explore Blue Ocean features for pipeline execution visualization and log inspection.",
+            "status": "pending",
+            "testStrategy": "Trigger a pipeline run and access it through the Blue Ocean interface. Verify that the pipeline stages are clearly visualized, logs are accessible, and the overall status is accurately represented."
+          },
+          {
+            "id": 4,
+            "title": "Configure Pipeline Status Notifications",
+            "description": "Implement basic notifications (e.g., Slack, email) for build and deployment status updates (success, failure, unstable) from the Jenkins pipelines.",
+            "dependencies": [],
+            "details": "Choose a notification channel (e.g., Slack, email). Install necessary Jenkins plugins (e.g., Slack Notification Plugin, Email Extension Plugin). Configure global Jenkins settings for the chosen notification method. Add notification steps to the `Jenkinsfile` for various pipeline outcomes.",
+            "status": "pending",
+            "testStrategy": "Trigger pipeline runs that result in success, failure, and unstable states. Verify that notifications are sent to the configured channel with accurate status information."
+          },
+          {
+            "id": 5,
+            "title": "Add Optional Manual Approval Steps to Pipelines",
+            "description": "Implement optional manual approval steps within the Jenkins pipelines, particularly for critical deployment stages (e.g., Production deployment).",
+            "dependencies": [],
+            "details": "Identify stages where manual approval would be beneficial (e.g., before production deployment). Utilize Jenkins `input` step or a dedicated approval plugin. Define who can approve and what happens on approval/rejection.",
+            "status": "pending",
+            "testStrategy": "Trigger a pipeline run that includes a manual approval step. Verify that the pipeline pauses at the approval step, allows for manual intervention, and proceeds or aborts based on the approval decision."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2025-08-03T16:15:30.097Z",
+      "updated": "2025-08-04T03:54:49.979Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
