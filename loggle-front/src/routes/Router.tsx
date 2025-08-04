@@ -5,8 +5,11 @@ import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
+import { GenerateProject } from '@/pages/GenerateProject';
+import CreateDevLog from '@/pages/CreateLog';
 
 import type { ReactNode } from 'react';
+
 interface ProtectedRouteProps {
   element: ReactNode;
 }
@@ -24,17 +27,20 @@ const Router = () => {
         <Route path='/login' element={<Login />} />
         {/* <Route path='/oauth/google' element={<GoogleRedirect />} /> */}
 
-        {/* 로그인 설정 후 없앨 부분!!! */}
+        {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
         <Route path='/my-page' element={<Mypage />} />
+        <Route path='/generate-project' element={<GenerateProject />} />
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute element={<Home />} />} />
       <Route
         path='/my-page'
         element={<ProtectedRoute element={<Mypage />} />}
-      /> */}
-
+      /> 
+      <Route path='/generate-project' 
+      element={<ProtectedRoute element={<GenerateProject />} />} />*/}
+        <Route path='/CreateDevLog' element={<CreateDevLog />} />
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />
