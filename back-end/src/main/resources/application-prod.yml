@@ -9,11 +9,12 @@ spring:
     hibernate:
       ddi-auto: validate
 
-  redis:
-    host: ${REDIS_PROD_HOST}
-    port: ${REDIS_PROD_PORT}
-    username: ${REDIS_PROD_USERNAME}
-    password: ${REDIS_PROD_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_PROD_HOST}
+      port: ${REDIS_PROD_PORT}
+      username: ${REDIS_PROD_USERNAME}
+      password: ${REDIS_PROD_PASSWORD}
 
 logging:
   level:
