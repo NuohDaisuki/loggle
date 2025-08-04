@@ -7,7 +7,7 @@ class CommitAnalyzeRequest(BaseModel):
     platform: str  # "github" or "gitlab"
     repository_url: str
     access_token: str
-    start_date: str
+    start_date: Optional[str] = None # utc+9 한국시간으로 받음 (로직 안에서 utc로 파서 후 사용)
     
     @field_validator('platform')
     @classmethod
