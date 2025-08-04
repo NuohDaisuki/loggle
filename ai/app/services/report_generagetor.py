@@ -11,12 +11,11 @@ from app.core.config import settings
 
 class ReportGenerator:
     def __init__(self):
-        # API 키 (환경 변수에서 가져오기)
-        self.openai_api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY")
-        
-        # GMS 엔드포인트 설정
-        self.openai_api_base = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
-        
+        # API 키
+        self.openai_api_key = settings.OPENAI_API_KEY
+        self.openai_api_base = settings.OPENAI_API_BASE
+
+
         if self.openai_api_key:
             # Langchain ChatOpenAI 모델 초기화
             self.llm = ChatOpenAI(
@@ -261,7 +260,6 @@ class ReportGenerator:
         커밋 데이터에서 일일 리포트를 생성합니다.
         메인 비동기 처리 함수 - 일일 커밋 데이터를 분석하여 구조화된 회고 리포트를 생성합니다.
         """
-        print(f"GMS 엔드포인트 사용: {self.openai_api_base}")
 
         # 전체 시작 시간 측정
         total_start_time = time.time()
