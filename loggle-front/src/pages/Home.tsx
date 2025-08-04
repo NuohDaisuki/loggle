@@ -81,6 +81,19 @@ const Home = () => {
                 </button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
+                  {/* 버튼 영역 */}
+                  <div className='flex-shrink-0'>
+                    <Button
+                      size='sm'
+                      width='fit'
+                      color='primary'
+                      onClick={() => setShowCreateModal(true)}
+                      className='flex items-center gap-2'
+                    >
+                      <span>+</span>
+                      개발일지 생성하기
+                    </Button>
+                  </div>
                 </h1>
                 <div className='flex-shrink-0'>
                   <Button
