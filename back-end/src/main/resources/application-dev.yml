@@ -28,3 +28,8 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+ai:
+  api:
+    commit-fetch-url: http://localhost:8000/api/v1/commits
+    report-url: http://localhost:8000/api/v1/generate-reports

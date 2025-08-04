@@ -1,6 +1,6 @@
 package com.loggle.backend.domain.devlogproject.entity;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 import org.hibernate.annotations.Type;
@@ -39,9 +39,9 @@ public class DevlogProject extends BaseEntity {
 
 	private String description;
 
-	private LocalDateTime lastDevlogAt;
+	private OffsetDateTime lastDevlogAt;
 
-	private LocalDateTime lastCommitAt;
+	private OffsetDateTime lastCommitAt;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id", nullable = false)

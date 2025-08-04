@@ -1,6 +1,7 @@
 package com.loggle.backend.domain.devlog.service;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.commit.entity.Commit;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
@@ -45,17 +47,51 @@ public class DevlogService {
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
-		// TODO: 커밋 받아오기 → AI 요약 요청 → 질문 3개 요청 → 태그 추출
-		// 아래는 목업용 응답입니다
-		return DevlogAIPreviewResponseDto.builder()
-			.summary("오늘은 로그인 기능을 구현하고, 오류 로그 처리 방식에 대해 고민했습니다.")
-			.questions(List.of(
-				"오늘 로그인 기능 구현 시 어떤 어려움이 있었나요?",
-				"오류 로그 처리 방식은 어떻게 결정하셨나요?",
-				"이 기능이 전체 서비스에 어떤 영향을 줄 것 같나요?"
-			))
-			.tags(List.of("로그인", "에러처리", "기능구현"))
-			.build();
+		OffsetDateTime lastDevlogAt = project.getLastDevlogAt();
+		OffsetDateTime lastCommitAt = project.getLastCommitAt();
+
+		// (1) 로컬 커밋 조회
+		List<Commit> localCommits = (lastDevlogAt == null) ?
+			commitRepository.findAllByDevlogProject(project) :
+			commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, lastDevlogAt);
+
+		List<CommitRequestDto> localDtos = localCommits.stream()
+			.map(CommitMapper::toDto) // MapStruct 사용
+			.toList();
+
+		// (2) FastAPI 커밋 수집
+		OffsetDateTime fetchStart = (lastCommitAt == null) ? OffsetDateTime.MIN : lastCommitAt;
+		List<String> repos = project.getGitRepos().stream()
+			.map(GitRepo::getUrl)
+			.toList();
+		List<CommitRequestDto> fetchedDtos = aiGenerationClient.fetchCommitsFromFastAPI(repos, fetchStart);
+
+		// (3) 새로 수집된 커밋 DB 저장
+		List<Commit> newCommits = fetchedDtos.stream()
+			.map(dto_ -> Commit.create(project,
+				dto_.getCommit(),
+				dto_.getCommitDate(),
+				dto_.getOldFile(),
+				dto_.getNewFile(),
+				dto_.getOldContents(),
+				dto_.getNewContents(),
+				dto_.getDiff(),
+				dto_.getMessage(),
+				dto_.getRepos(),
+				dto_.getAdditions(),
+				dto_.getDeletions(),
+				dto_.getStatus(),
+				dto_.getLang(),
+				dto_.getLicense()
+			)).toList();
+		commitRepository.saveAll(newCommits);
+
+		// (4) 합치기 → 요약 요청
+		List<CommitRequestDto> allDtos = Stream.concat(localDtos.stream(), fetchedDtos.stream()).toList();
+		DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
+
+		// (5) 결과 리턴
+		return preview;
 	}
 
 	public DevlogAIQuestionResponseDto generateQuestion(Long userId, DevlogAIQuestionRequestDto dto) {
