@@ -1,14 +1,13 @@
 package com.loggle.backend.domain.user.repository;
 
-import java.util.Optional;
-
+import com.loggle.backend.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.loggle.backend.domain.user.entity.User;
+import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-	boolean existsByEmail(String email);
+    boolean existsByEmail(String email);
 
-	Optional<User> findByEmail(String email);
+    Optional<User> findByProviderAndProviderId(String provider, String providerId);
 }
