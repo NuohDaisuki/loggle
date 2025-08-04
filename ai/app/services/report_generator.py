@@ -10,6 +10,10 @@ from typing import List, Dict, Any
 from app.core.config import settings
 from app.models.responses import CommitData 
 
+class ReportGenerationError(Exception):
+    """리포트 생성 관련 에러"""
+    pass
+
 class ReportGenerator:
     def __init__(self):
         # API 키
@@ -29,6 +33,29 @@ class ReportGenerator:
         else:
             raise Exception("OPENAI_API_KEY 또는 GEMINI_API_KEY가 설정되지 않았습니다.")
         
+        # 문서 관련 수정 있을때 no_meaningful_changes만 기본값으로 처리 (제목, 태그, 요약만)
+        # 실제 필터링되는 키워드: ["lint", "format", "typo", "docs", "chore"]
+        self.no_meaningful_changes_config = {
+            "title_template": "{period} 기간 코드/문서 정리 및 유지보수 작업",
+            "summary": [
+                "코드베이스 정리 및 관리", 
+                "개발 환경 및 도구 개선"
+            ],
+            "tags": ["유지보수", "정리작업"],
+            "questions": [
+                {
+                    "type": "context",
+                    "question": "이번 작업에서 수정한 문서나 설정 파일은 어떤 상황을 개선하거나 반영하기 위한 것이었나요?",
+                    "context_source": "작업 의도"
+                },
+                {
+                    "type": "consistency",
+                    "question": "이번 작업이 전체 프로젝트 구조나 설정의 일관성, 유지보수성을 개선하는 데 어떤 기여를 했다고 생각하시나요?",
+                    "context_source": "일관성"
+                }
+            ]
+        }
+
         # 프롬프트 템플릿 정의 (기존 코드와 동일)
         self.basic_info_prompt = """
 당신은 통찰력 있는 시니어 개발자이자 멘토입니다. 당신의 목표는 개발자가 자신의 작업을 깊이 있게 회고하고, 개인과 팀의 성장을 촉진하도록 돕는 것입니다.
@@ -116,7 +143,7 @@ class ReportGenerator:
         """노이즈 커밋을 필터링하고 의미있는 변경사항만 요약합니다."""
         summary_lines = []
         filtered_records = []
-        noise_keywords = ["lint", "format", "typo", "docs", "refactor", "chore"]
+        noise_keywords = ["lint", "format", "typo", "docs", "chore"]
         noise_extensions = [".md", ".yml", ".yaml", ".json", ".lock"]
 
         for r in records:
@@ -127,7 +154,7 @@ class ReportGenerator:
             filtered_records.append(r)
 
         if not filtered_records:
-            return None, None
+            return None
         
         # 코드 내용을 포함한 상세 요약 생성
         for r in filtered_records:
@@ -167,17 +194,13 @@ class ReportGenerator:
             
             result = json.loads(response_text)
             return {
-                "title": result.get("title", f"{date} 개발 작업"),
-                "summary": result.get("summary", ["주요 코드 변경사항 적용"]),
-                "tags": result.get("tags", ["개발", "코딩"])
+                "title": result.get("title"),
+                "summary": result.get("summary"),
+                "tags": result.get("tags")
             }
         except Exception as e:
             print(f"  - 기본 정보 생성 실패: {e}")
-            return {
-                "title": f"{date} 개발 작업",
-                "summary": ["주요 코드 변경사항 적용"],
-                "tags": ["개발", "코딩"]
-            }
+            raise ReportGenerationError(f"기본 정보 생성 실패: {str(e)}")
 
     async def get_questions_async(self, date, change_summary, additional_context):
         """비동기로 회고 질문을 생성합니다."""
@@ -202,13 +225,7 @@ class ReportGenerator:
             return json.loads(response_text)
         except Exception as e:
             print(f"  - 질문 생성 실패: {e}")
-            return [
-                {
-                    "type": "general",
-                    "question": "오늘 작업에서 가장 어려웠던 부분은 무엇이었나요?",
-                    "context_source": "전체 변경사항"
-                }
-            ]
+            raise ReportGenerationError(f"질문 생성 실패: {str(e)}")
 
     async def generate_report_async(self, date, change_summary, additional_context):
         """비동기로 리포트 구성요소를 2개 그룹으로 병렬 생성합니다."""
@@ -216,39 +233,51 @@ class ReportGenerator:
         
         start_time = time.time()
         
-        # 2개 그룹으로 병렬 실행
-        # 그룹1: 기본 정보 (제목, 요약, 태그)
-        # 그룹2: 질문
-        basic_info_task = self.get_basic_info_async(date, change_summary)
-        questions_task = self.get_questions_async(date, change_summary, additional_context)
-        
-        # 모든 작업 완료까지 대기
-        basic_info, questions = await asyncio.gather(
-            basic_info_task, questions_task,
-            return_exceptions=True
-        )
-        
-        end_time = time.time()
-        print(f"    ⚡ 병렬 처리 완료: {end_time - start_time:.2f}초")
-        
-        # 예외 처리
-        if isinstance(basic_info, Exception):
-            basic_info = {
-                "title": f"{date} 개발 작업",
-                "summary": ["주요 코드 변경사항 적용"],
-                "tags": ["개발", "코딩"]
+        try:
+            # 2개 그룹으로 병렬 실행
+            # 그룹1: 기본 정보 (제목, 요약, 태그)
+            # 그룹2: 질문
+            basic_info_task = self.get_basic_info_async(date, change_summary)
+            questions_task = self.get_questions_async(date, change_summary, additional_context)
+            
+            # 모든 작업 완료까지 대기
+            basic_info, questions = await asyncio.gather(
+                basic_info_task, questions_task,
+                return_exceptions=True
+            )
+            
+            end_time = time.time()
+            print(f"    ⚡ 병렬 처리 완료: {end_time - start_time:.2f}초")
+            
+            return {
+                "title": basic_info["title"],
+                "summary": basic_info["summary"],
+                "questions": questions,
+                "tags": basic_info["tags"]
             }
-        
-        if isinstance(questions, Exception):
-            questions = [{"type": "general", "question": "오늘 작업 중 어려웠던 점은?", "context_source": "전체"}]
-        
-        return {
-            "title": basic_info["title"],
-            "summary": basic_info["summary"],
-            "questions": questions,
-            "tags": basic_info["tags"]
-        }
+        except Exception as e:
+            raise ReportGenerationError(f"리포트 생성 중 API 호출 실패: {str(e)}")
 
+    def generate_no_meaningful_changes_report(self, period: str, commits_data: List[CommitData]):
+        """의미있는 변경사항이 없을 때 기본값으로 리포트 생성 (GPT 호출 없음)"""
+        print(f"  📝 노이즈 커밋들로 기본 리포트를 생성합니다...")
+        
+        # 모든 것을 기본값으로 처리 (GPT 호출 없음)
+        config = self.no_meaningful_changes_config
+       
+        return {
+            "period": period,
+            "title": config["title_template"].format(period=period),
+            "summary": config["summary"],
+            "questions": config["questions"],  # 📍 고정된 범용 질문 2개
+            "tags": config["tags"],
+            "source_data": {
+                "additional_context": "no_meaningful_changes : 모든 항목이 기본값으로 생성됨 (GPT 호출 없음)",
+                "total_changes": len(commits_data),
+                "filtered_changes": 0,
+            }
+        }
+    
     def print_report_preview(self, report_data):
         """생성된 리포트의 미리보기를 콘솔에 출력합니다."""
         print(f"    📋 제목: {report_data.get('title', 'N/A')}")
@@ -265,8 +294,9 @@ class ReportGenerator:
         # 전체 시작 시간 측정
         total_start_time = time.time()
 
+        # 빈 데이터 = 에러
         if not commits_data:
-            return {"error": "커밋 데이터가 없습니다."}
+            raise ReportGenerationError("커밋 데이터가 없습니다.")
 
         # 전체 기간 계산
         dates = [parser.parse(record.commit_date).date() for record in commits_data]
@@ -281,47 +311,47 @@ class ReportGenerator:
         print(f"총 {len(commits_data)}개의 파일 변경사항으로 {period} 기간의 종합 리포트를 생성합니다.")
         
         change_summary = self.filter_and_summarize_changes(commits_data)
-    
+
+        # 의미있는 변경사항이 없는 경우 = 기본값 리포트 (GPT 호출 없음)
         if not change_summary:
             print("의미 있는 변경사항이 없어 기본 리포트를 생성합니다.")
-            return {
+            return self.generate_no_meaningful_changes_report(period, commits_data)
+    
+        additional_context = self.get_additional_context(commits_data)
+      
+        try:
+            # 정상적인 리포트 생성 (모든 것을 GPT로)
+            # 비동기로 리포트 생성
+            report = await self.generate_report_async(period, change_summary, additional_context)
+      
+            # 하나의 종합 리포트 데이터 생성
+            report_data = {
                 "period": period,
-                "title": f"{period} 개발 작업",
-                "summary": ["변경사항 없음"],
-                "questions": [],
-                "tags": ["개발"],
+                "title": report["title"],
+                "summary": report["summary"],
+                "questions": report["questions"],
+                "tags": report["tags"],
                 "source_data": {
-                    "total_changes": 0,
-                    "filtered_changes": 0
+                    "additional_context": additional_context,
+                    "total_changes": len(commits_data),
+                    "filtered_changes": len([r for r in commits_data if not any(keyword in r.message.lower() for keyword in ["lint", "format", "typo", "docs", "chore"])])
                 }
             }
+        
+            # 리포트 미리보기 출력
+            self.print_report_preview(report_data)
+            
+            total_end_time = time.time()
+            total_duration = total_end_time - total_start_time
+            
+            print(f"\n🎉 완료! {period} 기간의 종합 리포트를 생성했습니다.")
+            print(f"📊 실행 시간: {total_duration:.2f}초")
 
-        additional_context = self.get_additional_context(commits_data)
+            return report_data  # 하나의 리포트만 반환
         
-        # 비동기로 리포트 생성
-        report = await self.generate_report_async(period, change_summary, additional_context)
-        
-        # 하나의 종합 리포트 데이터 생성
-        report_data = {
-            "period": period,
-            "title": report["title"],
-            "summary": report["summary"],
-            "questions": report["questions"],
-            "tags": report["tags"],
-            "source_data": {
-                "additional_context": additional_context,
-                "total_changes": len(commits_data),
-                "filtered_changes": len([r for r in commits_data if not any(keyword in r.message.lower() for keyword in ["lint", "format", "typo", "docs", "refactor", "chore"])])
-            }
-        }
-        
-        # 리포트 미리보기 출력
-        self.print_report_preview(report_data)
-        
-        total_end_time = time.time()
-        total_duration = total_end_time - total_start_time
-        
-        print(f"\n🎉 완료! {period} 기간의 종합 리포트를 생성했습니다.")
-        print(f"📊 실행 시간: {total_duration:.2f}초")
-
-        return report_data  # 하나의 리포트만 반환
+        except ReportGenerationError:
+            # API 실패는 그대로 예외를 다시 발생시킴
+            raise
+        except Exception as e:
+            # 예상치 못한 에러도 예외로 처리
+            raise ReportGenerationError(f"예상치 못한 에러 발생: {str(e)}")
