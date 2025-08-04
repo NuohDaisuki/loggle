@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Profile from '../atoms/Profile';
-import {iconComponents, Icon} from "@/components/atoms/Icon";
+import { iconComponents, Icon } from '@/components/atoms/Icon';
 
 interface NavigationItem {
   name: string;
@@ -67,11 +67,11 @@ const Sidebar = () => {
   };
 
   return (
-    <div className='fixed inset-y-0 left-0 z-40 flex flex-col bg-white w-[220px] border-r border-gray-200 rounded-tr-[18.47px] rounded-br-[18.47px] shadow-[0_4.62px_18.47px_rgba(0,0,0,0.05)]'>
+    <div className='relative flex flex-col bg-white w-full h-full border-r border-gray-200 rounded-tr-[18.47px] rounded-br-[18.47px] shadow-[0_4.62px_18.47px_rgba(0,0,0,0.05)]'>
       {/* Logo */}
       <div className='flex items-center justify-center px-[1.875rem] pt-7'>
         <div className='w-[90px] mr-2 cursor-pointer' onClick={handleLogoClick}>
-          <img alt='로글' src="/textlogo.svg" className='w-full' />
+          <img alt='로글' src='/textlogo.svg' className='w-full' />
         </div>
       </div>
 

@@ -13,8 +13,10 @@ export const CatPawBadge = ({ size = 'sm' }: CatPawBadgeProps) => {
   };
 
   return (
-    <div className={`text-pink-300 ${sizeClass[size]}`}>
-      <FaPaw />
+    <div
+      className={`text-pink-300 ${sizeClass[size]} flex items-center justify-center`}
+    >
+      <FaPaw className='w-full h-full' />
     </div>
   );
 };

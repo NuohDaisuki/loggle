@@ -9,7 +9,8 @@ type FolderColor =
   // | 'off'
   | 'muted'
   | 'secondary'
-  | 'tertiary';
+  | 'tertiary'
+  | 'amber';
 
 interface FolderProps {
   size?: FolderSize;
@@ -21,12 +22,12 @@ interface FolderProps {
 }
 
 const sizeStyles: Record<FolderSize, string> = {
-  xs: `w-[5rem] h-[3.5rem] rounded-[0.25rem] px-2 py-1 text-xs sm:text-sm shadow-md`,
-  sm: `w-[6rem] h-[4rem] rounded-[0.375rem] px-2.5 py-1.5 text-sm sm:text-base shadow-md`,
-  md: `w-[7rem] h-[4.5rem] rounded-[0.5rem] px-3 py-2 text-base sm:text-lg shadow-md`,
-  lg: `w-[8rem] h-[5rem] rounded-[0.625rem] px-3.5 py-2.5 text-lg sm:text-xl shadow-md`,
-  xl: `w-[9rem] h-[5.5rem] rounded-[0.75rem] px-4 py-3 text-xl sm:text-2xl shadow-md`,
-  register: `w-[8rem] h-[4.5rem] rounded-lg px-[1rem] py-[0.75rem] text-[0.875rem] font-medium shadow-md`,
+  xs: `w-[5rem] h-[3.5rem] rounded-xl px-2 py-1 text-xs sm:text-sm shadow-sm border border-gray-100`,
+  sm: `w-[6rem] h-[4rem] rounded-xl px-2.5 py-1.5 text-sm sm:text-base shadow-sm border border-gray-100`,
+  md: `w-[7rem] h-[4.5rem] rounded-xl px-3 py-2 text-base sm:text-lg shadow-sm border border-gray-100`,
+  lg: `w-[8rem] h-[5rem] rounded-xl px-3.5 py-2.5 text-lg sm:text-xl shadow-sm border border-gray-100`,
+  xl: `w-[9rem] h-[5.5rem] rounded-xl px-4 py-3 text-xl sm:text-2xl shadow-sm border border-gray-100`,
+  register: `w-[8rem] h-[4.5rem] rounded-xl px-[1rem] py-[0.75rem] text-[0.875rem] font-medium shadow-sm border border-gray-100`,
 };
 
 const colorStyles: Record<
@@ -72,6 +73,14 @@ const colorStyles: Record<
     active: 'bg-tertiary-bg text-tertiary',
     hover: 'hover:bg-tertiary hover:text-white',
     pressed: 'active:bg-tertiary-dark active:text-white',
+  },
+  amber: {
+    active:
+      'bg-gradient-to-br from-amber-50 to-amber-100 text-amber-700 border-amber-200',
+    hover:
+      'hover:from-amber-100 hover:to-amber-200 hover:text-amber-800 hover:border-amber-300',
+    pressed:
+      'active:from-amber-200 active:to-amber-300 active:text-amber-900 active:border-amber-400',
   },
 };
 
