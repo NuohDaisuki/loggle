@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import commits, reports
+from app.api import commits, reports, questions  
 from app.core.config import settings
 
 app = FastAPI(
@@ -21,6 +21,7 @@ app.add_middleware(
 # API 라우터 등록
 app.include_router(commits.router, prefix="/api/v1", tags=["commits"])
 app.include_router(reports.router, prefix="/api/v1", tags=["reports"])
+app.include_router(questions.router, prefix="/api/v1", tags=["questions"])
 
 @app.get("/health")
 async def health_check():

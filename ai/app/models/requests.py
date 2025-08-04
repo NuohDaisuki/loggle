@@ -40,3 +40,15 @@ class ReportGenerateRequest(BaseModel):
         if not v or not isinstance(v, list):
             raise ValueError('Commits data is required')
         return v
+    
+
+class QuestionGenerateRequest(BaseModel):
+    """추가 질문 생성 요청"""
+    commits_data: List[CommitData]
+    
+    @field_validator('commits_data')
+    @classmethod
+    def validate_commits_data(cls, v):
+        if not v or not isinstance(v, list):
+            raise ValueError('Commits data is required')
+        return v

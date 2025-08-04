@@ -27,3 +27,9 @@ class DailyReport(BaseModel):
     questions: List[Dict[str, str]]
     tags: List[str]
     source_data: Optional[Dict[str, Any]] = None  # 확장용
+
+class QuestionResponse(BaseModel):
+    """질문 응답"""
+    type: str
+    question: str
+    context_source: str
