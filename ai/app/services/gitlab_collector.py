@@ -1,39 +1,84 @@
-import aiohttp
-import urllib.parse
+from app.core.config import settings
+import requests
 import asyncio
+import aiohttp
+import json
 from datetime import datetime, timedelta
-from app.services.git_collector import GitCollectorBase
-from app.utils.storage import task_storage
+import time
+import urllib.parse
+from typing import List, Dict, Any, Optional
 
-class GitLabService(GitCollectorBase):
-    def __init__(self, api_url: str, repo_path: str, token: str, days: int):
-        super().__init__(api_url, repo_path, token, days)
+class GitLabCollector:
+    def __init__(self, repository_url: str, access_token: str):
+        self.repository_url = repository_url
+        self.access_token = access_token
+        self.repo_name = self._extract_repo_name()
+        
+        # SSAFY 여부에 따라 설정된 API URL 사용
+        if "lab.ssafy.com" in repository_url:
+            self.gitlab_api_url = settings.GITLAB_SSAFY_API_BASE
+        else:
+            self.gitlab_api_url = settings.GITLAB_API_BASE
+            
+        # URL 인코딩된 프로젝트 경로
+        self.encoded_repo_name = urllib.parse.quote(self.repo_name, safe='')
+        self.api_url = f"{self.gitlab_api_url}/projects/{self.encoded_repo_name}"
+        
         self.headers = {
-            "Authorization": f"Bearer {token}",
+            "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
         }
-        self.user_endpoint = f"{api_url}/user"
-        encoded_repo = urllib.parse.quote(repo_path, safe='')
-        self.project_api_url = f"{api_url}/projects/{encoded_repo}"
+        self.semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
+
+    def _extract_repo_name(self) -> str:
+        """URL에서 레포지토리 이름 추출"""
+        # GitLab 전체 URL 입력 시 도메인 제거
+        for host_prefix in ["https://gitlab.com/", "https://lab.ssafy.com/"]:
+            if self.repository_url.startswith(host_prefix):
+                return self.repository_url.replace(host_prefix, "").rstrip("/")
+        
+        # 이미 정제된 형태라면 그대로 사용
+        if "/" in self.repository_url:
+            return self.repository_url.rstrip("/")
+        else:
+            raise ValueError("Invalid GitLab repository format")
+    
+    def get_repo_name(self) -> str:
+        return self.repo_name
 
     async def get_authenticated_user(self) -> str:
-        """GitLab 인증된 사용자 정보 반환"""
+        """인증된 사용자 정보 반환"""
+        url = f"{self.gitlab_api_url}/user"
         async with aiohttp.ClientSession() as session:
-            async with session.get(self.user_endpoint, headers=self.headers) as response:
+            async with session.get(url, headers=self.headers) as response:
                 if response.status == 200:
                     user_info = await response.json()
-                    return user_info.get("email")
+                    return user_info.get("email")  # GitLab은 email로 식별
                 else:
                     raise Exception(f"GitLab 인증 실패: {response.status}")
+
+    async def make_request(self, session, url):
+        """비동기 HTTP 요청"""
+        async with self.semaphore:
+            try:
+                async with session.get(url, headers=self.headers) as response:
+                    if response.status == 200:
+                        return await response.json()
+                    else:
+                        print(f"요청 실패: {url}, 상태코드: {response.status}")
+                        return None
+            except Exception as e:
+                print(f"요청 중 오류 발생: {url}, {e}")
+                return None
 
     async def get_repo_info(self, session):
         """레포지토리의 기본 정보를 가져옵니다 (언어, 라이선스, 공개여부)."""
         try:
-            repo_data = await self.make_request(session, self.project_api_url)
+            repo_data = await self.make_request(session, self.api_url)
 
             if repo_data:
                 # GitLab에서는 주요 언어 정보를 별도 API로 가져와야 함
-                languages_url = f"{self.project_api_url}/languages"
+                languages_url = f"{self.api_url}/languages"
                 languages_data = await self.make_request(session, languages_url)
 
                 # 가장 많이 사용된 언어 찾기
@@ -53,7 +98,7 @@ class GitLabService(GitCollectorBase):
 
     async def get_branches(self, session):
         """모든 브랜치 목록을 가져옵니다."""
-        branches_url = f"{self.project_api_url}/repository/branches"
+        branches_url = f"{self.api_url}/repository/branches"
         branches_data = await self.make_request(session, branches_url)
         return branches_data if branches_data else []
 
@@ -64,7 +109,7 @@ class GitLabService(GitCollectorBase):
         
         try:
             while True:
-                commits_url = f"{self.project_api_url}/repository/commits?ref_name={branch_name}&since={since_date_str}&per_page=100&page={page}"
+                commits_url = f"{self.api_url}/repository/commits?ref_name={branch_name}&since={since_date_str}&per_page=100&page={page}"
                 commits_page = await self.make_request(session, commits_url)
                 
                 if not commits_page:
@@ -85,7 +130,7 @@ class GitLabService(GitCollectorBase):
     async def get_commit_details(self, session, commit_sha):
         """특정 커밋의 상세 정보를 가져옵니다."""
         try:
-            url = f"{self.project_api_url}/repository/commits/{commit_sha}"
+            url = f"{self.api_url}/repository/commits/{commit_sha}"
             return await self.make_request(session, url)
         except Exception as e:
             print(f"커밋 {commit_sha[:7]} 상세 정보 조회 실패: {e}")
@@ -94,7 +139,7 @@ class GitLabService(GitCollectorBase):
     async def get_commit_diff(self, session, commit_sha):
         """커밋의 diff 정보를 가져옵니다."""
         try:
-            url = f"{self.project_api_url}/repository/commits/{commit_sha}/diff"
+            url = f"{self.api_url}/repository/commits/{commit_sha}/diff"
             return await self.make_request(session, url)
         except Exception as e:
             print(f"커밋 {commit_sha[:7]} diff 조회 실패: {e}")
@@ -105,7 +150,7 @@ class GitLabService(GitCollectorBase):
         try:
             # 파일 경로를 URL 인코딩
             encoded_file_path = urllib.parse.quote(file_path, safe='')
-            url = f"{self.project_api_url}/repository/files/{encoded_file_path}/raw?ref={ref}"
+            url = f"{self.api_url}/repository/files/{encoded_file_path}/raw?ref={ref}"
             
             async with self.semaphore:
                 async with session.get(url, headers=self.headers) as response:
@@ -117,7 +162,7 @@ class GitLabService(GitCollectorBase):
             print(f"파일 내용 조회 실패: {file_path}@{ref}, {e}")
             return ""
 
-    async def process_file_diff(self, session, diff_item, commit_sha, parent_sha, repo_name, 
+    async def process_file_diff(self, session, diff_item, commit_sha, parent_sha, 
                                commit_date, commit_message, repo_info, status):
         """diff 항목을 처리하여 파일 정보를 생성합니다."""
         try:
@@ -149,15 +194,14 @@ class GitLabService(GitCollectorBase):
                     print(f"새 파일 내용 조회 실패 ({new_file_path}@{commit_sha[:7]}): {e}")
             # modified, renamed 파일은 old_contents + diff만 있으면 충분
 
-            # diff 정보 처리 (added 파일은 diff 불필요)
+            # diff에서 추가/삭제 라인 수 계산
             diff_content = diff_item.get("diff", "")
+            additions = diff_content.count("\n+") if diff_content else 0
+            deletions = diff_content.count("\n-") if diff_content else 0
+            
+            # diff 정보 처리 (added 파일은 diff 불필요)
             if status == "added":
                 diff_content = ""
-                additions = 0
-                deletions = 0
-            else:
-                additions = diff_content.count("\n+") if diff_content else 0
-                deletions = diff_content.count("\n-") if diff_content else 0
 
             # 최종 데이터 구조 생성
             return {
@@ -171,7 +215,7 @@ class GitLabService(GitCollectorBase):
                 "message": commit_message,
                 "lang": repo_info.get("lang"),
                 "license": repo_info.get("license"),
-                "repos": repo_name,
+                "repos": self.repo_name,
                 "additions": additions,
                 "deletions": deletions,
                 "status": status
@@ -209,7 +253,7 @@ class GitLabService(GitCollectorBase):
                 if diff_item.get("binary", False):
                     continue
                     
-                # GitLab도 GitHub와 동일하게 처리할 상태만 필터링
+                # GitLab에서 파일 상태 결정
                 old_path = diff_item.get("old_path", "")
                 new_path = diff_item.get("new_path", "")
                 
@@ -230,7 +274,7 @@ class GitLabService(GitCollectorBase):
                     continue
 
                 task = self.process_file_diff(
-                    session, diff_item, commit_sha, parent_sha, repo_name,
+                    session, diff_item, commit_sha, parent_sha,
                     commit_date, commit_message, repo_info, status
                 )
                 
@@ -241,26 +285,24 @@ class GitLabService(GitCollectorBase):
                 return []
                 
             file_results = await asyncio.gather(*file_tasks)
-            return file_results
+            return file_results  # 이미 완성된 데이터 구조들
             
         except Exception as e:
             print(f"커밋 {commit_sha[:7]} 처리 중 오류 발생: {e}")
             raise
 
-    async def collect_commits(self, task_id: str):
+    async def collect_commits(self) -> List[Dict[str, Any]]:
         """GitLab 커밋 수집 메인 로직"""
+        gitlab_email = await self.get_authenticated_user()
+        if not gitlab_email:
+            raise Exception("GitLab 사용자 인증 실패")
+
+        start_time = time.time()
+        
         try:
-            # 작업 상태 업데이트
-            task_storage.update_task(task_id, "processing", 10, "GitLab 사용자 인증 중...")
-
-            # 사용자 인증
-            user_email = await self.get_authenticated_user()
-            if not user_email:
-                raise Exception("GitLab 사용자 인증 실패")
-
-            task_storage.update_task(task_id, "processing", 20, "GitLab 레포지토리 정보 수집 중...")
-
             async with aiohttp.ClientSession() as session:
+                print(f"'{self.repo_name}' 레포지토리 정보를 가져오는 중...")
+                
                 # 레포지토리 정보와 브랜치 목록을 병렬로 가져오기
                 repo_info_task = self.get_repo_info(session)
                 branches_task = self.get_branches(session)
@@ -270,21 +312,23 @@ class GitLabService(GitCollectorBase):
                 if not branches:
                     raise Exception("브랜치 목록을 가져올 수 없습니다.")
                 
-                task_storage.update_task(task_id, "processing", 30, f"{len(branches)}개 브랜치에서 커밋 수집 중...")
+                print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
                 
-                # 수집 시작일 계산 (GitLab은 ISO 8601 형식, 항상 3일)
+                # 수집 시작일 계산 (3일 고정 - GitHub Collector와 동일)
                 since_date = datetime.now() - timedelta(days=3)
                 since_date_str = since_date.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-
+                print(f"{since_date.strftime('%Y년 %m월 %d일')} 이후의 커밋을 수집합니다.")
+                
                 # 모든 브랜치에서 커밋 목록을 병렬로 가져오기
                 branch_tasks = [
                     self.get_commits_from_branch(session, branch["name"], since_date_str) 
                     for branch in branches
                 ]
                 
+                print("브랜치별 커밋 목록을 수집하는 중...")
                 branch_commits = await asyncio.gather(*branch_tasks)
                 
-                # 중복 제거 및 사용자 필터링
+                # 중복 제거
                 all_commits = []
                 seen_shas = set()
                 
@@ -297,8 +341,8 @@ class GitLabService(GitCollectorBase):
                  
                             # 사용자명 또는 이메일이 일치하는 경우만 포함
                             # GitLab에서는 보통 이메일로 확인하는 것이 더 정확합니다
-                            user_check = (commit_author_email == user_email or 
-                                        commit_committer_email == user_email)
+                            user_check = (commit_author_email == gitlab_email or 
+                                        commit_committer_email == gitlab_email)
                             
                             if user_check:
                                 # merge 커밋인지 체크 (parent가 2개 이상 + message에 merge 포함)
@@ -310,20 +354,18 @@ class GitLabService(GitCollectorBase):
                                     ("merge branch" in message or "merge " in message)
                                 )
 
-                                if not is_merge:
-                                    seen_shas.add(commit["id"])
-                                    all_commits.append(commit)
+                                if is_merge:
+                                    continue  # merge 커밋이면 무시
+
+                                seen_shas.add(commit["id"])
+                                all_commits.append(commit)
                 
                 if not all_commits:
-                    task_storage.update_task(task_id, "completed", 100, f"해당 기간에 사용자 '{user_email}'의 커밋이 없습니다.")
-                    task_storage.set_result(task_id, {
-                        "total_commits": 0,
-                        "commits_data": [],
-                        "collection_date": datetime.now().isoformat()
-                    })
-                    return
+                    print(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
+                    return []
                 
-                task_storage.update_task(task_id, "processing", 50, f"{len(all_commits)}개 커밋 상세 정보 수집 중...")
+                print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
+                print("커밋 상세 정보 수집을 시작합니다...")
                 
                 # 커밋들을 배치로 나누어 처리 (메모리 사용량 관리)
                 batch_size = 20
@@ -331,13 +373,11 @@ class GitLabService(GitCollectorBase):
                 
                 for i in range(0, len(all_commits), batch_size):
                     batch = all_commits[i:i + batch_size]
-                    progress = 50 + (i * 40 // len(all_commits))
-                    task_storage.update_task(task_id, "processing", progress, 
-                                           f"배치 {i//batch_size + 1}/{(len(all_commits) + batch_size - 1)//batch_size} 처리 중...")
+                    print(f"배치 {i//batch_size + 1}/{(len(all_commits) + batch_size - 1)//batch_size} 처리 중...")
                     
                     # 배치 내의 커밋들을 병렬로 처리
                     commit_tasks = [
-                        self.process_single_commit(session, commit, repo_info, self.repo_path) 
+                        self.process_single_commit(session, commit, repo_info, self.repo_name) 
                         for commit in batch
                     ]
                     
@@ -346,17 +386,15 @@ class GitLabService(GitCollectorBase):
                     for result in batch_results:
                         all_commit_data.extend(result)
 
-                # 결과 저장
-                task_storage.update_task(task_id, "completed", 100, 
-                                       f"총 {len(all_commit_data)}개의 파일 변경 사항 수집 완료")
-                task_storage.set_result(task_id, {
-                    "total_commits": len(all_commit_data),
-                    "commits_data": all_commit_data,
-                    "collection_date": datetime.now().isoformat(),
-                    "platform": "gitlab",
-                    "repository": self.repo_path,
-                    "user": user_email
-                })
-
+                end_time = time.time()
+                elapsed_time = end_time - start_time
+                
+                print(f"총 {len(all_commit_data)}개의 파일 변경 사항을 수집했습니다.")
+                print(f"실행 시간: {elapsed_time:.2f}초")
+                
+                return all_commit_data
+                
         except Exception as e:
-            task_storage.update_task(task_id, "failed", 0, str(e))
+            print(f"프로그램 실행 중 오류 발생: {e}")
+            print("전체 작업이 중단되었습니다.")
+            raise

@@ -1,10 +1,18 @@
 from pydantic import BaseModel, field_validator
-from typing import Optional
+from typing import Optional, List, Dict, Any
 
-class AnalyzeRequest(BaseModel):
+class CommitAnalyzeRequest(BaseModel):
+    """커밋 분석 요청"""
+    platform: str  # "github" or "gitlab"
     repository_url: str
     access_token: str
-    # days_to_collect는 항상 3으로 고정
+    
+    @field_validator('platform')
+    @classmethod
+    def validate_platform(cls, v):
+        if v not in ["github", "gitlab"]:
+            raise ValueError('Platform must be "github" or "gitlab"')
+        return v.lower()
     
     @field_validator('repository_url')
     @classmethod
@@ -19,19 +27,15 @@ class AnalyzeRequest(BaseModel):
         if not v or not isinstance(v, str):
             raise ValueError('Access token is required')
         return v.strip()
-    
-    @property
-    def days_to_collect(self) -> int:
-        """항상 3일로 고정"""
-        return 3
+
 
 class ReportGenerateRequest(BaseModel):
-    task_id: str
-    report_type: Optional[str] = "daily"  # daily, weekly, summary
+    """리포트 생성 요청"""
+    commits_data: List[Dict[str, Any]]
     
-    @field_validator('task_id')
+    @field_validator('commits_data')
     @classmethod
-    def validate_task_id(cls, v):
-        if not v or not isinstance(v, str):
-            raise ValueError('Task ID is required')
-        return v.strip()
+    def validate_commits_data(cls, v):
+        if not v or not isinstance(v, list):
+            raise ValueError('Commits data is required')
+        return v

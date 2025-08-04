@@ -1,22 +1,9 @@
 from pydantic import BaseModel
-from typing import Optional, Dict, Any, List
+from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-class TaskResponse(BaseModel):
-    task_id: str
-    status: str
-    message: str
-
-class StatusResponse(BaseModel):
-    task_id: str
-    status: str  # pending, processing, completed, failed
-    progress: Optional[int] = None
-    message: Optional[str] = None
-    result: Optional[Dict[str, Any]] = None
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
-
 class CommitData(BaseModel):
+    """커밋 데이터"""
     commit: str
     commit_date: str
     old_file: str
@@ -29,8 +16,11 @@ class CommitData(BaseModel):
     additions: int
     deletions: int
     status: str
+    lang: Optional[str] = None
+    license: Optional[str] = None
 
 class DailyReport(BaseModel):
+    """일일 리포트 모델"""
     date: str
     title: str
     summary: List[str]
