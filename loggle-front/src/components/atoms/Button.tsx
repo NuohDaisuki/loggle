@@ -11,11 +11,13 @@ type ButtonColor =
   | 'muted'
   | 'secondary'
   | 'tertiary';
+type ButtonCursor = 'pointer' | 'wait' | 'not-allowed' | 'default';
 
 interface ButtonProps {
   size?: ButtonSize;
   width?: ButtonWidth;
   color?: ButtonColor;
+  cursor?: ButtonCursor;
   children: React.ReactNode;
   onClick?: () => void;
   fullWidth?: boolean;
@@ -124,6 +126,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size = 'md',
       width = 'fit',
       color = 'primary',
+      cursor = 'pointer',
       children,
       onClick,
       fullWidth,
@@ -145,7 +148,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ${
           disabled
             ? 'bg-base-muted text-white cursor-not-allowed'
-            : `${colorStyles[color].active} ${colorStyles[color].hover} ${colorStyles[color].pressed}`
+            : `${colorStyles[color].active} ${colorStyles[color].hover} ${colorStyles[color].pressed} cursor-${cursor}`
         }
         font-semibold 
         shadow-xs 

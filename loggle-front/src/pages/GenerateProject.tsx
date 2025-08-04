@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
-import { ErrorMessage } from '@/components/atoms/ErrorMessage';
+//import { ErrorMessage } from '@/components/atoms/ErrorMessage';
 import { RepositoryInputList } from '@/components/organisms/RepositoryInputList';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import MSidebar from '@/components/organisms/MSidebar'; // 모바일 사이드바

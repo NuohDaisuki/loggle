@@ -37,9 +37,9 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
   };
 
   return (
-    <div className='bg-white rounded-xl p-5 shadow-lg max-w-3xl mx-auto'>
+    <div className='bg-base-white rounded-xl p-5 shadow-lg max-w-3xl mx-auto'>
       {sortedLogs.length === 0 ? (
-        <div className='text-center text-gray-500 py-10'>
+        <div className='text-center text-base-muted py-10'>
           개발일지가 없습니다.
         </div>
       ) : (
@@ -47,7 +47,7 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
           {sortedLogs.map((log) => (
             <li
               key={log.id}
-              className={`flex items-center gap-5 py-1 px-3 rounded-md cursor-pointer hover:bg-gray-100 `}
+              className={`flex items-center gap-5 py-1 px-3 rounded-md cursor-pointer hover:bg-base-muted-30 `}
             >
               {/* 즐겨찾기 별 */}
               <button
@@ -62,21 +62,21 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
                   name={log.isFavorite ? 'starFilled' : 'star'}
                   size={20}
                   className={
-                    log.isFavorite ? 'text-yellow-400' : 'text-gray-400'
+                    log.isFavorite ? 'text-primary' : 'text-base-muted'
                   }
                 />
               </button>
 
               {/* 제목/해시태그 묶음 - 바로 이 부분이 핵심 */}
               <div className='flex flex-col md:flex-row md:items-center xl:flex-col xl:items-start flex-1 min-w-0'>
-                <div className='text-sm font-semibold truncate'>
+                <div className='text-sm font-semibold truncate text-base-foreground'>
                   {log.title}
                 </div>
                 <div className='mt-1 md:mt-0 flex flex-wrap gap-2'>
                   {log.hashtags.map((tag) => (
                     <span
                       key={tag}
-                      className='bg-yellow-100 text-yellow-500 text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
+                      className='bg-primary-bg text-primary text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
                     >
                       #{tag}
                     </span>
@@ -85,7 +85,7 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
               </div>
 
               {/* 생성일 */}
-              <span className='text-sm text-gray-500 whitespace-nowrap'>
+              <span className='text-sm text-base-muted whitespace-nowrap'>
                 {formatDate(log.createdAt)}
               </span>
             </li>

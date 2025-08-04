@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
@@ -12,10 +12,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 // CreateDevLog.tsx에서 mocking
-import { 
-  mockGenerateAIContent, 
-  mockGenerateQuestion, 
-  mockSaveDevLog 
+import {
+  mockGenerateAIContent,
+  mockGenerateQuestion,
+  mockSaveDevLog,
 } from '@/mocks/api';
 
 const CreateLog = () => {
@@ -23,12 +23,16 @@ const CreateLog = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  
+
   // AI로 받은 데이터 상태
   const [tags, setTags] = useState<string[]>(['', '', '']);
   const [questions, setQuestions] = useState<string[]>([]);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
-  const [loadingType, setLoadingType] = useState<'initial' | 'additional'>('initial');
+
+  // 로딩 타입 상태 추가
+  const [loadingType, setLoadingType] = useState<'initial' | 'additional'>(
+    'initial'
+  );
   const [isAIContentGenerated, setIsAIContentGenerated] = useState(false);
 
   // AI 요약/질문 생성 API 호출
@@ -52,7 +56,6 @@ const CreateLog = () => {
       //       setTags(data.data.tags || ['', '', '']);
       //       setQuestions(data.data.questions || []);
       //       setContent(data.data.summary || '');
-      //       setIsAIContentGenerated(true);
       //     }
       //   } catch (error) {
       //     console.error('AI 생성 실패:', error);
@@ -63,14 +66,14 @@ const CreateLog = () => {
 
       // Mock 함수 호출로 교체----
       const data = await mockGenerateAIContent();
-      
-      if (data.message === "개발일지 생성 및 AI 요약/질문 완료") {
+
+      if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
         // AI가 생성한 태그 설정
         setTags(data.data.tags || ['', '', '']);
-        
+
         // AI가 생성한 질문들 설정
         setQuestions(data.data.questions || []);
-        
+
         // 요약을 content에 기본값으로 설정
         setContent(data.data.summary || '');
 
@@ -87,13 +90,17 @@ const CreateLog = () => {
 
   // 질문들을 마크다운 끝에 자동 추가
   useEffect(() => {
-    if (questions.length > 0 && questions.some(q => q.trim() !== '')) {
-      const questionsMarkdown = `\n\n## 🤔 생각해볼 질문들\n\n` + 
+    if (questions.length > 0 && questions.some((q) => q.trim() !== '')) {
+      const questionsMarkdown =
+        `\n\n## 🤔 생각해볼 질문들\n\n` +
         questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
-      
-      setContent(prevContent => {
+
+      setContent((prevContent) => {
         // 기존에 질문 섹션이 있다면 제거
-        const contentWithoutQuestions = prevContent.replace(/\n\n## 🤔 생각해볼 질문들[\s\S]*$/, '');
+        const contentWithoutQuestions = prevContent.replace(
+          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
+          ''
+        );
         return contentWithoutQuestions + questionsMarkdown;
       });
     }
@@ -104,37 +111,37 @@ const CreateLog = () => {
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
-    //   const response = await fetch('/api/v1/devlogs/questions', {
-    //     method: 'POST',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-    //     },
-    //     body: JSON.stringify({
-    //       projectId: 1,
-    //       prompt: '' // 선택적 프롬프트
-    //     }),
-    //   });
+      //   const response = await fetch('/api/v1/devlogs/questions', {
+      //     method: 'POST',
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+      //     },
+      //     body: JSON.stringify({
+      //       projectId: 1,
+      //       prompt: '' // 선택적 프롬프트
+      //     }),
+      //   });
 
-    //   const data = await response.json();
-      
-    //   if (data.message === "질문 생성 성공") {
-    //     setQuestions(prev => [...prev, data.data.question]);
-    //   }
-    // } catch (error) {
-    //   console.error('추가 질문 생성 실패:', error);finally {
-    //     setIsLoadingQuestion(false); // 버튼 로딩 종료
-    //   }
-    // };
+      //   const data = await response.json();
 
-    // Mock 함수로 교체----
-    const data = await mockGenerateQuestion();
-    
-    if (data.message === "질문 생성 성공") {
-      setQuestions(prev => [...prev, data.data.question]);
-    }
-  } catch (error) {
-    console.error('추가 질문 생성 실패:', error);
+      //   if (data.message === "질문 생성 성공") {
+      //     setQuestions(prev => [...prev, data.data.question]);
+      //   }
+      // } catch (error) {
+      //   console.error('추가 질문 생성 실패:', error);finally {
+      //     setIsLoadingQuestion(false); // 버튼 로딩 종료
+      //   }
+      // };
+
+      // Mock 함수로 교체----
+      const data = await mockGenerateQuestion();
+
+      if (data.message === '질문 생성 성공') {
+        setQuestions((prev) => [...prev, data.data.question]);
+      }
+    } catch (error) {
+      console.error('추가 질문 생성 실패:', error);
     } finally {
       setIsLoadingAI(false);
     }
@@ -148,37 +155,37 @@ const CreateLog = () => {
       projectId: 1, // 실제 프로젝트 ID
       title,
       content,
-      tags: tags.filter(tag => tag.trim() !== '').slice(0, 3),
+      tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
     };
 
     try {
-    //   const response = await fetch('/api/v1/devlogs', {
-    //     method: 'POST',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-    //     },
-    //     body: JSON.stringify(devLogData),
-    //   });
+      //   const response = await fetch('/api/v1/devlogs', {
+      //     method: 'POST',
+      //     headers: {
+      //       'Content-Type': 'application/json',
+      //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+      //     },
+      //     body: JSON.stringify(devLogData),
+      //   });
 
-    //   const data = await response.json();
-      
-    //   if (data.message === "개발일지 저장 성공") {
-    //     console.log('개발일지 생성 완료');
-    //     navigate('/');
-    //   }
-    // } catch (error) {
-    //   console.error('개발일지 저장 실패:', error);
-    
-    // Mock 함수로 교체---
-    const data = await mockSaveDevLog(devLogData);
-    
-    if (data.message === "개발일지 저장 성공") {
-      console.log('개발일지 생성 완료');
-      navigate('/');
-    }
-  } catch (error) {
-    console.error('개발일지 저장 실패:', error);
+      //   const data = await response.json();
+
+      //   if (data.message === "개발일지 저장 성공") {
+      //     console.log('개발일지 생성 완료');
+      //     navigate('/');
+      //   }
+      // } catch (error) {
+      //   console.error('개발일지 저장 실패:', error);
+
+      // Mock 함수로 교체---
+      const data = await mockSaveDevLog(devLogData);
+
+      if (data.message === '개발일지 저장 성공') {
+        console.log('개발일지 생성 완료');
+        navigate('/');
+      }
+    } catch (error) {
+      console.error('개발일지 저장 실패:', error);
     }
   };
   //----
@@ -207,7 +214,7 @@ const CreateLog = () => {
         title='개발일지 작성 | Loggle'
         description='새로운 개발일지를 작성하세요.'
       />
-      <div className='w-full min-h-screen flex flex-row bg-[#F4F4F4]'>
+      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
         {/* 데스크톱 Sidebar */}
         <div className='hidden lg:block w-[14.875rem] shrink-0'>
           <Sidebar />
@@ -222,44 +229,44 @@ const CreateLog = () => {
           {/* 모바일 메뉴 버튼 */}
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
+            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
           >
-            <IoMdMenu className='w-6 h-6 text-gray-600' />
+            <IoMdMenu className='w-6 h-6 text-base-muted' />
           </button>
 
           {/* 헤더 */}
-          <div className='bg-white rounded-xl p-6 mb-6 shadow-sm'>
+          <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
                 <button
                   onClick={handleCancel}
-                  className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
+                  className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors'
                 >
-                  <IoArrowBack className='w-5 h-5 text-gray-600' />
+                  <IoArrowBack className='w-5 h-5 text-base-muted' />
                 </button>
                 <div>
-                  <h1 className='text-2xl font-bold text-gray-900'>
+                  <h1 className='text-2xl font-bold text-base-foreground'>
                     개발일지 작성하기
                   </h1>
-                  <p className='text-gray-600 mt-1'>
+                  <p className='text-base-muted mt-1'>
                     오늘 학습한 내용과 개발 경험을 기록해보세요.
                   </p>
                 </div>
               </div>
               <div className='flex items-center gap-3'>
                 {/* 조건부 버튼 렌더링 */}
-                {!isAIContentGenerated ? 
-                  <Button 
-                    size='md' 
-                    color='primary' 
+                {!isAIContentGenerated ? (
+                  <Button
+                    size='md'
+                    color='primary'
                     onClick={generateAIContent}
                     disabled={isLoadingAI}
                   >
                     🤖 질문 생성하기
                   </Button>
-                 : (
-                  <Button 
-                    size='md' 
+                ) : (
+                  <Button
+                    size='md'
                     color='primary'
                     onClick={generateAdditionalQuestion}
                     disabled={isLoadingAI}
@@ -283,7 +290,7 @@ const CreateLog = () => {
           </div>
 
           {/* 메인 콘텐츠 */}
-          <div className='bg-white rounded-xl p-6 shadow-sm'>
+          <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             <div className='space-y-6'>
               {/* 제목 입력 */}
               <Input
@@ -298,7 +305,7 @@ const CreateLog = () => {
 
               {/* 태그 입력칸 (3개) */}
               <div>
-                <label className='block text-base font-medium text-gray-900 mb-3'>
+                <label className='block text-base font-medium text-base-foreground mb-3'>
                   태그 (최대 3개)
                 </label>
                 <div className='flex flex-wrap gap-3'>
@@ -310,20 +317,20 @@ const CreateLog = () => {
                         onChange={(e) => handleTagChange(index, e.target.value)}
                         placeholder={`태그 ${index + 1}`}
                         maxLength={20}
-                        className='w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm'
+                        className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
                       />
                     </div>
                   ))}
                 </div>
-                <p className='text-xs text-gray-500 mt-2'>
+                <p className='text-xs text-base-muted mt-2'>
                   예: React, TypeScript, 알고리즘 등 (각 태그는 20자 이내)
                 </p>
               </div>
 
               {/* AI 질문 생성 버튼 */}
               {questions.length > 0 && (
-                <div className='flex justify-between items-center p-3 bg-blue-50 rounded-lg'>
-                  <span className='text-sm text-blue-700'>
+                <div className='flex justify-between items-center p-3 bg-primary-bg rounded-lg'>
+                  <span className='text-sm text-primary-dark'>
                     💡 AI가 생성한 질문이 마크다운에 추가되었습니다.
                   </span>
                 </div>
@@ -331,7 +338,7 @@ const CreateLog = () => {
 
               {/* 마크다운 에디터 + 프리뷰 */}
               <div>
-                <label className='block text-base font-medium text-gray-900 mb-4'>
+                <label className='block text-base font-medium text-base-foreground mb-4'>
                   내용
                 </label>
 
@@ -339,10 +346,10 @@ const CreateLog = () => {
                   {/* 마크다운 입력창 */}
                   <div className='flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
-                      <span className='text-sm font-medium text-gray-700'>
+                      <span className='text-sm font-medium text-base-foreground'>
                         마크다운 입력
                       </span>
-                      <span className='text-xs text-gray-500'>
+                      <span className='text-xs text-base-muted'>
                         {content.length} 글자
                       </span>
                     </div>
@@ -362,75 +369,75 @@ const example = 'Hello World';
 \`\`\`
 
 **중요한 내용**은 굵게 표시할 수 있습니다."
-                      className='flex-1 w-full p-4 border border-gray-300 rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-sm leading-relaxed'
+                      className='flex-1 w-full p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
                     />
                   </div>
 
                   {/* 프리뷰 */}
                   <div className='flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
-                      <span className='text-sm font-medium text-gray-700'>
+                      <span className='text-sm font-medium text-base-foreground'>
                         미리보기
                       </span>
-                      <span className='text-xs text-gray-500'>
+                      <span className='text-xs text-base-muted'>
                         실시간 렌더링
                       </span>
                     </div>
-                    <div className='flex-1 border border-gray-300 rounded-lg p-4 overflow-y-auto bg-gray-50'>
+                    <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
                       {content.trim() ? (
                         <div className='prose prose-sm max-w-none'>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
                               h1: ({ children }) => (
-                                <h1 className='text-2xl font-bold text-gray-900 mb-4 border-b pb-2'>
+                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>
                                   {children}
                                 </h1>
                               ),
                               h2: ({ children }) => (
-                                <h2 className='text-xl font-semibold text-gray-800 mb-3 mt-6'>
+                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>
                                   {children}
                                 </h2>
                               ),
                               h3: ({ children }) => (
-                                <h3 className='text-lg font-medium text-gray-800 mb-2 mt-4'>
+                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>
                                   {children}
                                 </h3>
                               ),
                               p: ({ children }) => (
-                                <p className='text-gray-700 mb-4 leading-relaxed'>
+                                <p className='text-base-foreground mb-4 leading-relaxed'>
                                   {children}
                                 </p>
                               ),
                               code: ({ inline, children, ...props }: any) =>
                                 inline ? (
-                                  <code className='bg-gray-200 px-1.5 py-0.5 rounded text-sm font-mono text-gray-800'>
+                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>
                                     {children}
                                   </code>
                                 ) : (
-                                  <pre className='bg-gray-800 text-gray-100 p-4 rounded-lg overflow-x-auto mb-4'>
+                                  <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
                                     <code className='font-mono text-sm'>
                                       {children}
                                     </code>
                                   </pre>
                                 ),
                               ul: ({ children }) => (
-                                <ul className='list-disc list-inside mb-4 space-y-1 text-gray-700'>
+                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>
                                   {children}
                                 </ul>
                               ),
                               ol: ({ children }) => (
-                                <ol className='list-decimal list-inside mb-4 space-y-1 text-gray-700'>
+                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>
                                   {children}
                                 </ol>
                               ),
                               blockquote: ({ children }) => (
-                                <blockquote className='border-l-4 border-gray-300 pl-4 italic text-gray-600 mb-4'>
+                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>
                                   {children}
                                 </blockquote>
                               ),
                               strong: ({ children }) => (
-                                <strong className='font-semibold text-gray-900'>
+                                <strong className='font-semibold text-base-foreground'>
                                   {children}
                                 </strong>
                               ),
@@ -440,7 +447,7 @@ const example = 'Hello World';
                           </ReactMarkdown>
                         </div>
                       ) : (
-                        <div className='flex items-center justify-center h-full text-gray-400'>
+                        <div className='flex items-center justify-center h-full text-base-muted'>
                           <div className='text-center'>
                             <div className='text-4xl mb-2'>📝</div>
                             <p className='text-sm'>마크다운을 입력하면</p>
@@ -456,32 +463,32 @@ const example = 'Hello World';
 
                 {/* 마크다운 도움말 */}
                 <details className='mt-6'>
-                  <summary className='cursor-pointer text-sm text-gray-600 hover:text-gray-800 select-none'>
+                  <summary className='cursor-pointer text-sm text-base-muted hover:text-base-foreground select-none'>
                     💡 마크다운 사용법 보기
                   </summary>
-                  <div className='mt-3 p-4 bg-gray-50 rounded-lg text-xs text-gray-700 space-y-2'>
+                  <div className='mt-3 p-4 bg-base-muted-30 rounded-lg text-xs text-base-foreground space-y-2'>
                     <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                       <div>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             # 제목
                           </code>{' '}
                           → 큰 제목
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             ## 부제목
                           </code>{' '}
                           → 중간 제목
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             **굵은글씨**
                           </code>{' '}
                           → <strong>굵은 텍스트</strong>
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             *기울임*
                           </code>{' '}
                           → <em>기울임 텍스트</em>
@@ -489,25 +496,25 @@ const example = 'Hello World';
                       </div>
                       <div>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             `코드`
                           </code>{' '}
                           → 인라인 코드
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             - 목록
                           </code>{' '}
                           → 불순서 목록
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             1. 번호
                           </code>{' '}
                           → 순서 목록
                         </p>
                         <p>
-                          <code className='bg-white px-2 py-1 rounded'>
+                          <code className='bg-base-white px-2 py-1 rounded'>
                             &gt; 인용
                           </code>{' '}
                           → 인용구

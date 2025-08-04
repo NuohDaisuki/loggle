@@ -61,11 +61,11 @@ export const Input = ({
   const isTextArea = type === 'textarea';
 
   const baseClasses =
-    'block w-full rounded-md bg-white outline outline-[0.125rem] focus:outline-[0.125rem] sm:text-sm';
+    'block w-full rounded-md bg-base-white outline outline-[0.125rem] focus:outline-[0.125rem] sm:text-sm';
   const errorClasses =
     'text-red-900 outline-red-300/50 placeholder:text-red-300 focus:outline-red-600/50';
   const normalClasses =
-    'text-gray-900 outline-gray-300/50 placeholder:text-gray-400 focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50';
+    'text-base-foreground outline-base-muted/50 placeholder:text-base-muted focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-base-muted-30 disabled:text-base-muted disabled:outline-base-muted/30';
 
   const inputClasses = isTextArea
     ? `${baseClasses} py-1.5 px-3 text-sm ${
@@ -80,7 +80,7 @@ export const Input = ({
       <div className='flex justify-between items-center'>
         <label
           htmlFor={id}
-          className='block text-sm font-medium text-gray-900 sm:text-lg'
+          className='block text-sm font-medium text-base-foreground sm:text-lg'
         >
           {label}
         </label>
@@ -90,7 +90,7 @@ export const Input = ({
         {optional && (
           <span
             id={`${id}-optional`}
-            className='text-sm text-gray-500 sm:text-sm'
+            className='text-sm text-base-muted sm:text-sm'
           >
             Optional
           </span>
@@ -160,7 +160,7 @@ export const Input = ({
       {helpText && !error && (
         <p
           id={`${id}-description`}
-          className='mt-2 text-base text-gray-500 sm:text-sm'
+          className='mt-2 text-base text-base-muted sm:text-sm'
         >
           {helpText}
         </p>
@@ -206,21 +206,21 @@ export const NumberInput = ({
   ...props
 }: NumberInputProps) => {
   const numberInputClasses =
-    'block w-full rounded-md bg-white px-3 py-2.5 text-base font-bold text-primary text-center outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 placeholder:font-normal focus:text-gray-900 focus:font-normal focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-lg';
+    'block w-full rounded-md bg-base-white px-3 py-2.5 text-base font-bold text-primary text-center outline outline-[0.125rem] outline-base-muted/50 placeholder:text-base-muted placeholder:font-normal focus:text-base-foreground focus:font-normal focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-base-muted-30 disabled:text-base-muted disabled:outline-base-muted/30 sm:py-3 sm:text-lg';
 
   return (
     <div>
       <div className='flex justify-between'>
         <label
           htmlFor={props.id}
-          className='block text-base font-medium text-gray-900 sm:text-lg'
+          className='block text-base font-medium text-base-foreground sm:text-lg'
         >
           {props.label}
         </label>
         {props.optional && (
           <span
             id={`${props.id}-optional`}
-            className='text-sm text-gray-500 sm:text-base'
+            className='text-sm text-base-muted sm:text-base'
           >
             Optional
           </span>
@@ -253,7 +253,7 @@ export const NumberInput = ({
       {props.helpText && !props.error && (
         <p
           id={`${props.id}-description`}
-          className='mt-2 text-base text-gray-500 sm:text-lg'
+          className='mt-2 text-base text-base-muted sm:text-lg'
         >
           {props.helpText}
         </p>
@@ -306,20 +306,20 @@ export const TextArea = ({
   className,
 }: TextAreaProps) => {
   const textAreaClasses = error
-    ? 'block w-full rounded-md bg-white py-1.5 text-sm text-red-900 outline outline-[0.125rem] outline-red-300/50 placeholder:text-red-300 focus:outline-[0.125rem] focus:outline-red-600/50 sm:text-sm/6'
-    : 'block w-full rounded-md bg-white px-3 py-1.5 text-sm text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:text-sm/6';
+    ? 'block w-full rounded-md bg-base-white py-1.5 text-sm text-red-900 outline outline-[0.125rem] outline-red-300/50 placeholder:text-red-300 focus:outline-[0.125rem] focus:outline-red-600/50 sm:text-sm/6'
+    : 'block w-full rounded-md bg-base-white px-3 py-1.5 text-sm text-base-foreground outline outline-[0.125rem] outline-base-muted/50 placeholder:text-base-muted focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-base-muted-30 disabled:text-base-muted disabled:outline-base-muted/30 sm:text-sm/6';
 
   return (
     <div>
       <div className='flex justify-between'>
         <label
           htmlFor={id}
-          className='block text-sm/6 font-medium text-gray-900'
+          className='block text-sm/6 font-medium text-base-foreground'
         >
           {label}
         </label>
         {optional && (
-          <span id={`${id}-optional`} className='text-sm/6 text-gray-500'>
+          <span id={`${id}-optional`} className='text-sm/6 text-base-muted'>
             Optional
           </span>
         )}
@@ -348,7 +348,7 @@ export const TextArea = ({
         />
       </div>
       {helpText && !error && (
-        <p id={`${id}-description`} className='mt-2 text-sm text-gray-500'>
+        <p id={`${id}-description`} className='mt-2 text-sm text-base-muted'>
           {helpText}
         </p>
       )}
@@ -363,14 +363,14 @@ export const TextArea = ({
 
 export const SearchInput = (props: Omit<InputProps, 'type' | 'label'>) => {
   const searchInputClasses =
-    'block w-full rounded-full bg-white pl-10 pr-3 py-2.5 text-[1rem] text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-[1.125rem]';
+    'block w-full rounded-full bg-base-white pl-10 pr-3 py-2.5 text-[1rem] text-base-foreground outline outline-[0.125rem] outline-base-muted/50 placeholder:text-base-muted focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-base-muted-30 disabled:text-base-muted disabled:outline-base-muted/30 sm:py-3 sm:text-[1.125rem]';
 
   return (
     <div>
       <div className='relative'>
         <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
           <HiMagnifyingGlass
-            className='size-5 text-gray-400 sm:size-6'
+            className='size-5 text-base-muted sm:size-6'
             aria-hidden='true'
           />
         </div>
@@ -387,7 +387,7 @@ export const SearchInput = (props: Omit<InputProps, 'type' | 'label'>) => {
       {props.helpText && (
         <p
           id={`${props.id}-description`}
-          className='mt-2 text-[0.875rem] text-gray-500 sm:text-[1rem]'
+          className='mt-2 text-[0.875rem] text-base-muted sm:text-[1rem]'
         >
           {props.helpText}
         </p>
@@ -398,13 +398,13 @@ export const SearchInput = (props: Omit<InputProps, 'type' | 'label'>) => {
 
 export const SmallSearchInput = (props: Omit<InputProps, 'type' | 'label'>) => {
   const smallSearchInputClasses =
-    'block w-full rounded-full bg-white pl-8 pr-3 py-[0.4rem] text-sm text-gray-900 outline outline-[0.125rem] outline-gray-300/50 placeholder:text-gray-400 focus:outline-[0.125rem] focus:outline-primary/50';
+    'block w-full rounded-full bg-base-white pl-8 pr-3 py-[0.4rem] text-sm text-base-foreground outline outline-[0.125rem] outline-base-muted/50 placeholder:text-base-muted focus:outline-[0.125rem] focus:outline-primary/50';
 
   return (
     <div className='relative'>
       <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
         <HiMagnifyingGlass
-          className='size-4 text-gray-400'
+          className='size-4 text-base-muted'
           aria-hidden='true'
         />
       </div>
@@ -444,8 +444,8 @@ export const Select = ({
   optional,
 }: SelectProps) => {
   const selectClasses = error
-    ? 'block w-full rounded-md bg-white py-2.5 pl-3 pr-10 text-base text-red-900 outline outline-[0.125rem] outline-red-300/50 focus:outline-[0.125rem] focus:outline-red-600/50 sm:py-3 sm:text-lg'
-    : 'block w-full rounded-md bg-white px-3 py-2.5 text-base text-gray-900 outline outline-[0.125rem] outline-gray-300/50 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:outline-gray-200/50 sm:py-3 sm:text-sm ' +
+    ? 'block w-full rounded-md bg-base-white py-2.5 pl-3 pr-10 text-base text-red-900 outline outline-[0.125rem] outline-red-300/50 focus:outline-[0.125rem] focus:outline-red-600/50 sm:py-3 sm:text-lg'
+    : 'block w-full rounded-md bg-base-white px-3 py-2.5 text-base text-base-foreground outline outline-[0.125rem] outline-base-muted/50 focus:outline-[0.125rem] focus:outline-primary/50 disabled:cursor-not-allowed disabled:bg-base-muted-30 disabled:text-base-muted disabled:outline-base-muted/30 sm:py-3 sm:text-sm ' +
       (value ? 'text-center font-bold text-primary' : '');
 
   return (
@@ -453,7 +453,7 @@ export const Select = ({
       <div className='flex justify-between items-center'>
         <label
           htmlFor={id}
-          className='block text-base font-medium text-gray-900 sm:text-lg'
+          className='block text-base font-medium text-base-foreground sm:text-lg'
         >
           {label}
         </label>
@@ -461,7 +461,7 @@ export const Select = ({
           <span className='text-sm text-red-600 sm:text-base'>{error}</span>
         )}
         {optional && (
-          <span className='text-sm text-gray-500 sm:text-base'>Optional</span>
+          <span className='text-sm text-base-muted sm:text-base'>Optional</span>
         )}
       </div>
       <div className='mt-2 sm:mt-3'>
@@ -476,7 +476,7 @@ export const Select = ({
           <option
             value=''
             disabled
-            className='text-left font-normal text-gray-900'
+            className='text-left font-normal text-base-foreground'
           >
             {placeholder}
           </option>
@@ -525,7 +525,7 @@ export const MypageInput = ({
     <div className='flex flex-col'>
       <label
         htmlFor={id}
-        className={`text-xs font-medium text-gray-700 mb-1 ${labelClassName}`}
+        className={`text-xs font-medium text-base-foreground mb-1 ${labelClassName}`}
       >
         {label}
       </label>
@@ -537,11 +537,11 @@ export const MypageInput = ({
         defaultValue={defaultValue}
         disabled={disabled}
         onChange={onChange}
-        className={`h-8 px-2 text-sm border border-gray-300 rounded-md 
-					${disabled ? 'bg-gray-50 text-gray-500' : 'bg-white'}
-					${error ? 'border-red-500' : ''}
-					focus:outline-none focus:ring-2 focus:ring-primary-20
-					${className}`}
+        className={`h-8 px-2 text-sm border border-base-muted rounded-md 
+          ${disabled ? 'bg-base-muted-30 text-base-muted' : 'bg-base-white'}
+          ${error ? 'border-red-500' : ''}
+          focus:outline-none focus:ring-2 focus:ring-primary-20
+          ${className}`}
       />
       {error && <span className='mt-1 text-xs text-red-500'>{error}</span>}
     </div>
@@ -580,7 +580,7 @@ export const MypageSelect = ({
     <div className='flex flex-col'>
       <label
         htmlFor={id}
-        className={`text-xs font-medium text-gray-700 mb-1 ${labelClassName}`}
+        className={`text-xs font-medium text-base-foreground mb-1 ${labelClassName}`}
       >
         {label}
       </label>
@@ -590,10 +590,10 @@ export const MypageSelect = ({
         value={value}
         defaultValue={defaultValue}
         onChange={onChange}
-        className={`h-8 px-2 text-sm border border-gray-300 rounded-md bg-white
-					${error ? 'border-red-500' : ''}
-					focus:outline-none focus:ring-2 focus:ring-primary-20
-					${className}`}
+        className={`h-8 px-2 text-sm border border-base-muted rounded-md bg-base-white
+          ${error ? 'border-red-500' : ''}
+          focus:outline-none focus:ring-2 focus:ring-primary-20
+          ${className}`}
       >
         {placeholder && (
           <option value='' disabled>

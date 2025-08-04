@@ -43,7 +43,7 @@ export const RepositoryInputList: React.FC<Props> = ({
     <div className='mt-4 w-full max-w-full'>
       {/* 섹션라벨
       블록라벨, 오른쪽 마진 8px, 매우진한회색 */}
-      <label className='block mb-2 text-gray-900'>레포지토리 주소</label>
+      <label className='block mb-2 text-base-foreground'>레포지토리 주소</label>
       {repositories.map((repo, idx) => (
         //Input, Select, delete버튼 배치 컨테이너
         // 각 레포 항목 flex, 자식요소 간격 6px, 오른쪽 마진 20px, 수직 중앙 정렬, 너비 100%
@@ -89,7 +89,7 @@ export const RepositoryInputList: React.FC<Props> = ({
               onClick={() => removeRepository(idx)}
               // 기본상태 검정, 호버시 레드, flex 수직중앙, 수평중앙 정렬
               // 글자크기, 너비, 높이, 좌우패딩, 원형모서리, 색상애니적용, 애니지속시간ms
-              className='text-black hover:text-red-500 
+              className='text-base-foreground hover:text-red-500 
               flex items-end justify-center cursor-pointer text-3xl w-8 h-15
               px-2 rounded-full transition-colors duration-150'
             >
