@@ -17,7 +17,9 @@ import type { CatPawStamp } from '@/data/catPawStamp';
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 모달 상태 추가
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모다 상태 추가
+  const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
+
   //즐겨찾기
   const [logs, setLogs] = useState(initialLogs);
   const handleToggleFavorite = (id: number) => {
@@ -41,12 +43,22 @@ const Home = () => {
 
   // 고양이 발바닥 도장 데이터
   const [catPawStamps] = useState<CatPawStamp[]>(initialCatPawStamps);
+
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
     console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
       window.location.href = '/CreateDevLog';
+    }
+  };
+
+  // 프로젝트 생성 핸들러 추가
+  const handleCreateProject = () => {
+    console.log('프로젝트 생성 로직 구현 예정');
+    // 여기에 실제 프로젝트 생성 로직 추가
+    if (typeof window !== 'undefined') {
+      window.location.href = '/generate-project';
     }
   };
 
@@ -97,6 +109,17 @@ const Home = () => {
               <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
                 <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                 프로젝트 폴더
+                {/* 버튼 영역 */}
+                <Button
+                  size='sm'
+                  width='fit'
+                  color='primary'
+                  onClick={() => setShowProjectModal(true)} // 프로젝트 모달 열기
+                  className='flex items-center gap-2 ml-auto'
+                >
+                  <span>+</span>
+                  프로젝트 생성하기
+                </Button>
               </h2>
               <ProjectFolders projects={projects} />
             </section>
@@ -200,6 +223,17 @@ const Home = () => {
         onConfirm={handleCreateDevLog}
         title='개발일지 생성'
         message='새로운 개발일지를 생성하시겠습니까?'
+        confirmText='생성하기'
+        cancelText='취소'
+        confirmColor='primary'
+      />
+      {/* 프로젝트 생성 확인 모달 */}
+      <ConfirmModal
+        isOpen={showProjectModal}
+        onClose={() => setShowProjectModal(false)}
+        onConfirm={handleCreateProject}
+        title='프로젝트 생성'
+        message='새로운 프로젝트를 생성하시겠습니까?'
         confirmText='생성하기'
         cancelText='취소'
         confirmColor='primary'
