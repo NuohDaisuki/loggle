@@ -6,6 +6,11 @@ import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
 import com.loggle.backend.domain.git.entity.GitToken;
 import com.loggle.backend.domain.git.repository.GitTokenRepository;
+import com.loggle.backend.domain.retroproject.entity.RetroMemberId;
+import com.loggle.backend.domain.retroproject.entity.RetroMembers;
+import com.loggle.backend.domain.retroproject.entity.RetroProject;
+import com.loggle.backend.domain.retroproject.repository.RetroMemberRepository;
+import com.loggle.backend.domain.retroproject.repository.RetroProjectRepository;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.domain.user.repository.UserRepository;
 
@@ -18,6 +23,8 @@ public class EntityValidator {
 	private final UserRepository userRepository;
 	private final DevlogProjectRepository devlogProjectRepository;
 	private final GitTokenRepository gitTokenRepository;
+	private final RetroProjectRepository retroProjectRepository;
+	private final RetroMemberRepository retroMemberRepository;
 
 	// 사용자 존재 여부 검증
 	public User validateUser(Long userId) {
@@ -50,4 +57,38 @@ public class EntityValidator {
 			throw new IllegalArgumentException("이미 등록된 AccessToken입니다.");
 		}
 	}
+
+	// 회고 프로젝트 존재 여부 검증
+	public RetroProject validateRetroProject(long retroProjectId) {
+		return retroProjectRepository.findById(retroProjectId)
+			.orElseThrow(() -> new IllegalArgumentException("회고 프로젝트를 찾을 수 없습니다."));
+	}
+
+	// 회고 프로젝트 소유자 검증
+	public void validateRetroProjectOwnership(RetroProject project, User user) {
+		if (!project.getOwner().equals(user)) {
+			throw new IllegalArgumentException("사용자는 해당 개발일지 프로젝트의 권한이 없습니다");
+		}
+	}
+
+	// 팀원 중복 여부 검증
+	public void validateDuplicateMenber(RetroProject retroProject, User user) {
+		if (retroMemberRepository.existsByRetroProjectAndUser(retroProject, user)) {
+			throw new IllegalStateException("이미 추가된 팀원입니다.");
+		}
+	}
+
+	// 팀원 존재 여부 검증
+	public RetroMembers validateRetroMembers(RetroMemberId retroMemberId) {
+		return retroMemberRepository.findById(retroMemberId)
+			.orElseThrow(() -> new IllegalArgumentException("팀원을 찾을 수 없습니다."));
+	}
+
+	// 해당 프로젝트의 팀원인지 검증
+	public void validateRetroMemberOwnership(RetroMembers retroMember, RetroProject retroProject) {
+		if (!retroMember.getRetroProject().getRetroProjectId().equals(retroProject.getRetroProjectId())) {
+			throw new IllegalArgumentException("해당 프로젝트의 팀원이 아닙니다.");
+		}
+	}
+
 }
