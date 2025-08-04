@@ -9,6 +9,7 @@ import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 
 import type { ReactNode } from 'react';
+import LoginSuccess from '@/pages/loginSuccess';
 
 interface ProtectedRouteProps {
   element: ReactNode;
@@ -25,7 +26,7 @@ const Router = () => {
       <Routes>
         <Route path='/landing' element={<Landing />} />
         <Route path='/login' element={<Login />} />
-        {/* <Route path='/oauth/google' element={<GoogleRedirect />} /> */}
+        <Route path='/oauth/google' element={<LoginSuccess />} />
 
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
