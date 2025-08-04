@@ -129,37 +129,32 @@ export const GenerateProject: React.FC = () => {
   };
 
   return (
-    //루트 컨테이너
-    //flexbox 레이아웃
-    //최소 높이를 화면 전체 높이로 설정, 매우 연한 회색 배경 적용
     <div className='flex min-h-screen bg-gray-50'>
-      {/* 반응형 사이드바 */}
-      {isMobile ? (
+      {/* 데스크탑 사이드바 */}
+      {!isMobile && (
+        <aside className='flex-shrink-0 w-[220px] h-screen sticky top-0'>
+          <WSidebar />
+        </aside>
+      )}
+
+      {/* 모바일 사이드바 (오버레이) */}
+      {isMobile && (
         <MSidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-      ) : (
-        <WSidebar />
       )}
 
-      {/* 메인 콘텐츠 영역 
-      flex 컨테이너 남은 공간 모두 차지, 상대위치지정(자식요소기준점), 
-      최대너비100%제한, 대형화면에서 왼쪽마진 220px 적용(*/}
-      <main className='flex-1 p-6 relative max-w-full lg:ml-[220px]'>
-        {/* 글자크기24px, 글자굵기, 아래쪽 마진 24px */}
+      {/* 메인 콘텐츠 영역 */}
+      <main className='flex-1 p-6 relative overflow-x-hidden'>
         <h1 className='text-2xl font-bold mb-6'>프로젝트 생성</h1>
 
-        {/* 모바일 메뉴 열기 버튼 
-        대형화면에서 숨김, 아래쪽 마진 8px, 모든 방향 8px 패딩, 
-        호버시 연한 회색, 큰 모서리 둥글게*/}
+        {/* 모바일 메뉴 열기 버튼 */}
         {isMobile && (
           <button
             onClick={() => setIsSidebarOpen(true)}
             className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
           >
-            {/* 메뉴 아이콘
-            너비 높이 24px, 중간 회색 텍스트 색상*/}
             <IoMdMenu className='w-6 h-6 text-gray-600' />
           </button>
         )}
@@ -171,8 +166,6 @@ export const GenerateProject: React.FC = () => {
             <button
               type='button'
               onClick={() => navigate('/mypage')}
-              //최대 너비 1152px 제한, 좌우 마진 auto로 중앙 정렬,
-              // 왼쪽 마진 8px, 파라이머리 컬러(프로젝트 정의 색상)
               className='ml-2 underline text-primary'
             >
               마이페이지
@@ -181,7 +174,6 @@ export const GenerateProject: React.FC = () => {
         )}
 
         <form
-          // 최대 너비 1152px, 좌우마진 auto 중앙 정렬, flexbox레이아웃, 세로로정렬, 간격 32px
           className='max-w-6xl mx-auto flex flex-col gap-8'
           onSubmit={handleSubmit}
           noValidate
@@ -214,15 +206,12 @@ export const GenerateProject: React.FC = () => {
             error={formErrors.repositories}
           />
 
-          {/* 버튼 컨테이너
-          flex 레이아웃, 자식 요소 양끝 분산 배치, 위쪽마진24px */}
           <div className='flex justify-between mt-6'>
             <Button
               type='button'
               color='primary'
               onClick={() => navigate(-1)}
               size='md'
-              // 오른쪽마진 16px
               className='mr-4'
             >
               뒤로가기
