@@ -3,7 +3,7 @@ export const mockApiDelay = (ms: number = 1000) =>
   new Promise(resolve => setTimeout(resolve, ms));
 
 export const mockGenerateAIContent = async () => {
-  await mockApiDelay(30000); // 30초 딜레이로 로딩 시뮬레이션
+  await mockApiDelay(5000); // 10초 딜레이로 로딩 시뮬레이션
   
   return {
     message: "개발일지 생성 및 AI 요약/질문 완료",
@@ -35,7 +35,7 @@ export const mockGenerateAIContent = async () => {
 };
 
 export const mockGenerateQuestion = async () => {
-  await mockApiDelay(1000);
+  await mockApiDelay(3000);
   
   const questions = [
     "코드의 가독성을 높이기 위해 어떤 노력을 했나요?",

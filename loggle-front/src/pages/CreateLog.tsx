@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
+import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -10,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-// CreateDevLog.tsx에서
+// CreateDevLog.tsx에서 mocking
 import { 
   mockGenerateAIContent, 
   mockGenerateQuestion, 
@@ -27,6 +28,8 @@ const CreateLog = () => {
   const [tags, setTags] = useState<string[]>(['', '', '']);
   const [questions, setQuestions] = useState<string[]>([]);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
+  const [loadingType, setLoadingType] = useState<'initial' | 'additional'>('initial');
+  const [isAIContentGenerated, setIsAIContentGenerated] = useState(false);
 
   // AI 요약/질문 생성 API 호출
   const generateAIContent = async () => {
@@ -44,10 +47,21 @@ const CreateLog = () => {
       //     prompt: '' // 선택적 프롬프트
       //   }),
       // });
-
       // const data = await response.json();
+      //     if (data.message === "개발일지 생성 및 AI 요약/질문 완료") {
+      //       setTags(data.data.tags || ['', '', '']);
+      //       setQuestions(data.data.questions || []);
+      //       setContent(data.data.summary || '');
+      //       setIsAIContentGenerated(true);
+      //     }
+      //   } catch (error) {
+      //     console.error('AI 생성 실패:', error);
+      //   } finally {
+      //     setIsLoadingAI(false);
+      //   }
+      // };
 
-      // Mock 함수 호출로 교체
+      // Mock 함수 호출로 교체----
       const data = await mockGenerateAIContent();
       
       if (data.message === "개발일지 생성 및 AI 요약/질문 완료") {
@@ -59,6 +73,9 @@ const CreateLog = () => {
         
         // 요약을 content에 기본값으로 설정
         setContent(data.data.summary || '');
+
+        // AI 콘텐츠 생성 완료 표시
+        setIsAIContentGenerated(true);
       }
     } catch (error) {
       console.error('AI 생성 실패:', error);
@@ -66,6 +83,7 @@ const CreateLog = () => {
       setIsLoadingAI(false);
     }
   };
+  //----
 
   // 질문들을 마크다운 끝에 자동 추가
   useEffect(() => {
@@ -83,6 +101,8 @@ const CreateLog = () => {
 
   // 추가 질문 생성
   const generateAdditionalQuestion = async () => {
+    setLoadingType('additional');
+    setIsLoadingAI(true);
     try {
     //   const response = await fetch('/api/v1/devlogs/questions', {
     //     method: 'POST',
@@ -102,8 +122,12 @@ const CreateLog = () => {
     //     setQuestions(prev => [...prev, data.data.question]);
     //   }
     // } catch (error) {
-    //   console.error('추가 질문 생성 실패:', error);
-    // Mock 함수로 교체
+    //   console.error('추가 질문 생성 실패:', error);finally {
+    //     setIsLoadingQuestion(false); // 버튼 로딩 종료
+    //   }
+    // };
+
+    // Mock 함수로 교체----
     const data = await mockGenerateQuestion();
     
     if (data.message === "질문 생성 성공") {
@@ -111,8 +135,11 @@ const CreateLog = () => {
     }
   } catch (error) {
     console.error('추가 질문 생성 실패:', error);
+    } finally {
+      setIsLoadingAI(false);
     }
   };
+  //----
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) return;
@@ -142,7 +169,8 @@ const CreateLog = () => {
     //   }
     // } catch (error) {
     //   console.error('개발일지 저장 실패:', error);
-    // Mock 함수로 교체
+    
+    // Mock 함수로 교체---
     const data = await mockSaveDevLog(devLogData);
     
     if (data.message === "개발일지 저장 성공") {
@@ -153,6 +181,7 @@ const CreateLog = () => {
     console.error('개발일지 저장 실패:', error);
     }
   };
+  //----
 
   const handleCancel = () => {
     if (title.trim() || content.trim()) {
@@ -172,6 +201,8 @@ const CreateLog = () => {
 
   return (
     <>
+      {isLoadingAI && <LoadingScreen type={loadingType} />}
+
       <SEO
         title='개발일지 작성 | Loggle'
         description='새로운 개발일지를 작성하세요.'
@@ -216,14 +247,26 @@ const CreateLog = () => {
                 </div>
               </div>
               <div className='flex items-center gap-3'>
-                <Button 
-                  size='md' 
-                  color='primary' 
-                  onClick={generateAIContent}
-                  disabled={isLoadingAI}
-                >
-                  {isLoadingAI ? 'AI 생성 중...' : '🤖 질문 생성하기'}
-                </Button>
+                {/* 조건부 버튼 렌더링 */}
+                {!isAIContentGenerated ? 
+                  <Button 
+                    size='md' 
+                    color='primary' 
+                    onClick={generateAIContent}
+                    disabled={isLoadingAI}
+                  >
+                    🤖 질문 생성하기
+                  </Button>
+                 : (
+                  <Button 
+                    size='md' 
+                    color='primary'
+                    onClick={generateAdditionalQuestion}
+                    disabled={isLoadingAI}
+                  >
+                    💡 질문 추가하기
+                  </Button>
+                )}
                 <Button size='md' color='muted' onClick={handleCancel}>
                   취소
                 </Button>
@@ -231,7 +274,7 @@ const CreateLog = () => {
                   size='md'
                   color='primary'
                   onClick={handleSubmit}
-                  disabled={!title.trim() || !content.trim()}
+                  disabled={!title.trim() || !content.trim() || isLoadingAI}
                 >
                   작성 완료
                 </Button>
@@ -281,15 +324,8 @@ const CreateLog = () => {
               {questions.length > 0 && (
                 <div className='flex justify-between items-center p-3 bg-blue-50 rounded-lg'>
                   <span className='text-sm text-blue-700'>
-                    💡 AI가 생성한 질문 {questions.length}개가 마크다운에 추가되었습니다
+                    💡 AI가 생성한 질문이 마크다운에 추가되었습니다.
                   </span>
-                  <Button 
-                    size='sm' 
-                    color='secondary'
-                    onClick={generateAdditionalQuestion}
-                  >
-                    질문 추가
-                  </Button>
                 </div>
               )}
 
