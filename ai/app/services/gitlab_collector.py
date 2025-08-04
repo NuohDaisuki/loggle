@@ -291,7 +291,7 @@ class GitLabCollector:
             print(f"커밋 {commit_sha[:7]} 처리 중 오류 발생: {e}")
             raise
 
-    async def collect_commits(self) -> List[Dict[str, Any]]:
+    async def collect_commits(self, since_date_str: str) -> List[Dict[str, Any]]:
         """GitLab 커밋 수집 메인 로직"""
         gitlab_email = await self.get_authenticated_user()
         if not gitlab_email:
@@ -314,10 +314,7 @@ class GitLabCollector:
                 
                 print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
                 
-                # 수집 시작일 계산 (3일 고정 - GitHub Collector와 동일)
-                since_date = datetime.now() - timedelta(days=3)
-                since_date_str = since_date.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
-                print(f"{since_date.strftime('%Y년 %m월 %d일')} 이후의 커밋을 수집합니다.")
+                print(f"{since_date_str} 이후의 커밋을 수집합니다.")
                 
                 # 모든 브랜치에서 커밋 목록을 병렬로 가져오기
                 branch_tasks = [

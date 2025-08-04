@@ -7,6 +7,7 @@ class CommitAnalyzeRequest(BaseModel):
     platform: str  # "github" or "gitlab"
     repository_url: str
     access_token: str
+    start_date: str
     
     @field_validator('platform')
     @classmethod
