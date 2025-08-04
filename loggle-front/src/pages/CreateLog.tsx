@@ -1,5 +1,4 @@
-// pages/CreateDevLog.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import Sidebar from '@/components/organisms/WSidebar';
@@ -11,24 +10,151 @@ import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+// CreateDevLog.tsx에서
+import { 
+  mockGenerateAIContent, 
+  mockGenerateQuestion, 
+  mockSaveDevLog 
+} from '@/mocks/api';
+
 const CreateLog = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  
+  // AI로 받은 데이터 상태
+  const [tags, setTags] = useState<string[]>(['', '', '']);
+  const [questions, setQuestions] = useState<string[]>([]);
+  const [isLoadingAI, setIsLoadingAI] = useState(false);
 
-  const handleSubmit = () => {
+  // AI 요약/질문 생성 API 호출
+  const generateAIContent = async () => {
+    setIsLoadingAI(true);
+    try {
+      // // API 호출 예시 (실제 projectId는 동적으로 설정)
+      // const response = await fetch('/api/v1/devlogs/ai-preview', {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+      //   },
+      //   body: JSON.stringify({
+      //     projectId: 1, // 실제 프로젝트 ID
+      //     prompt: '' // 선택적 프롬프트
+      //   }),
+      // });
+
+      // const data = await response.json();
+
+      // Mock 함수 호출로 교체
+      const data = await mockGenerateAIContent();
+      
+      if (data.message === "개발일지 생성 및 AI 요약/질문 완료") {
+        // AI가 생성한 태그 설정
+        setTags(data.data.tags || ['', '', '']);
+        
+        // AI가 생성한 질문들 설정
+        setQuestions(data.data.questions || []);
+        
+        // 요약을 content에 기본값으로 설정
+        setContent(data.data.summary || '');
+      }
+    } catch (error) {
+      console.error('AI 생성 실패:', error);
+    } finally {
+      setIsLoadingAI(false);
+    }
+  };
+
+  // 질문들을 마크다운 끝에 자동 추가
+  useEffect(() => {
+    if (questions.length > 0 && questions.some(q => q.trim() !== '')) {
+      const questionsMarkdown = `\n\n## 🤔 생각해볼 질문들\n\n` + 
+        questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
+      
+      setContent(prevContent => {
+        // 기존에 질문 섹션이 있다면 제거
+        const contentWithoutQuestions = prevContent.replace(/\n\n## 🤔 생각해볼 질문들[\s\S]*$/, '');
+        return contentWithoutQuestions + questionsMarkdown;
+      });
+    }
+  }, [questions]);
+
+  // 추가 질문 생성
+  const generateAdditionalQuestion = async () => {
+    try {
+    //   const response = await fetch('/api/v1/devlogs/questions', {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+    //     },
+    //     body: JSON.stringify({
+    //       projectId: 1,
+    //       prompt: '' // 선택적 프롬프트
+    //     }),
+    //   });
+
+    //   const data = await response.json();
+      
+    //   if (data.message === "질문 생성 성공") {
+    //     setQuestions(prev => [...prev, data.data.question]);
+    //   }
+    // } catch (error) {
+    //   console.error('추가 질문 생성 실패:', error);
+    // Mock 함수로 교체
+    const data = await mockGenerateQuestion();
+    
+    if (data.message === "질문 생성 성공") {
+      setQuestions(prev => [...prev, data.data.question]);
+    }
+  } catch (error) {
+    console.error('추가 질문 생성 실패:', error);
+    }
+  };
+
+  const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) return;
 
-    // 실제 API 호출 로직
-    console.log('개발일지 생성:', { title, content });
+    const devLogData = {
+      projectId: 1, // 실제 프로젝트 ID
+      title,
+      content,
+      tags: tags.filter(tag => tag.trim() !== '').slice(0, 3),
+    };
 
-    // 성공 후 홈으로 이동
-    navigate('/');
+    try {
+    //   const response = await fetch('/api/v1/devlogs', {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+    //     },
+    //     body: JSON.stringify(devLogData),
+    //   });
+
+    //   const data = await response.json();
+      
+    //   if (data.message === "개발일지 저장 성공") {
+    //     console.log('개발일지 생성 완료');
+    //     navigate('/');
+    //   }
+    // } catch (error) {
+    //   console.error('개발일지 저장 실패:', error);
+    // Mock 함수로 교체
+    const data = await mockSaveDevLog(devLogData);
+    
+    if (data.message === "개발일지 저장 성공") {
+      console.log('개발일지 생성 완료');
+      navigate('/');
+    }
+  } catch (error) {
+    console.error('개발일지 저장 실패:', error);
+    }
   };
 
   const handleCancel = () => {
-    // 작성 중인 내용이 있으면 확인 후 이동
     if (title.trim() || content.trim()) {
       if (window.confirm('작성 중인 내용이 있습니다. 정말 나가시겠습니까?')) {
         navigate('/');
@@ -36,6 +162,12 @@ const CreateLog = () => {
     } else {
       navigate('/');
     }
+  };
+
+  const handleTagChange = (index: number, value: string) => {
+    const newTags = [...tags];
+    newTags[index] = value;
+    setTags(newTags);
   };
 
   return (
@@ -84,6 +216,14 @@ const CreateLog = () => {
                 </div>
               </div>
               <div className='flex items-center gap-3'>
+                <Button 
+                  size='md' 
+                  color='primary' 
+                  onClick={generateAIContent}
+                  disabled={isLoadingAI}
+                >
+                  {isLoadingAI ? 'AI 생성 중...' : '🤖 질문 생성하기'}
+                </Button>
                 <Button size='md' color='muted' onClick={handleCancel}>
                   취소
                 </Button>
@@ -112,6 +252,46 @@ const CreateLog = () => {
                 placeholder='개발일지 제목을 입력하세요'
                 className='text-lg'
               />
+
+              {/* 태그 입력칸 (3개) */}
+              <div>
+                <label className='block text-base font-medium text-gray-900 mb-3'>
+                  태그 (최대 3개)
+                </label>
+                <div className='flex flex-wrap gap-3'>
+                  {tags.map((tag, index) => (
+                    <div key={index} className='flex-1 min-w-[200px]'>
+                      <input
+                        type='text'
+                        value={tag}
+                        onChange={(e) => handleTagChange(index, e.target.value)}
+                        placeholder={`태그 ${index + 1}`}
+                        maxLength={20}
+                        className='w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm'
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className='text-xs text-gray-500 mt-2'>
+                  예: React, TypeScript, 알고리즘 등 (각 태그는 20자 이내)
+                </p>
+              </div>
+
+              {/* AI 질문 생성 버튼 */}
+              {questions.length > 0 && (
+                <div className='flex justify-between items-center p-3 bg-blue-50 rounded-lg'>
+                  <span className='text-sm text-blue-700'>
+                    💡 AI가 생성한 질문 {questions.length}개가 마크다운에 추가되었습니다
+                  </span>
+                  <Button 
+                    size='sm' 
+                    color='secondary'
+                    onClick={generateAdditionalQuestion}
+                  >
+                    질문 추가
+                  </Button>
+                </div>
+              )}
 
               {/* 마크다운 에디터 + 프리뷰 */}
               <div>
