@@ -74,7 +74,7 @@
 //   // 로딩 상태를 보여주는 컴포넌트 반환
 //   return (
 //     <>
-//       <SEO title='구글 로그인 | Dutymate' description='구글 로그인 중입니다.' />
+//       <SEO title='구글 로그인 | Loggle' description='구글 로그인 중입니다.' />
 //       <PageLoadingSpinner />
 //     </>
 //   );
