@@ -95,18 +95,6 @@ const Home = () => {
                     </Button>
                   </div>
                 </h1>
-                <div className='flex-shrink-0'>
-                  <Button
-                    size='sm'
-                    width='fit'
-                    color='primary'
-                    onClick={() => setShowCreateModal(true)}
-                    className='flex items-center gap-2'
-                  >
-                    <span>+</span>
-                    개발일지 생성하기
-                  </Button>
-                </div>
               </div>
               <div className='flex items-center gap-2'>
                 {/* <div className='w-2 h-2 bg-green-500 rounded-full animate-pulse'></div>
