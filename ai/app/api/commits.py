@@ -3,6 +3,7 @@ from app.models.requests import CommitAnalyzeRequest
 from app.models.responses import CommitData
 from app.services.github_collector import GitHubCollector
 from app.services.gitlab_collector import GitLabCollector
+from typing import List, Dict, Optional
 
 router = APIRouter()
 
