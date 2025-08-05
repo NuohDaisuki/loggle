@@ -5,13 +5,16 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.commit.dto.CommitResponseDto;
 import com.loggle.backend.domain.commit.entity.Commit;
+import com.loggle.backend.domain.commit.repository.CommitRepository;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
@@ -25,8 +28,11 @@ import com.loggle.backend.domain.devlog.mapper.DevlogMapper;
 import com.loggle.backend.domain.devlog.repository.DevlogRepository;
 import com.loggle.backend.domain.devlog.repository.DevlogTagRepository;
 import com.loggle.backend.domain.devlog.repository.TagRepository;
+import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
-import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
+import com.loggle.backend.domain.devlogproject.entity.GitDevlogProject;
+import com.loggle.backend.domain.devlogproject.repository.GitDevlogProjectRepository;
+import com.loggle.backend.domain.git.entity.GitToken;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
@@ -41,30 +47,55 @@ public class DevlogService {
 	private final DevlogRepository devlogRepository;
 	private final TagRepository tagRepository;
 	private final DevlogTagRepository devlogTagRepository;
-	private final DevlogProjectRepository devlogProjectRepository;
+	private final CommitRepository commitRepository;
+	private final GitDevlogProjectRepository gitDevlogProjectRepository;
 
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
+		// 1. 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
-		OffsetDateTime lastDevlogAt = project.getLastDevlogAt();
-		OffsetDateTime lastCommitAt = project.getLastCommitAt();
+		OffsetDateTime lastDevlogAt = project.getLastDevlogAt(); // 마지막 일지 작성 시각
+		OffsetDateTime lastCommitAt = project.getLastCommitAt(); // 마지막 커밋 수집 시각
 
-		// (1) 로컬 커밋 조회
+		// 2. 로컬 커밋 조회 (DB): 마지막 개발일지 시간이 없으면 (완전 초반) 다 들고오기, 있으면 그 이후 들고오기
 		List<Commit> localCommits = (lastDevlogAt == null) ?
 			commitRepository.findAllByDevlogProject(project) :
 			commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, lastDevlogAt);
 
-		List<CommitRequestDto> localDtos = localCommits.stream()
-			.map(CommitMapper::toDto) // MapStruct 사용
+		// 3. 외부(FastAPI) 커밋 수집
+		// git_project에서 레포지토리들과 맞는 깃 들고오기
+		List<RepoInfoDto> repositories = project.getRepositories();
+		List<GitToken> tokens = gitDevlogProjectRepository
+			.findByDevlogProject_DevlogProjectId(project.getDevlogProjectId())
+			.stream()
+			.map(GitDevlogProject::getGitToken)
 			.toList();
 
-		// (2) FastAPI 커밋 수집
-		OffsetDateTime fetchStart = (lastCommitAt == null) ? OffsetDateTime.MIN : lastCommitAt;
-		List<String> repos = project.getGitRepos().stream()
-			.map(GitRepo::getUrl)
-			.toList();
-		List<CommitRequestDto> fetchedDtos = aiGenerationClient.fetchCommitsFromFastAPI(repos, fetchStart);
+		// FastAPI 커밋 수집 : 마지막 커밋 시간 이후로 fatch 요청하기
+		OffsetDateTime fetchStart = lastCommitAt;
+
+		List<CommitResponseDto> fetchedDtos = new ArrayList<>();
+
+		for (RepoInfoDto repo : repositories) {
+			Optional<GitToken> matchedToken = tokens.stream()
+				.filter(token -> token.getType() == repo.getType())
+				.findFirst();
+
+			if (matchedToken.isEmpty()) {
+				throw new IllegalArgumentException("레포지토리 [" + repo.getUrl() + "] 와 매칭되는 Git 토큰이 없습니다.");
+			}
+
+			// CommitFetchRequestDto fetchRequest = CommitFetchRequestDto.builder()
+			// 	.platform(repo.getType())
+			// 	.repositoryUrl(repo.getUrl())
+			// 	.accessToken(matchedToken.get().getAccessToken())
+			// 	.startDate(fetchStart)
+			// 	.build();
+			//
+			// List<CommitResponseDto> result = aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
+			// fetchedDtos.addAll(result);
+		}
 
 		// (3) 새로 수집된 커밋 DB 저장
 		List<Commit> newCommits = fetchedDtos.stream()
@@ -87,11 +118,12 @@ public class DevlogService {
 		commitRepository.saveAll(newCommits);
 
 		// (4) 합치기 → 요약 요청
-		List<CommitRequestDto> allDtos = Stream.concat(localDtos.stream(), fetchedDtos.stream()).toList();
-		DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
+		// List<CommitRequestDto> allDtos = Stream.concat(localDtos.stream(), fetchedDtos.stream()).toList();
+		// DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
 
 		// (5) 결과 리턴
-		return preview;
+		// return preview;
+		return null;
 	}
 
 	public DevlogAIQuestionResponseDto generateQuestion(Long userId, DevlogAIQuestionRequestDto dto) {

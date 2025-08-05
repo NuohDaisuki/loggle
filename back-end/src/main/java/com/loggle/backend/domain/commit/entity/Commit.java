@@ -33,7 +33,7 @@ public class Commit {
 	@JoinColumn(name = "devlog_project_id", nullable = false)
 	private DevlogProject devlogProject;
 
-	private String commitHash;
+	private String commit;
 
 	private OffsetDateTime commitDate;
 
@@ -58,14 +58,14 @@ public class Commit {
 	private String license;
 
 	public static Commit create(
-		DevlogProject project, String hash, OffsetDateTime date,
+		DevlogProject project, String commitHash, OffsetDateTime date,
 		String oldFile, String newFile, String oldContents, String newContents,
 		String diff, String message, String repos, int additions, int deletions,
 		String status, String lang, String license
 	) {
 		return Commit.builder()
 			.devlogProject(project)
-			.commitHash(hash)
+			.commit(commitHash)
 			.commitDate(date)
 			.oldFile(oldFile)
 			.newFile(newFile)

@@ -10,9 +10,11 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import com.loggle.backend.domain.commit.dto.CommitResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 
 import lombok.RequiredArgsConstructor;
@@ -49,11 +51,11 @@ public class AiGenerationClient {
 		return Arrays.asList(response.getBody());
 	}
 
-	public DevlogAIPreviewResponseDto requestPreview(List<CommitRequestDto> commits) {
+	public DevlogAIPreviewResponseDto requestPreview(List<CommitResponseDto> commits) {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
-		HttpEntity<List<CommitRequestDto>> request = new HttpEntity<>(commits, headers);
+		HttpEntity<List<CommitResponseDto>> request = new HttpEntity<>(commits, headers);
 
 		ResponseEntity<DevlogAIPreviewResponseDto> response = restTemplate.exchange(
 			previewUrl,
