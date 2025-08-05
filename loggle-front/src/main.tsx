@@ -7,7 +7,7 @@ import './styles/tailwind.css';
 
 // import { StrictMode } from 'react'  //개발 편의성 목적으로 비활성화
 import { createRoot } from 'react-dom/client';
-import { HelmetProvider } from 'react-helmet-async';
+import { HelmetProvider } from 'react-helmet-async'; //컴포넌트 내에서 head 태그를 수정할 수 있도록 함 (SEO)
 
 import App from './App.tsx';
 import { USE_MSW } from './env';

@@ -1,51 +1,13 @@
 import { FcGoogle } from 'react-icons/fc';
 import { EmailInput, PasswordInput } from '../atoms/Input';
 import { Link } from 'react-router-dom';
-import axiosInstance from '@/lib/axios';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { useUserStore } from '@/store/useUserStore';
-
+import { useId } from 'react';
 
 const LoginForm = () => {
-  // const [loginData, setLoginData] = useState<LoginData>({
-  //   email: '',
-  //   password: '',
-  // });
-// LoginForm.tsx
-
-
-
-const handleGoogleLogin = async () => {
-  const navigate = useNavigate();
-  const { setUser } = useUserStore();
-
-  try {
-    const res = await axiosInstance.get('/api/v1/auth/social/google');
-
-    const {
-      isFirstLogin,
-      email,
-      provider,
-      providerId,
-      // accessToken은 HttpOnly 쿠키로 전달되므로 JS에서는 접근 불가
-    } = res.data;
-
-    if (isFirstLogin) {
-      // 1단계: 최초 로그인 → 기본 정보만 상태에 저장 후 extra-info 페이지로 이동
-      setUser({ email, provider, providerId });
-      navigate('/extra-info');
-    } else {
-      // 2단계: 기존 사용자 → 쿠키 기반 인증 완료 → 대시보드 이동
-      toast.success('로그인 성공!');
-      navigate('/');
-    }
-  } catch (error) {
-    toast.error('구글 로그인에 실패했습니다. 다시 시도해주세요.');
-    console.error('Google login error:', error);
-  }
-};
-
+  const handleGoogleLogin = async () => {
+    window.location.href = import.meta.env.VITE_GOOGLE_LOGIN_URL;
+  };
+  const id = useId();
 
   return (
     <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
@@ -59,7 +21,7 @@ const handleGoogleLogin = async () => {
         </div>
         <div className='space-y-[0.375rem] sm:space-y-[0.5rem] '>
           <EmailInput
-            id='login-email'
+            id={`login-email-${id}`}
             name='email'
             label='이메일'
             placeholder='ssafy@loggle.com'
@@ -69,7 +31,7 @@ const handleGoogleLogin = async () => {
           />
 
           <PasswordInput
-            id='login-password'
+            id={`login-password-${id}`}
             name='password'
             label='비밀번호'
             // value={loginData.password}

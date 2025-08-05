@@ -1,44 +1,60 @@
-// import { HttpResponse, http } from 'msw';
+import { HttpResponse, http } from 'msw';
 
-// interface GoogleLoginResponse {
-//   message: string;
-//   data: {
-//     accessToken: string;
-//     refreshToken: string;
-//     userId: number;
-//     is_first: boolean;
-//   };
-// }
+interface FirstLoginUser {
+  email: string;
+  provider: string;
+  providerId: string;
+  isFirst: true;
+}
 
-// export const exampleUsers: loginUser = {
-//   user1: {
-//     accessToken: 'access-token-user1',
-//     refreshToken: 'refresh-token-user1',
-//     userId: 1,
-//     is_first: true,
-//   },
-//   user2: {
-//     accessToken: 'access-token-user2',
-//     refreshToken: 'refresh-token-user2',
-//     userId: 2,
-//     is_first: false,
-//   },
-// };
+interface ExistingUser {
+  isFirst: false;
+}
 
-// const authHandler = [
-//   http.post(
-//     'http://localhost:8080/api/v1/auth/social/google',
-//     async ({ request }) => {
-//       const body = await request.json(); // { oauthToken: string }
+type LoginUser = FirstLoginUser | ExistingUser;
 
-//       const user = exampleUsers['user1'];
+export const exampleUsers: Record<string, LoginUser> = {
+  user1: {
+    email: 'firstuser@loggle.com',
+    provider: 'google',
+    providerId: '123456',
+    isFirst: true,
+  },
+  user2: {
+    isFirst: false,
+  },
+};
 
-//       return HttpResponse.json({
-//         message: '로그인 성공',
-//         data: user,
-//       });
-//     }
-//   ),
-// ];
+const authHandler = [
+  http.post('/api/v1/auth/social/google', () => {
+    const user = exampleUsers['user1'];
 
-// export default authHandler;
+    return HttpResponse.json(user); // 바로 응답 본문 형태로 반환
+  }),
+
+  http.post('/api/v1/auth/social/complete', () => {
+    return HttpResponse.json(
+      { message: '최종 로그인 성공' },
+      {
+        status: 200,
+        headers: {
+          'Set-Cookie': 'Authorization=mock-access-token; HttpOnly; Path=/',
+        },
+      }
+    );
+  }),
+
+  http.post('/api/v1/auth/refresh', () => {
+    return HttpResponse.json(
+      { message: 'jwt 토큰 재생성 성공' },
+      {
+        status: 200,
+        headers: {
+          'Set-Cookie': 'Authorization=mock-access-token; HttpOnly; Path=/',
+        },
+      }
+    );
+  }),
+];
+
+export default authHandler;

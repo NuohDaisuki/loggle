@@ -8,18 +8,20 @@ import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 
-import type { ReactNode } from 'react';
-import LoginSuccess from '@/pages/loginSuccess';
+// import type { ReactNode } from 'react';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
+import GoogleRedirect from '@/pages/GoogleRedirect';
 
-interface ProtectedRouteProps {
-  element: ReactNode;
-}
+// //로그인 설정 후 주석 풀어주기
 
-const ProtectedRoute = ({ element }: ProtectedRouteProps) => {
-  const token = sessionStorage.getItem('user-auth-storage');
-  return token ? element : <Navigate to='/login' replace />;
-};
+// interface ProtectedRouteProps {
+//   element: ReactNode;
+// }
+
+// const ProtectedRoute = ({ element }: ProtectedRouteProps) => {
+//   const token = sessionStorage.getItem('user-auth-storage');
+//   return token ? element : <Navigate to='/login' replace />;
+// };
 
 const Router = () => {
   return (
@@ -27,8 +29,8 @@ const Router = () => {
       <Routes>
         <Route path='/landing' element={<Landing />} />
         <Route path='/login' element={<Login />} />
-        <Route path='/oauth/google' element={<LoginSuccess />} />
         <Route path='/extra-info' element={<ExtraInfoPage />} />
+        <Route path='/google-redirect' element={<GoogleRedirect />} />
 
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
