@@ -409,7 +409,7 @@ const example = 'Hello World';
                                   {children}
                                 </p>
                               ),
-                              code: ({ inline, children, ...props }: any) =>
+                              code: ({ inline, children }: any) =>
                                 inline ? (
                                   <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>
                                     {children}

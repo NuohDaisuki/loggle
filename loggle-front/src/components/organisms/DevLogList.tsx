@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
+//import { useState, useMemo, useCallback } from 'react';
+import { useMemo } from 'react';
 import { Icon } from '@/components/atoms/Icon'; // 별 아이콘 컴포넌트 가정
 
 interface DevLog {

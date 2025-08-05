@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Profile from '../atoms/Profile';
-import { iconComponents, Icon } from '@/components/atoms/Icon';
+import { iconComponents } from '@/components/atoms/Icon';
 
 interface NavigationItem {
   name: string;
