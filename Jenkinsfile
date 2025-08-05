@@ -2,6 +2,14 @@ pipeline {
     agent any
 
     stages {
+        stage('Debug Branch Name') {
+            steps {
+                script {
+                    echo "DEBUG: Current BRANCH_NAME is: ${env.BRANCH_NAME}"
+                    echo "DEBUG: Git Branch is: ${env.GIT_BRANCH}"
+                }
+            }
+        }
         stage('Verify Branch') {
             when {
                 expression { env.BRANCH_NAME == 'staging' }
