@@ -1,21 +1,25 @@
-// userStore.ts
-//회원가입 직전까지만 쓰는 임시 저장소
+// src/store/userUserStore.ts
 import { create } from 'zustand';
 
-interface UserState {
+//실제 로그인된 사용자의 정보를 담는 타입 정의
+interface UserInfo {
+  nickname: string;
   email: string;
-  provider: string;
-  providerId: string;
+  profileImg?: string; //? 붙으면 optional
 }
 
+//스토어 타입 정의
 interface UserStore {
-  user: UserState | null;
-  setUser: (user: UserState) => void;
-  clearUser: () => void;
+  userInfo: UserInfo | null;
+  setUserInfo: (user: UserInfo) => void;
+  clearUserInfo: () => void;
 }
 
-export const useUserStore = create<UserStore>((set) => ({
-  user: null,
-  setUser: (user) => set({ user }),
-  clearUser: () => set({ user: null }),
+//스토어 구현
+const useUserStore = create<UserStore>((set) => ({
+  userInfo: null,
+  setUserInfo: (user) => set({ userInfo: user }),
+  clearUserInfo: () => set({ userInfo: null }),
 }));
+
+export default useUserStore;

@@ -2,51 +2,35 @@ import { useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { IoMdMenu } from 'react-icons/io';
-import useUserAuthStore from '../store/userAuthStore';
+import useUserStore from '../store/useUserStore';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-// import { ApiErrorResponse, profileService } from "@/services/profileService";
-import { AxiosError } from 'axios';
 import { SEO } from '../components/SEO';
+import axiosInstance from '@/lib/axios';
 const Mypage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { userInfo } = useUserAuthStore();
+  const { clearUserInfo } = useUserStore();
   const navigate = useNavigate();
-  const userAuthStore = useUserAuthStore();
 
-  // const handleLogoutButton = async () => {
-  // 	try {
-  // 		await profileService.logout(
-  // 			() => {
-  // 				userAuthStore.logout();
-  // 				toast.success("로그아웃되었습니다.");
-  // 				navigate("/login");
-  // 			},
-  // 			(error: ApiErrorResponse) => {
-  // 				console.error("로그아웃 실패:", error);
-  // 				if (error instanceof Error) {
-  // 					if (error.message === "서버 연결 실패") {
-  // 						toast.error("잠시 후 다시 시도해주세요.");
-  // 						return;
-  // 					}
-  // 					if (error.message === "UNAUTHORIZED") {
-  // 						navigate("/login");
-  // 						return;
-  // 					}
-  // 				}
-  // 				if ((error as unknown as AxiosError)?.response?.status === 400) {
-  // 					toast.error("잘못된 요청입니다.");
-  // 					return;
-  // 				}
-  // 				// 그 외의 모든 에러는 에러 페이지로 이동
-  // 				navigate("/error");
-  // 			},
-  // 		);
-  // 	} catch (error) {
-  // 		console.error("로그아웃 중 에러 발생:", error);
-  // 		navigate("/error");
-  // 	}
-  // };
+  const handleLogoutButton = async () => {
+    try {
+      // 1. 서버에 로그아웃 요청 (선택: 서버에서 RefreshToken 제거)
+      await axiosInstance.post('/auth/logout'); // 백엔드가 해당 API 제공해야 함
+
+      // 2. 클라이언트 상태 초기화
+      clearUserInfo();
+      toast.success("로그아웃되었습니다.");
+
+      // 3. 로그인 페이지 등으로 리다이렉트
+      navigate('/login');
+    } catch (error) {
+      toast.error("잘못된 요청입니다.");
+      console.error('로그아웃 실패:', error);
+      // fallback 처리: 그래도 유저 상태는 지움
+      clearUserInfo();
+      navigate('/error');
+    }
+  };
 
   return (
     <>
@@ -75,7 +59,7 @@ const Mypage = () => {
               {/* <Title title="마이페이지" subtitle="나의 정보를 확인해보세요" /> */}
             </div>
             <button
-              // onClick={handleLogoutButton}
+              onClick={handleLogoutButton}
               className='flex-shrink-0 w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
             >
               로그아웃

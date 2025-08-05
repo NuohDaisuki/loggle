@@ -1,35 +1,35 @@
 import { HttpResponse, http } from 'msw';
 
-interface FirstLoginUser {
+interface FirstLoginAuth {
   email: string;
   provider: string;
   providerId: string;
   isFirst: true;
 }
 
-interface ExistingUser {
+interface ExistingAuth {
   isFirst: false;
 }
 
-type LoginUser = FirstLoginUser | ExistingUser;
+type LoginAuth = FirstLoginAuth | ExistingAuth;
 
-export const exampleUsers: Record<string, LoginUser> = {
-  user1: {
-    email: 'firstuser@loggle.com',
+export const exampleAuths: Record<string, LoginAuth> = {
+  auth1: {
+    email: 'firstauth@loggle.com',
     provider: 'google',
     providerId: '123456',
     isFirst: true,
   },
-  user2: {
+  auth2: {
     isFirst: false,
   },
 };
 
 const authHandler = [
   http.post('/api/v1/auth/social/google', () => {
-    const user = exampleUsers['user2'];
+    const auth = exampleAuths['auth2'];
 
-    return HttpResponse.json(user); // 바로 응답 본문 형태로 반환
+    return HttpResponse.json(auth); // 바로 응답 본문 형태로 반환
   }),
 
   http.post('/api/v1/auth/social/complete', () => {

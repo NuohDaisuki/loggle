@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useUserStore } from '@/store/useUserStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import axiosInstance from '@/lib/axios';
 import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 
@@ -11,10 +11,10 @@ const GoogleRedirect = () => {
   const code = new URL(window.location.href).searchParams.get('code');
 
   const navigate = useNavigate();
-  const { user, setUser } = useUserStore();
+  const { auth, setAuth } = useAuthStore();
 
   useEffect(() => {
-    const fetchUserInfo = async () => {
+    const fetchAuthInfo = async () => {
       if (!code) {
         toast.error('구글 로그인 코드가 없습니다.');
         navigate('/login');
@@ -32,7 +32,7 @@ const GoogleRedirect = () => {
         const { isFirst, email, provider, providerId } = res.data;
 
         if (isFirst) {
-          setUser({ email, provider, providerId });
+          setAuth({ email, provider, providerId });
           toast.success('추가정보 입력창으로 이동합니다');
           // 상태 반영 기다렸다가 이동
           setTimeout(() => {
@@ -49,15 +49,15 @@ const GoogleRedirect = () => {
       }
     };
 
-    fetchUserInfo();
-  }, [code, navigate, setUser]);
+    fetchAuthInfo();
+  }, [code, navigate, setAuth]);
 
-  // user 상태 변경 감지용 (디버깅 목적)
+  // auth 상태 변경 감지용 (디버깅 목적)
   useEffect(() => {
-    if (user?.email) {
-      console.log('업데이트된 user:', user);
+    if (auth?.email) {
+      console.log('업데이트된 auth:', auth);
     }
-  }, [user]);
+  }, [auth]);
 
   return <PageLoadingSpinner />;
 };
