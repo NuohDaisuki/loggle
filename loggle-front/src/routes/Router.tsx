@@ -7,7 +7,9 @@ import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
-import CreateDevLog from '@/pages/CreateLog';
+import CreateLog from '@/pages/CreateLog';
+import ModifyLog from '@/pages/ModifyLog';
+import DetailLog from '@/pages/DetailLog';
 
 // import type { ReactNode } from 'react';
 
@@ -41,7 +43,10 @@ const Router = () => {
       /> 
       <Route path='/generate-project' 
       element={<ProtectedRoute element={<GenerateProject />} />} />*/}
-        <Route path='/CreateDevLog' element={<CreateDevLog />} />
+        <Route path='/CreateLog' element={<CreateLog />} />
+        <Route path='/ModifyLog/:devlogId' element={<ModifyLog />} />
+        <Route path='/DetailLog/:devlogId' element={<DetailLog />} />
+
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />

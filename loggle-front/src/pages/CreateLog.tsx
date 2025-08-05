@@ -11,12 +11,12 @@ import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-// CreateDevLog.tsx에서 mocking
-import {
-  mockGenerateAIContent,
-  mockGenerateQuestion,
-  mockSaveDevLog,
-} from '@/mocks/api';
+// 모킹 함수 import 주석 처리
+// import {
+//   mockGenerateAIContent,
+//   mockGenerateQuestion,
+//   mockSaveDevLog,
+// } from '@/mocks/api';
 
 const CreateLog = () => {
   const navigate = useNavigate();
@@ -38,46 +38,26 @@ const CreateLog = () => {
   // AI 요약/질문 생성 API 호출
   const generateAIContent = async () => {
     setIsLoadingAI(true);
+    setLoadingType('initial');
     try {
-      // // API 호출 예시 (실제 projectId는 동적으로 설정)
-      // const response = await fetch('/api/v1/devlogs/ai-preview', {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/json',
-      //     'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-      //   },
-      //   body: JSON.stringify({
-      //     projectId: 1, // 실제 프로젝트 ID
-      //     prompt: '' // 선택적 프롬프트
-      //   }),
-      // });
-      // const data = await response.json();
-      //     if (data.message === "개발일지 생성 및 AI 요약/질문 완료") {
-      //       setTags(data.data.tags || ['', '', '']);
-      //       setQuestions(data.data.questions || []);
-      //       setContent(data.data.summary || '');
-      //     }
-      //   } catch (error) {
-      //     console.error('AI 생성 실패:', error);
-      //   } finally {
-      //     setIsLoadingAI(false);
-      //   }
-      // };
+      const response = await fetch('/api/v1/devlogs/ai-preview', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+        },
+        body: JSON.stringify({
+          projectId: 1,
+          prompt: '',
+        }),
+      });
 
-      // Mock 함수 호출로 교체----
-      const data = await mockGenerateAIContent();
+      const data = await response.json();
 
       if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
-        // AI가 생성한 태그 설정
         setTags(data.data.tags || ['', '', '']);
-
-        // AI가 생성한 질문들 설정
         setQuestions(data.data.questions || []);
-
-        // 요약을 content에 기본값으로 설정
         setContent(data.data.summary || '');
-
-        // AI 콘텐츠 생성 완료 표시
         setIsAIContentGenerated(true);
       }
     } catch (error) {
@@ -86,7 +66,21 @@ const CreateLog = () => {
       setIsLoadingAI(false);
     }
   };
-  //----
+
+  // 모킹 함수 호출 부분 주석 처리
+  // try {
+  //   const data = await mockGenerateAIContent();
+  //   if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
+  //     setTags(data.data.tags || ['', '', '']);
+  //     setQuestions(data.data.questions || []);
+  //     setContent(data.data.summary || '');
+  //     setIsAIContentGenerated(true);
+  //   }
+  // } catch (error) {
+  //   console.error('AI 생성 실패:', error);
+  // } finally {
+  //   setIsLoadingAI(false);
+  // }
 
   // 질문들을 마크다운 끝에 자동 추가
   useEffect(() => {
@@ -111,31 +105,19 @@ const CreateLog = () => {
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
-      //   const response = await fetch('/api/v1/devlogs/questions', {
-      //     method: 'POST',
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-      //     },
-      //     body: JSON.stringify({
-      //       projectId: 1,
-      //       prompt: '' // 선택적 프롬프트
-      //     }),
-      //   });
+      const response = await fetch('/api/v1/devlogs/questions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+        },
+        body: JSON.stringify({
+          projectId: 1,
+          prompt: '',
+        }),
+      });
 
-      //   const data = await response.json();
-
-      //   if (data.message === "질문 생성 성공") {
-      //     setQuestions(prev => [...prev, data.data.question]);
-      //   }
-      // } catch (error) {
-      //   console.error('추가 질문 생성 실패:', error);finally {
-      //     setIsLoadingQuestion(false); // 버튼 로딩 종료
-      //   }
-      // };
-
-      // Mock 함수로 교체----
-      const data = await mockGenerateQuestion();
+      const data = await response.json();
 
       if (data.message === '질문 생성 성공') {
         setQuestions((prev) => [...prev, data.data.question]);
@@ -146,39 +128,40 @@ const CreateLog = () => {
       setIsLoadingAI(false);
     }
   };
-  //----
+
+  // 모킹 함수 호출 부분 주석 처리
+  // try {
+  //   const data = await mockGenerateQuestion();
+  //   if (data.message === '질문 생성 성공') {
+  //     setQuestions((prev) => [...prev, data.data.question]);
+  //   }
+  // } catch (error) {
+  //   console.error('추가 질문 생성 실패:', error);
+  // } finally {
+  //   setIsLoadingAI(false);
+  // }
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) return;
 
     const devLogData = {
-      projectId: 1, // 실제 프로젝트 ID
+      projectId: 1,
       title,
       content,
       tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
     };
 
     try {
-      //   const response = await fetch('/api/v1/devlogs', {
-      //     method: 'POST',
-      //     headers: {
-      //       'Content-Type': 'application/json',
-      //       'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
-      //     },
-      //     body: JSON.stringify(devLogData),
-      //   });
+      const response = await fetch('/api/v1/devlogs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+        },
+        body: JSON.stringify(devLogData),
+      });
 
-      //   const data = await response.json();
-
-      //   if (data.message === "개발일지 저장 성공") {
-      //     console.log('개발일지 생성 완료');
-      //     navigate('/');
-      //   }
-      // } catch (error) {
-      //   console.error('개발일지 저장 실패:', error);
-
-      // Mock 함수로 교체---
-      const data = await mockSaveDevLog(devLogData);
+      const data = await response.json();
 
       if (data.message === '개발일지 저장 성공') {
         console.log('개발일지 생성 완료');
@@ -188,7 +171,17 @@ const CreateLog = () => {
       console.error('개발일지 저장 실패:', error);
     }
   };
-  //----
+
+  // 모킹 함수 호출 부분 주석 처리
+  // try {
+  //   const data = await mockSaveDevLog(devLogData);
+  //   if (data.message === '개발일지 저장 성공') {
+  //     console.log('개발일지 생성 완료');
+  //     navigate('/');
+  //   }
+  // } catch (error) {
+  //   console.error('개발일지 저장 실패:', error);
+  // }
 
   const handleCancel = () => {
     if (title.trim() || content.trim()) {
@@ -305,7 +298,10 @@ const CreateLog = () => {
 
               {/* 태그 입력칸 (3개) */}
               <div>
-                <label className='block text-base font-medium text-base-foreground mb-3'>
+                <label
+                  id='tags-label'
+                  className='block text-base font-medium text-base-foreground mb-3'
+                >
                   태그 (최대 3개)
                 </label>
                 <div className='flex flex-wrap gap-3'>
@@ -316,6 +312,8 @@ const CreateLog = () => {
                         value={tag}
                         onChange={(e) => handleTagChange(index, e.target.value)}
                         placeholder={`태그 ${index + 1}`}
+                        aria-labelledby='tags-label'
+                        aria-label={`태그 ${index + 1}`}
                         maxLength={20}
                         className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
                       />
@@ -338,12 +336,14 @@ const CreateLog = () => {
 
               {/* 마크다운 에디터 + 프리뷰 */}
               <div>
-                <label className='block text-base font-medium text-base-foreground mb-4'>
+                <label
+                  htmlFor='content-textarea'
+                  className='block text-base font-medium text-base-foreground mb-4'
+                >
                   내용
                 </label>
 
                 <div className='grid grid-cols-1 xl:grid-cols-2 gap-6 min-h-[600px]'>
-                  {/* 마크다운 입력창 */}
                   <div className='flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
                       <span className='text-sm font-medium text-base-foreground'>
@@ -354,21 +354,10 @@ const CreateLog = () => {
                       </span>
                     </div>
                     <textarea
+                      id='content-textarea' // ✅ id 추가
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
-                      placeholder="마크다운으로 내용을 작성하세요...
-
-예시:
-# 오늘 배운 것
-- React Hook 사용법
-- TypeScript 인터페이스
-
-## 코드 예시
-\`\`\`javascript
-const example = 'Hello World';
-\`\`\`
-
-**중요한 내용**은 굵게 표시할 수 있습니다."
+                      placeholder='마크다운으로 내용을 작성하세요...'
                       className='flex-1 w-full p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
                     />
                   </div>
