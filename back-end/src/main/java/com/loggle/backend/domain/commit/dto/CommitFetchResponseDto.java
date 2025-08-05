@@ -16,8 +16,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Schema(description = "커밋 응답 DTO (프론트 응답용)")
-public class CommitResponseDto {
+@Schema(description = "커밋 얻기 응답 DTO (FastAPI 응답용)")
+public class CommitFetchResponseDto {
 
 	@NotBlank
 	private String commit;
@@ -28,8 +28,8 @@ public class CommitResponseDto {
 	private String oldFile;
 	private String newFile;
 
-	private String oldContents;
-	private String newContents;
+	// private String oldContents;
+	// private String newContents;
 	private String diff;
 
 	private String message;

@@ -56,29 +56,4 @@ public class Commit {
 	private String status;
 	private String lang;
 	private String license;
-
-	public static Commit create(
-		DevlogProject project, String commitHash, OffsetDateTime date,
-		String oldFile, String newFile, String oldContents, String newContents,
-		String diff, String message, String repos, int additions, int deletions,
-		String status, String lang, String license
-	) {
-		return Commit.builder()
-			.devlogProject(project)
-			.commit(commitHash)
-			.commitDate(date)
-			.oldFile(oldFile)
-			.newFile(newFile)
-			.oldContents(oldContents)
-			.newContents(newContents)
-			.diff(diff)
-			.message(message)
-			.repos(repos)
-			.additions(additions)
-			.deletions(deletions)
-			.status(status)
-			.lang(lang)
-			.license(license)
-			.build();
-	}
 }

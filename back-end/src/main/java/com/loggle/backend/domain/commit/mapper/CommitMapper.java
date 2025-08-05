@@ -1,19 +1,39 @@
 package com.loggle.backend.domain.commit.mapper;
 
-import java.util.List;
-
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
+import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
 import com.loggle.backend.domain.commit.dto.CommitRequestDto;
 import com.loggle.backend.domain.commit.entity.Commit;
+import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 
 @Mapper(componentModel = "spring")
 public interface CommitMapper {
+	// FastAPI 커밋 수집 결과 → DB 저장용 엔티티 (DTO -> Entity)
+	default Commit toEntity(CommitFetchResponseDto dto, DevlogProject project) {
+		return Commit.builder()
+			.devlogProject(project)
+			.commit(dto.getCommit())
+			.commitDate(dto.getCommitDate())
+			.oldFile(dto.getOldFile())
+			.newFile(dto.getNewFile())
+			.oldContents(dto.getOldContents())
+			.newContents(dto.getNewContents())
+			.diff(dto.getDiff())
+			.message(dto.getMessage())
+			.repos(dto.getRepos())
+			.additions(dto.getAdditions())
+			.deletions(dto.getDeletions())
+			.status(dto.getStatus())
+			.lang(dto.getLang())
+			.license(dto.getLicense())
+			.build();
+	}
 
-	// Entity → RequestDto (FastAPI 호출용)
-	@Mapping(source = "commitHash", target = "commit")
+	// 로컬 커밋(엔티티) → FastAPI 요약 요청 DTO
 	CommitRequestDto toRequestDto(Commit commit);
 
-	List<CommitRequestDto> toRequestDtoList(List<Commit> commits);
+	// FastAPI 커밋 수집 결과 → FastAPI 요약 요청 DTO
+	CommitRequestDto toRequestDto(CommitFetchResponseDto dto);
+
 }

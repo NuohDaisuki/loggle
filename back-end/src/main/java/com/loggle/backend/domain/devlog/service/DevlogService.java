@@ -8,12 +8,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.loggle.backend.domain.commit.dto.CommitResponseDto;
+import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
+import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
+import com.loggle.backend.domain.commit.dto.CommitRequestDto;
 import com.loggle.backend.domain.commit.entity.Commit;
+import com.loggle.backend.domain.commit.mapper.CommitMapper;
 import com.loggle.backend.domain.commit.repository.CommitRepository;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
@@ -48,20 +52,30 @@ public class DevlogService {
 	private final TagRepository tagRepository;
 	private final DevlogTagRepository devlogTagRepository;
 	private final CommitRepository commitRepository;
+	private final CommitMapper commitMapper;
 	private final GitDevlogProjectRepository gitDevlogProjectRepository;
+	private final AiGenerationClient aiGenerationClient;
 
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
-		// 1. 프로젝트 및 사용자 검증
+		// 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
+		// 1. 기준 시간 계산: 2일 전 또는 최근 사용 기록 중 더 최신 시간
 		OffsetDateTime lastDevlogAt = project.getLastDevlogAt(); // 마지막 일지 작성 시각
 		OffsetDateTime lastCommitAt = project.getLastCommitAt(); // 마지막 커밋 수집 시각
 
+		OffsetDateTime twoDaysAgo = OffsetDateTime.now().minusDays(2);
+		// 로컬 커밋 기준: 마지막 개발일지 작성 시각
+		OffsetDateTime localSince = (lastDevlogAt == null) ? twoDaysAgo :
+			(lastDevlogAt.isAfter(twoDaysAgo) ? lastDevlogAt : twoDaysAgo);
+		// FastAPI 커밋 기준: 마지막 커밋 수집 시각
+		OffsetDateTime fetchSince = (lastCommitAt == null) ? twoDaysAgo :
+			(lastCommitAt.isAfter(twoDaysAgo) ? lastCommitAt : twoDaysAgo);
+
 		// 2. 로컬 커밋 조회 (DB): 마지막 개발일지 시간이 없으면 (완전 초반) 다 들고오기, 있으면 그 이후 들고오기
-		List<Commit> localCommits = (lastDevlogAt == null) ?
-			commitRepository.findAllByDevlogProject(project) :
-			commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, lastDevlogAt);
+		// 로컬 커밋 조회는 lastDevlogAt 기준
+		List<Commit> localCommits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
 
 		// 3. 외부(FastAPI) 커밋 수집
 		// git_project에서 레포지토리들과 맞는 깃 들고오기
@@ -73,9 +87,8 @@ public class DevlogService {
 			.toList();
 
 		// FastAPI 커밋 수집 : 마지막 커밋 시간 이후로 fatch 요청하기
-		OffsetDateTime fetchStart = lastCommitAt;
-
-		List<CommitResponseDto> fetchedDtos = new ArrayList<>();
+		// FastAPI 커밋 수집 요청은 lastCommitAt 기준
+		List<CommitFetchResponseDto> fetchedDtos = new ArrayList<>();
 
 		for (RepoInfoDto repo : repositories) {
 			Optional<GitToken> matchedToken = tokens.stream()
@@ -86,44 +99,37 @@ public class DevlogService {
 				throw new IllegalArgumentException("레포지토리 [" + repo.getUrl() + "] 와 매칭되는 Git 토큰이 없습니다.");
 			}
 
-			// CommitFetchRequestDto fetchRequest = CommitFetchRequestDto.builder()
-			// 	.platform(repo.getType())
-			// 	.repositoryUrl(repo.getUrl())
-			// 	.accessToken(matchedToken.get().getAccessToken())
-			// 	.startDate(fetchStart)
-			// 	.build();
-			//
-			// List<CommitResponseDto> result = aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
-			// fetchedDtos.addAll(result);
+			CommitFetchRequestDto fetchRequest = CommitFetchRequestDto.builder()
+				.type(repo.getType().name())
+				.repositoryUrl(repo.getUrl())
+				.accessToken(matchedToken.get().getAccessToken())
+				.startDate(fetchSince)
+				.build();
+
+			List<CommitFetchResponseDto> result = aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
+			fetchedDtos.addAll(result);
 		}
 
-		// (3) 새로 수집된 커밋 DB 저장
+		// 4. 새로 수집된 커밋 DB 저장
 		List<Commit> newCommits = fetchedDtos.stream()
-			.map(dto_ -> Commit.create(project,
-				dto_.getCommit(),
-				dto_.getCommitDate(),
-				dto_.getOldFile(),
-				dto_.getNewFile(),
-				dto_.getOldContents(),
-				dto_.getNewContents(),
-				dto_.getDiff(),
-				dto_.getMessage(),
-				dto_.getRepos(),
-				dto_.getAdditions(),
-				dto_.getDeletions(),
-				dto_.getStatus(),
-				dto_.getLang(),
-				dto_.getLicense()
-			)).toList();
+			.map(fetchdto -> commitMapper.toEntity(fetchdto, project))
+			.toList();
+
 		commitRepository.saveAll(newCommits);
 
-		// (4) 합치기 → 요약 요청
-		// List<CommitRequestDto> allDtos = Stream.concat(localDtos.stream(), fetchedDtos.stream()).toList();
-		// DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
+		// 5. 합치기 → 요약 요청
+		List<CommitRequestDto> allDtos = Stream.concat(
+			// 로컬 커밋: Commit → CommitRequestDto 변환
+			localCommits.stream().map(commitMapper::toRequestDto),
+			// 새 커밋: CommitFetchResponseDto → CommitRequestDto 변환
+			fetchedDtos.stream().map(commitMapper::toRequestDto)
+		).toList();
 
-		// (5) 결과 리턴
-		// return preview;
-		return null;
+		DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
+
+		// 6. 결과 리턴
+		return preview;
+		// return null;
 	}
 
 	public DevlogAIQuestionResponseDto generateQuestion(Long userId, DevlogAIQuestionRequestDto dto) {
