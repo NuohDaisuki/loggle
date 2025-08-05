@@ -19,7 +19,3 @@ spring:
             authorization-grant-type: authorization_code
             scope: email
 
-jwt:
-  secret: ${JWT_SECRET_KEY}
-  access-expiration: ${JWT_ACCESS_EXPIRATION}
-  refresh-expiration: ${JWT_REFRESH_EXPIRATION}

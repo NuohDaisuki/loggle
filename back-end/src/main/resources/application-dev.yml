@@ -15,10 +15,15 @@ spring:
       port: ${REDIS_DEV_PORT}
       username: ${REDIS_DEV_USERNAME}
       password: ${REDIS_DEV_PASSWORD}
+  jwt:
+    secret: ${JWT_SECRET_KEY}
+    token:
+      access-expiration-time: ${JWT_ACCESS_EXPIRATION}
+      refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
 
 logging:
   level:
-    root: TRACE
+    root: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
 

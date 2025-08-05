@@ -13,13 +13,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserLoginResponseDto {
 
-    @Schema(description = "액세스 토큰 만료 시간 (초 단위)", example = "1800")
-    private int accessTokenExpiresIn;
+	@Schema(description = "액세스 토큰 만료 시간 (초 단위)", example = "1800")
+	private int accessTokenExpiresIn;
 
-    @Schema(description = "첫 사용자 유무", example = "false")
-    private boolean isFirst;
+	@Schema(description = "첫 사용자 유무", example = "false")
+	private boolean isFirst;
 
-    public static UserLoginResponseDto create(int accessTokenExpiresIn, boolean isFirst) {
-        return new UserLoginResponseDto(accessTokenExpiresIn, isFirst);
-    }
+	public static UserLoginResponseDto create(int accessTokenExpiresIn, boolean isFirst) {
+		return new UserLoginResponseDto(accessTokenExpiresIn, isFirst);
+	}
 }
