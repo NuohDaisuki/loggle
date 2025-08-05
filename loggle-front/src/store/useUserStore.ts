@@ -1,4 +1,5 @@
 // userStore.ts
+//회원가입 직전까지만 쓰는 임시 저장소
 import { create } from 'zustand';
 
 interface UserState {

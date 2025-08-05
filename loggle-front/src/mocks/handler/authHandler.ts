@@ -27,7 +27,7 @@ export const exampleUsers: Record<string, LoginUser> = {
 
 const authHandler = [
   http.post('/api/v1/auth/social/google', () => {
-    const user = exampleUsers['user1'];
+    const user = exampleUsers['user2'];
 
     return HttpResponse.json(user); // 바로 응답 본문 형태로 반환
   }),

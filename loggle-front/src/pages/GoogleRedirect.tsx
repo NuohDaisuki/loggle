@@ -11,7 +11,7 @@ const GoogleRedirect = () => {
   const code = new URL(window.location.href).searchParams.get('code');
 
   const navigate = useNavigate();
-  const { setUser } = useUserStore();
+  const { user, setUser } = useUserStore();
 
   useEffect(() => {
     const fetchUserInfo = async () => {
@@ -28,12 +28,16 @@ const GoogleRedirect = () => {
         //   redirectUri: import.meta.env.VITE_GOOGLE_REDIRECT_URI,
         // });
         const res = await axiosInstance.post('/auth/social/google'); //실제 백엔드 연결 시 주석처리
-
+        console.log(res.data);
         const { isFirst, email, provider, providerId } = res.data;
 
         if (isFirst) {
           setUser({ email, provider, providerId });
-          navigate('/extra-info');
+          toast.success('추가정보 입력창으로 이동합니다');
+          // 상태 반영 기다렸다가 이동
+          setTimeout(() => {
+            navigate('/extra-info');
+          }, 0);
         } else {
           toast.success('로그인 성공!');
           navigate('/');
@@ -46,7 +50,14 @@ const GoogleRedirect = () => {
     };
 
     fetchUserInfo();
-  }, [code]);
+  }, [code, navigate, setUser]);
+
+  // user 상태 변경 감지용 (디버깅 목적)
+  useEffect(() => {
+    if (user?.email) {
+      console.log('업데이트된 user:', user);
+    }
+  }, [user]);
 
   return <PageLoadingSpinner />;
 };
