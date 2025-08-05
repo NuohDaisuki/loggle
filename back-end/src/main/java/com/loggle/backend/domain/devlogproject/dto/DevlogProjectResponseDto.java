@@ -11,7 +11,6 @@ import lombok.Setter;
 @Setter
 @Builder
 public class DevlogProjectResponseDto {
-	private String message;
 	private Long devlogProjectId;
 	private String name;
 	private String description;

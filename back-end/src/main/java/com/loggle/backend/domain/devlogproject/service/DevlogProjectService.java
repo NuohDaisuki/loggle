@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class DevlogProjectService {
 
 	private final DevlogProjectRepository devlogProjectRepository;
+	private final GitDevlogProjectAsyncService gitDevlogProjectAsyncService;
 	private final EntityValidator entityValidator;
 
 	public void create(Long userId, DevlogProjectRequestDto request) {
@@ -41,6 +42,8 @@ public class DevlogProjectService {
 		);
 
 		devlogProjectRepository.save(project);
+
+		gitDevlogProjectAsyncService.linkGitTokensToProject(project.getDevlogProjectId(), repoInfoDtos, userId);
 	}
 
 	@Transactional(readOnly = true)
@@ -104,6 +107,8 @@ public class DevlogProjectService {
 			.collect(Collectors.toList());
 
 		project.update(request.getName(), request.getDescription(), repoInfoDtos);
+
+		gitDevlogProjectAsyncService.relinkGitTokensToProject(projectId, repoInfoDtos, userId);
 	}
 
 	public void delete(Long userId, Long projectId) {
@@ -111,6 +116,7 @@ public class DevlogProjectService {
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		entityValidator.validateDevlogProjectOwnership(project, user);
 
+		gitDevlogProjectAsyncService.deleteGitDevlogProjects(projectId);
 		devlogProjectRepository.delete(project);
 	}
 
