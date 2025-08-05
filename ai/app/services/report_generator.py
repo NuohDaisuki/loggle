@@ -31,7 +31,7 @@ class ReportGenerator:
                 max_tokens=1000
             )
         else:
-            raise Exception("OPENAI_API_KEY 또는 GEMINI_API_KEY가 설정되지 않았습니다.")
+            raise Exception("OPENAI_API_KEY가 설정되지 않았습니다.")
         
         # 문서 관련 수정 있을때 no_meaningful_changes만 기본값으로 처리 (제목, 태그, 요약만)
         # 실제 필터링되는 키워드: ["lint", "format", "typo", "docs", "chore"]

@@ -51,7 +51,7 @@ async def analyze_commits(request: CommitAnalyzeRequest):
     try:
         effective_start_date = calculate_effective_start_date(request.start_date)
 
-        if request.platform == "github":
+        if request.type == "github":
             collector = GitHubCollector(request.repository_url, request.access_token)
         else:
             collector = GitLabCollector(request.repository_url, request.access_token)

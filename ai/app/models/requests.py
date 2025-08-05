@@ -4,16 +4,16 @@ from app.models.responses import CommitData
 
 class CommitAnalyzeRequest(BaseModel):
     """커밋 분석 요청"""
-    platform: str  # "github" or "gitlab"
+    type: str  # "github" or "gitlab"
     repository_url: str
     access_token: str
     start_date: Optional[str] = None # utc+9 한국시간으로 받음 (로직 안에서 utc로 파서 후 사용)
     
-    @field_validator('platform')
+    @field_validator('type')
     @classmethod
-    def validate_platform(cls, v):
+    def validate_type(cls, v):
         if v not in ["github", "gitlab"]:
-            raise ValueError('Platform must be "github" or "gitlab"')
+            raise ValueError('Type must be "github" or "gitlab"')
         return v.lower()
     
     @field_validator('repository_url')
