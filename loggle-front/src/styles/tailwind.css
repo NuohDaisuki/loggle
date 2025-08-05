@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@theme {
+  /* primary */
+  --color-primary: var(--primary); /* #F5A281 */
+  --color-primary-dark: var(--primary-dark); /* #F37C4C */
+  --color-primary-bg: var(--primary-bg); /* #FCE3D9 */
+  --color-primary-10: var(--primary-10); /* #FEF6F2 */
+  --color-primary-20: var(--primary-20); /* #FFE6DC */
+  --color-primary-30: var(--primary-30); /* #FACDB8 */
+  --color-primary-40: var(--primary-40); /* #F8BEA7 */
+
+  /* duty: day */
+  --color-duty-day: var(--duty-day); /* #61A86A */
+  --color-duty-day-dark: var(--duty-day-dark); /* #318F3D */
+  --color-duty-day-bg: var(--duty-day-bg); /* #D0E5D2 */
+
+  /* duty: evening */
+  --color-duty-evening: var(--duty-evening); /* #F68585 */
+  --color-duty-evening-dark: var(--duty-evening-dark); /* #E55656 */
+  --color-duty-evening-bg: var(--duty-evening-bg); /* #FCDADA */
+
+  /* duty: night */
+  --color-duty-night: var(--duty-night); /* #7454DF */
+  --color-duty-night-dark: var(--duty-night-dark); /* #532FC8 */
+  --color-duty-night-bg: var(--duty-night-bg); /* #D5CCF5 */
+
+  /* duty: off */
+  --color-duty-off: var(--duty-off); /* #999786 */
+  --color-duty-off-dark: var(--duty-off-dark); /* #726F5A */
+  --color-duty-off-bg: var(--duty-off-bg); /* #E5E5E1 */
+
+  /* base colors */
+  --color-base-background: var(--base-background); /* #F9F9F9 */
+  --color-base-foreground: var(--base-foreground); /* #4D4D4D */
+  --color-base-muted: var(--base-muted); /* #D9D9D9 */
+  --color-base-muted-30: var(--base-muted-30); /* #F4F4F4 */
+  --color-base-transparent: var(--base-transparent); /* #D9D9D900 */
+  --color-base-white: var(--base-white); /* #FFFFFF */
+  --color-base-black: var(--base-black); /* #000000 */
+}
+
+@layer base {
+  :root {
+    --primary: #ffc400;
+    --primary-dark: #976f00;
+    --primary-bg: #fff4ce;
+    --primary-10: #ffeba8;
+    --primary-20: #ffc400;
+    --primary-30: #ffe180;
+    --primary-40: #ffda62;
+
+    /* --duty-day: #61A86A;
+    --duty-day-dark: #318F3D;
+    --duty-day-bg: #D0E5D2;
+
+    --duty-evening: #F68585;
+    --duty-evening-dark: #E55656;
+    --duty-evening-bg: #FCDADA;
+
+    --duty-night: #7454DF;
+    --duty-night-dark: #532FC8;
+    --duty-night-bg: #D5CCF5;
+
+    --duty-off: #999786;
+    --duty-off-dark: #726F5A;
+    --duty-off-bg: #E5E5E1; */
+
+    --base-background: #f9f9f9;
+    --base-foreground: #4d4d4d;
+    --base-muted: #d9d9d9;
+    --base-muted-30: #f4f4f4;
+    --base-transparent: #d9d9d900;
+    --base-white: #ffffff;
+    --base-black: #000000;
+  }
+}
