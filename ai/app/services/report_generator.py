@@ -24,11 +24,12 @@ class ReportGenerator:
         if self.openai_api_key:
             # Langchain ChatOpenAI 모델 초기화
             self.llm = ChatOpenAI(
-                model="gpt-4o-mini",
+                # model="gpt-4o-mini",
+                model="gpt-4.1-nano",
                 temperature=0.7,
                 base_url=self.openai_api_base,
                 api_key=self.openai_api_key,
-                max_tokens=1000
+                max_tokens=2000
             )
         else:
             raise Exception("OPENAI_API_KEY가 설정되지 않았습니다.")
@@ -175,7 +176,9 @@ class ReportGenerator:
     async def get_basic_info_async(self, date, change_summary):
         """비동기로 제목, 요약, 태그를 한번에 생성합니다."""
         prompt = self.basic_info_prompt.format(date=date, change_summary=change_summary)
-        
+        # print("-----------------------")
+        # print(prompt)
+        # print("-----------------------")
         try:
             response = await asyncio.get_event_loop().run_in_executor(
                 None, self.llm.invoke, prompt
@@ -209,6 +212,10 @@ class ReportGenerator:
             change_summary=change_summary, 
             additional_context=additional_context
         )
+
+        # print("-----------------------")
+        # print(prompt)
+        # print("-----------------------")
         
         try:
             response = await asyncio.get_event_loop().run_in_executor(
@@ -245,6 +252,12 @@ class ReportGenerator:
                 basic_info_task, questions_task,
                 return_exceptions=True
             )
+
+            if isinstance(basic_info, Exception):
+                raise ReportGenerationError(f"기본 정보 생성 실패: {str(basic_info)}")
+            if isinstance(questions, Exception):
+                raise ReportGenerationError(f"질문 생성 실패: {str(questions)}")
+
             
             end_time = time.time()
             print(f"    ⚡ 병렬 처리 완료: {end_time - start_time:.2f}초")

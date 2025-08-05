@@ -1,8 +1,10 @@
 from fastapi import APIRouter, HTTPException
 from app.models.requests import CommitAnalyzeRequest
 from app.models.responses import CommitData
-from app.services.github_collector import GitHubCollector
-from app.services.gitlab_collector import GitLabCollector
+# from app.services.github_collector import GitHubCollector
+# from app.services.gitlab_collector import GitLabCollector
+from app.services.github_collector_content_remove import GitHubCollector
+from app.services.gitlab_collector_content_remove import GitLabCollector
 from typing import List, Dict, Optional
 from datetime import datetime, timedelta, timezone
 from app.core.config import settings

@@ -8,8 +8,8 @@ class CommitData(BaseModel):
     commit_date: str
     old_file: str
     new_file: str
-    old_contents: str
-    new_contents: str
+    # old_contents: str
+    # new_contents: str
     diff: str
     message: str
     repos: str
