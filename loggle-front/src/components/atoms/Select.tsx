@@ -33,16 +33,16 @@ export const Select: React.FC<SelectProps> = ({
   const selectClasses = [
     // 블록, 너비 100%, 중간둥근모서리, 흰배경,
     // 상하패딩, 왼쪽패딩, 오른쪽패딩, 작은글자, 아웃라인스타일
-    'block rounded-md bg-white py-3 pl-2 pr-5 text-sm outline outline-1',
+    'block rounded-md bg-base-white py-3 pl-2 pr-5 text-sm outline outline-1',
     error
       ? // 매우 진한 red, 연빨강 아웃라인, 포커스시 red 아웃라인
         'text-red-900 outline-red-300 focus:outline-red-600'
-      : // 매우 진한 회색텍스트, 연한 회색 아웃라인, 포커스시 프라이머리 아웃라인
-        'text-gray-900 outline-gray-300 focus:outline-primary',
+      : // 기본 텍스트 색상, 기본 아웃라인, 포커스시 프라이머리 아웃라인
+        'text-base-foreground outline-base-muted focus:outline-primary',
     'appearance-none cursor-pointer', // 브라우저 기본 스타일 제거 & 커서 변경
     disabled
       ? // 금지 커서 표시, 연한 회색 배경, 중간 회색 텍스트, 연한회색 아웃라인
-        'cursor-not-allowed bg-gray-50 text-gray-500 outline-gray-200'
+        'cursor-not-allowed bg-base-muted-30 text-base-muted outline-base-muted-30'
       : '',
     //텍스트 왼쪽정렬,
     value ? 'text-left text-xs min-w-full' : '',
@@ -55,9 +55,9 @@ export const Select: React.FC<SelectProps> = ({
       <div className='flex justify-between items-center mb-2'>
         <label
           htmlFor={id}
-          // 블록요소, 기본크기, 굵기500, 매우진한회색 작은화면 글자크기 18px
+          // 블록요소, 기본크기, 굵기500, 기본 텍스트 색상 작은화면 글자크기 18px
           // Select 필드라벨, 반응형 크기 조정
-          className='block text-base font-medium text-black-900 sm:text-lg'
+          className='block text-base font-medium text-base-foreground sm:text-lg'
         >
           {label}
         </label>
@@ -65,7 +65,7 @@ export const Select: React.FC<SelectProps> = ({
           <span className='text-sm text-red-600 sm:text-base'>{error}</span>
         )}
         {optional && (
-          <span className='text-sm text-gray-500 sm:text-base'>Optional</span>
+          <span className='text-sm text-base-muted sm:text-base'>Optional</span>
         )}
       </div>
 
@@ -88,14 +88,14 @@ export const Select: React.FC<SelectProps> = ({
                   ? `${id}-optional`
                   : undefined
           }
-          className={selectClasses + 'min-w-[50px] flex-shrink-0'}
+          className={selectClasses + ' min-w-[50px] flex-shrink-0'}
         >
           {placeholder && (
             <option
               value=''
               disabled
               // 선택되지 않은 상태
-              className='text-left text-gray-900'
+              className='text-left text-base-foreground'
             >
               {placeholder}
             </option>
@@ -115,7 +115,7 @@ export const Select: React.FC<SelectProps> = ({
         <div className='pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1'>
           {/* Tailwind Heroicons의 ChevronDown SVG */}
           <svg
-            className='h-3 w-3 text-yellow-600'
+            className='h-3 w-3 text-primary'
             xmlns='http://www.w3.org/2000/svg'
             fill='none'
             viewBox='0 0 24 24'

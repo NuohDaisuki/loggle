@@ -107,7 +107,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     >
       <div
         ref={modalRef}
-        className='bg-white rounded-xl shadow-lg w-[20rem] max-w-[90vw] mx-4'
+        className='bg-base-white rounded-xl shadow-lg w-[20rem] max-w-[90vw] mx-4'
         onClick={(e) => e.stopPropagation()}
         role='dialog'
         aria-modal='true'
@@ -116,17 +116,17 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
       >
         {/* 헤더 (title이 있을 때만) */}
         {title && (
-          <div className='flex justify-between items-center px-6 py-4 border-b'>
+          <div className='flex justify-between items-center px-6 py-4 border-b border-base-muted'>
             <h2
               id='modal-title'
-              className='text-lg font-semibold text-gray-900'
+              className='text-lg font-semibold text-base-foreground'
             >
               {title}
             </h2>
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              className='text-gray-400 hover:text-gray-600 text-xl leading-none p-1 rounded-full hover:bg-gray-100 transition-colors'
+              className='text-base-muted hover:text-base-foreground text-xl leading-none p-1 rounded-full hover:bg-base-muted-30 transition-colors'
               aria-label='모달 닫기'
             >
               ×
@@ -140,7 +140,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <button
               ref={closeButtonRef}
               onClick={onClose}
-              className='text-gray-400 hover:text-gray-600 text-xl leading-none p-1 rounded-full hover:bg-gray-100 transition-colors'
+              className='text-base-muted hover:text-base-foreground text-xl leading-none p-1 rounded-full hover:bg-base-muted-30 transition-colors'
               aria-label='모달 닫기'
             >
               ×
@@ -152,7 +152,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <div className={`px-6 ${title ? 'py-6' : 'pb-6 pt-2'}`}>
           <p
             id='modal-message'
-            className='text-gray-700 text-center leading-relaxed'
+            className='text-base-foreground text-center leading-relaxed'
           >
             {message}
           </p>
