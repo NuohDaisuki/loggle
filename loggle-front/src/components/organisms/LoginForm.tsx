@@ -1,10 +1,10 @@
 import { EmailInput, PasswordInput } from '../atoms/Input';
-// import googleIcon from "../../assets/google.logo.png";  // 제거
 import { useState } from 'react';
 // import userService from '@/services/userService';
-// import { toast } from 'react-toastify'; //toast 알림 박스 (alert대신 예쁘게 안내 가능)
-import useUserAuthStore from '@/store/userAuthStore';
-import { useNavigate, Link } from 'react-router-dom';
+// import { toast } from 'react-toastify';
+// import useUserAuthStore from '@/store/userAuthStore';
+// import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 interface LoginData {
   email: string;
@@ -12,109 +12,113 @@ interface LoginData {
 }
 
 // 이메일 형식 검증
-// const validateEmail = (email: string) => {
-//   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-// };
+const validateEmail = (email: string) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
 
 const LoginForm = () => {
-  const navigate = useNavigate();
-  const userAuthStore = useUserAuthStore();
+  // const navigate = useNavigate();
+  // const userAuthStore = useUserAuthStore();
 
-  const [loginData, setLoginData] = useState<LoginData>({
+  const [loginData, _setLoginData] = useState<LoginData>({
     email: '',
     password: '',
   });
 
   const [error, setError] = useState<{ email?: string; password?: string }>({});
+
   const handleGoogleLogin = () => {
     window.location.href = import.meta.env.VITE_GOOGLE_LOGIN_URL;
   };
 
-  //   const handleLoginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //     const { name, value } = e.target;
+  // const handleLoginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const { name, value } = e.target;
 
-  //     setLoginData((preData) => ({
-  //       ...preData,
-  //       [name]: value,
-  //     }));
+  //   setLoginData((preData) => ({
+  //     ...preData,
+  //     [name]: value,
+  //   }));
 
-  //     // 입력 변경 시, 에러 메세지 초기화
-  //     setError((preError) => ({
-  //       ...preError,
-  //       [name]: '',
-  //     }));
-  //   };
+  //   // 입력 변경 시, 에러 메세지 초기화
+  //   setError((preError) => ({
+  //     ...preError,
+  //     [name]: '',
+  //   }));
+  // };
 
-  //   const handleLoginBtn = async (e: React.FormEvent) => {
-  //     e.preventDefault();
+  const handleLoginBtn = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  //     const trimEmail = loginData.email.trim();
-  //     const trimpassword = loginData.password.trim();
-  //     let isValid = true;
+    const trimEmail = loginData.email.trim();
+    const trimpassword = loginData.password.trim();
+    let isValid = true;
 
-  //     // 이메일 검증
-  //     if (!trimEmail) {
-  //       setError((prevError) => ({
-  //         ...prevError,
-  //         email: '이메일을 입력해 주세요.',
-  //       }));
-  //       isValid = false;
-  //     } else if (!validateEmail(trimEmail)) {
-  //       setError((prevError) => ({
-  //         ...prevError,
-  //         email: '올바른 이메일 형식이 아닙니다.',
-  //       }));
-  //       isValid = false;
-  //     }
+    // 이메일 검증
+    if (!trimEmail) {
+      setError((prevError) => ({
+        ...prevError,
+        email: '이메일을 입력해 주세요.',
+      }));
+      isValid = false;
+    } else if (!validateEmail(trimEmail)) {
+      setError((prevError) => ({
+        ...prevError,
+        email: '올바른 이메일 형식이 아닙니다.',
+      }));
+      isValid = false;
+    }
 
-  //     // 패스워드 검증
-  //     if (!trimpassword) {
-  //       setError((prevError) => ({
-  //         ...prevError,
-  //         password: '비밀번호를 입력해주세요.',
-  //       }));
-  //       isValid = false;
-  //     }
+    // 패스워드 검증
+    if (!trimpassword) {
+      setError((prevError) => ({
+        ...prevError,
+        password: '비밀번호를 입력해주세요.',
+      }));
+      isValid = false;
+    }
 
-  //     if (!isValid) {
-  //       return;
-  //     }
+    if (!isValid) {
+      return;
+    }
 
-  //     try {
-  //       const data = await userService.login({
-  //         email: trimEmail,
-  //         password: trimpassword,
-  //       });
-  //       const { role, existAdditionalInfo, existMyWard } = data;
+    // TODO: 실제 로그인 로직 구현
+    console.log('로그인 시도:', { email: trimEmail, password: trimpassword });
 
-  //       userAuthStore.setUserInfo(data);
-  //       toast.success('정상적으로 로그인되었습니다.');
+    // try {
+    //   const data = await userService.login({
+    //     email: trimEmail,
+    //     password: trimpassword,
+    //   });
+    //   const { role, existAdditionalInfo, existMyWard } = data;
 
-  //       // 로그인 후 이동 로직
-  //       if (!existAdditionalInfo) {
-  //         navigate('/extra-info');
-  //       } else if (!existMyWard) {
-  //         if (role === 'HN') {
-  //           navigate('/create-ward');
-  //         } else {
-  //           navigate('/enter-ward');
-  //         }
-  //       } else {
-  //         if (role === 'HN') {
-  //           navigate('/shift-admin');
-  //         } else {
-  //           navigate('/my-shift');
-  //         }
-  //       }
-  //     } catch (error) {
-  //       toast.error('이메일 또는 비밀번호가 일치하지 않습니다.');
-  //       navigate('/login');
-  //     }
-  //   };
+    //   userAuthStore.setUserInfo(data);
+    //   toast.success('정상적으로 로그인되었습니다.');
+
+    //   // 로그인 후 이동 로직
+    //   if (!existAdditionalInfo) {
+    //     navigate('/extra-info');
+    //   } else if (!existMyWard) {
+    //     if (role === 'HN') {
+    //       navigate('/create-ward');
+    //     } else {
+    //       navigate('/enter-ward');
+    //     }
+    //   } else {
+    //     if (role === 'HN') {
+    //       navigate('/shift-admin');
+    //     } else {
+    //       navigate('/my-shift');
+    //     }
+    //   }
+    // } catch (error) {
+    //   toast.error('이메일 또는 비밀번호가 일치하지 않습니다.');
+    //   navigate('/login');
+    // }
+  };
 
   return (
     <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
-      <form className='lg:block'>
+      <form className='lg:block' onSubmit={handleLoginBtn}>
         <div className='flex justify-center mb-[2rem]'>
           <img
             src='/textlogo.svg'
@@ -146,7 +150,6 @@ const LoginForm = () => {
           <button
             type='submit'
             className='w-full px-[0.75rem] py-[0.5rem] text-[0.875rem] font-medium text-white bg-base-black rounded-md hover:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-base-black'
-            // onClick={handleLoginBtn}
           >
             로그인
           </button>

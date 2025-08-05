@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+// import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Error from '../pages/Error';
 // import { GoogleRedirect } from '../pages/GoogleRedirect';
 import Landing from '@/pages/Landing';
@@ -8,16 +9,16 @@ import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 
-import type { ReactNode } from 'react';
+// import type { ReactNode } from 'react';
 
-interface ProtectedRouteProps {
-  element: ReactNode;
-}
+// interface ProtectedRouteProps {
+//   element: ReactNode;
+// }
 
-const ProtectedRoute = ({ element }: ProtectedRouteProps) => {
-  const token = sessionStorage.getItem('user-auth-storage');
-  return token ? element : <Navigate to='/login' replace />;
-};
+// const ProtectedRoute = ({ element }: ProtectedRouteProps) => {
+//   const token = sessionStorage.getItem('user-auth-storage');
+//   return token ? element : <Navigate to='/login' replace />;
+// };
 
 const Router = () => {
   return (

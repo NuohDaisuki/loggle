@@ -2,17 +2,17 @@ import { useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { IoMdMenu } from 'react-icons/io';
-import useUserAuthStore from '../store/userAuthStore';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
+// import useUserAuthStore from '../store/userAuthStore';
+// import { useNavigate } from 'react-router-dom';
+// import { toast } from 'react-toastify';
 // import { ApiErrorResponse, profileService } from "@/services/profileService";
-import { AxiosError } from 'axios';
+// import { AxiosError } from 'axios';
 import { SEO } from '../components/SEO';
 const Mypage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { userInfo } = useUserAuthStore();
-  const navigate = useNavigate();
-  const userAuthStore = useUserAuthStore();
+  // const { userInfo } = useUserAuthStore();
+  // const navigate = useNavigate();
+  // const userAuthStore = useUserAuthStore();
 
   // const handleLogoutButton = async () => {
   // 	try {

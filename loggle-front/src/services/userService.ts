@@ -31,17 +31,17 @@ export interface ApiErrorResponse {
   status: string;
 }
 
-interface LoginRequest {
-  email: string;
-  password: string;
-}
+// interface LoginRequest {
+//   email: string;
+//   password: string;
+// }
 
-interface SignupRequest {
-  email: string;
-  password: string;
-  passwordConfirm: string;
-  name: string;
-}
+// interface SignupRequest {
+//   email: string;
+//   password: string;
+//   passwordConfirm: string;
+//   name: string;
+// }
 
 // API Functions
 export const userService = {

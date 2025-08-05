@@ -93,7 +93,8 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
 
       {/* 프로젝트 폴더 컨테이너 */}
       <div className='flex justify-center gap-4 overflow-hidden'>
-        {visibleProjects.map((project, idx) => (
+        {/* visibleProjects.map((project, idx) */}
+        {visibleProjects.map((project) => (
           <Folder
             key={project.devlog_project_id}
             color='amber'

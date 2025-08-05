@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
-import { ErrorMessage } from '@/components/atoms/ErrorMessage';
+//import { ErrorMessage } from '@/components/atoms/ErrorMessage';
 import { RepositoryInputList } from '@/components/organisms/RepositoryInputList';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import MSidebar from '@/components/organisms/MSidebar'; // 모바일 사이드바
@@ -9,7 +9,7 @@ import WSidebar from '@/components/organisms/WSidebar'; // 데스크탑 사이�
 import { useNavigate } from 'react-router-dom';
 import { IoMdMenu } from 'react-icons/io';
 
-async function createProjectApi(data: {
+async function createProjectApi(_data: {
   name: string;
   description: string;
   repositories: { url: string; type: 'github' | 'gitlab' }[];
@@ -109,17 +109,17 @@ export const GenerateProject: React.FC = () => {
   };
 
   // 이런 핸들러들이 union 타입으로 선언되어야 함
-  const handleProjectNameChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setProjectName(e.target.value);
-  };
+  // const handleProjectNameChange = (
+  //   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  // ) => {
+  //   setProjectName(e.target.value);
+  // };
 
-  const handleInvalid = (
-    e: React.InvalidEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    console.log(`Invalid field: ${e.target.name}`);
-  };
+  // const handleInvalid = (
+  //   e: React.InvalidEvent<HTMLInputElement | HTMLTextAreaElement>
+  // ) => {
+  //   console.log(`Invalid field: ${e.target.name}`);
+  // };
 
   // RepositoryInputList 상태 변경 핸들러
   const handleRepositoriesChange = (
