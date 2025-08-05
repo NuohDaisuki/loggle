@@ -207,7 +207,7 @@
         "dependencies": [
           2
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
@@ -226,7 +226,7 @@
               "4.1"
             ],
             "details": "In Jenkins, create a new 'Pipeline' type job. Configure it to use SCM (Git) and point to the project repository URL. Set the 'Branches to build' to 'develop'. Configure the 'Build Triggers' to 'Build when a change is pushed to GitLab. GitLab webhook URL: ...' and ensure 'Secret Token' is generated/configured. Set the 'Pipeline' definition to 'Pipeline script from SCM' and specify 'Jenkinsfile' as the script path.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "N/A (Job creation, its functionality is tested in 4.5)."
           },
           {
@@ -248,7 +248,7 @@
               "4.2"
             ],
             "details": "In GitLab project settings, navigate to 'Webhooks'. Add a new webhook. Set the URL to the Jenkins job's webhook endpoint (e.g., `https://jenkins.loggle.ideasidus.dev/project/<your-job-name>/buildWithParameters?token=<your-token>` or `https://jenkins.loggle.ideasidus.dev/gitlab/webhook/`). Select 'Push events' as the trigger. Ensure 'Enable SSL verification' is checked if using HTTPS. Use the secret token generated in Jenkins job configuration.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "N/A (Setup step, its success is verified by 4.5)."
           },
           {
@@ -671,7 +671,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-04T08:26:21.024Z",
+      "updated": "2025-08-05T15:55:27.073Z",
       "description": "Tasks for master context"
     }
   }
