@@ -1,11 +1,10 @@
-// Jenkinsfile
 pipeline {
     agent any
 
     stages {
         stage('Verify Branch') {
             when {
-                branch 'staging'
+                expression { env.BRANCH_NAME == 'staging' }
             }
             steps {
                 script {
@@ -17,7 +16,7 @@ pipeline {
         // 다른 브랜치에 대한 스테이지를 추가할 수도 있습니다.
         // stage('Build for Other Branches') {
         //     when {
-        //         not { branch 'staging' }
+        //         not { expression { env.BRANCH_NAME == 'staging' } }
         //     }
         //     steps {
         //         echo "This is not the staging branch."
