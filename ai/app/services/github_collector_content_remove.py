@@ -7,6 +7,10 @@ from datetime import datetime, timedelta
 import time
 from typing import List, Dict, Any
 
+class NoCommitsFoundError(Exception):
+    """커밋이 없는 경우의 예외"""
+    pass
+
 class GitHubCollector:
     def __init__(self, repositoryUrl: str, accessToken: str):
         self.repository_url = repositoryUrl
@@ -189,82 +193,89 @@ class GitHubCollector:
         username = await self.get_authenticated_user()
         if not username:
             raise Exception("GitHub 사용자 인증 실패")
-
-        async with aiohttp.ClientSession() as session:
-            print(f"'{self.repo_name}' 레포지토리 정보를 가져오는 중...")
-            
-            # 레포지토리 정보와 브랜치 목록을 병렬로 가져오기
-            repo_info_task = self.get_repo_info(session)
-            branches_task = self.get_branches(session)
-            
-            repo_info, branches = await asyncio.gather(repo_info_task, branches_task)
-            
-            if not branches:
-                raise Exception("브랜치 목록을 가져올 수 없습니다.")
-            
-            print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
-            
-            # 수집 시작일 계산
-            print(f"{since_date_str} 이후의 커밋을 수집합니다.")
-            
-            # 모든 브랜치에서 커밋 목록을 병렬로 가져오기
-            branch_tasks = [
-                self.get_commits_from_branch(session, branch["name"], since_date_str) 
-                for branch in branches
-            ]
-            
-            print("브랜치별 커밋 목록을 수집하는 중...")
-            branch_commits = await asyncio.gather(*branch_tasks)
-            
-            # 중복 제거
-            all_commits = []
-            seen_shas = set()
-            
-            for commits in branch_commits:
-                for commit in commits:
-                   if commit["sha"] not in seen_shas:
-                        # 커밋 작성자가 인증된 사용자인지 확인
-                        commit_author = commit.get("author", {}).get("login") if commit.get("author") else None
-                        # commit_committer = commit.get("committer", {}).get("login") if commit.get("committer") else None
-                        
-                        # author 또는 committer가 인증된 사용자와 일치하는 경우만 포함
-                        # if commit_author == username or commit_committer == username:
-                        if commit_author == username:
-                            # merge 커밋인지 체크 (parent가 2개 이상 + message에 merge 포함)
-                            message = commit.get("commit", {}).get("message", "").lower()
-                            parent_count = len(commit.get("parents", []))
-                            is_merge = (
-                                parent_count > 1 and 
-                                ("merge branch" in message or "merge " in message)
-                            )
-                            if not is_merge:
-                                seen_shas.add(commit["sha"])
-                                all_commits.append(commit)
-            
-            if not all_commits:
-                raise Exception(f"해당 기간에 사용자 '{username}'의 새로운 커밋이 없습니다.")
-            
-            print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
-            print("커밋 상세 정보 수집을 시작합니다...")
-            
-            # 커밋들을 배치로 나누어 처리 (메모리 사용량 관리)
-            batch_size = 20
-            all_commit_data = []
-            
-            for i in range(0, len(all_commits), batch_size):
-                batch = all_commits[i:i + batch_size]
-                print(f"배치 {i//batch_size + 1}/{(len(all_commits) + batch_size - 1)//batch_size} 처리 중...")
+        
+        try:
+            async with aiohttp.ClientSession() as session:
+                print(f"'{self.repo_name}' 레포지토리 정보를 가져오는 중...")
                 
-                # 배치 내의 커밋들을 병렬로 처리
-                commit_tasks = [
-                    self.process_single_commit(session, commit, repo_info) 
-                    for commit in batch
+                # 레포지토리 정보와 브랜치 목록을 병렬로 가져오기
+                repo_info_task = self.get_repo_info(session)
+                branches_task = self.get_branches(session)
+                
+                repo_info, branches = await asyncio.gather(repo_info_task, branches_task)
+                
+                if not branches:
+                    raise Exception("브랜치 목록을 가져올 수 없습니다.")
+                
+                print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
+                
+                # 수집 시작일 계산
+                print(f"{since_date_str} 이후의 커밋을 수집합니다.")
+                
+                # 모든 브랜치에서 커밋 목록을 병렬로 가져오기
+                branch_tasks = [
+                    self.get_commits_from_branch(session, branch["name"], since_date_str) 
+                    for branch in branches
                 ]
                 
-                batch_results = await asyncio.gather(*commit_tasks)
+                print("브랜치별 커밋 목록을 수집하는 중...")
+                branch_commits = await asyncio.gather(*branch_tasks)
                 
-                for result in batch_results:
-                    all_commit_data.extend(result)
+                # 중복 제거
+                all_commits = []
+                seen_shas = set()
+                
+                for commits in branch_commits:
+                    for commit in commits:
+                        if commit["sha"] not in seen_shas:
+                            # 커밋 작성자가 인증된 사용자인지 확인
+                            commit_author = commit.get("author", {}).get("login") if commit.get("author") else None
+                            # commit_committer = commit.get("committer", {}).get("login") if commit.get("committer") else None
+                            
+                            # author 또는 committer가 인증된 사용자와 일치하는 경우만 포함
+                            # if commit_author == username or commit_committer == username:
+                            if commit_author == username:
+                                # merge 커밋인지 체크 (parent가 2개 이상 + message에 merge 포함)
+                                message = commit.get("commit", {}).get("message", "").lower()
+                                parent_count = len(commit.get("parents", []))
+                                is_merge = (
+                                    parent_count > 1 and 
+                                    ("merge branch" in message or "merge " in message)
+                                )
+                                if not is_merge:
+                                    seen_shas.add(commit["sha"])
+                                    all_commits.append(commit)
+                
+                if not all_commits:
+                    raise NoCommitsFoundError(f"해당 기간에 사용자 '{username}'의 새로운 커밋이 없습니다.")
+    
+                
+                print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
+                print("커밋 상세 정보 수집을 시작합니다...")
+                
+                # 커밋들을 배치로 나누어 처리 (메모리 사용량 관리)
+                batch_size = 20
+                all_commit_data = []
+                
+                for i in range(0, len(all_commits), batch_size):
+                    batch = all_commits[i:i + batch_size]
+                    print(f"배치 {i//batch_size + 1}/{(len(all_commits) + batch_size - 1)//batch_size} 처리 중...")
+                    
+                    # 배치 내의 커밋들을 병렬로 처리
+                    commit_tasks = [
+                        self.process_single_commit(session, commit, repo_info) 
+                        for commit in batch
+                    ]
+                    
+                    batch_results = await asyncio.gather(*commit_tasks)
+                    
+                    for result in batch_results:
+                        all_commit_data.extend(result)
+                
+                print(f"총 {len(all_commit_data)}개의 파일 변경 사항을 수집했습니다.")
+                return all_commit_data
             
-            print(f"총 {len(all_commit_data)}개의 파일 변경 사항을 수집했습니다.")
-            return all_commit_data
+        except Exception as e:
+            print(f"프로그램 실행 중 오류 발생: {e}")
+            print("전체 작업이 중단되었습니다.")
+            raise

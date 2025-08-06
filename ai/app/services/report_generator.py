@@ -35,7 +35,7 @@ class ReportGenerator:
             raise Exception("OPENAI_API_KEY가 설정되지 않았습니다.")
         
         # 문서 관련 수정 있을때 no_meaningful_changes만 기본값으로 처리 (제목, 태그, 요약만)
-        # 실제 필터링되는 키워드: ["lint", "format", "typo", "docs", "chore"]
+        # 실제 필터링되는 키워드: ["lint", "format", "typo", "docs"]
         self.no_meaningful_changes_config = {
             "title_template": "{period} 기간 코드/문서 정리 및 유지보수 작업",
             "summary": [
@@ -144,7 +144,7 @@ class ReportGenerator:
         """노이즈 커밋을 필터링하고 의미있는 변경사항만 요약합니다."""
         summary_lines = []
         filtered_records = []
-        noise_keywords = ["lint", "format", "typo", "docs", "chore"]
+        noise_keywords = ["lint", "format", "typo", "docs"]
         noise_extensions = [".md", ".yml", ".yaml", ".json", ".lock"]
 
         for r in records:
@@ -176,9 +176,6 @@ class ReportGenerator:
     async def get_basic_info_async(self, date, change_summary):
         """비동기로 제목, 요약, 태그를 한번에 생성합니다."""
         prompt = self.basic_info_prompt.format(date=date, change_summary=change_summary)
-        # print("-----------------------")
-        # print(prompt)
-        # print("-----------------------")
         try:
             response = await asyncio.get_event_loop().run_in_executor(
                 None, self.llm.invoke, prompt
@@ -212,10 +209,6 @@ class ReportGenerator:
             change_summary=change_summary, 
             additional_context=additional_context
         )
-
-        # print("-----------------------")
-        # print(prompt)
-        # print("-----------------------")
         
         try:
             response = await asyncio.get_event_loop().run_in_executor(
@@ -347,7 +340,7 @@ class ReportGenerator:
                 "source_data": {
                     "additional_context": additional_context,
                     "total_changes": len(commits_data),
-                    "filtered_changes": len([r for r in commits_data if not any(keyword in r.message.lower() for keyword in ["lint", "format", "typo", "docs", "chore"])])
+                    "filtered_changes": len([r for r in commits_data if not any(keyword in r.message.lower() for keyword in ["lint", "format", "typo", "docs"])])
                 }
             }
         

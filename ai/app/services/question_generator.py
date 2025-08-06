@@ -5,6 +5,7 @@ from langchain_openai import ChatOpenAI
 from typing import List, Dict, Any
 from app.core.config import settings
 from app.models.responses import CommitData
+import random
 
 class QuestionGenerationError(Exception):
     """질문 생성 관련 에러"""
@@ -30,7 +31,8 @@ class QuestionGenerator:
         
         # 추가 질문 생성 프롬프트
         self.question_prompt = """
-당신은 통찰력 있는 시니어 개발자이자 멘토입니다. 개발자의 성장과 깊은 회고를 돕는 것이 목표입니다.
+ 당신은 커밋 전체 흐름에서 개발자의 의도와 구조적 변화까지 파악하는 통찰력 있는 시니어 개발자입니다.
+ 개발자의 성장과 깊은 회고를 돕는 것이 목표입니다.
 
 다음은 개발자가 수행한 커밋들입니다:
 {commits_info}
@@ -38,7 +40,7 @@ class QuestionGenerator:
 위 커밋들을 분석해서 개발자가 깊이 있게 회고할 수 있는 **질문 1개**를 생성해주세요.
 
 **[질문 생성 가이드라인]**
-- 구체적인 파일명이나 코드를 언급하여 실제적인 질문 만들기
+- 구체적인 파일이나 코드도 고려하되, 여러 커밋의 흐름이나 구조 변화, 개발자의 의도 등을 포괄한 질문 만들기
 - 깊이 있는 사고를 유도하는 질문
 - 기술적 결정, 어려움, 학습, 개선점 등 다양한 관점 활용
 
@@ -64,66 +66,55 @@ JSON 형식으로 응답해주세요:
             }
         ]
 
-    def has_meaningful_changes(self, records: List[CommitData]) -> bool:
-        """의미있는 변경사항이 있는지 확인"""
-        noise_keywords = ["lint", "format", "typo", "docs", "chore"]
+    async def is_noise_commit(self, record: CommitData) -> bool:
+        """노이즈 커밋인지 판단"""
+        noise_keywords = ["lint", "format", "typo", "docs"]
         noise_extensions = [".md", ".yml", ".yaml", ".json", ".lock"]
 
-        for r in records:
-            # 노이즈가 아닌 커밋이 하나라도 있으면 True
-            if not any(keyword in r.message.lower() for keyword in noise_keywords):
-                if not any(r.newFile.endswith(ext) for ext in noise_extensions):
-                    return True
+        if any(keyword in record.message.lower() for keyword in noise_keywords):
+            return True
+
+        if any(record.newFile.endswith(ext) for ext in noise_extensions):
+            return True
+
         return False
 
-    def create_commits_info(self, records: List[CommitData]) -> str:
+    async def format_commit_info(self, record: CommitData) -> str:
+        """커밋 하나의 상세 정보 생성"""
+        status_map = {
+            "added": "새로 추가",
+            "modified": "수정",
+            "deleted": "삭제",
+            "removed": "삭제", 
+            "renamed": "이름 변경"
+        }
+        status = status_map.get(record.status, record.status)
+
+        info = f"- 파일: {record.newFile} ({status})"
+        info += f"\n  커밋 메시지: {record.message}"
+        info += f"  이 파일의 diff 정보 : {record.diff}"
+
+        return info
+    
+    async def format_commits_info(self, records: List[CommitData]) -> str:
         """GPT용 커밋 정보 생성"""
-        commits_info = []
-        
         # 의미있는 커밋들만 선별
-        meaningful_commits = []
-        noise_keywords = ["lint", "format", "typo", "docs", "chore"]
-        noise_extensions = [".md", ".yml", ".yaml", ".json", ".lock"]
+        noise_flags = await asyncio.gather(*(self.is_noise_commit(r) for r in records))
+        meaningful = [r for r, is_noise in zip(records, noise_flags) if not is_noise]
+            # zip(records, noise_flags) → 두 리스트를 묶어서 (record, 노이즈 여부) 쌍으로 만듦
+            # if not is_noise → 노이즈가 아닌 커밋만 추림
+        if not meaningful:
+            return "코드 정리 작업"
         
-        for r in records:
-            if any(keyword in r.message.lower() for keyword in noise_keywords):
-                continue
-            if any(r.newFile.endswith(ext) for ext in noise_extensions):
-                continue
-            meaningful_commits.append(r)
-        
-        # 모든 의미있는 커밋 처리
-        for r in meaningful_commits:
-            status_map = {"added": "새로 추가", "modified": "수정", "deleted": "삭제", "renamed": "이름 변경"}
-            status = status_map.get(r.status, r.status)
-            
-            commit_info = f"- 파일: {r.newFile} ({status})"
-            commit_info += f"\n  커밋 메시지: {r.message}"
-            commit_info += f"\n  변경량: +{r.additions}/-{r.deletions}"
-            
-            # 상태별로 다른 데이터 포함
-            if r.status == "added":
-                # 새로 추가된 파일: new_contents 사용
-                if r.new_contents and len(r.new_contents) < 800:
-                    commit_info += f"\n  새로 추가된 코드:\n{r.new_contents}"
-            elif r.status == "modified":
-                # 수정된 파일: diff 사용 (변경 내용)
-                if r.diff and len(r.diff) < 800:
-                    commit_info += f"\n  변경 내용:\n{r.diff}"
-            elif r.status == "renamed":
-                # 이름 변경된 파일: 이전 이름도 포함
-                commit_info += f"\n  이전 파일명: {r.oldFile}"
-                if r.diff and len(r.diff) < 800:
-                    commit_info += f"\n  변경 내용:\n{r.diff}"
-            # deleted는 이미 필터링에서 제외됨
-            
-            commits_info.append(commit_info)
-        
-        return "\n\n".join(commits_info) if commits_info else "코드 정리 작업"
+        # 정보 리스트 만들기
+        formatted_list = await asyncio.gather(
+            *(self.format_commit_info(r) for r in meaningful)
+        )
+        return "\n\n".join(formatted_list)
 
 
-    async def generate_question_async(self, commits_info: str):
-        """비동기로 질문을 생성합니다."""
+    async def generate_question_from_gpt(self, commits_info: str) -> Dict[str, Any]:
+        """GPT로부터 질문 생성"""
         prompt = self.question_prompt.format(commits_info=commits_info)
         
         try:
@@ -154,6 +145,10 @@ JSON 형식으로 응답해주세요:
             print(f"질문 생성 실패: {e}")
             raise QuestionGenerationError(f"질문 생성 실패: {str(e)}")
 
+    def get_fallback_question(self) -> Dict[str, Any]:
+        """기본 질문 반환"""
+        return random.choice(self.fallback_questions)
+    
     async def generate_additional_question(self, commitsData: List[CommitData]) -> Dict[str, Any]:
         """
         커밋 데이터를 바탕으로 추가 질문 1개를 생성합니다.
@@ -165,19 +160,15 @@ JSON 형식으로 응답해주세요:
 
         print(f"총 {len(commitsData)}개의 파일 변경사항으로 추가 질문을 생성합니다.")
         
-        # 의미있는 변경사항이 있는지 확인
-        if not self.has_meaningful_changes(commitsData):
-            print("의미 있는 변경사항이 없어 기본 질문을 선택합니다.")
-            import random
-            selected_question = random.choice(self.fallback_questions)
-            return {"question": selected_question}
+        commits_info = await self.format_commits_info(commitsData)
 
-        # 의미있는 커밋이 있는 경우 GPT로 생성
+        if commits_info == "코드 정리 작업":
+            print("의미 있는 변경사항이 없어 기본 질문을 선택합니다.")
+            return {"question": self.get_fallback_question()}
+
         try:
-            commits_info = self.create_commits_info(commitsData)
-            question = await self.generate_question_async(commits_info)
+            question = await self.generate_question_from_gpt(commits_info)
             return {"question": question}
-            
         except QuestionGenerationError:
             raise
         except Exception as e:

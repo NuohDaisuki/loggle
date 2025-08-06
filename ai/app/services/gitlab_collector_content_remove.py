@@ -7,6 +7,11 @@ from datetime import datetime, timedelta
 import time
 import urllib.parse
 from typing import List, Dict, Any, Optional
+from fastapi import HTTPException
+
+class NoCommitsFoundError(Exception):
+    """커밋이 없는 경우의 예외"""
+    pass
 
 class GitLabCollector:
     def __init__(self, repositoryUrl: str, accessToken: str):
@@ -322,7 +327,7 @@ class GitLabCollector:
                                 all_commits.append(commit)
                 
                 if not all_commits:
-                    raise Exception(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
+                    raise NoCommitsFoundError(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
 
                 print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
                 print("커밋 상세 정보 수집을 시작합니다...")
@@ -353,7 +358,6 @@ class GitLabCollector:
                 print(f"실행 시간: {elapsed_time:.2f}초")
                 
                 return all_commit_data
-                
         except Exception as e:
             print(f"프로그램 실행 중 오류 발생: {e}")
             print("전체 작업이 중단되었습니다.")

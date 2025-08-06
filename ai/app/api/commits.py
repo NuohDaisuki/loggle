@@ -9,6 +9,7 @@ from typing import List, Dict, Optional
 from datetime import datetime, timedelta, timezone
 from app.core.config import settings
 from dateutil import parser 
+from app.services.gitlab_collector_content_remove import NoCommitsFoundError
 
 router = APIRouter()
 
@@ -53,6 +54,9 @@ async def analyze_commits(request: CommitAnalyzeRequest):
 
         commits_data = await collector.collect_commits(effective_start_date)
         return commits_data
-        
+    
+    except NoCommitsFoundError as e:
+        # 커밋이 없는 경우 422 (Unprocessable Entity)
+        raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"커밋 분석 실패: {str(e)}")
