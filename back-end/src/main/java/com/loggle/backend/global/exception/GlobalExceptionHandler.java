@@ -137,6 +137,26 @@ public class GlobalExceptionHandler {
 
 	/**
 	 * [Internal Server Error - 500]
+	 * - 서비스 로직 실행 중 예상치 못한 오류 발생 시
+	 * - 외부 API 연동 실패, 데이터 처리 오류 등
+	 *
+	 * [수동 발생]
+	 * - 서비스 레이어에서 비즈니스 로직 실패 시 개발자가 직접 throw
+	 *   예: throw new RuntimeException("커밋 수집에 실패했습니다: " + e.getMessage())
+	 * - 주로 FastAPI에서 받은 에러를 프론트에게 전달 할 용도
+	 */
+	@ExceptionHandler(RuntimeException.class)
+	public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
+		log.error("[Runtime Error] {}", ex.getMessage(), ex);
+		String message = (ex.getMessage() == null || ex.getMessage().isBlank())
+			? "처리 중 오류가 발생했습니다."
+			: ex.getMessage();
+		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+			.body(new ErrorResponse(message));
+	}
+
+	/**
+	 * [Internal Server Error - 500]
 	 * - 위에서 처리되지 않은 모든 예외를 포괄
 	 * - 가장 마지막에 선언해야 가장 늦게 매핑됨
 	 *

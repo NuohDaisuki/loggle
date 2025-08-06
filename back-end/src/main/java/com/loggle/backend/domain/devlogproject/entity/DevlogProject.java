@@ -68,4 +68,12 @@ public class DevlogProject extends BaseEntity {
 		this.description = description;
 		this.repositories = repositories;
 	}
+
+	public void updateLastCommitAt(OffsetDateTime lastCommitAt) {
+		this.lastCommitAt = lastCommitAt;
+	}
+
+	public void updateLastDevlogAt(OffsetDateTime lastDevlogAt) {
+		this.lastDevlogAt = lastDevlogAt;
+	}
 }

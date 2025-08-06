@@ -7,15 +7,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
-import com.loggle.backend.domain.commit.dto.CommitRequestDto;
+import com.loggle.backend.domain.commit.dto.ReportRequestDto;
 import com.loggle.backend.domain.commit.entity.Commit;
 import com.loggle.backend.domain.commit.mapper.CommitMapper;
 import com.loggle.backend.domain.commit.repository.CommitRepository;
@@ -25,6 +29,7 @@ import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
+import com.loggle.backend.domain.devlog.dto.QuestionDto;
 import com.loggle.backend.domain.devlog.entity.Devlog;
 import com.loggle.backend.domain.devlog.entity.DevlogTag;
 import com.loggle.backend.domain.devlog.entity.Tag;
@@ -35,16 +40,19 @@ import com.loggle.backend.domain.devlog.repository.TagRepository;
 import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.devlogproject.entity.GitDevlogProject;
+import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
 import com.loggle.backend.domain.devlogproject.repository.GitDevlogProjectRepository;
 import com.loggle.backend.domain.git.entity.GitToken;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class DevlogService {
 
 	private final EntityValidator validator;
@@ -54,7 +62,9 @@ public class DevlogService {
 	private final CommitRepository commitRepository;
 	private final CommitMapper commitMapper;
 	private final GitDevlogProjectRepository gitDevlogProjectRepository;
+	private final DevlogProjectRepository devlogProjectRepository;
 	private final AiGenerationClient aiGenerationClient;
+	private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
 		// 프로젝트 및 사용자 검증
@@ -62,10 +72,28 @@ public class DevlogService {
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
 		// 1. 기준 시간 계산: 2일 전 또는 최근 사용 기록 중 더 최신 시간
-		OffsetDateTime lastDevlogAt = project.getLastDevlogAt(); // 마지막 일지 작성 시각
-		OffsetDateTime lastCommitAt = project.getLastCommitAt(); // 마지막 커밋 수집 시각
+		OffsetDateTime[] timeRange = calculateTimeRange(project);
+		OffsetDateTime localSince = timeRange[0];
+		OffsetDateTime fetchSince = timeRange[1];
 
+		// 2. 로컬 커밋 조회 (DB): 마지막 개발일지 시간이 없으면 (완전 초반) 다 들고오기, 있으면 그 이후 들고오기
+		// 로컬 커밋 조회는 lastDevlogAt 기준
+		List<Commit> localCommits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
+
+		// 3. 외부 커밋 수집 (트랜잭션 1)
+		List<CommitFetchResponseDto> fetchedCommits = fetchAndSaveCommitsTransaction(project, fetchSince);
+
+		// 4. AI 요청 및 응답 (트랜잭션 2)
+		return requestAIPreview(localCommits, fetchedCommits, dto.getPrompt());
+		// return null;
+	}
+
+	// 커밋 시간 범위 계산
+	private OffsetDateTime[] calculateTimeRange(DevlogProject project) {
+		OffsetDateTime lastDevlogAt = project.getLastDevlogAt();
+		OffsetDateTime lastCommitAt = project.getLastCommitAt();
 		OffsetDateTime twoDaysAgo = OffsetDateTime.now().minusDays(2);
+
 		// 로컬 커밋 기준: 마지막 개발일지 작성 시각
 		OffsetDateTime localSince = (lastDevlogAt == null) ? twoDaysAgo :
 			(lastDevlogAt.isAfter(twoDaysAgo) ? lastDevlogAt : twoDaysAgo);
@@ -73,12 +101,34 @@ public class DevlogService {
 		OffsetDateTime fetchSince = (lastCommitAt == null) ? twoDaysAgo :
 			(lastCommitAt.isAfter(twoDaysAgo) ? lastCommitAt : twoDaysAgo);
 
-		// 2. 로컬 커밋 조회 (DB): 마지막 개발일지 시간이 없으면 (완전 초반) 다 들고오기, 있으면 그 이후 들고오기
-		// 로컬 커밋 조회는 lastDevlogAt 기준
-		List<Commit> localCommits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
+		return new OffsetDateTime[] {localSince, fetchSince};
+	}
 
-		// 3. 외부(FastAPI) 커밋 수집
-		// git_project에서 레포지토리들과 맞는 깃 들고오기
+	// fetchAPI로 커밋 수집 및 저장 트랜잭션
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public List<CommitFetchResponseDto> fetchAndSaveCommitsTransaction(DevlogProject project,
+		OffsetDateTime fetchSince) {
+		try {
+			// 레포지토리와 토큰 매칭
+			List<RepoTokenPair> repoTokenPairs = matchRepositoriesWithTokens(project);
+
+			// 비동기로 커밋 수집
+			List<CommitFetchResponseDto> allFetchedCommits = fetchCommitsAsync(repoTokenPairs, fetchSince);
+
+			// 커밋이 있을 경우에만 DB 저장 및 lastCommitAt 업데이트
+			if (!allFetchedCommits.isEmpty()) {
+				saveCommitsAndUpdateLastCommitTime(project, allFetchedCommits);
+			}
+
+			return allFetchedCommits;
+		} catch (Exception e) {
+			log.error("커밋 수집 중 오류 발생: {}", e.getMessage(), e);
+			throw new RuntimeException("커밋 수집에 실패했습니다: " + e.getMessage());
+		}
+	}
+
+	// 레포지토리와 토큰 매칭
+	private List<RepoTokenPair> matchRepositoriesWithTokens(DevlogProject project) {
 		List<RepoInfoDto> repositories = project.getRepositories();
 		List<GitToken> tokens = gitDevlogProjectRepository
 			.findByDevlogProject_DevlogProjectId(project.getDevlogProjectId())
@@ -86,9 +136,7 @@ public class DevlogService {
 			.map(GitDevlogProject::getGitToken)
 			.toList();
 
-		// FastAPI 커밋 수집 : 마지막 커밋 시간 이후로 fatch 요청하기
-		// FastAPI 커밋 수집 요청은 lastCommitAt 기준
-		List<CommitFetchResponseDto> fetchedDtos = new ArrayList<>();
+		List<RepoTokenPair> pairs = new ArrayList<>();
 
 		for (RepoInfoDto repo : repositories) {
 			Optional<GitToken> matchedToken = tokens.stream()
@@ -99,49 +147,159 @@ public class DevlogService {
 				throw new IllegalArgumentException("레포지토리 [" + repo.getUrl() + "] 와 매칭되는 Git 토큰이 없습니다.");
 			}
 
+			pairs.add(new RepoTokenPair(repo, matchedToken.get()));
+		}
+
+		return pairs;
+	}
+
+	// 각 레포와 깃 매칭 페어별로, 비동기적으로 커밋 들고오기
+	private List<CommitFetchResponseDto> fetchCommitsAsync(List<RepoTokenPair> repoTokenPairs,
+		OffsetDateTime fetchSince) {
+		List<CompletableFuture<List<CommitFetchResponseDto>>> futures = repoTokenPairs.stream()
+			.map(pair -> CompletableFuture.supplyAsync(() ->
+				fetchCommitsFromSingleRepo(pair, fetchSince), executorService))
+			.toList();
+
+		// 모든 비동기 작업 완료 대기
+		List<CommitFetchResponseDto> allCommits = new ArrayList<>();
+		for (CompletableFuture<List<CommitFetchResponseDto>> future : futures) {
+			try {
+				allCommits.addAll(future.get());
+			} catch (Exception e) {
+				log.error("비동기 커밋 수집 중 오류: {}", e.getMessage(), e);
+				// 개별 레포 실패는 전체 프로세스를 중단시키지 않음
+			}
+		}
+
+		return allCommits;
+	}
+
+	// 각각 커밋 수집
+	private List<CommitFetchResponseDto> fetchCommitsFromSingleRepo(RepoTokenPair pair, OffsetDateTime fetchSince) {
+		try {
 			CommitFetchRequestDto fetchRequest = CommitFetchRequestDto.builder()
-				.type(repo.getType().name())
-				.repositoryUrl(repo.getUrl())
-				.accessToken(matchedToken.get().getAccessToken())
+				.type(pair.getRepo().getType().name())
+				.repositoryUrl(pair.getRepo().getUrl())
+				.accessToken(pair.getToken().getAccessToken())
 				.startDate(fetchSince)
 				.build();
 
-			List<CommitFetchResponseDto> result = aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
-			fetchedDtos.addAll(result);
+			return aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
+		} catch (Exception e) {
+			log.error("레포지토리 [{}] 커밋 수집 실패: {}", pair.getRepo().getUrl(), e.getMessage());
+			// 커밋이 없는 경우가 아닌 다른 오류는 상위로 전파
+			if (!isEmptyCommitError(e)) {
+				throw new RuntimeException("레포지토리 [" + pair.getRepo().getUrl() + "] 커밋 수집에 실패했습니다: " + e.getMessage(),
+					e);
+			}
+			return new ArrayList<>();
 		}
+	}
 
-		// 4. 새로 수집된 커밋 DB 저장
-		List<Commit> newCommits = fetchedDtos.stream()
-			.map(fetchdto -> commitMapper.toEntity(fetchdto, project))
+	// 커밋 내용이 없는 경우인지 확인
+	private boolean isEmptyCommitError(Exception e) {
+		// FastAPI에서 커밋이 없는 경우의 에러 메시지 패턴 확인
+		String message = e.getMessage().toLowerCase();
+		return message.contains("no commits") ||
+			message.contains("empty") ||
+			message.contains("커밋이 없습니다");
+	}
+
+	// fetch 커밋 저장 및 lastCommitAt 업데이트
+	private void saveCommitsAndUpdateLastCommitTime(DevlogProject project,
+		List<CommitFetchResponseDto> fetchedCommits) {
+		// 새로 수집된 커밋 DB 저장
+		List<Commit> newCommits = fetchedCommits.stream()
+			.map(fetchDto -> commitMapper.toEntity(fetchDto, project))
 			.toList();
 
 		commitRepository.saveAll(newCommits);
 
-		// 5. 합치기 → 요약 요청
-		List<CommitRequestDto> allDtos = Stream.concat(
-			// 로컬 커밋: Commit → CommitRequestDto 변환
-			localCommits.stream().map(commitMapper::toRequestDto),
-			// 새 커밋: CommitFetchResponseDto → CommitRequestDto 변환
-			fetchedDtos.stream().map(commitMapper::toRequestDto)
-		).toList();
+		// lastCommitAt 업데이트
+		OffsetDateTime latestCommitTime = fetchedCommits.stream()
+			.map(CommitFetchResponseDto::getCommitDate)
+			.max(OffsetDateTime::compareTo) // 가장 늦은(최신)시간
+			.orElse(OffsetDateTime.now()); // 만약 커밋이 하나도 없다면 현재 시간을 사용
+		// 커밋이 없으면 ,, 커밋이 없어도 "이 시점까지는 확인했다" 의미
 
-		DevlogAIPreviewResponseDto preview = aiGenerationClient.requestPreview(allDtos);
-
-		// 6. 결과 리턴
-		return preview;
-		// return null;
+		project.updateLastCommitAt(latestCommitTime);
+		devlogProjectRepository.save(project);
 	}
 
+	// AI 프리뷰 요청 (별도 트랜잭션)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public DevlogAIPreviewResponseDto requestAIPreview(List<Commit> localCommits,
+		List<CommitFetchResponseDto> fetchedCommits,
+		String prompt) {
+		try {
+			// 모든 커밋 데이터 합치기
+			List<ReportRequestDto> allDtos = Stream.concat(
+				localCommits.stream().map(commitMapper::toRequestDto),
+				fetchedCommits.stream().map(commitMapper::toRequestDto)
+			).toList();
+
+			// AI 프리뷰 요청
+			// return aiGenerationClient.requestPreview(allDtos, prompt);
+			return aiGenerationClient.requestPreview(allDtos);
+		} catch (Exception e) {
+			log.error("AI 프리뷰 생성 중 오류: {}", e.getMessage(), e);
+			throw new RuntimeException("AI 프리뷰 생성에 실패했습니다: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * 레포지토리-토큰 매칭을 위한 내부 클래스
+	 */
+	@Getter
+	private static class RepoTokenPair {
+		private final RepoInfoDto repo;
+		private final GitToken token;
+
+		public RepoTokenPair(RepoInfoDto repo, GitToken token) {
+			this.repo = repo;
+			this.token = token;
+		}
+	}
+
+	@Transactional
 	public DevlogAIQuestionResponseDto generateQuestion(Long userId, DevlogAIQuestionRequestDto dto) {
+		// 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
-		// TODO: 커밋 기반 AI 질문 1개 생성
-		return DevlogAIQuestionResponseDto.builder()
-			.question("오늘 작업 중 성능 개선을 위해 어떤 조치를 취하셨나요?")
-			.build();
+		try {
+			// 1. 기준 시간 계산 (generatePreview와 동일한 로직)
+			OffsetDateTime[] timeRange = calculateTimeRange(project);
+			OffsetDateTime localSince = timeRange[0];
+
+			// 2. 로컬 커밋 조회 (DB에서)
+			List<Commit> localCommits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
+
+			// 3. 커밋을 ReportRequestDto로 변환
+			List<ReportRequestDto> commitList = localCommits.stream()
+				.map(commitMapper::toRequestDto)
+				.toList();
+
+			// 4. 커밋이 없으면 예외 (이론적으로 발생하면 안 되는 상황), 만약의 경우를 대비한 체크
+			if (commitList.isEmpty()) {
+				throw new IllegalArgumentException("분석할 커밋 데이터가 없습니다. 개발일지 프리뷰를 먼저 생성해주세요.");
+			}
+
+			// 5. AI 질문 생성 요청
+			QuestionDto question = aiGenerationClient.requestQuestion(commitList);
+
+			return DevlogAIQuestionResponseDto.builder()
+				.question(question)
+				.build();
+
+		} catch (Exception e) {
+			log.error("AI 질문 생성 중 오류: {}", e.getMessage(), e);
+			throw new RuntimeException("AI 질문 생성에 실패했습니다: " + e.getMessage(), e);
+		}
 	}
 
+	@Transactional
 	public DevlogResponseDto createDevlog(Long userId, DevlogRequestDto dto) {
 		User user = validator.validateUser(userId);
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
@@ -181,7 +339,7 @@ public class DevlogService {
 		}
 
 		// var logs = devlogRepository.findByProjectWithFilter(project, startDate, endDate, keyword, sort);
-		List<Devlog> logs = devlogRepository.findAllByUserId(userId);
+		List<Devlog> logs = devlogRepository.findAllByUserUserId(userId);
 		return logs.stream()
 			.map(devlog -> {
 				List<Tag> tags = devlogTagRepository.findByDevlog(devlog)
@@ -201,6 +359,7 @@ public class DevlogService {
 		return DevlogMapper.toDto(devlog, tags);
 	}
 
+	@Transactional
 	public DevlogResponseDto updateDevlog(Long userId, Long devlogId, DevlogRequestDto dto) {
 		var user = validator.validateUser(userId);
 		var devlog = validator.validateDevlog(devlogId);
@@ -255,6 +414,7 @@ public class DevlogService {
 			.toList();
 	}
 
+	@Transactional
 	public void deleteDevlog(Long userId, Long devlogId) {
 		var user = validator.validateUser(userId);
 		var devlog = validator.validateDevlog(devlogId);

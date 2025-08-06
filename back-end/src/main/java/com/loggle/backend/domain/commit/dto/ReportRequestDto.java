@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 @Schema(description = "요약 요청 DTO (FastAPI 요약 요청용, 커밋데이터 담는 용도)")
-public class CommitRequestDto {
+public class ReportRequestDto {
 
 	private String commit;
 	private OffsetDateTime commitDate;

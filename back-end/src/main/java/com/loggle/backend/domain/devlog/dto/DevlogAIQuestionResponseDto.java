@@ -8,5 +8,5 @@ import lombok.Getter;
 @Builder
 @Schema(description = "AI 질문 응답")
 public class DevlogAIQuestionResponseDto {
-	private String question;
+	private QuestionDto question;
 }

@@ -1,6 +1,7 @@
 package com.loggle.backend.domain.devlogproject.dto;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 import lombok.Builder;
@@ -16,8 +17,8 @@ public class DevlogProjectResponseDto {
 	private String description;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
-	private LocalDateTime lastDevlogAt;
-	private LocalDateTime lastCommitAt;
+	private OffsetDateTime lastDevlogAt;
+	private OffsetDateTime lastCommitAt;
 	private boolean isWrittenToday;
 	private List<RepoInfoDto> repositories;
 }

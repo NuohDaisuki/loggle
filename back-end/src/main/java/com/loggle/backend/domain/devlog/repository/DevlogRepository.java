@@ -8,5 +8,5 @@ import com.loggle.backend.domain.devlog.entity.Devlog;
 
 public interface DevlogRepository extends JpaRepository<Devlog, Long> {
 
-	List<Devlog> findAllByUserId(Long userId);
+	List<Devlog> findAllByUserUserId(Long userId);
 }

@@ -1,7 +1,6 @@
 package com.loggle.backend.domain.devlog.dto;
 
 import java.util.List;
-import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -26,24 +25,12 @@ public class DevlogAIPreviewResponseDto {
 	private List<String> summary;
 
 	@Schema(description = "질문 리스트")
-	private List<Question> questions;
+	private List<QuestionDto> questions;
 
 	@Schema(description = "태그 리스트")
 	private List<String> tags;
 
 	@Schema(description = "소스 데이터 (선택)")
-	private Map<String, Object> sourceData;
+	private SourceDataDto sourceData;
 
-	@Getter
-	@NoArgsConstructor
-	@AllArgsConstructor
-	@Builder
-	public static class Question {
-
-		@Schema(description = "질문 내용")
-		private String question;
-
-		@Schema(description = "참고 문장")
-		private String reference;
-	}
 }

@@ -15,8 +15,9 @@ import org.springframework.web.client.RestTemplate;
 
 import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
-import com.loggle.backend.domain.commit.dto.CommitRequestDto;
+import com.loggle.backend.domain.commit.dto.ReportRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
+import com.loggle.backend.domain.devlog.dto.QuestionDto;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,15 +33,14 @@ public class AiGenerationClient {
 	@Value("${ai.api.report-url}")
 	private String previewUrl;
 
+	@Value("${ai.api.question-url}")
+	private String questionUrl;
+
 	public List<CommitFetchResponseDto> fetchCommitsFromFastAPI(CommitFetchRequestDto commitFetchRequestDto) {
-		Map<String, Object> body = Map.of(
-
-		);
-
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
-		HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+		HttpEntity<CommitFetchRequestDto> request = new HttpEntity<>(commitFetchRequestDto, headers);
 
 		ResponseEntity<CommitFetchResponseDto[]> response = restTemplate.exchange(
 			commitFetchUrl,
@@ -51,17 +51,36 @@ public class AiGenerationClient {
 		return Arrays.asList(response.getBody());
 	}
 
-	public DevlogAIPreviewResponseDto requestPreview(List<CommitRequestDto> commits) {
+	public DevlogAIPreviewResponseDto requestPreview(List<ReportRequestDto> commits) {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
-		HttpEntity<List<CommitFetchResponseDto>> request = new HttpEntity<>(commits, headers);
+		// commits_data로 감싸기
+		Map<String, Object> requestBody = Map.of("commits_data", commits);
+		HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
 		ResponseEntity<DevlogAIPreviewResponseDto> response = restTemplate.exchange(
 			previewUrl,
 			HttpMethod.POST,
 			request,
 			DevlogAIPreviewResponseDto.class
+		);
+		return response.getBody();
+	}
+
+	public QuestionDto requestQuestion(List<ReportRequestDto> commits) {
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+
+		// FastAPI 스웨거 형식에 맞는 요청 객체
+		Map<String, List<ReportRequestDto>> requestBody = Map.of("commits_data", commits);
+		HttpEntity<Map<String, List<ReportRequestDto>>> request = new HttpEntity<>(requestBody, headers);
+
+		ResponseEntity<QuestionDto> response = restTemplate.exchange(
+			questionUrl,
+			HttpMethod.POST,
+			request,
+			QuestionDto.class
 		);
 		return response.getBody();
 	}

@@ -3,7 +3,7 @@ package com.loggle.backend.domain.commit.mapper;
 import org.mapstruct.Mapper;
 
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
-import com.loggle.backend.domain.commit.dto.CommitRequestDto;
+import com.loggle.backend.domain.commit.dto.ReportRequestDto;
 import com.loggle.backend.domain.commit.entity.Commit;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 
@@ -17,8 +17,8 @@ public interface CommitMapper {
 			.commitDate(dto.getCommitDate())
 			.oldFile(dto.getOldFile())
 			.newFile(dto.getNewFile())
-			.oldContents(dto.getOldContents())
-			.newContents(dto.getNewContents())
+			// .oldContents(dto.getOldContents())
+			// .newContents(dto.getNewContents())
 			.diff(dto.getDiff())
 			.message(dto.getMessage())
 			.repos(dto.getRepos())
@@ -31,9 +31,9 @@ public interface CommitMapper {
 	}
 
 	// 로컬 커밋(엔티티) → FastAPI 요약 요청 DTO
-	CommitRequestDto toRequestDto(Commit commit);
+	ReportRequestDto toRequestDto(Commit commit);
 
 	// FastAPI 커밋 수집 결과 → FastAPI 요약 요청 DTO
-	CommitRequestDto toRequestDto(CommitFetchResponseDto dto);
+	ReportRequestDto toRequestDto(CommitFetchResponseDto dto);
 
 }
