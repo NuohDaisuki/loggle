@@ -45,7 +45,7 @@ pipeline {
                 script {
                     echo "Pushing frontend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
-                        sh "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin registry.loggle.ideasidus.dev"
+                        sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
                         sh "docker push registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER}"
                     }
                 }
@@ -59,7 +59,7 @@ pipeline {
                 script {
                     echo "Pushing backend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
-                        sh "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin registry.loggle.ideasidus.dev"
+                        sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
                         sh "docker push registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER}"
                     }
                 }
