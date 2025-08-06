@@ -7,4 +7,6 @@ public interface SocialOAuth {
 	String getProviderId();
 
 	String getEmail();
+
+	String getName();
 }
