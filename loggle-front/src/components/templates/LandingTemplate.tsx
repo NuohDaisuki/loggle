@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Icon } from '@/components/atoms/Icon';
+//import { Icon } from '@/components/atoms/Icon';
 // import notebookImage from "../../assets/notebook.svg";
 
 interface LandingTemplateProps {

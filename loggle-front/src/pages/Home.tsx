@@ -134,7 +134,7 @@ const Home = () => {
                 </h2>
                 <div className='overflow-hidden rounded-xl'>
                   <Calendar
-                    onDateSelect={function (date: Date): void {
+                    onDateSelect={function (_date: Date): void {
                       throw new Error('Function not implemented.');
                     }}
                     selectedDate={null}
