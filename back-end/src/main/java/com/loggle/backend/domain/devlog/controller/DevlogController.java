@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,9 +22,10 @@ import com.loggle.backend.domain.devlog.service.DevlogService;
 import com.loggle.backend.global.util.ApiResult;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+;
 
 @RestController
 @RequiredArgsConstructor
@@ -38,6 +40,7 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogAIPreviewRequestDto dto
 	) {
+		System.out.println(dto.getDevlogProjectId());
 		var response = devlogService.generatePreview(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 생성 및 AI 요약/질문 완료", response));
 	}
