@@ -1,5 +1,5 @@
 import ProjectFolders from '@/components/organisms/ProjectFolders';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
@@ -8,11 +8,13 @@ import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
-import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
+// import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 import { exampleProjects as initialProjects } from '@/data/projectData';
 import type { ProjectData } from '@/data/projectData';
 import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
+import axiosInstance from '@/lib/axios';
+import type { DevLog } from '@/mocks/handler/devlogsHandler';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -20,8 +22,22 @@ const Home = () => {
   const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
   const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
+  //devlog 목록 api
+  const [logs, setLogs] = useState<DevLog[]>([]);
+  const fetchDevLogs = async () => {
+    try {
+      const res = await axiosInstance.get('/devlogs');
+      setLogs(res.data.devlogs ?? []);
+    } catch (error) {
+      console.error('개발일지 불러오기 실패:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevLogs();
+  }, []);
+
   //즐겨찾기
-  const [logs, setLogs] = useState(initialLogs);
   const handleToggleFavorite = (id: number) => {
     setLogs((prev) =>
       prev.map((log) =>
@@ -94,10 +110,6 @@ const Home = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
                 </h1>
-              </div>
-              <div className='flex items-center gap-2'>
-                {/* <div className='w-2 h-2 bg-green-500 rounded-full animate-pulse'></div>
-                <span className='text-sm text-gray-600 hidden sm:block'>온라인</span> */}
               </div>
             </div>
           </div>

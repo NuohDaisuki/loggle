@@ -1,14 +1,13 @@
-import useUserAuthStore from '@/store/userAuthStore';
+import useUserStore from '@/store/useUserStore';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 
 const Profile = () => {
-  const userAuthStore = useUserAuthStore();
-  const userInfo = userAuthStore.userInfo;
+  const UserStore = useUserStore();
+  const userInfo = UserStore.userInfo;
   const location = useLocation();
   const isMypage = location.pathname === '/my-page';
-  const privacyPolicyUrl = import.meta.env.VITE_PRIVACY_POLICY_URL || '#';
 
   return (
     <div className='px-[1.3rem] pb-10'>
@@ -42,7 +41,9 @@ const Profile = () => {
           {/* <span className='text-sm font-semibold'>{userInfo?.nickname}</span>
           <span className='text-sm font-semibold'>{userInfo?.email}</span> */}
           <div>
-            <span className='block text-sm font-semibold'>{userInfo?.nickname}</span>
+            <span className='block text-sm font-semibold'>
+              {userInfo?.nickname}
+            </span>
             <span className='hidden lg:block text-xs font-semibold'>
               {userInfo?.email}
             </span>

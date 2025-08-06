@@ -1,7 +1,5 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Icon } from '@/components/atoms/Icon';
-import Lottie from 'lottie-react';
 import LandingMan from '../atoms/landingManAnimation';
 // import notebookImage from "../../assets/notebook.svg";
 

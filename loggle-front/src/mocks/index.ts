@@ -1,6 +1,5 @@
-const initMockAPI = async (): Promise<void> => {
-  const { worker } = await import('@/mocks/browser');
-  worker.start();
-};
+// src/mocks/index.ts
+import devlogsHandler from '@/mocks/handler/devlogsHandler';
+import authHandler from '@/mocks/handler/authHandler';
 
-export default initMockAPI;
+export const handlers = [...devlogsHandler, ...authHandler];
