@@ -12,34 +12,27 @@ from dateutil import parser
 
 router = APIRouter()
 
-def calculate_effective_start_date(start_date_str: Optional[str]) -> str:
+def calculate_effective_start_date(startDate: Optional[datetime]) -> str:
     """최종 수집 시작일을 UTC 기준 ISO8601 문자열로 반환합니다""" # UTC +9 가 아닌 UTC 기준입니다
     now = datetime.now(timezone.utc)
     fallback_date = now - timedelta(days=settings.DAYS_TO_COLLECT)
-    print("fallback_date")
-    print(fallback_date)
 
-    if start_date_str:
+    if startDate:
         try:
-            # 자동으로 ISO 포맷, 시간대까지 처리
-            print("start_date")
-            start_date = parser.parse(start_date_str)
-            print(start_date)
-
-            # UTC로 변환 (aware → aware)
-            if start_date.tzinfo:
-                start_date = start_date.astimezone(timezone.utc)
+            # 이미 datetime 객체이므로 파싱 불필요, UTC로 변환
+            if startDate.tzinfo:
+                startDate = startDate.astimezone(timezone.utc)
             else:
-                # naive인 경우도 UTC로 간주
-                start_date = start_date.replace(tzinfo=timezone.utc)
-
-            print(start_date)
-            effective_date = max(start_date, fallback_date)
+                startDate = startDate.replace(tzinfo=timezone.utc)
+            
+            effective_date = max(startDate, fallback_date)
         except Exception as e:
             print(f"[WARN] start_date 파싱 실패: {e}, fallback 사용")
             effective_date = fallback_date
     else:
         effective_date = fallback_date
+
+    print(effective_date)
 
     return effective_date.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -51,12 +44,12 @@ async def analyze_commits(request: CommitAnalyzeRequest):
     Spring에서 호출하여 결과를 바로 받아갑니다.
     """
     try:
-        effective_start_date = calculate_effective_start_date(request.start_date)
+        effective_start_date = calculate_effective_start_date(request.startDate)
 
         if request.type == "github":
-            collector = GitHubCollector(request.repository_url, request.access_token)
+            collector = GitHubCollector(request.repositoryUrl, request.accessToken)
         else:
-            collector = GitLabCollector(request.repository_url, request.access_token)
+            collector = GitLabCollector(request.repositoryUrl, request.accessToken)
 
         commits_data = await collector.collect_commits(effective_start_date)
         return commits_data

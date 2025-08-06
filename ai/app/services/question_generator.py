@@ -72,7 +72,7 @@ JSON 형식으로 응답해주세요:
         for r in records:
             # 노이즈가 아닌 커밋이 하나라도 있으면 True
             if not any(keyword in r.message.lower() for keyword in noise_keywords):
-                if not any(r.new_file.endswith(ext) for ext in noise_extensions):
+                if not any(r.newFile.endswith(ext) for ext in noise_extensions):
                     return True
         return False
 
@@ -88,7 +88,7 @@ JSON 형식으로 응답해주세요:
         for r in records:
             if any(keyword in r.message.lower() for keyword in noise_keywords):
                 continue
-            if any(r.new_file.endswith(ext) for ext in noise_extensions):
+            if any(r.newFile.endswith(ext) for ext in noise_extensions):
                 continue
             meaningful_commits.append(r)
         
@@ -97,7 +97,7 @@ JSON 형식으로 응답해주세요:
             status_map = {"added": "새로 추가", "modified": "수정", "deleted": "삭제", "renamed": "이름 변경"}
             status = status_map.get(r.status, r.status)
             
-            commit_info = f"- 파일: {r.new_file} ({status})"
+            commit_info = f"- 파일: {r.newFile} ({status})"
             commit_info += f"\n  커밋 메시지: {r.message}"
             commit_info += f"\n  변경량: +{r.additions}/-{r.deletions}"
             
@@ -112,7 +112,7 @@ JSON 형식으로 응답해주세요:
                     commit_info += f"\n  변경 내용:\n{r.diff}"
             elif r.status == "renamed":
                 # 이름 변경된 파일: 이전 이름도 포함
-                commit_info += f"\n  이전 파일명: {r.old_file}"
+                commit_info += f"\n  이전 파일명: {r.oldFile}"
                 if r.diff and len(r.diff) < 800:
                     commit_info += f"\n  변경 내용:\n{r.diff}"
             # deleted는 이미 필터링에서 제외됨
@@ -154,19 +154,19 @@ JSON 형식으로 응답해주세요:
             print(f"질문 생성 실패: {e}")
             raise QuestionGenerationError(f"질문 생성 실패: {str(e)}")
 
-    async def generate_additional_question(self, commits_data: List[CommitData]) -> Dict[str, Any]:
+    async def generate_additional_question(self, commitsData: List[CommitData]) -> Dict[str, Any]:
         """
         커밋 데이터를 바탕으로 추가 질문 1개를 생성합니다.
         """
         
         # 빈 데이터 체크
-        if not commits_data:
+        if not commitsData:
             raise QuestionGenerationError("커밋 데이터가 없습니다.")
 
-        print(f"총 {len(commits_data)}개의 파일 변경사항으로 추가 질문을 생성합니다.")
+        print(f"총 {len(commitsData)}개의 파일 변경사항으로 추가 질문을 생성합니다.")
         
         # 의미있는 변경사항이 있는지 확인
-        if not self.has_meaningful_changes(commits_data):
+        if not self.has_meaningful_changes(commitsData):
             print("의미 있는 변경사항이 없어 기본 질문을 선택합니다.")
             import random
             selected_question = random.choice(self.fallback_questions)
@@ -174,7 +174,7 @@ JSON 형식으로 응답해주세요:
 
         # 의미있는 커밋이 있는 경우 GPT로 생성
         try:
-            commits_info = self.create_commits_info(commits_data)
+            commits_info = self.create_commits_info(commitsData)
             question = await self.generate_question_async(commits_info)
             return {"question": question}
             

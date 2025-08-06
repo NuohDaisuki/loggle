@@ -8,14 +8,14 @@ import time
 from typing import List, Dict, Any
 
 class GitHubCollector:
-    def __init__(self, repository_url: str, access_token: str):
-        self.repository_url = repository_url
-        self.access_token = access_token
+    def __init__(self, repositoryUrl: str, accessToken: str):
+        self.repository_url = repositoryUrl
+        self.access_token = accessToken
         self.repo_name = self._extract_repo_name()
         
         self.headers = {
             "Accept": "application/vnd.github.v3+json",
-            "Authorization": f"token {access_token}"
+            "Authorization": f"token {accessToken}"
         }
         self.api_url = f"{settings.GITHUB_API_BASE}/repos/{self.repo_name}"
         self.semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
@@ -123,9 +123,9 @@ class GitHubCollector:
             # 최종 데이터 구조 생성
             return {
                 "commit": commit_sha,
-                "commit_date": commit_date,
-                "old_file": old_file_path,
-                "new_file": new_file_path,
+                "commitDate": commit_date,
+                "oldFile": old_file_path,
+                "newFile": new_file_path,
                 "diff": file["patch"] if "patch" in file else "",
                 "message": commit_message,
                 "lang": repo_info.get("lang"),

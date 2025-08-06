@@ -1,15 +1,15 @@
-from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+from pydantic import BaseModel, field_validator
+from typing import List, Dict, Any, Optional, Union
 from datetime import datetime
 
 class CommitData(BaseModel):
     """커밋 데이터"""
     commit: str
-    commit_date: str
-    old_file: str
-    new_file: str
-    # old_contents: str
-    # new_contents: str
+    commitDate: Union[str, float]
+    oldFile: str
+    newFile: str
+    # oldContents: str
+    # newContents: str
     diff: str
     message: str
     repos: str
@@ -18,6 +18,16 @@ class CommitData(BaseModel):
     status: str
     lang: Optional[str] = None
     license: Optional[str] = None
+    
+    @field_validator('commitDate')
+    @classmethod
+    def validate_commit_date(cls, v):
+        if isinstance(v, float):
+            # timestamp를 ISO 문자열로 변환
+            return datetime.fromtimestamp(v).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        return v  # 이미 string이면 그대로 반환
+
+
 
 class DailyReport(BaseModel):
     """일일 리포트 모델"""
@@ -26,10 +36,10 @@ class DailyReport(BaseModel):
     summary: List[str]
     questions: List[Dict[str, str]]
     tags: List[str]
-    source_data: Optional[Dict[str, Any]] = None  # 확장용
+    sourceData: Optional[Dict[str, Any]] = None  # 확장용
 
 class QuestionResponse(BaseModel):
     """질문 응답"""
     type: str
     question: str
-    context_source: str
+    sourceData: Optional[Dict[str, Any]] = None  # 확장용

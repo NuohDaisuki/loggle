@@ -14,7 +14,7 @@ async def generate_additional_question(request: QuestionGenerateRequest):
     - **returns**: 생성된 추가 질문
     """
     try:
-        result = await question_generator.generate_additional_question(request.commits_data)
+        result = await question_generator.generate_additional_question(request.commitsData)
         # result.question만 반환 (period, source_data 제거)
         return result["question"]
     except QuestionGenerationError as e:

@@ -9,13 +9,13 @@ import urllib.parse
 from typing import List, Dict, Any, Optional
 
 class GitLabCollector:
-    def __init__(self, repository_url: str, access_token: str):
-        self.repository_url = repository_url
-        self.access_token = access_token
+    def __init__(self, repositoryUrl: str, accessToken: str):
+        self.repository_url = repositoryUrl
+        self.access_token = accessToken
         self.repo_name = self._extract_repo_name()
         
         # SSAFY 여부에 따라 설정된 API URL 사용
-        if "lab.ssafy.com" in repository_url:
+        if "lab.ssafy.com" in repositoryUrl:
             self.gitlab_api_url = settings.GITLAB_SSAFY_API_BASE
         else:
             self.gitlab_api_url = settings.GITLAB_API_BASE
@@ -25,7 +25,7 @@ class GitLabCollector:
         self.api_url = f"{self.gitlab_api_url}/projects/{self.encoded_repo_name}"
         
         self.headers = {
-            "Authorization": f"Bearer {access_token}",
+            "Authorization": f"Bearer {accessToken}",
             "Content-Type": "application/json"
         }
         self.semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
@@ -166,9 +166,9 @@ class GitLabCollector:
             # 최종 데이터 구조 생성
             return {
                 "commit": commit_sha,
-                "commit_date": commit_date,
-                "old_file": old_file_path,
-                "new_file": new_file_path,
+                "commitDate": commit_date,
+                "oldFile": old_file_path,
+                "newFile": new_file_path,
                 "diff": diff_content,
                 "message": commit_message,
                 "lang": repo_info.get("lang"),
@@ -217,7 +217,7 @@ class GitLabCollector:
                 # GitLab에서 파일 상태 결정
                 old_path = diff_item.get("old_path", "")
                 new_path = diff_item.get("new_path", "")
-                
+
                 # GitLab API 응답과 경로 정보를 조합하여 정확한 상태 결정
                 new_file_flag = diff_item.get("new_file", False)
                 deleted_file_flag = diff_item.get("deleted_file", False) 

@@ -16,7 +16,7 @@ async def generate_reports(request: ReportGenerateRequest):
         generator = ReportGenerator()
         
         # 리포트 생성
-        reports = await generator.generate_daily_reports(request.commits_data)
+        reports = await generator.generate_daily_reports(request.commitsData)
         
         # 응답
         return reports

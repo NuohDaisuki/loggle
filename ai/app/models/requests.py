@@ -1,41 +1,61 @@
 from pydantic import BaseModel, field_validator
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Union
 from app.models.responses import CommitData 
+from datetime import datetime
 
 class CommitAnalyzeRequest(BaseModel):
     """커밋 분석 요청"""
-    type: str  # "github" or "gitlab"
-    repository_url: str
-    access_token: str
-    start_date: Optional[str] = None # utc+9 한국시간으로 받음 (로직 안에서 utc로 파서 후 사용)
+    type: str
+    repositoryUrl: str
+    accessToken: str      
+    startDate: Optional[Union[str, float]] # utc+9 한국시간으로 받음 (로직 안에서 utc로 파서 후 사용)
     
     @field_validator('type')
     @classmethod
     def validate_type(cls, v):
+        # 어떤 문자든 소문자로 변환하고 github/gitlab 체크
+        v = v.lower()
         if v not in ["github", "gitlab"]:
             raise ValueError('Type must be "github" or "gitlab"')
         return v.lower()
     
-    @field_validator('repository_url')
+    @field_validator('repositoryUrl')
     @classmethod
     def validate_repo_url(cls, v):
         if not v or not isinstance(v, str):
             raise ValueError('Repository URL is required')
         return v.strip()
     
-    @field_validator('access_token')
+    @field_validator('accessToken')
     @classmethod
     def validate_token(cls, v):
         if not v or not isinstance(v, str):
             raise ValueError('Access token is required')
         return v.strip()
-
+    
+    @field_validator('startDate')
+    @classmethod
+    def validate_start_date(cls, v):
+        if v is None:  # None 허용
+            return None
+        if isinstance(v, float):
+            # timestamp를 datetime으로 변환
+            return datetime.fromtimestamp(v)
+        elif isinstance(v, str):
+            # ISO 문자열을 datetime으로 변환
+            try:
+                return datetime.fromisoformat(v.replace('Z', '+00:00'))
+            except:
+                return datetime.fromisoformat(v)
+        else:
+            raise ValueError('Start date must be a string or timestamp')
+    
 
 class ReportGenerateRequest(BaseModel):
     """리포트 생성 요청"""
-    commits_data: List[CommitData]
+    commitsData: List[CommitData]
     
-    @field_validator('commits_data')
+    @field_validator('commitsData')
     @classmethod
     def validate_commits_data(cls, v):
         if not v or not isinstance(v, list):
@@ -45,9 +65,9 @@ class ReportGenerateRequest(BaseModel):
 
 class QuestionGenerateRequest(BaseModel):
     """추가 질문 생성 요청"""
-    commits_data: List[CommitData]
+    commitsData: List[CommitData]
     
-    @field_validator('commits_data')
+    @field_validator('commitsData')
     @classmethod
     def validate_commits_data(cls, v):
         if not v or not isinstance(v, list):

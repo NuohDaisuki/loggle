@@ -136,7 +136,7 @@ class ReportGenerator:
             if most_changed_file:
                 total_changes = most_changed_file.additions + most_changed_file.deletions 
                 if total_changes > 50:
-                    context_lines.append(f"- 가장 큰 변경은 '{most_changed_file.new_file}' 파일에서 발생했습니다. (총 {total_changes} 라인 변경)")
+                    context_lines.append(f"- 가장 큰 변경은 '{most_changed_file.newFile}' 파일에서 발생했습니다. (총 {total_changes} 라인 변경)")
 
         return "\n".join(context_lines) if context_lines else "특별한 추가 컨텍스트는 없습니다."
 
@@ -150,7 +150,7 @@ class ReportGenerator:
         for r in records:
             if any(keyword in r.message.lower() for keyword in noise_keywords):
                 continue
-            if any(r.new_file.endswith(ext) for ext in noise_extensions):
+            if any(r.newFile.endswith(ext) for ext in noise_extensions):
                 continue
             filtered_records.append(r)
 
@@ -163,7 +163,7 @@ class ReportGenerator:
             status = status_map.get(r.status, r.status)
             
             # 기본 정보
-            line = f"- {r.new_file} ({status}): +{r.additions} / -{r.deletions} (커밋: {r.message})"
+            line = f"- {r.newFile} ({status}): +{r.additions} / -{r.deletions} (커밋: {r.message})"
         
             # diff가 있으면 전체 diff 포함
             if r.diff: 
@@ -312,7 +312,7 @@ class ReportGenerator:
             raise ReportGenerationError("커밋 데이터가 없습니다.")
 
         # 전체 기간 계산
-        dates = [parser.parse(record.commit_date).date() for record in commits_data]
+        dates = [parser.parse(record.commitDate).date() for record in commits_data]
         start_date, end_date = min(dates), max(dates)
         
         if start_date == end_date:
