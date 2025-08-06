@@ -6,16 +6,12 @@ import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
-<<<<<<< HEAD
-import CreateDevLog from '@/pages/CreateLog';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
-=======
 import CreateLog from '@/pages/CreateLog';
 import ModifyLog from '@/pages/ModifyLog';
 import DetailLog from '@/pages/DetailLog';
 
->>>>>>> feat-front/devlog
 // import type { ReactNode } from 'react';
 
 // //로그인 설정 후 주석 풀어주기
