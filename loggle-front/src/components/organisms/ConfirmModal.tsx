@@ -12,6 +12,7 @@ interface ConfirmModalProps {
   confirmText?: string;
   cancelText?: string;
   confirmColor?: 'primary' | 'muted' | 'secondary' | 'tertiary';
+  children?: React.ReactNode; 
 }
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -23,6 +24,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmText = '확인',
   cancelText = '취소',
   confirmColor = 'primary',
+  children
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -156,6 +158,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           >
             {message}
           </p>
+          {/* ✅ children 렌더링 */}
+          {children && <div className="mt-4 flex justify-center">{children}</div>}
         </div>
 
         {/* 버튼 영역 */}

@@ -12,9 +12,13 @@ import {
   FaX,
   FaStar,
   FaRegStar,
+  FaInstagram,
+  FaYoutube,
+  FaSquareXTwitter,
 } from 'react-icons/fa6';
 
 import CustomLoggleIcon from './CustomLoggleIcon';
+
 
 const iconComponents = {
   loggle: CustomLoggleIcon,
@@ -29,6 +33,9 @@ const iconComponents = {
   cat: FaCat,
   star: FaRegStar,
   starFilled: FaStar,
+  insta: FaInstagram,
+  youtube: FaYoutube,
+  twitter: FaSquareXTwitter,
 };
 
 export { iconComponents };
