@@ -1,28 +1,48 @@
 import './styles/global.css';
 import './styles/tailwind.css';
 
-//서버 상태 관리 위한 툴이라는데 필요하면 사용
-// import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-
-// import { StrictMode } from 'react'  //개발 편의성 목적으로 비활성화
-import { createRoot } from 'react-dom/client';
-import { HelmetProvider } from 'react-helmet-async'; //컴포넌트 내에서 head 태그를 수정할 수 있도록 함 (SEO)
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { HelmetProvider } from 'react-helmet-async';
 
 import App from './App.tsx';
-import { USE_MSW } from './env';
 
-async function enableMocksIfNeeded() {
-  if (USE_MSW) {
+// MSW 설정 함수 (하나로 통합)
+async function setupMockingIfNeeded() {
+  // 개발 모드에서만 MSW 활성화
+  if (!import.meta.env.DEV) {
+    return;
+  }
+
+  try {
+    // MSW 브라우저 워커 시작
     const { worker } = await import('./mocks/browser');
-    await worker.start();
+    await worker.start({
+      onUnhandledRequest: 'warn', // 처리되지 않은 요청에 대해 경고
+    });
+    console.log('[MSW] Mocking enabled for development');
+  } catch (error) {
+    console.error('[MSW] Failed to start mocking:', error);
   }
 }
 
-enableMocksIfNeeded().then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <HelmetProvider>
-      <App />
-    </HelmetProvider>
+// 앱 초기화 및 렌더링
+async function initializeApp() {
+  // MSW 설정 (개발 환경에서만)
+  await setupMockingIfNeeded();
+
+  // React 앱 렌더링 (한 번만)
+  const root = ReactDOM.createRoot(document.getElementById('root')!);
+
+  root.render(
+    <React.StrictMode>
+      <HelmetProvider>
+        {/* BrowserRouter 제거 - App.tsx에서 처리 */}
+        <App />
+      </HelmetProvider>
+    </React.StrictMode>
   );
-});
+}
+
+// 앱 시작
+initializeApp().catch(console.error);
