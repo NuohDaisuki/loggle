@@ -26,7 +26,7 @@ services:
       - staging-network
 
   frontend-staging:
-    image: registry.loggle.ideasidus.dev/loggle-frontend:staging
+    image: registry.loggle.ideasidus.dev/frontend:staging
     container_name: loggle-frontend-staging
     restart: unless-stopped
     networks:
@@ -34,7 +34,7 @@ services:
       - nginx-proxy-manager_default
 
   backend-staging:
-    image: registry.loggle.ideasidus.dev/loggle-backend:staging
+    image: registry.loggle.ideasidus.dev/backend:staging
     container_name: loggle-backend-staging
     restart: unless-stopped
     environment:
