@@ -4,13 +4,11 @@ services:
     container_name: postgres-staging
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5433:5432"
+      POSTGRES_USER: ${STAGING_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${STAGING_POSTGRES_DB_NAME}
     volumes:
-      - ./init_postgre:/docker-entrypoint-initdb.d
+      - ../../db/init_postgre:/docker-entrypoint-initdb.d
       - postgres_staging_data:/var/lib/postgresql/data
     networks:
       - staging-network
@@ -20,12 +18,10 @@ services:
     container_name: redis-staging
     restart: unless-stopped
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-    ports:
-      - "6380:6379"
+      REDIS_PASSWORD: ${STAGING_REDIS_PASSWORD}
     volumes:
       - redis_staging_data:/data
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    command: redis-server --requirepass ${STAGING_REDIS_PASSWORD}
     networks:
       - staging-network
 
@@ -42,11 +38,13 @@ services:
     container_name: loggle-backend-staging
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-staging:5432/myapp_staging
-      SPRING_DATASOURCE_USERNAME: myapp_user
-      SPRING_DATASOURCE_PASSWORD: staging_password
-      SPRING_REDIS_HOST: redis-staging
-      SPRING_REDIS_PORT: 6379
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PROD_URL: ${STAGING_POSTGRES_FULL_URL}
+      DB_PROD_USERNAME: ${STAGING_POSTGRES_USER}
+      DB_PROD_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      REDIS_PROD_HOST: ${STAGING_REDIS_HOST}
+      REDIS_PROD_PORT: ${STAGING_REDIS_PORT}
+      REDIS_PROD_PASSWORD: ${STAGING_REDIS_PASSWORD}
     depends_on:
       - postgres-staging
       - redis-staging

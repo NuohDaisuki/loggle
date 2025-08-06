@@ -125,6 +125,44 @@ pipeline {
                 }
             }
         }
+        stage('Deploy to Staging') {
+            when {
+                expression { env.GIT_BRANCH == 'origin/staging' }
+            }
+            steps {
+                script {
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Deploy to Staging*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
+                    echo "Tagging and pushing images with 'staging' tag..."
+                    withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
+                        sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
+                        sh "docker tag registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} registry.loggle.ideasidus.dev/frontend:staging"
+                        sh "docker push registry.loggle.ideasidus.dev/frontend:staging"
+                        sh "docker tag registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} registry.loggle.ideasidus.dev/backend:staging"
+                        sh "docker push registry.loggle.ideasidus.dev/backend:staging"
+                    }
+
+                    echo "Deploying applications to Staging environment..."
+                    withCredentials([ // 스테이징 환경 변수 주입
+                        string(credentialsId: 'staging-postgres-user', variable: 'STAGING_POSTGRES_USER'),
+                        string(credentialsId: 'staging-postgres-password', variable: 'STAGING_POSTGRES_PASSWORD'),
+                        string(credentialsId: 'staging-postgres-db-name', variable: 'STAGING_POSTGRES_DB_NAME'),
+                        string(credentialsId: 'staging-redis-password', variable: 'STAGING_REDIS_PASSWORD'),
+                        string(credentialsId: 'staging-postgres-full-url', variable: 'STAGING_POSTGRES_FULL_URL'),
+                        string(credentialsId: 'staging-redis-host', variable: 'STAGING_REDIS_HOST'),
+                        string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT')
+                    ]) {
+                        sh "docker compose -f ./infra/ci-cd/apps/staging/docker-compose.staging.yml up -d"
+                    }
+                }
+            }
+        }
         // 다른 브랜치에 대한 스테이지를 추가할 수도 있습니다.
         // stage('Build for Other Branches') {
         //     when {
