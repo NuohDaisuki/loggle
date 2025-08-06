@@ -1,5 +1,20 @@
 pipeline {
     agent any
+    options {
+        // 빌드 시작 시 알림
+        // Mattermost 웹훅 URL이 'mattermost-webhook-url'이라는 Credentials ID로 저장되어 있어야 합니다.
+        withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+            mattermostSend (
+                color: '#00BFFF', // Light Blue
+                message: "🚀 *빌드 시작!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 시작됨\n자세히 보기: `${env.BUILD_URL}`",
+                webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+            )
+        }
+        // 빌드 기록 보관 설정 (선택 사항)
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        // 타임스탬프 추가
+        timestamps()
+    }
 
     stages {
         stage('Verify Branch') {
@@ -9,6 +24,14 @@ pipeline {
             steps {
                 script {
                     echo "Running on branch: ${env.GIT_BRANCH}"
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Verify Branch*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
                     // 여기에 추가적인 스테이징 관련 CI/CD 로직을 추가할 수 있습니다.
                 }
             }
@@ -19,6 +42,14 @@ pipeline {
             }
             steps {
                 script {
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Build Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
                     echo "Building frontend Docker image..."
                     // NOTE: If the directory name 'loggle-front' changes, update this path.
                     sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} -f ./loggle-front/Dockerfile ./loggle-front"
@@ -31,6 +62,14 @@ pipeline {
             }
             steps {
                 script {
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Build Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
                     echo "Building backend Docker image..."
                     // NOTE: If the directory name 'back-end' changes, update this path.
                     sh "docker build -t registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} -f ./back-end/Dockerfile ./back-end"
@@ -43,6 +82,14 @@ pipeline {
             }
             steps {
                 script {
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Push Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
                     echo "Pushing frontend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -57,6 +104,14 @@ pipeline {
             }
             steps {
                 script {
+                    // 스테이지 시작 알림
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#ADD8E6', // Light Blue
+                            message: "▶️ *스테이지 시작: Push Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
                     echo "Pushing backend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -74,5 +129,56 @@ pipeline {
         //         echo "This is not the staging branch."
         //     }
         // }
+    }
+
+    post {
+        success {
+            script {
+                echo "Build successful. Sending Mattermost notification..."
+                withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                    mattermostSend (
+                        color: '#00FF00',
+                        message: "✅ *빌드 성공!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 성공\n자세히 보기: `${env.BUILD_URL}`",
+                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                    )
+                }
+            }
+        }
+        failure {
+            script {
+                echo "Build failed. Sending Mattermost notification..."
+                withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                    mattermostSend (
+                        color: '#FF0000',
+                        message: "❌ *빌드 실패!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 실패\n자세히 보기: `${env.BUILD_URL}`",
+                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                    )
+                }
+            }
+        }
+        unstable {
+            script {
+                echo "Build unstable. Sending Mattermost notification..."
+                withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                    mattermostSend (
+                        color: '#FFFF00',
+                        message: "⚠️ *빌드 불안정!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 불안정\n자세히 보기: `${env.BUILD_URL}`",
+                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                    )
+                }
+            }
+        }
+        aborted {
+            script {
+                echo "Build aborted. Sending Mattermost notification..."
+                withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                    mattermostSend (
+                        color: '#808080',
+                        message: "🚫 *빌드 중단!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 중단됨\n자세히 보기: `${env.BUILD_URL}`",
+                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                    )
+                }
+            }
+        }
     }
 }
