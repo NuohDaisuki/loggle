@@ -278,7 +278,7 @@
           3,
           4
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -286,7 +286,7 @@
             "description": "Set up `htpasswd` credentials in Jenkins to allow authentication with `registry.loggle.ideasidus.dev`.",
             "dependencies": [],
             "details": "Use Jenkins Credentials Manager to add a Username/Password credential (e.g., 'docker-registry-creds') for the private registry. The username and password should correspond to the `htpasswd` entry for the registry.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Create a temporary Jenkins pipeline job to attempt a `docker login registry.loggle.ideasidus.dev` using the configured credentials and verify successful authentication."
           },
           {
@@ -295,7 +295,7 @@
             "description": "Add a stage or step to the `Jenkinsfile` to build the Docker image for the React frontend application.",
             "dependencies": [],
             "details": "Integrate `docker build -t registry.loggle.ideasidus.dev/frontend:${BUILD_NUMBER} -f ./frontend/Dockerfile ./frontend` or similar command within the `Jenkinsfile`'s build stage for the frontend application.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the frontend Docker image is successfully built locally on the Jenkins agent."
           },
           {
@@ -304,7 +304,7 @@
             "description": "Add a stage or step to the `Jenkinsfile` to build the Docker image for the Spring Boot backend application.",
             "dependencies": [],
             "details": "Integrate `docker build -t registry.loggle.ideasidus.dev/backend:${BUILD_NUMBER} -f ./backend/Dockerfile ./backend` or similar command within the `Jenkinsfile`'s build stage for the backend application.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the backend Docker image is successfully built locally on the Jenkins agent."
           },
           {
@@ -316,7 +316,7 @@
               "5.2"
             ],
             "details": "Include `docker login -u <username> -p <password> registry.loggle.ideasidus.dev` (using Jenkins credentials) and `docker push registry.loggle.ideasidus.dev/frontend:${BUILD_NUMBER}` commands in the `Jenkinsfile` after the frontend image build.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the frontend image with the appropriate tag appears in `registry.loggle.ideasidus.dev`."
           },
           {
@@ -328,7 +328,7 @@
               "5.3"
             ],
             "details": "Include `docker login -u <username> -p <password> registry.loggle.ideasidus.dev` (using Jenkins credentials) and `docker push registry.loggle.ideasidus.dev/backend:${BUILD_NUMBER}` commands in the `Jenkinsfile` after the backend image build.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the Jenkins pipeline via a `develop` branch push and verify that the backend image with the appropriate tag appears in `registry.loggle.ideasidus.dev`."
           }
         ]
@@ -671,7 +671,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-05T16:09:03.715Z",
+      "updated": "2025-08-06T02:10:10.889Z",
       "description": "Tasks for master context"
     }
   }
