@@ -1,7 +1,5 @@
 package com.loggle.backend.domain.user.dto;
 
-import org.springframework.web.multipart.MultipartFile;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -20,5 +18,5 @@ public class UserUpdateDto {
 	private String nickname;
 
 	@Schema(description = "변경할 프로필 이미지 URL", example = "https://cdn.example.com/new-profile.jpg")
-	private MultipartFile profile;
+	private String profile;
 }

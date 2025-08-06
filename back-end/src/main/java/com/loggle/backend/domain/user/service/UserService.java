@@ -32,7 +32,7 @@ public class UserService {
 			user.updateNickname(dto.getNickname());
 		}
 		if (dto.getProfile() != null) {
-			user.updateProfile(dto.getProfile().toString());
+			user.updateProfile(dto.getProfile());
 		}
 
 		// Spring Data JPA는 트랜잭션 범위 안에서 조회한 엔티티 객체의 필드 값이 바뀌면,
