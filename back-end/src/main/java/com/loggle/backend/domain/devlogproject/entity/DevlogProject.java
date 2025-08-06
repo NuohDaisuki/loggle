@@ -35,7 +35,7 @@ public class DevlogProject extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long devlogProjectId;
 
-	private String name;
+	private String title;
 
 	private String description;
 
@@ -53,9 +53,9 @@ public class DevlogProject extends BaseEntity {
 	private List<RepoInfoDto> repositories;
 
 	// == 팩토리 ==
-	public static DevlogProject create(String name, String description, User user, List<RepoInfoDto> repositories) {
+	public static DevlogProject create(String title, String description, User user, List<RepoInfoDto> repositories) {
 		return DevlogProject.builder()
-			.name(name)
+			.title(title)
 			.description(description)
 			.user(user)
 			.repositories(repositories)
@@ -63,8 +63,8 @@ public class DevlogProject extends BaseEntity {
 	}
 
 	// == 수정 로직 ==
-	public void update(String name, String description, List<RepoInfoDto> repositories) {
-		this.name = name;
+	public void update(String title, String description, List<RepoInfoDto> repositories) {
+		this.title = title;
 		this.description = description;
 		this.repositories = repositories;
 	}

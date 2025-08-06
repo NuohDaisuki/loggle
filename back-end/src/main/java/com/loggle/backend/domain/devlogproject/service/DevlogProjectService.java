@@ -35,7 +35,7 @@ public class DevlogProjectService {
 			.collect(Collectors.toList());
 
 		DevlogProject project = DevlogProject.create(
-			request.getName(),
+			request.getTitle(),
 			request.getDescription(),
 			user,
 			repoInfoDtos
@@ -69,7 +69,7 @@ public class DevlogProjectService {
 		List<DevlogProject> projects;
 		if (keyword != null && !keyword.isBlank()) {
 			// 키워드 검색 + 정렬
-			projects = devlogProjectRepository.findByUserAndNameContainingIgnoreCase(user, keyword, sortOption);
+			projects = devlogProjectRepository.findByUserAndTitleContainingIgnoreCase(user, keyword, sortOption);
 		} else {
 			// 전체 조회 + 정렬
 			projects = devlogProjectRepository.findByUser(user, sortOption);
@@ -106,7 +106,7 @@ public class DevlogProjectService {
 			.map(dto -> new RepoInfoDto(dto.getType(), dto.getUrl()))
 			.collect(Collectors.toList());
 
-		project.update(request.getName(), request.getDescription(), repoInfoDtos);
+		project.update(request.getTitle(), request.getDescription(), repoInfoDtos);
 
 		gitDevlogProjectAsyncService.relinkGitTokensToProject(projectId, repoInfoDtos, userId);
 	}
