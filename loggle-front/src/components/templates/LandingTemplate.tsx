@@ -1,6 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-//import { Icon } from '@/components/atoms/Icon';
+import { Icon } from '@/components/atoms/Icon';
+import Lottie from 'lottie-react';
+import LandingMan from '../atoms/landingManAnimation';
 // import notebookImage from "../../assets/notebook.svg";
 
 interface LandingTemplateProps {
@@ -75,24 +77,26 @@ const LandingTemplate: React.FC<LandingTemplateProps> = ({
 
         {/* 데스크톱 레이아웃 (오른쪽 영역) */}
         <div className='hidden lg:flex flex-1'>
-          <div className='relative w-full h-full'>
-            <div className='absolute inset-0 flex flex-col items-center justify-start px-[8%] pt-[10%] h-full'>
-              <div className='slide-container'>
-                <div className='slide-item'>
+          <div className='w-full h-full flex items-center justify-center relative'>
+            <div className='translate-y-[7rem]'>
+              <LandingMan />
+              {/* <div className='slide-container'>
+                
+                {/* <div className='slide-item'>
                   <img
-                    src='/images/phone.png'
+                    src={'/images/phone.png'}
                     alt='Phone Preview'
                     className='w-full h-full object-contain'
                   />
                 </div>
-                <div className='slide-item'>
+                {/* <div className='slide-item'>
                   <img
                     src='/images/samsung.svg'
                     alt='Notebook Preview'
                     className='w-[100%] h-[100%] object-contain transform scale-100'
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

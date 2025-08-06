@@ -1,11 +1,13 @@
 // src/store/userAuthStore.ts
 import { create } from 'zustand';
+import { dummyUser } from '@/data/dummyUser';
 
 interface UserInfo {
-  userId: string;
+  userId: number;
   nickname: string;
   email: string;
-  profileImg?: string;
+  profile: string | null;
+  accessToken: string;
 }
 
 interface UserAuthStore {
@@ -15,7 +17,7 @@ interface UserAuthStore {
 }
 
 const useUserAuthStore = create<UserAuthStore>((set) => ({
-  userInfo: null,
+  userInfo: dummyUser,
   setUserInfo: (user) => set({ userInfo: user }),
   clearUserInfo: () => set({ userInfo: null }),
 }));

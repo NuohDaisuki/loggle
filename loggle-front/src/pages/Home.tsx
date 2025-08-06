@@ -17,7 +17,7 @@ import type { CatPawStamp } from '@/data/catPawStamp';
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 모달 상태 추가
-  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모다 상태 추가
+  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
   const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
   //즐겨찾기
