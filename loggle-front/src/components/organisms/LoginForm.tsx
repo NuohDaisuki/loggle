@@ -11,7 +11,7 @@ const LoginForm = () => {
 
   return (
     <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
-      <form className='lg:block'>
+      <form className='lg:block' onSubmit={handleLoginBtn}>
         <div className='flex justify-center mb-[2rem]'>
           <img
             src='/textlogo.svg'
@@ -43,7 +43,6 @@ const LoginForm = () => {
           <button
             type='submit'
             className='w-full px-[0.75rem] py-[0.5rem] text-[0.875rem] font-medium text-white bg-base-black rounded-md hover:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-base-black'
-            // onClick={handleLoginBtn}
           >
             로그인
           </button>

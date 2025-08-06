@@ -7,10 +7,9 @@ import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
-
-// import type { ReactNode } from 'react';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
+// import type { ReactNode } from 'react';
 
 // //로그인 설정 후 주석 풀어주기
 

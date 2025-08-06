@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Profile from '../atoms/Profile';
-import { iconComponents, Icon } from '@/components/atoms/Icon';
+import { iconComponents } from '@/components/atoms/Icon';
 
 interface NavigationItem {
   name: string;
@@ -13,8 +13,8 @@ interface NavigationItem {
 const headNavigation: NavigationItem[] = [
   { name: '개발일지', href: '/', icon: iconComponents['file'] },
   { name: '회고', href: '/retro', icon: iconComponents['bulb'] },
-  { name: 'Help', href: '/help', icon: iconComponents['help'] },
-  { name: 'Setting', href: '/setting', icon: iconComponents['setting'] },
+  { name: '사용가이드', href: '/help', icon: iconComponents['help'] },
+  { name: '설정', href: '/setting', icon: iconComponents['setting'] },
 ];
 
 const NavigationItem = React.memo(({ item }: { item: NavigationItem }) => {

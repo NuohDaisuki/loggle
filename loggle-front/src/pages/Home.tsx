@@ -19,7 +19,7 @@ import type { DevLog } from '@/mocks/handler/devlogsHandler';
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 모달 상태 추가
-  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모다 상태 추가
+  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
   const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
   //devlog 목록 api
@@ -146,7 +146,7 @@ const Home = () => {
                 </h2>
                 <div className='overflow-hidden rounded-xl'>
                   <Calendar
-                    onDateSelect={function (date: Date): void {
+                    onDateSelect={function (_date: Date): void {
                       throw new Error('Function not implemented.');
                     }}
                     selectedDate={null}
