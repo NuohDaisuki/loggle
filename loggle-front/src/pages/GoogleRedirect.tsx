@@ -1,81 +1,59 @@
-// import { useNavigate } from 'react-router-dom';
-// import { useEffect } from 'react';
-// import {
-//   userService,
-//   LoginResponse,
-//   ApiErrorResponse,
-//   // ApiErrorResponse,
-// } from '../services/userService';
-// import useUserAuthStore from '../store/userAuthStore';
-// import { toast } from 'react-toastify';
-// import { useLoadingStore } from '@/store/loadingStore';
-// import PageLoadingSpinner from '@/components/atoms/Loadingspinner';
-// import { AxiosError } from 'axios';
-// import { SEO } from '../components/SEO';
+// pages/GoogleRedirect.tsx
 
-// export function GoogleRedirect() {
-//   const navigate = useNavigate();
-//   const userAuthStore = useUserAuthStore();
-//   const code: string | null = new URL(window.location.href).searchParams.get(
-//     'code'
-//   );
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAuthStore } from '@/store/useAuthStore';
+import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 
-//   useEffect(() => {
-//     if (!code) {
-//       console.error('Authorization code is missing.');
-//       navigate('/login');
-//       return;
-//     }
+const GoogleRedirect = () => {
+  const code = new URL(window.location.href).searchParams.get('code');
 
-//     useLoadingStore.getState().setLoading(true);
+  const navigate = useNavigate();
+  const { auth, setAuth } = useAuthStore();
 
-//     userService.googleLogin(
-//       code,
-//       (data: LoginResponse) => {
-//         useLoadingStore.getState().setLoading(false);
-//         const { role, existAdditionalInfo, existMyWard } = data;
-//         userAuthStore.setUserInfo({
-//           ...data,
-//           provider: 'google',
-//           sentWardCode: false,
-//         });
-//         toast.success('정상적으로 로그인되었습니다.');
+  useEffect(() => {
+    const fetchAuthInfo = async () => {
+      if (!code) {
+        toast.error('구글 로그인 코드가 없습니다.');
+        navigate('/login');
+        return;
+      }
 
-//         if (!existAdditionalInfo) {
-//           navigate('/extra-info');
-//         } else if (!existMyWard) {
-//           if (role === 'HN') {
-//             navigate('/create-ward');
-//           } else {
-//             navigate('/enter-ward');
-//           }
-//         } else {
-//           if (role === 'HN') {
-//             navigate('/shift-admin');
-//           } else {
-//             navigate('/my-shift');
-//           }
-//         }
-//       },
-//       (error: ApiErrorResponse | AxiosError) => {
-//         useLoadingStore.getState().setLoading(false);
+      try {
+        // 백엔드가 쿼리파라미터로 사용자 정보 전달
+        const searchParams = new URLSearchParams(window.location.search);
 
-//         // 이미 다른 경로로 가입한 경우, 에러 메세지 띄우기
-//         if (error.status === 'BAD_REQUEST') {
-//           toast.error(error.message);
-//         } else {
-//           toast.error('다시 시도해주세요.');
-//         }
-//         navigate('/login');
-//       }
-//     );
-//   }, []);
+        const isFirst = searchParams.get('isFirst') === 'true';
 
-//   // 로딩 상태를 보여주는 컴포넌트 반환
-//   return (
-//     <>
-//       <SEO title='구글 로그인 | Dutymate' description='구글 로그인 중입니다.' />
-//       <PageLoadingSpinner />
-//     </>
-//   );
-// }
+        if (isFirst) {
+          toast.success('추가정보 입력창으로 이동합니다');
+          // 상태 반영 기다렸다가 이동
+          setTimeout(() => {
+            navigate('/extra-info');
+          }, 0);
+        } else {
+          toast.success('로그인 성공!');
+          navigate('/');
+        }
+      } catch (err) {
+        toast.error('구글 로그인 처리에 실패했습니다.');
+        console.error('Google redirect error:', err);
+        navigate('/login');
+      }
+    };
+
+    fetchAuthInfo();
+  }, [code, navigate, setAuth]);
+
+  // auth 상태 변경 감지용 (디버깅 목적)
+  useEffect(() => {
+    if (auth?.email) {
+      console.log('업데이트된 auth:', auth);
+    }
+  }, [auth]);
+
+  return <PageLoadingSpinner />;
+};
+
+export default GoogleRedirect;

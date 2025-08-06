@@ -1,4 +1,3 @@
-// import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Error from '../pages/Error';
 // import { GoogleRedirect } from '../pages/GoogleRedirect';
@@ -8,8 +7,11 @@ import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
-
+import ExtraInfoPage from '@/pages/ExtraInfoPage';
+import GoogleRedirect from '@/pages/GoogleRedirect';
 // import type { ReactNode } from 'react';
+
+// //로그인 설정 후 주석 풀어주기
 
 // interface ProtectedRouteProps {
 //   element: ReactNode;
@@ -26,7 +28,8 @@ const Router = () => {
       <Routes>
         <Route path='/landing' element={<Landing />} />
         <Route path='/login' element={<Login />} />
-        {/* <Route path='/oauth/google' element={<GoogleRedirect />} /> */}
+        <Route path='/extra-info' element={<ExtraInfoPage />} />
+        <Route path='/google-redirect' element={<GoogleRedirect />} />
 
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />

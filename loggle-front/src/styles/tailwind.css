@@ -10,26 +10,6 @@
   --color-primary-30: var(--primary-30); /* #FACDB8 */
   --color-primary-40: var(--primary-40); /* #F8BEA7 */
 
-  /* duty: day */
-  --color-duty-day: var(--duty-day); /* #61A86A */
-  --color-duty-day-dark: var(--duty-day-dark); /* #318F3D */
-  --color-duty-day-bg: var(--duty-day-bg); /* #D0E5D2 */
-
-  /* duty: evening */
-  --color-duty-evening: var(--duty-evening); /* #F68585 */
-  --color-duty-evening-dark: var(--duty-evening-dark); /* #E55656 */
-  --color-duty-evening-bg: var(--duty-evening-bg); /* #FCDADA */
-
-  /* duty: night */
-  --color-duty-night: var(--duty-night); /* #7454DF */
-  --color-duty-night-dark: var(--duty-night-dark); /* #532FC8 */
-  --color-duty-night-bg: var(--duty-night-bg); /* #D5CCF5 */
-
-  /* duty: off */
-  --color-duty-off: var(--duty-off); /* #999786 */
-  --color-duty-off-dark: var(--duty-off-dark); /* #726F5A */
-  --color-duty-off-bg: var(--duty-off-bg); /* #E5E5E1 */
-
   /* base colors */
   --color-base-background: var(--base-background); /* #F9F9F9 */
   --color-base-foreground: var(--base-foreground); /* #4D4D4D */
@@ -49,22 +29,6 @@
     --primary-20: #ffc400;
     --primary-30: #ffe180;
     --primary-40: #ffda62;
-
-    /* --duty-day: #61A86A;
-    --duty-day-dark: #318F3D;
-    --duty-day-bg: #D0E5D2;
-
-    --duty-evening: #F68585;
-    --duty-evening-dark: #E55656;
-    --duty-evening-bg: #FCDADA;
-
-    --duty-night: #7454DF;
-    --duty-night-dark: #532FC8;
-    --duty-night-bg: #D5CCF5;
-
-    --duty-off: #999786;
-    --duty-off-dark: #726F5A;
-    --duty-off-bg: #E5E5E1; */
 
     --base-background: #f9f9f9;
     --base-foreground: #4d4d4d;
