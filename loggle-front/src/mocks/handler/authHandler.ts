@@ -44,6 +44,10 @@ const authHandler = [
     );
   }),
 
+  http.post('/api/v1/auth/logout', () => {
+    return HttpResponse.json({ message: '로그아웃 성공' }, { status: 200 });
+  }),
+
   http.post('/api/v1/auth/refresh', () => {
     return HttpResponse.json(
       { message: 'jwt 토큰 재생성 성공' },

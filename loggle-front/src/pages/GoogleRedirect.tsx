@@ -22,17 +22,12 @@ const GoogleRedirect = () => {
       }
 
       try {
-        // 실제 백엔드 연결 시 사용: 쿼리파라미터로 받은 code를 백엔드로 전달
-        // const res = await axiosInstance.post('/auth/social/google', {
-        //   code,
-        //   redirectUri: import.meta.env.VITE_GOOGLE_REDIRECT_URI,
-        // });
-        const res = await axiosInstance.post('/auth/social/google'); //실제 백엔드 연결 시 주석처리
-        console.log(res.data);
-        const { isFirst, email, provider, providerId } = res.data;
+        // 백엔드가 쿼리파라미터로 사용자 정보 전달
+        const searchParams = new URLSearchParams(window.location.search);
+
+        const isFirst = searchParams.get('isFirst') === 'true';
 
         if (isFirst) {
-          setAuth({ email, provider, providerId });
           toast.success('추가정보 입력창으로 이동합니다');
           // 상태 반영 기다렸다가 이동
           setTimeout(() => {

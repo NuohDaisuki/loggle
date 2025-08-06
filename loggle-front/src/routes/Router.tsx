@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Error from '../pages/Error';
 // import { GoogleRedirect } from '../pages/GoogleRedirect';
 import Landing from '@/pages/Landing';
