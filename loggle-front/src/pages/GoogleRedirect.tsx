@@ -3,14 +3,16 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useAuthStore } from '@/store/useAuthStore';
 import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
+import { SEO } from '@/components/SEO';
+import useUserStore from '@/store/useUserStore';
+import axiosInstance from '@/lib/axios';
 
 const GoogleRedirect = () => {
   const code = new URL(window.location.href).searchParams.get('code');
 
   const navigate = useNavigate();
-  const { auth, setAuth } = useAuthStore();
+  const { userInfo, setUserInfo } = useUserStore();
 
   useEffect(() => {
     const fetchAuthInfo = async () => {
@@ -23,6 +25,9 @@ const GoogleRedirect = () => {
       try {
         // 백엔드가 쿼리파라미터로 사용자 정보 전달
         const searchParams = new URLSearchParams(window.location.search);
+
+        const { data } = await axiosInstance.get('/users');
+        setUserInfo(data.data); // 백엔드 응답이 { message, data: {...} } 형식이라고 가정
 
         const isFirst = searchParams.get('isFirst') === 'true';
 
@@ -44,16 +49,21 @@ const GoogleRedirect = () => {
     };
 
     fetchAuthInfo();
-  }, [code, navigate, setAuth]);
+  }, [code, navigate]);
 
   // auth 상태 변경 감지용 (디버깅 목적)
   useEffect(() => {
-    if (auth?.email) {
-      console.log('업데이트된 auth:', auth);
+    if (userInfo?.email) {
+      console.log('업데이트된 user:', userInfo);
     }
-  }, [auth]);
+  }, [userInfo]);
 
-  return <PageLoadingSpinner />;
+  return (
+    <>
+      <SEO title='구글 로그인 | Loggle' description='구글 로그인 중입니다.' />
+      <PageLoadingSpinner />
+    </>
+  );
 };
 
 export default GoogleRedirect;

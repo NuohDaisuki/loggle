@@ -54,13 +54,30 @@ const Mypage = () => {
   };
 
   // 모달에서 확인 시 프로필 업데이트
-  const handleConfirmChange = () => {
+  const handleConfirmChange = async () => {
     if (pendingFile && userInfo) {
-      const profileUrl = URL.createObjectURL(pendingFile);
-      setUserInfo({ ...userInfo, profile: profileUrl });
-      toast.success('프로필이 변경되었습니다.');
-      setPendingFile(null);
+      try {
+        // 프로필 이미지를 위한 FormData 구성
+        const formData = new FormData();
+        formData.append('profileImage', pendingFile);
+
+        // API 호출
+        await axiosInstance.patch('/users', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+
+        // 클라이언트 상태 업데이트
+        const profileUrl = URL.createObjectURL(pendingFile);
+        setUserInfo({ ...userInfo, profile: profileUrl });
+
+        toast.success('프로필이 변경되었습니다.');
+        setPendingFile(null);
+      } catch (error) {
+        toast.error('프로필 변경에 실패했습니다. 다시 시도해주세요.');
+        console.error('프로필 변경 실패:', error);
+      }
     }
+
     setIsModalOpen(false);
   };
 
@@ -110,17 +127,14 @@ const Mypage = () => {
               </div>
 
               <div className='flex items-center gap-2'>
-                <button className='w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'>
+                <button
+                  onClick={handleLogoutButton}
+                  className='w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
+                >
                   로그아웃
                 </button>
               </div>
             </div>
-            <button
-              onClick={handleLogoutButton}
-              className='flex-shrink-0 w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
-            >
-              로그아웃
-            </button>
           </div>
 
           {/* 본문 */}
