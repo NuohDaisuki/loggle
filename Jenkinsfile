@@ -1,15 +1,6 @@
 pipeline {
     agent any
     options {
-        // 빌드 시작 시 알림
-        // Mattermost 웹훅 URL이 'mattermost-webhook-url'이라는 Credentials ID로 저장되어 있어야 합니다.
-        withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-            mattermostSend (
-                color: '#00BFFF', // Light Blue
-                message: "🚀 *빌드 시작!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 시작됨\n자세히 보기: `${env.BUILD_URL}`",
-                webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-            )
-        }
         // 빌드 기록 보관 설정 (선택 사항)
         buildDiscarder(logRotator(numToKeepStr: '10'))
         // 타임스탬프 추가
@@ -17,6 +8,20 @@ pipeline {
     }
 
     stages {
+        stage('Start Pipeline Notification') {
+            steps {
+                script {
+                    echo "Sending build start notification..."
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend (
+                            color: '#00BFFF', // Light Blue
+                            message: "🚀 *빌드 시작!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 시작됨\n자세히 보기: `${env.BUILD_URL}`",
+                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        )
+                    }
+                }
+            }
+        }
         stage('Verify Branch') {
             when {
                 expression { env.GIT_BRANCH == 'origin/staging' }
