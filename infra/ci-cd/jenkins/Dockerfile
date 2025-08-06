@@ -15,7 +15,7 @@ RUN curl -L "https://github.com/docker/compose/releases/latest/download/docker-c
     chmod +x /usr/local/bin/docker-compose
 
 # Docker 그룹 생성 및 jenkins 사용자 추가
-RUN groupadd -f docker && \
+RUN groupadd -g 999 -f docker && \
     usermod -aG docker jenkins
 
 # 캐시 정리
@@ -33,3 +33,4 @@ ENV JENKINS_UC=https://updates.jenkins.io \
 RUN jenkins-plugin-cli --plugins "git docker-workflow pipeline-stage-view credentials blueocean workflow-aggregator"
 
 USER jenkins
+

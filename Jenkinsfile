@@ -20,9 +20,8 @@ pipeline {
             steps {
                 script {
                     echo "Building frontend Docker image..."
-                    // Assuming your frontend Dockerfile is at ./frontend/Dockerfile
-                    // and your frontend application context is at ./frontend
-                    sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} -f ./frontend/Dockerfile ./frontend"
+                    // NOTE: If the directory name 'loggle-front' changes, update this path.
+                    sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} -f ./loggle-front/Dockerfile ./loggle-front"
                 }
             }
         }
@@ -33,9 +32,8 @@ pipeline {
             steps {
                 script {
                     echo "Building backend Docker image..."
-                    // Assuming your backend Dockerfile is at ./backend/Dockerfile
-                    // and your backend application context is at ./backend
-                    sh "docker build -t registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} -f ./backend/Dockerfile ./backend"
+                    // NOTE: If the directory name 'back-end' changes, update this path.
+                    sh "docker build -t registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} -f ./back-end/Dockerfile ./back-end"
                 }
             }
         }
