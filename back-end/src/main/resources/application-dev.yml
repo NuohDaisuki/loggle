@@ -16,9 +16,15 @@ spring:
       username: ${REDIS_DEV_USERNAME}
       password: ${REDIS_DEV_PASSWORD}
 
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false  # timestamp 대신 문자열로 직렬화
+    deserialization:
+      adjust-dates-to-context-time-zone: false  # 타임존 유지
+
 logging:
   level:
-    root: DEBUG
+    root: ERROR
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
 

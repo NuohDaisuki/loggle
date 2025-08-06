@@ -22,11 +22,11 @@ import com.loggle.backend.domain.devlog.service.DevlogService;
 import com.loggle.backend.global.util.ApiResult;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-;
-
+@Tag(name = "Devlog", description = "개발일지 관련 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/devlogs")
@@ -40,7 +40,6 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogAIPreviewRequestDto dto
 	) {
-		System.out.println(dto.getDevlogProjectId());
 		var response = devlogService.generatePreview(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 생성 및 AI 요약/질문 완료", response));
 	}

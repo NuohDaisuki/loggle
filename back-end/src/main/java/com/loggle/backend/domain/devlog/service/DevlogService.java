@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
 
 import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
@@ -109,11 +110,15 @@ public class DevlogService {
 	public List<CommitFetchResponseDto> fetchAndSaveCommitsTransaction(DevlogProject project,
 		OffsetDateTime fetchSince) {
 		try {
+			System.out.println("=== 외부 커밋 fetch 디버깅 ===");
+			System.out.println("fetchSince: " + fetchSince);
 			// 레포지토리와 토큰 매칭
 			List<RepoTokenPair> repoTokenPairs = matchRepositoriesWithTokens(project);
+			System.out.println("매칭된 레포-토큰 페어 수: " + repoTokenPairs.size());
 
 			// 비동기로 커밋 수집
 			List<CommitFetchResponseDto> allFetchedCommits = fetchCommitsAsync(repoTokenPairs, fetchSince);
+			System.out.println("fetch 완료된 커밋 수: " + allFetchedCommits.size());
 
 			// 커밋이 있을 경우에만 DB 저장 및 lastCommitAt 업데이트
 			if (!allFetchedCommits.isEmpty()) {
@@ -186,24 +191,16 @@ public class DevlogService {
 				.build();
 
 			return aiGenerationClient.fetchCommitsFromFastAPI(fetchRequest);
-		} catch (Exception e) {
-			log.error("레포지토리 [{}] 커밋 수집 실패: {}", pair.getRepo().getUrl(), e.getMessage());
-			// 커밋이 없는 경우가 아닌 다른 오류는 상위로 전파
-			if (!isEmptyCommitError(e)) {
-				throw new RuntimeException("레포지토리 [" + pair.getRepo().getUrl() + "] 커밋 수집에 실패했습니다: " + e.getMessage(),
-					e);
-			}
+		} catch (HttpClientErrorException.UnprocessableEntity e) {
+			// 422 에러: 커밋이 없는 정상적인 상황
+			log.info("레포지토리 [{}]에서 해당 기간 내 커밋이 없습니다", pair.getRepo().getUrl());
 			return new ArrayList<>();
-		}
-	}
 
-	// 커밋 내용이 없는 경우인지 확인
-	private boolean isEmptyCommitError(Exception e) {
-		// FastAPI에서 커밋이 없는 경우의 에러 메시지 패턴 확인
-		String message = e.getMessage().toLowerCase();
-		return message.contains("no commits") ||
-			message.contains("empty") ||
-			message.contains("커밋이 없습니다");
+		} catch (Exception e) {
+			// 그 외 모든 에러: 실제 오류 상황
+			log.error("레포지토리 [{}] 커밋 수집 실패: {}", pair.getRepo().getUrl(), e.getMessage());
+			throw new RuntimeException("레포지토리 [" + pair.getRepo().getUrl() + "] 커밋 수집에 실패했습니다: " + e.getMessage(), e);
+		}
 	}
 
 	// fetch 커밋 저장 및 lastCommitAt 업데이트
@@ -238,6 +235,11 @@ public class DevlogService {
 				localCommits.stream().map(commitMapper::toRequestDto),
 				fetchedCommits.stream().map(commitMapper::toRequestDto)
 			).toList();
+
+			// 커밋이 없으면 커밋 없음 에러
+			if (allDtos.isEmpty()) {
+				throw new RuntimeException("기간 내 사용될 커밋이 없어서 개발일지 초안 생성에 실패했습니다");
+			}
 
 			// AI 프리뷰 요청
 			// return aiGenerationClient.requestPreview(allDtos, prompt);

@@ -56,7 +56,7 @@ public class AiGenerationClient {
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
 		// commits_data로 감싸기
-		Map<String, Object> requestBody = Map.of("commits_data", commits);
+		Map<String, Object> requestBody = Map.of("commitsData", commits);
 		HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
 		ResponseEntity<DevlogAIPreviewResponseDto> response = restTemplate.exchange(
@@ -73,7 +73,7 @@ public class AiGenerationClient {
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
 		// FastAPI 스웨거 형식에 맞는 요청 객체
-		Map<String, List<ReportRequestDto>> requestBody = Map.of("commits_data", commits);
+		Map<String, List<ReportRequestDto>> requestBody = Map.of("commitsData", commits);
 		HttpEntity<Map<String, List<ReportRequestDto>>> request = new HttpEntity<>(requestBody, headers);
 
 		ResponseEntity<QuestionDto> response = restTemplate.exchange(
