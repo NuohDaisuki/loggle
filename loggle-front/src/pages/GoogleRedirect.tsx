@@ -9,25 +9,20 @@ import useUserStore from '@/store/useUserStore';
 import axiosInstance from '@/lib/axios';
 
 const GoogleRedirect = () => {
-  const code = new URL(window.location.href).searchParams.get('code');
-
   const navigate = useNavigate();
   const { userInfo, setUserInfo } = useUserStore();
 
   useEffect(() => {
     const fetchAuthInfo = async () => {
-      if (!code) {
-        toast.error('구글 로그인 코드가 없습니다.');
-        navigate('/login');
-        return;
-      }
-
       try {
         // 백엔드가 쿼리파라미터로 사용자 정보 전달
         const searchParams = new URLSearchParams(window.location.search);
 
-        const { data } = await axiosInstance.get('/users');
-        setUserInfo(data.data); // 백엔드 응답이 { message, data: {...} } 형식이라고 가정
+        const res = await axiosInstance.get(
+          'http://localhost:8080/api/v1/users'
+        );
+        console.log(res.data);
+        setUserInfo(res.data.data); // 백엔드 응답이 { message, data: {...} } 형식이라고 가정
 
         const isFirst = searchParams.get('isFirst') === 'true';
 
@@ -49,13 +44,11 @@ const GoogleRedirect = () => {
     };
 
     fetchAuthInfo();
-  }, [code, navigate]);
+  }, [navigate, setUserInfo]);
 
   // auth 상태 변경 감지용 (디버깅 목적)
   useEffect(() => {
-    if (userInfo?.email) {
-      console.log('업데이트된 user:', userInfo);
-    }
+    console.log('업데이트된 user:', userInfo);
   }, [userInfo]);
 
   return (
