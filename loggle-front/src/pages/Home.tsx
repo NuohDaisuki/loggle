@@ -15,12 +15,13 @@ import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
 import axiosInstance from '@/lib/axios';
 import type { DevLog } from '@/mocks/handler/devlogsHandler';
+import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 모달 상태 추가
   const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
-  const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
+  // const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
   //devlog 목록 api
   const [logs, setLogs] = useState<DevLog[]>([]);
@@ -69,14 +70,16 @@ const Home = () => {
     }
   };
 
-  // 프로젝트 생성 핸들러 추가
-  const handleCreateProject = () => {
-    console.log('프로젝트 생성 로직 구현 예정');
-    // 여기에 실제 프로젝트 생성 로직 추가
-    if (typeof window !== 'undefined') {
-      window.location.href = '/generate-project';
-    }
-  };
+  // // 프로젝트 생성 핸들러 추가
+  // const handleCreateProject = () => {
+  //   console.log('프로젝트 생성 로직 구현 예정');
+  //   // 여기에 실제 프로젝트 생성 로직 추가
+  //   if (typeof window !== 'undefined') {
+  //     window.location.href = '/generate-project';
+  //   }
+  // };
+
+  const navigate = useNavigate();
 
   return (
     <>
@@ -121,7 +124,7 @@ const Home = () => {
               <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
                 <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                 프로젝트 폴더
-                {/* 버튼 영역 */}
+                {/* 버튼 영역
                 <Button
                   size='sm'
                   width='fit'
@@ -131,6 +134,15 @@ const Home = () => {
                 >
                   <span>+</span>
                   프로젝트 생성하기
+                </Button> */}
+                <Button
+                  size='sm'
+                  width='fit'
+                  color='secondary'
+                  onClick={() => navigate('/projects')}
+                  className='flex items-center gap-2 ml-auto'
+                >
+                  전체 프로젝트 보기
                 </Button>
               </h2>
               <ProjectFolders projects={projects} />
@@ -239,7 +251,7 @@ const Home = () => {
         cancelText='취소'
         confirmColor='primary'
       />
-      {/* 프로젝트 생성 확인 모달 */}
+      {/* 프로젝트 생성 확인 모달
       <ConfirmModal
         isOpen={showProjectModal}
         onClose={() => setShowProjectModal(false)}
@@ -249,7 +261,7 @@ const Home = () => {
         confirmText='생성하기'
         cancelText='취소'
         confirmColor='primary'
-      />
+      /> */}
     </>
   );
 };

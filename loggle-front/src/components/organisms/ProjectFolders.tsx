@@ -1,6 +1,7 @@
 import { Folder } from '../atoms/Folder';
 import { useState, useEffect } from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
+import { useNavigate } from 'react-router-dom';
 import type { ProjectData } from '@/data/projectData';
 
 interface ProjectFoldersProps {
@@ -10,6 +11,7 @@ interface ProjectFoldersProps {
 const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(5);
+  const navigate = useNavigate(); // ✅ 페이지 이동 훅
 
   // 반응형으로 보여줄 아이템 개수 설정
   const updateItemsPerView = () => {
@@ -99,6 +101,7 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
             key={project.devlog_project_id}
             color='amber'
             size='xl'
+            onClick={() => navigate(`/projects/${project.devlog_project_id}`)} // ✅ 이동
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg'
           >
             <div className='flex flex-col w-full h-full'>

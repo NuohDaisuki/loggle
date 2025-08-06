@@ -9,6 +9,8 @@ import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
+import Projects from '@/pages/Projects';
+import ProjectHome from '@/pages/ProjectHome';
 // import type { ReactNode } from 'react';
 
 // //로그인 설정 후 주석 풀어주기
@@ -45,6 +47,11 @@ const Router = () => {
       <Route path='/generate-project' 
       element={<ProtectedRoute element={<GenerateProject />} />} />*/}
         <Route path='/CreateDevLog' element={<CreateDevLog />} />
+        <Route path='/projects' element={<Projects />} />
+
+        {/* ✅ 프로젝트 상세 페이지 동적 라우트 */}
+        <Route path='/projects/:id' element={<ProjectHome />} />
+
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />
