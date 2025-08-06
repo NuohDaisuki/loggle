@@ -343,7 +343,7 @@
         "dependencies": [
           5
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -351,7 +351,7 @@
             "description": "Create or update the `docker-compose.staging.yml` file in the repository to define the frontend and backend services for the staging environment, referencing the private Docker Registry images.",
             "dependencies": [],
             "details": "The file should specify service names, image paths (e.g., `registry.loggle.ideasidus.dev/loggle-frontend:latest`), exposed ports, and any necessary environment variables or volumes for staging.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually review the `docker-compose.staging.yml` file for correct service definitions and image references."
           },
           {
@@ -360,7 +360,7 @@
             "description": "Set up Jenkins with the necessary credentials (e.g., SSH private key) and configurations to allow the Jenkins pipeline to securely connect to and execute commands on the staging server.",
             "dependencies": [],
             "details": "This involves adding a Jenkins credential for SSH access to the staging server and ensuring the Jenkins agent can use it. The staging server must have Docker and Docker Compose installed.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually test SSH connectivity from the Jenkins agent to the staging server using the configured credentials."
           },
           {
@@ -372,7 +372,7 @@
               "6.2"
             ],
             "details": "This stage should be placed after the image build and push stage (from Task 5). It should include steps to navigate to the correct directory and run the `docker-compose` command.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the pipeline and monitor the Jenkins console output to confirm the `docker-compose` command is executed without errors on the staging server."
           },
           {
@@ -383,7 +383,7 @@
               "6.3"
             ],
             "details": "This involves accessing the NPM UI or API to add a new proxy host, specifying the domain, the forwarding host (staging server's internal IP or hostname) and port (frontend container's exposed port), and ensuring SSL is enabled.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "After the pipeline completes, attempt to access `staging.loggle.ideasidus.dev` in a browser and verify that the Nginx Proxy Manager successfully redirects to the deployed application."
           },
           {
@@ -397,7 +397,7 @@
               "6.4"
             ],
             "details": "Push a minor change to the `develop` branch, observe the Jenkins pipeline execution, and then thoroughly test the deployed application's functionality, ensuring it reflects the latest changes and all features work as expected.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the pipeline. Access `staging.loggle.ideasidus.dev` and verify the deployed application is the latest version from the `develop` branch and fully functional."
           }
         ]
@@ -671,7 +671,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-06T02:10:10.889Z",
+      "updated": "2025-08-06T08:29:28.215Z",
       "description": "Tasks for master context"
     }
   }
