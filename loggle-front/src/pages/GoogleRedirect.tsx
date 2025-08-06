@@ -18,9 +18,7 @@ const GoogleRedirect = () => {
         // 백엔드가 쿼리파라미터로 사용자 정보 전달
         const searchParams = new URLSearchParams(window.location.search);
 
-        const res = await axiosInstance.get(
-          'http://localhost:8080/api/v1/users'
-        );
+        const res = await axiosInstance.get('/users');
         console.log(res.data);
         setUserInfo(res.data.data); // 백엔드 응답이 { message, data: {...} } 형식이라고 가정
 
@@ -46,7 +44,7 @@ const GoogleRedirect = () => {
     fetchAuthInfo();
   }, [navigate, setUserInfo]);
 
-  // auth 상태 변경 감지용 (디버깅 목적)
+  // userInfo 상태 변경 감지용 (디버깅 목적)
   useEffect(() => {
     console.log('업데이트된 user:', userInfo);
   }, [userInfo]);

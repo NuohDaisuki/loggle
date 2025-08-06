@@ -1,170 +1,130 @@
-// import Signup from "@/pages/Signup";
 import axiosInstance from '@/lib/axios';
+import type { ApiErrorResponse } from '@/types/apiErrorResponse';
+import type { UserLoginResponse, UserUpdateRequest } from '@/types/user';
 import axios from 'axios';
-
-// Response Types
-export interface LoginResponse {
-  token: string;
-  memberId: number;
-  name: string;
-  role: string;
-  profileImg: string;
-  existAdditionalInfo: boolean;
-  existMyWard: boolean;
-  sentWardCode: boolean;
-  provider: string;
-}
-
-interface AdditionalInfoRequest {
-  grade: number;
-  gender: 'F' | 'M';
-  role: 'RN' | 'HN'; // RN: 평간호사, HN: 수간호사
-}
-
-interface AdditionalInfoResponse {
-  role: 'HN' | 'RN'; // 명확한 타입 지정
-}
-
-export interface ApiErrorResponse {
-  message: string;
-  timestamp: string;
-  status: string;
-}
-
-// interface LoginRequest {
-//   email: string;
-//   password: string;
-// }
-
-// interface SignupRequest {
-//   email: string;
-//   password: string;
-//   passwordConfirm: string;
-//   name: string;
-// }
 
 // API Functions
 export const userService = {
-  /**
-   * Google 로그인 API
-   * @param code - Google OAuth 인증 코드
-   * @param success - 성공 시 콜백 함수
-   * @param fail - 실패 시 콜백 함수
-   */
-  googleLogin: async (
-    code: string,
-    success: (data: LoginResponse) => void,
-    fail: (error: ApiErrorResponse) => void
-  ) => {
+  // 사용자 정보 조회
+  getUser: () => {
     return axiosInstance
-      .get(`/auth/social/google`, {
-        params: { code },
-      })
-      .then((response) => {
-        success(response.data);
-      })
+      .get<UserLoginResponse>('/users')
+      .then((response) => response.data)
       .catch((error) => {
-        console.error('Error occurred:', error);
-        if (axios.isAxiosError(error)) {
-          fail(error.response?.data);
+        if (error.code === 'ERR_NETWORK') {
+          console.error('서버에 연결할 수 없습니다.');
+          throw new Error('서버 연결 실패');
+        }
+        if (error.response) {
+          switch (error.response.status) {
+            case 401:
+              window.location.href = '/login';
+              break;
+            default:
+              console.error('Error occurred:', error);
+              window.location.href = '/error';
+              break;
+          }
         }
         throw error;
       });
   },
 
-  //   /**
-  //    * Kakao 로그인 API
-  //    * @param code - Kakao OAuth 인증 코드
-  //    * @param success - 성공 시 콜백 함수
-  //    * @param fail - 실패 시 콜백 함수
-  //    */
-  //   kakaoLogin: async (
-  //     code: string,
-  //     success: (data: LoginResponse) => void,
-  //     fail: (error: ApiErrorResponse) => void
-  //   ) => {
-  //     try {
-  //       const response = await axiosInstance.get(`/member/login/kakao`, {
-  //         params: { code },
-  //       });
-  //       success(response.data);
-  //     } catch (error) {
-  //       console.error('Error occurred:', error);
-  //       if (axios.isAxiosError(error)) {
-  //         fail(error.response?.data);
-  //       }
-  //       throw error;
-  //     }
-  //   },
+  // 사용자 정보 수정 (닉네임 변경, 프로필 이미지 변경, 프로필 이미지 삭제 모두 여기서 해결)
+  updateNickname: (data: UserUpdateRequest) => {
+    const formData = new FormData();
+    if(data.nickname) formData.append('nickname', data.nickname); // 문자열도 formData 가능, 선택적으로 첨부
+    if (data.profileImgFile) formData.append('file', data.profileImgFile); // 선택적으로 첨부
 
-  /**
-   * 부가정보 입력 API
-   * @param data - 부가정보 (연차, 성별, 역할)
-   * @param success - 성공 시 콜백 함수
-   * @param fail - 실패 시 콜백 함수
-   */
-  submitAdditionalInfo: async (
-    data: AdditionalInfoRequest
-  ): Promise<AdditionalInfoResponse> => {
-    try {
-      const response = await axiosInstance.post('/member/info', data);
-      return response.data;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        throw error.response?.data;
-      }
-      throw error;
-    }
+    return axiosInstance
+      .patch('/users', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      .then((response) => response.data)
+      .catch((error) => {
+        if (error.code === 'ERR_NETWORK') {
+          console.error('서버에 연결할 수 없습니다.');
+          throw new Error('서버 연결 실패');
+        }
+        if (error.response) {
+          switch (error.response.status) {
+            case 401:
+              window.location.href = '/login';
+              break;
+            default:
+              console.error('Error occurred:', error);
+              window.location.href = '/error';
+              break;
+          }
+        }
+        throw error;
+      });
   },
 
-  //   /**
-  //    * 일반 로그인 API
-  //    * @param data
-  //    * @returns
-  //    */
-  //   login: async (data: LoginRequest): Promise<LoginResponse> => {
-  //     try {
-  //       const response = await axiosInstance.post('/member/login', data);
-  //       return response.data;
-  //     } catch (error) {
-  //       if (axios.isAxiosError(error)) {
-  //         throw error.response?.data;
-  //       }
-  //       throw error;
-  //     }
-  //   },
+  /**
+	 * 회원 탈퇴
+	 * @param success - 성공 시 콜백 함수
+	 * @param fail - 실패 시 콜백 함수
+	 */
+	withdrawlUser: async (
+		success: () => void,
+		fail: (error: ApiErrorResponse) => void,
+	) => {
+		try {
+			await axiosInstance.delete(`/users`);
+			success();
+		} catch (error) {
+			console.error("Error occurred:", error);
+			if (axios.isAxiosError(error)) {
+				fail(error.response?.data);
+			}
+			throw error;
+		}
+	},
 
-  //   /**
-  //    * 회원가입 API 연동
-  //    * @param data
-  //    * @returns
-  //    */
-  //   signup: async (data: SignupRequest): Promise<LoginResponse> => {
-  //     try {
-  //       const response = await axiosInstance.post('/member', data);
-  //       return response.data;
-  //     } catch (error) {
-  //       if (axios.isAxiosError(error)) {
-  //         throw error.response?.data;
-  //       }
-  //       throw error;
-  //     }
-  //   },
+	/**
+	 * 로그아웃
+	 * @param success - 성공 시 콜백 함수
+	 * @param fail - 실패 시 콜백 함수
+	 */
+	logout: async (
+		success: () => void,
+		fail: (error: ApiErrorResponse) => void,
+	) => {
+		try {
+			await axiosInstance.post(`/auth/logout`);
+			success();
+		} catch (error) {
+			console.error("Error occurred:", error);
+			if (axios.isAxiosError(error)) {
+				fail(error.response?.data);
+			}
+			throw error;
+		}
+	},
 
-  //   /**
-  //    * 이메일 중복 체크 api
-  //    * @param email
-  //    */
-  //   checkEmail: async (email: string): Promise<void> => {
-  //     try {
-  //       await axiosInstance.get('/member/check-email', { params: { email } });
-  //     } catch (error) {
-  //       if (axios.isAxiosError(error)) {
-  //         throw error;
-  //       }
-  //       throw error;
-  //     }
-  //   },
+  /**
+	 * 토큰재생성
+	 * @param success - 성공 시 콜백 함수
+	 * @param fail - 실패 시 콜백 함수
+	 */
+	refresh: async (
+		success: () => void,
+		fail: (error: ApiErrorResponse) => void,
+	) => {
+		try {
+			await axiosInstance.post(`/auth/refresh`);
+			success();
+		} catch (error) {
+			console.error("Error occurred:", error);
+			if (axios.isAxiosError(error)) {
+				fail(error.response?.data);
+			}
+			throw error;
+		}
+	},
 };
 
 export default userService;

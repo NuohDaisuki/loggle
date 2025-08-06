@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Error from '../pages/Error';
-// import { GoogleRedirect } from '../pages/GoogleRedirect';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
@@ -9,17 +8,14 @@ import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
+// import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
-// //로그인 설정 후 주석 풀어주기
-
-// interface ProtectedRouteProps {
-//   element: ReactNode;
-// }
-
-// const ProtectedRoute = ({ element }: ProtectedRouteProps) => {
-//   const token = sessionStorage.getItem('user-auth-storage');
-//   return token ? element : <Navigate to='/login' replace />;
+// //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
+// const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+//   const user = useUserStore((state) => state.userInfo);
+//   if (!user) return <Navigate to='/login' />;
+//   return children;
 // };
 
 const Router = () => {
@@ -35,16 +31,24 @@ const Router = () => {
         <Route path='/' element={<Home />} />
         <Route path='/my-page' element={<Mypage />} />
         <Route path='/generate-project' element={<GenerateProject />} />
+        <Route path='/CreateDevLog' element={<CreateDevLog />} />
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
-        {/* <Route path='/' element={<ProtectedRoute element={<Home />} />} />
-      <Route
-        path='/my-page'
-        element={<ProtectedRoute element={<Mypage />} />}
-      /> 
-      <Route path='/generate-project' 
-      element={<ProtectedRoute element={<GenerateProject />} />} />*/}
-        <Route path='/CreateDevLog' element={<CreateDevLog />} />
+        {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
+        <Route
+          path='/my-page'
+          element={<ProtectedRoute children={<Mypage />} />}
+        />
+        <Route
+          path='/generate-project'
+          element={<ProtectedRoute children={<GenerateProject />} />}
+        />
+        <Route
+          path='/CreateDevLog'
+          element={<ProtectedRoute children={<CreateDevLog />} />}
+        /> */}
+
+
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />

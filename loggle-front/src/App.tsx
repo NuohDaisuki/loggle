@@ -1,6 +1,5 @@
 import Router from '@/routes/Router';
 import { ToastContainer } from 'react-toastify';
-// App.tsx 또는 라우터 설정 파일에 추가
 
 function App() {
   return (

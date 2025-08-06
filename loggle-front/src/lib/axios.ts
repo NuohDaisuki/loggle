@@ -27,7 +27,7 @@ axiosInstance.interceptors.request.use(
  */
 const refreshAccessToken = async () => {
   try {
-    await axiosInstance.post('/api/v1/auth/refresh');
+    await axiosInstance.post('/auth/refresh');
     return true;
   } catch (err) {
     return false;
