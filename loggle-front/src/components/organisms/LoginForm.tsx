@@ -11,7 +11,7 @@ const LoginForm = () => {
 
   return (
     <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
-      <form className='lg:block' onSubmit={handleLoginBtn}>
+      <form className='lg:block'>
         <div className='flex justify-center mb-[2rem]'>
           <img
             src='/textlogo.svg'

@@ -6,7 +6,7 @@ import { dummyUser } from '@/data/dummyUser';
 interface UserInfo {
   nickname: string;
   email: string;
-  profileImg?: string; //? 붙으면 optional
+  profile: string | null;
 }
 
 //스토어 타입 정의

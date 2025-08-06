@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '@/store/useAuthStore';
-import axiosInstance from '@/lib/axios';
 import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 
 const GoogleRedirect = () => {

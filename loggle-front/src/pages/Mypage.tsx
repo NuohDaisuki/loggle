@@ -159,11 +159,7 @@ const Mypage = () => {
                       value={userInfo?.nickname}
                       buttonText='변경하기'
                     />
-                    <FormRow
-                      label='GitHub 액세스 토큰'
-                      value={userInfo?.accessToken}
-                      buttonText='변경하기'
-                    />
+                    <FormRow label='GitHub 액세스 토큰' buttonText='변경하기' />
                     <FormRow
                       label='GitLab 액세스 토큰'
                       placeholder='토큰 입력'
