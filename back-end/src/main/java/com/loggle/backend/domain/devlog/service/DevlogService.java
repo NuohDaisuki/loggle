@@ -44,6 +44,8 @@ import com.loggle.backend.domain.devlogproject.entity.GitDevlogProject;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
 import com.loggle.backend.domain.devlogproject.repository.GitDevlogProjectRepository;
 import com.loggle.backend.domain.git.entity.GitToken;
+import com.loggle.backend.domain.stamp.entity.Stamp;
+import com.loggle.backend.domain.stamp.repository.StampRepository;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
@@ -65,6 +67,7 @@ public class DevlogService {
 	private final GitDevlogProjectRepository gitDevlogProjectRepository;
 	private final DevlogProjectRepository devlogProjectRepository;
 	private final AiGenerationClient aiGenerationClient;
+	private final StampRepository stampRepository;
 	private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
@@ -314,6 +317,16 @@ public class DevlogService {
 		// 태그 null 체크 후 태그 생성/연결 처리
 		List<String> tagNames = dto.getTags() != null ? dto.getTags() : List.of(); // null 가능성
 		List<Tag> tags = createAndLinkTags(devlog, tagNames);
+
+		// 🐾 개발일지 작성 시 달력에 도장(잔디) 자동 추가
+		try {
+			Stamp stamp = Stamp.create(user, devlog);
+			stampRepository.save(stamp);
+			log.info("사용자 [{}]의 달력에 도장이 추가되었습니다. 개발일지: [{}]", user.getNickname(), devlog.getTitle());
+		} catch (Exception e) {
+			log.warn("도장 생성 실패: {}", e.getMessage());
+			// 도장 실패가 개발일지 생성을 방해하지 않도록 예외를 삼킴
+		}
 
 		return DevlogMapper.toDto(devlog, tags);
 	}
