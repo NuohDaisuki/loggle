@@ -1,0 +1,38 @@
+package com.loggle.backend.domain.devlog.mapper;
+
+import java.util.List;
+
+import com.loggle.backend.domain.commit.dto.ReportResponseDto;
+import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
+import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
+import com.loggle.backend.domain.devlog.dto.QuestionDto;
+import com.loggle.backend.domain.devlog.entity.Devlog;
+import com.loggle.backend.domain.devlog.entity.Tag;
+
+public class DevlogMapper {
+
+	public static DevlogResponseDto toDto(Devlog devlog, List<Tag> tags) {
+		return DevlogResponseDto.builder()
+			.devlogId(devlog.getDevlogId())
+			.devlogProjectId(devlog.getDevlogProject().getDevlogProjectId())
+			.title(devlog.getTitle())
+			.content(devlog.getContent())
+			.tags(tags.stream().map(Tag::getName).toList())
+			// .tags(tags.stream().map(tag -> new TagDto(tag.getTagId(), tag.getName())).toList())
+			.createdAt(devlog.getCreatedAt())
+			.updatedAt(devlog.getUpdatedAt())
+			.build();
+	}
+
+	public static DevlogAIPreviewResponseDto toPreviewDto(ReportResponseDto report) {
+		List<String> questions = report.getQuestions().stream()
+			.map(QuestionDto::getQuestion)
+			.toList();
+
+		return DevlogAIPreviewResponseDto.builder()
+			.summary(report.getSummary())
+			.questions(questions)
+			.tags(report.getTags())
+			.build();
+	}
+}

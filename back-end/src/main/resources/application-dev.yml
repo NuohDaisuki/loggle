@@ -23,6 +23,12 @@ spring:
       access-expiration-time: ${JWT_ACCESS_EXPIRATION}
       refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
 
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false  # timestamp 대신 문자열로 직렬화
+    deserialization:
+      adjust-dates-to-context-time-zone: false  # 타임존 유지
+
 invite:
   secret: ${INVITE_SECRET_KEY}
   expiration-time: ${INVITE_EXPIRATION}
@@ -39,3 +45,9 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+ai:
+  api:
+    commit-fetch-url: ${AI_API_COMMIT_FETCH_URL}
+    report-url: ${AI_API_REPORT_URL}
+    question-url: ${AI_API_QUESTION_URL}

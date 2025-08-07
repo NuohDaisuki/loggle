@@ -12,7 +12,7 @@ public interface DevlogProjectRepository extends JpaRepository<DevlogProject, Lo
 
 	List<DevlogProject> findAllByUser(User user);
 
-	List<DevlogProject> findByUserAndNameContainingIgnoreCase(User user, String keyword, Sort sortOption);
+	List<DevlogProject> findByUserAndTitleContainingIgnoreCase(User user, String keyword, Sort sortOption);
 
 	List<DevlogProject> findByUser(User user, Sort sortOption);
 }
