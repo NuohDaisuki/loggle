@@ -87,6 +87,13 @@ const Home = () => {
       );
     }
   };
+
+  // 개발일지 선택 핸들러
+  const handleDevLogSelect = (devlogId: number) => {
+    console.log('개발일지 선택:', devlogId);
+    navigate(`/detailLog/${devlogId}`);
+  };
+
   // 페이지네이션
   const [page, setPage] = useState(1);
   const logsPerPage = 3; // 페이지당 3개씩 보여주도록 변경
@@ -245,6 +252,7 @@ const Home = () => {
                   ) : (
                     <DevLogList
                       logs={pagedLogs}
+                      onSelect={handleDevLogSelect}
                       onToggleFavorite={handleToggleFavorite}
                     />
                   )}

@@ -8,7 +8,7 @@ interface DevLogListProps {
   onToggleFavorite?: (devlogId: number) => void;
 }
 
-const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
+const DevLogList = ({ logs, onSelect, onToggleFavorite }: DevLogListProps) => {
   // 최신순 정렬 (생성일 내림차순)
   const sortedLogs = useMemo(
     () =>
@@ -40,7 +40,8 @@ const DevLogList = ({ logs, onToggleFavorite }: DevLogListProps) => {
           {sortedLogs.map((log) => (
             <li
               key={log.devlogId}
-              className={`flex items-center gap-5 py-1 px-3 rounded-md cursor-pointer hover:bg-base-muted-30 `}
+              className={`flex items-center gap-5 py-1 px-3 rounded-md cursor-pointer hover:bg-base-muted-30 transition-colors duration-200`}
+              onClick={() => onSelect && onSelect(log.devlogId)}
             >
               {/* 즐겨찾기 별 */}
               <button
