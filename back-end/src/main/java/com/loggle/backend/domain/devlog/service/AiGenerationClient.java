@@ -16,7 +16,7 @@ import org.springframework.web.client.RestTemplate;
 import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
 import com.loggle.backend.domain.commit.dto.ReportRequestDto;
-import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
+import com.loggle.backend.domain.commit.dto.ReportResponseDto;
 import com.loggle.backend.domain.devlog.dto.QuestionDto;
 
 import lombok.RequiredArgsConstructor;
@@ -51,7 +51,7 @@ public class AiGenerationClient {
 		return Arrays.asList(response.getBody());
 	}
 
-	public DevlogAIPreviewResponseDto requestPreview(List<ReportRequestDto> commits) {
+	public ReportResponseDto requestPreview(List<ReportRequestDto> commits) {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -59,11 +59,11 @@ public class AiGenerationClient {
 		Map<String, Object> requestBody = Map.of("commitsData", commits);
 		HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
-		ResponseEntity<DevlogAIPreviewResponseDto> response = restTemplate.exchange(
+		ResponseEntity<ReportResponseDto> response = restTemplate.exchange(
 			previewUrl,
 			HttpMethod.POST,
 			request,
-			DevlogAIPreviewResponseDto.class
+			ReportResponseDto.class
 		);
 		return response.getBody();
 	}

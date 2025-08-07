@@ -15,22 +15,13 @@ import lombok.NoArgsConstructor;
 @Builder
 public class DevlogAIPreviewResponseDto {
 
-	@Schema(description = "요약 대상 기간 (예: 2025.07.01 ~ 2025.07.03)")
-	private String period;
-
-	@Schema(description = "제목")
-	private String title;
-
 	@Schema(description = "요약 리스트 (문장 단위)")
 	private List<String> summary;
 
 	@Schema(description = "질문 리스트")
-	private List<QuestionDto> questions;
+	private List<String> questions;
 
 	@Schema(description = "태그 리스트")
 	private List<String> tags;
-
-	@Schema(description = "소스 데이터 (선택)")
-	private SourceDataDto sourceData;
 
 }

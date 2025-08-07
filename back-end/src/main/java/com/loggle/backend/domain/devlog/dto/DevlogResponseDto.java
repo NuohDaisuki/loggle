@@ -10,9 +10,9 @@ import lombok.Getter;
 @Getter
 @Builder
 @Schema(description = "개발일지 상세 응답")
-public class DevlogCreateResponseDto {
+public class DevlogResponseDto {
 	private Long devlogId;
-	private Long projectId;
+	private Long devlogProjectId;
 	private String title;
 	private String content;
 	private List<String> tags;

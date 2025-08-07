@@ -113,7 +113,7 @@ public class DevlogProjectService {
 		);
 	}
 
-	public void update(Long userId, Long projectId, DevlogProjectRequestDto request) {
+	public DevlogProjectResponseDto update(Long userId, Long projectId, DevlogProjectRequestDto request) {
 		User user = entityValidator.validateUser(userId);
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		entityValidator.validateDevlogProjectOwnership(project, user);
@@ -125,6 +125,9 @@ public class DevlogProjectService {
 		project.update(request.getTitle(), request.getDescription(), repoInfoDtos);
 
 		gitDevlogProjectAsyncService.relinkGitTokensToProject(projectId, repoInfoDtos, userId);
+
+		// 수정 후 응답으로 반환
+		return DevlogProjectMapper.toDto(project, false); // 여기서는 isWrittenToday 필요 없음
 	}
 
 	public void delete(Long userId, Long projectId) {

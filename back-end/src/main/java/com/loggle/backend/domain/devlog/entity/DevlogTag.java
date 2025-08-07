@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "devlog_tags", uniqueConstraints = {
+@Table(name = "devlog_tag", uniqueConstraints = {
 	@UniqueConstraint(columnNames = {"devlog_id", "tag_id"})
 })
 public class DevlogTag {

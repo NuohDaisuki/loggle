@@ -23,6 +23,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import com.loggle.backend.domain.commit.dto.CommitFetchRequestDto;
 import com.loggle.backend.domain.commit.dto.CommitFetchResponseDto;
 import com.loggle.backend.domain.commit.dto.ReportRequestDto;
+import com.loggle.backend.domain.commit.dto.ReportResponseDto;
 import com.loggle.backend.domain.commit.entity.Commit;
 import com.loggle.backend.domain.commit.mapper.CommitMapper;
 import com.loggle.backend.domain.commit.repository.CommitRepository;
@@ -116,15 +117,15 @@ public class DevlogService {
 	public List<CommitFetchResponseDto> fetchAndSaveCommitsTransaction(DevlogProject project,
 		OffsetDateTime fetchSince) {
 		try {
-			System.out.println("=== 외부 커밋 fetch 디버깅 ===");
-			System.out.println("fetchSince: " + fetchSince);
+			log.info("=== 외부 커밋 fetch 디버깅 ===");
+			log.info("fetchSince: " + fetchSince);
 			// 레포지토리와 토큰 매칭
 			List<RepoTokenPair> repoTokenPairs = matchRepositoriesWithTokens(project);
-			System.out.println("매칭된 레포-토큰 페어 수: " + repoTokenPairs.size());
+			log.info("매칭된 레포-토큰 페어 수: " + repoTokenPairs.size());
 
 			// 비동기로 커밋 수집
 			List<CommitFetchResponseDto> allFetchedCommits = fetchCommitsAsync(repoTokenPairs, fetchSince);
-			System.out.println("fetch 완료된 커밋 수: " + allFetchedCommits.size());
+			log.info("fetch 완료된 커밋 수: " + allFetchedCommits.size());
 
 			// 커밋이 있을 경우에만 DB 저장 및 lastCommitAt 업데이트
 			if (!allFetchedCommits.isEmpty()) {
@@ -248,8 +249,10 @@ public class DevlogService {
 			}
 
 			// AI 프리뷰 요청
-			// return aiGenerationClient.requestPreview(allDtos, prompt);
-			return aiGenerationClient.requestPreview(allDtos);
+			ReportResponseDto aiResponse = aiGenerationClient.requestPreview(allDtos);
+
+			return DevlogMapper.toPreviewDto(aiResponse);
+
 		} catch (Exception e) {
 			log.error("AI 프리뷰 생성 중 오류: {}", e.getMessage(), e);
 			throw new RuntimeException("AI 프리뷰 생성에 실패했습니다: " + e.getMessage());
@@ -295,11 +298,9 @@ public class DevlogService {
 			}
 
 			// 5. AI 질문 생성 요청
-			QuestionDto question = aiGenerationClient.requestQuestion(commitList);
+			QuestionDto questionDto = aiGenerationClient.requestQuestion(commitList);
 
-			return DevlogAIQuestionResponseDto.builder()
-				.question(question)
-				.build();
+			return new DevlogAIQuestionResponseDto(questionDto.getQuestion());
 
 		} catch (Exception e) {
 			log.error("AI 질문 생성 중 오류: {}", e.getMessage(), e);
@@ -325,7 +326,7 @@ public class DevlogService {
 		project.updateLastDevlogAt(OffsetDateTime.now());
 		devlogProjectRepository.save(project);
 
-		// 🐾 개발일지 작성 시 달력에 도장(잔디) 자동 추가
+		// 개발일지 작성 시 달력에 도장(잔디) 자동 추가
 		try {
 			Stamp stamp = Stamp.create(user, devlog);
 			stampRepository.save(stamp);

@@ -1,6 +1,7 @@
 package com.loggle.backend.domain.devlog.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogUpdateResponseDto;
 import com.loggle.backend.domain.devlog.service.DevlogService;
 import com.loggle.backend.global.util.ApiResult;
 
@@ -41,7 +46,7 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogAIPreviewRequestDto dto
 	) {
-		var response = devlogService.generatePreview(userId, dto);
+		DevlogAIPreviewResponseDto response = devlogService.generatePreview(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 생성 및 AI 요약/질문 완료", response));
 	}
 
@@ -51,8 +56,8 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogAIQuestionRequestDto dto
 	) {
-		var response = devlogService.generateQuestion(userId, dto);
-		return ResponseEntity.ok(ApiResult.of("질문 생성 성공", response));
+		DevlogAIQuestionResponseDto response = devlogService.generateQuestion(userId, dto);
+		return ResponseEntity.ok(ApiResult.of("질문 한개 생성 성공", response));
 	}
 
 	@Operation(summary = "개발일지 저장/등록")
@@ -61,8 +66,8 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogCreateRequestDto dto
 	) {
-		var response = devlogService.createDevlog(userId, dto);
-		return ResponseEntity.ok(ApiResult.of("개발일지 저장/등록 성공", response));
+		devlogService.createDevlog(userId, dto);
+		return ResponseEntity.ok(ApiResult.message("개발일지 저장/등록 성공"));
 	}
 
 	// ISO.DATE는 날짜 포맷을 yyyy-MM-dd 형식으로 받겠다
@@ -76,8 +81,9 @@ public class DevlogController {
 		@RequestParam(required = false) String keyword,
 		@RequestParam(defaultValue = "desc") String sort
 	) {
-		var result = devlogService.getAllDevlogs(userId, projectId, startDate, endDate, keyword, sort);
-		return ResponseEntity.ok(ApiResult.of("개발일지 목록 조회 성공", result));
+		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, startDate, endDate, keyword,
+			sort);
+		return ResponseEntity.ok(ApiResult.of("개발일지 목록 조회 성공", response));
 	}
 
 	@Operation(summary = "개발일지 상세 조회")
@@ -86,8 +92,8 @@ public class DevlogController {
 		@PathVariable Long devlogId,
 		@RequestHeader("X-User-Id") Long userId
 	) {
-		var result = devlogService.getDevlog(userId, devlogId);
-		return ResponseEntity.ok(ApiResult.of("개발일지 조회 성공", result));
+		DevlogResponseDto response = devlogService.getDevlog(userId, devlogId);
+		return ResponseEntity.ok(ApiResult.of("개발일지 조회 성공", response));
 	}
 
 	@Operation(summary = "개발일지 수정")
@@ -97,8 +103,11 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogUpdateRequestDto dto
 	) {
-		var result = devlogService.updateDevlog(userId, devlogId, dto);
-		return ResponseEntity.ok(ApiResult.of("개발일지 수정 성공", result));
+		var resultDto = devlogService.updateDevlog(userId, devlogId, dto);
+		DevlogUpdateResponseDto response = new DevlogUpdateResponseDto(resultDto.getDevlogProjectId(),
+			resultDto.getDevlogId());
+
+		return ResponseEntity.ok(ApiResult.of("개발일지 수정 성공", response));
 	}
 
 	@Operation(summary = "개발일지 삭제")
@@ -108,7 +117,7 @@ public class DevlogController {
 		@RequestHeader("X-User-Id") Long userId
 	) {
 		devlogService.deleteDevlog(userId, devlogId);
-		return ResponseEntity.noContent().build();
+		return ResponseEntity.ok(ApiResult.message("개발일지 삭제 성공"));
 	}
 
 }
