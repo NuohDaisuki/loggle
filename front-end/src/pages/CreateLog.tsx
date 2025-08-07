@@ -226,7 +226,8 @@ const CreateLog = () => {
   };
 
   // 에러 처리 함수
-  const handleApiError = (error: any, context: string) => {
+  const handleApiError = (error: any) => {
+    // const handleApiError = (error: any, context: string) => {
     // console.error(`${context} 실패:`, error);
 
     if (error.message?.includes('HTTP Error:')) {
@@ -319,7 +320,8 @@ const CreateLog = () => {
         showToast('success', 'AI가 질문을 생성했습니다! 🎉');
       }
     } catch (error) {
-      handleApiError(error, 'AI 생성');
+      // handleApiError(error, 'AI 생성');
+      handleApiError(error);
     } finally {
       setIsLoadingAI(false);
     }
@@ -357,7 +359,8 @@ const CreateLog = () => {
         showToast('info', '새로운 질문이 추가되었습니다! 💡');
       }
     } catch (error) {
-      handleApiError(error, '추가 질문 생성');
+      // handleApiError(error, '추가 질문 생성');
+      handleApiError(error);
     } finally {
       setIsLoadingAI(false);
     }
@@ -401,7 +404,8 @@ const CreateLog = () => {
         navigate('/');
       }
     } catch (error) {
-      handleApiError(error, '개발일지 저장');
+      // handleApiError(error, '개발일지 저장');
+      handleApiError(error);
     } finally {
       setIsSubmitting(false);
     }

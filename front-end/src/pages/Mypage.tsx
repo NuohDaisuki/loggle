@@ -26,15 +26,13 @@ const Mypage = () => {
   //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
   useEffect(() => {
     if (!userInfo) {
-      userService
-        .getUser()
-        .then((data) => {
-          setUserInfo(data);
-        })
-        .catch((err) => {
-          // console.error('사용자 정보 조회 실패:', err);
-          // 여기선 이미 userService에서 로그인 리다이렉트 처리함
-        });
+      userService.getUser().then((data) => {
+        setUserInfo(data);
+      });
+      // .catch((err) => {
+      //   // console.error('사용자 정보 조회 실패:', err);
+      //   // 여기선 이미 userService에서 로그인 리다이렉트 처리함
+      // });
     }
   }, [userInfo]);
 
