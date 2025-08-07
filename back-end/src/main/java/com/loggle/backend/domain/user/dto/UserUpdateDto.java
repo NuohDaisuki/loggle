@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserUpdateRequestDto {
+public class UserUpdateDto {
 
 	@Schema(description = "변경할 닉네임", example = "업데이트닉")
 	@Size(min = 1, max = 20, message = "닉네임은 1~20자 이내여야 합니다.")
