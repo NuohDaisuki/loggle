@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: ${DB_DEV_URL}
+    username: ${DB_DEV_USERNAME}
+    password: ${DB_DEV_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  data:
+    redis:
+      host: ${REDIS_DEV_HOST}
+      port: ${REDIS_DEV_PORT}
+      username: ${REDIS_DEV_USERNAME}
+      password: ${REDIS_DEV_PASSWORD}
+
+logging:
+  level:
+    root: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

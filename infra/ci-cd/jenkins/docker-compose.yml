@@ -1,0 +1,22 @@
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-master
+    restart: unless-stopped
+    ports:
+      - "8090:8080"  # 직접 접근용
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PWD}/../../:/workspace  # 프로젝트 루트 마운트
+    networks:
+      - nginx-proxy-manager_default
+
+volumes:
+  jenkins_data:
+
+networks:
+  nginx-proxy-manager_default:
+    external: true
