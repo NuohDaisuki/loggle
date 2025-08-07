@@ -4,7 +4,7 @@ import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import ProjectTable from '@/components/organisms/ProjectTable';
-import { Select, SmallSearchInput } from '@/components/atoms/Input'; // ✅ 작은 검색 인풋
+import { SmallSearchInput } from '@/components/atoms/Input'; // 작은 검색 인풋
 import { exampleProjects as initialProjects } from '@/data/projectData';
 import type { ProjectData } from '@/data/projectData';
 import { Button } from '@/components/atoms/Button';

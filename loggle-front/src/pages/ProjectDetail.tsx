@@ -1,12 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import {
-  exampleProjects,
-  exampleProjects as initialProjects,
-} from '@/data/projectData';
+import { exampleProjects } from '@/data/projectData';
 import { useParams } from 'react-router-dom';
 import { IoArrowBack } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
@@ -25,8 +22,6 @@ const ProjectDetail = () => {
   //사이드바
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
 
   const handleCancel = () => {
     navigate('/projects');
