@@ -1,136 +1,160 @@
 -- 1. 사용자 테이블
-CREATE TABLE users (
-    user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    nickname VARCHAR(255) NOT NULL,
-    profile VARCHAR(255),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE users
+(
+    user_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email      VARCHAR(255) NOT NULL UNIQUE,
+    nickname   VARCHAR(255) NOT NULL,
+    profile    VARCHAR(255),
+    created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 2. 회고 프로젝트
-CREATE TABLE retrospective_project (
+CREATE TABLE retrospective_project
+(
     retro_project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    owner_id BIGINT NOT NULL REFERENCES users(user_id),
-    name VARCHAR(255),
-    description VARCHAR(255),
-    is_team BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    owner_id         BIGINT    NOT NULL REFERENCES users (user_id),
+    title            VARCHAR(255),
+    description      VARCHAR(255),
+    is_team          BOOLEAN   NOT NULL DEFAULT FALSE,
+    created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 3. 회고 폴더
-CREATE TABLE retrospective_folder (
-    retro_folder_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    retro_project_id BIGINT NOT NULL REFERENCES retrospective_project(retro_project_id),
-    title VARCHAR(255),
-    start_date TIMESTAMP NOT NULL,
-    end_date TIMESTAMP NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE retrospective_folder
+(
+    retro_folder_id  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    retro_project_id BIGINT       NOT NULL REFERENCES retrospective_project (retro_project_id),
+    title            VARCHAR(255) NOT NULL,
+    start_date       TIMESTAMP    NOT NULL,
+    end_date         TIMESTAMP    NOT NULL,
+    created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 4. 회고
-CREATE TABLE retrospect (
-    retro_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    retro_project_id BIGINT NOT NULL REFERENCES retrospective_project(retro_project_id),
-    retro_folder_id BIGINT REFERENCES retrospective_folder(retro_folder_id),
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    start_date TIMESTAMP,
-    end_date TIMESTAMP,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE retrospect
+(
+    retro_id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    retro_folder_id BIGINT REFERENCES retrospective_folder (retro_folder_id),
+    user_id         BIGINT      NOT NULL REFERENCES users (user_id),
+    content         TEXT,
+    mood            VARCHAR(20) NOT NULL DEFAULT 'NEUTRAL',
+    created_at      TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, retro_folder_id)
 );
 
--- 5. 팀 멤버
-CREATE TABLE retrospective_members (
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    retro_project_id BIGINT NOT NULL REFERENCES retrospective_project(retro_project_id),
-    is_admin BOOLEAN NOT NULL,
-    joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+-- 5. 팀 멤버 (프로젝트-사용자 다대다 관계)
+CREATE TABLE retrospective_member
+(
+    user_id          BIGINT    NOT NULL REFERENCES users (user_id),
+    retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
+    is_leader        BOOLEAN   NOT NULL,
+    joined_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, retro_project_id)
 );
 
 -- 6. 개발일지 프로젝트
-CREATE TABLE devlog_project (
+CREATE TABLE devlog_project
+(
     devlog_project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    name VARCHAR(255),
-    description VARCHAR(255),
-    repositories JSONB,
-    last_devlog_at TIMESTAMP,
-    last_commit_at TIMESTAMP,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    user_id           BIGINT    NOT NULL REFERENCES users (user_id),
+    title             VARCHAR(255),
+    description       VARCHAR(255),
+    last_devlog_at    TIMESTAMP,
+    last_commit_at    TIMESTAMP,
+    repositories      JSONB     NOT NULL DEFAULT '[]',
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 7. 개발일지
-CREATE TABLE devlog (
-    devlog_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    devlog_project_id BIGINT NOT NULL REFERENCES  devlog_project(devlog_project_id),
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    title VARCHAR(255),
-    content TEXT,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE devlog
+(
+    devlog_id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    devlog_project_id BIGINT    NOT NULL REFERENCES devlog_project (devlog_project_id),
+    user_id           BIGINT    NOT NULL REFERENCES users (user_id),
+    title             VARCHAR(255),
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    content           TEXT
 );
 
 -- 8. 개발일지 즐겨찾기
-CREATE TABLE devlog_favorites (
+CREATE TABLE devlog_favorites
+(
     favorite_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    devlog_id BIGINT NOT NULL REFERENCES devlog(devlog_id),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    user_id     BIGINT    NOT NULL REFERENCES users (user_id),
+    devlog_id   BIGINT    NOT NULL REFERENCES devlog (devlog_id),
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 9. 도장 (스탬프)
-CREATE TABLE stamp (
-    stamp_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    devlog_id BIGINT NOT NULL REFERENCES devlog(devlog_id),
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE stamp
+(
+    stamp_id   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id    BIGINT    NOT NULL REFERENCES users (user_id),
+    devlog_id  BIGINT    NOT NULL REFERENCES devlog (devlog_id),
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 10. 태그
-CREATE TABLE tag (
+CREATE TABLE tag
+(
     tag_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name   VARCHAR(255) NOT NULL
 );
 
 -- 11. 일지-태그 다대다 관계
-CREATE TABLE devlog_tags (
-    devlog_id BIGINT NOT NULL REFERENCES devlog(devlog_id),
-    tag_id BIGINT NOT NULL REFERENCES tag(tag_id),
+CREATE TABLE devlog_tags
+(
+    devlog_id BIGINT NOT NULL REFERENCES devlog (devlog_id),
+    tag_id    BIGINT NOT NULL REFERENCES tag (tag_id),
     PRIMARY KEY (devlog_id, tag_id)
 );
 
 -- 12. Git 토큰
-CREATE TABLE git_token (
-    token_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES users(user_id),
-    type VARCHAR(255) NOT NULL,
+CREATE TABLE git_token
+(
+    token_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id     BIGINT       NOT NULL REFERENCES users (user_id),
+    type        VARCHAR(255) NOT NULL,
     access_token VARCHAR(255) NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    name        VARCHAR(255),
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 13. Git 연동
-CREATE TABLE git_devlog_project (
-    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id),
-    token_id BIGINT NOT NULL REFERENCES git_token(token_id),
+-- 13. 깃-개발일지 프로젝트 다대다 관계
+CREATE TABLE git_devproject
+(
+    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project (devlog_project_id),
+    token_id          BIGINT NOT NULL REFERENCES git_token (token_id),
     PRIMARY KEY (devlog_project_id, token_id)
 );
 
 -- 14. Git 커밋
 CREATE TABLE git_commit (
-    commit_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id)
-);
+    commit_id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, -- PK: Git 커밋 내부 ID
+    devlog_project_id   BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id), -- FK: 연결된 개발일지 프로젝트 ID
 
-INSERT INTO users (email, nickname, profile)
-VALUES ('testuser@example.com', '테스트유저', 'https://example.com/profile.png');
+    commit              VARCHAR(40) NOT NULL,     -- Git 커밋 SHA (40자)
+    commit_date         TIMESTAMP NOT NULL,       -- 커밋 생성 시각 (UTC 기준)
+
+    old_file            TEXT NOT NULL,            -- 변경 전 파일 경로
+    new_file            TEXT NOT NULL,            -- 변경 후 파일 경로
+    diff                TEXT,                     -- diff 내용 (patch)
+    message             TEXT,                     -- 커밋 메시지
+    repos               TEXT,                     -- 저장소 경로 (예: user/repo)
+
+    additions           INT NOT NULL,             -- 추가된 라인 수
+    deletions           INT NOT NULL,             -- 삭제된 라인 수
+    status              VARCHAR(10) NOT NULL,     -- 변경 상태 (modified, added 등)
+
+    lang                VARCHAR(50),              -- 주요 프로그래밍 언어 (예: Python)
+    license             VARCHAR(50)               -- 저장소 라이선스 (예: MIT, Apache)
+);
