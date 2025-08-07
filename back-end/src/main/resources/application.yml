@@ -1,3 +1,6 @@
+server:
+  port: ${SERVER_PORT}
+
 spring:
   application:
     name: back-end
@@ -5,5 +8,18 @@ spring:
   profiles:
     active: dev
 
-server:
-  port: ${SERVER_PORT}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_PASSWORD}
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            authorization-grant-type: authorization_code
+            scope: email
+
+front:
+  base-url: ${FRONT_BASE_URL}
+  redirect-uri: ${FRONT_REDIRECT_URI}
+

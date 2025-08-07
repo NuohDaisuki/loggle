@@ -42,6 +42,11 @@
 ```bash
 docker compose --env-file .env.dev up -d
 ```
+### 개발 환경 실행 취소
+
+```bash
+docker compose down -v
+```
 
 ### 운영 환경 실행
 
@@ -50,6 +55,7 @@ docker compose --env-file .env.dev up -d
 ```bash
 docker compose --env-file .env.prod up -d
 ```
+
 
 ### 환경 변수 설정
 

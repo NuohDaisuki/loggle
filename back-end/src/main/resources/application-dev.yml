@@ -13,14 +13,24 @@ spring:
     redis:
       host: ${REDIS_DEV_HOST}
       port: ${REDIS_DEV_PORT}
-      username: ${REDIS_DEV_USERNAME}
       password: ${REDIS_DEV_PASSWORD}
+  jwt:
+    secret: ${JWT_SECRET_KEY}
+    token:
+      access-expiration-time: ${JWT_ACCESS_EXPIRATION}
+      refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false # timestamp 대신 문자열로 직렬화
+    deserialization:
+      adjust-dates-to-context-time-zone: false # 타임존 유지
 
 logging:
   level:
-    root: TRACE
+    root: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.hibernate.type.descriptor.sql.BasicBinder: DEBUG
 
 springdoc:
   swagger-ui:
@@ -28,3 +38,9 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+ai:
+  api:
+    commit-fetch-url: ${AI_API_COMMIT_FETCH_URL}
+    report-url: ${AI_API_REPORT_URL}
+    question-url: ${AI_API_QUESTION_URL}

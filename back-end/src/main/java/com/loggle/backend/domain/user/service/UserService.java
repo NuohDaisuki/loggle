@@ -1,10 +1,10 @@
 package com.loggle.backend.domain.user.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.loggle.backend.domain.user.dto.UserCreateRequestDto;
 import com.loggle.backend.domain.user.dto.UserResponseDto;
-import com.loggle.backend.domain.user.dto.UserUpdateRequestDto;
+import com.loggle.backend.domain.user.dto.UserUpdateDto;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.domain.user.mapper.UserMapper;
 import com.loggle.backend.domain.user.repository.UserRepository;
@@ -20,25 +20,14 @@ public class UserService {
 	private final UserMapper userMapper;
 	private final EntityValidator entityValidator;
 
-	public UserResponseDto createUser(UserCreateRequestDto dto) {
-		if (userRepository.existsByEmail(dto.getEmail())) {
-			throw new IllegalArgumentException("이미 등록된 이메일입니다.");
-		}
-		User user = User.create(dto.getEmail(), dto.getNickname(), dto.getProfile());
-
-		userRepository.save(user);
-
-		return userMapper.toDto(user);
-	}
-
 	public UserResponseDto getMyUserInfo(Long userId) {
-		User user = entityValidator.validateUser(userId);
-
+		User user = userRepository.findByUserId(userId);
 		return userMapper.toDto(user);
 	}
 
-	public UserResponseDto updateUser(Long userId, UserUpdateRequestDto dto) {
-		User user = entityValidator.validateUser(userId);
+	@Transactional
+	public void updateUser(Long userId, UserUpdateDto dto) {
+		User user = userRepository.findByUserId(userId);
 
 		if (dto.getNickname() != null) {
 			user.updateNickname(dto.getNickname());
@@ -46,17 +35,13 @@ public class UserService {
 		if (dto.getProfile() != null) {
 			user.updateProfile(dto.getProfile());
 		}
-
 		// Spring Data JPA는 트랜잭션 범위 안에서 조회한 엔티티 객체의 필드 값이 바뀌면,
 		// 트랜잭션 커밋 시 자동으로 UPDATE 쿼리를 실행해줘
 		// 즉, 레포지토리.save 안해도 자동으로 해줌!
-
-		return userMapper.toDto(user);
 	}
 
 	public void deleteUser(Long userId) {
-		User user = entityValidator.validateUser(userId);
-
+		User user = userRepository.findByUserId(userId);
 		userRepository.delete(user);
 	}
 }

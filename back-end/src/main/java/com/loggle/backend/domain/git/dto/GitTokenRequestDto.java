@@ -24,7 +24,7 @@ public class GitTokenRequestDto {
 	@NotBlank(message = "AccessToken은 필수입니다.")
 	private String accessToken;
 
-	@NotBlank(message = "토큰 별칭은 필수입니다.")
+	// @NotBlank(message = "토큰 별칭은 필수입니다.")
 	@Size(max = 20, message = "20자 이내")
 	private String name;
 }

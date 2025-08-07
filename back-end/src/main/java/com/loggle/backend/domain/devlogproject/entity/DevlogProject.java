@@ -1,6 +1,6 @@
 package com.loggle.backend.domain.devlogproject.entity;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 import org.hibernate.annotations.Type;
@@ -35,13 +35,13 @@ public class DevlogProject extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long devlogProjectId;
 
-	private String name;
+	private String title;
 
 	private String description;
 
-	private LocalDateTime lastDevlogAt;
+	private OffsetDateTime lastDevlogAt;
 
-	private LocalDateTime lastCommitAt;
+	private OffsetDateTime lastCommitAt;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id", nullable = false)
@@ -53,9 +53,9 @@ public class DevlogProject extends BaseEntity {
 	private List<RepoInfoDto> repositories;
 
 	// == 팩토리 ==
-	public static DevlogProject create(String name, String description, User user, List<RepoInfoDto> repositories) {
+	public static DevlogProject create(String title, String description, User user, List<RepoInfoDto> repositories) {
 		return DevlogProject.builder()
-			.name(name)
+			.title(title)
 			.description(description)
 			.user(user)
 			.repositories(repositories)
@@ -63,9 +63,17 @@ public class DevlogProject extends BaseEntity {
 	}
 
 	// == 수정 로직 ==
-	public void update(String name, String description, List<RepoInfoDto> repositories) {
-		this.name = name;
+	public void update(String title, String description, List<RepoInfoDto> repositories) {
+		this.title = title;
 		this.description = description;
 		this.repositories = repositories;
+	}
+
+	public void updateLastCommitAt(OffsetDateTime lastCommitAt) {
+		this.lastCommitAt = lastCommitAt;
+	}
+
+	public void updateLastDevlogAt(OffsetDateTime lastDevlogAt) {
+		this.lastDevlogAt = lastDevlogAt;
 	}
 }
