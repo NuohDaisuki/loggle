@@ -16,7 +16,7 @@ async function setupMockingIfNeeded() {
 
   try {
     // MSW 브라우저 워커 시작(에러 처리)
-    const { worker } = await import('./mocks/browser');
+    const { worker } = await import('./mocks/browser.ts');
     await worker.start({
       onUnhandledRequest: 'warn', // 처리되지 않은 요청에 대해 경고
     });
