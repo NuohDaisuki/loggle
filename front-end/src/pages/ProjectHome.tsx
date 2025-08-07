@@ -31,9 +31,9 @@ const ProjectHome = () => {
   const [error, setError] = useState<string | null>(null);
 
   // 즐겨찾기
-  const handleToggleFavorite = (id: number) => {
-    console.log('즐겨찾기 토글 로직 구현 예정');
-  };
+  // const handleToggleFavorite = (id: number) => {
+  //   console.log('즐겨찾기 토글 로직 구현 예정');
+  // };
 
   // 페이지네이션 및 정렬 상태
   const [page, setPage] = useState(1);
@@ -564,7 +564,11 @@ const ProjectHome = () => {
 
               {/* 개발일지 목록 */}
               <div className='space-y-3'>
-                {pagedLogs.length === 0 ? (
+                {isDevlogsLoading ? (
+                  <div className='text-center py-8 text-gray-500'>
+                    개발일지 목록을 불러오는 중...
+                  </div>
+                ) : pagedLogs.length === 0 ? (
                   <div className='text-center py-8 text-gray-500'>
                     {searchTerm || dateFilter
                       ? '검색 결과가 없습니다.'
@@ -577,7 +581,7 @@ const ProjectHome = () => {
                       className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors'
                     >
                       <button
-                        onClick={() => handleToggleFavorite(log.devlogId)}
+                        // onClick={() => handleToggleFavorite(log.devlogId)}
                         className='flex-shrink-0'
                       >
                         <Icon

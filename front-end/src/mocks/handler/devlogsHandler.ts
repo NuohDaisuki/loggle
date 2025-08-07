@@ -10,10 +10,10 @@ import type {
   DevlogFavoritePostRequest,
 } from '@/types/devlog';
 import type {
-  AiRequest,
+  // AiRequest,
   AiPreviewItem,
-  AiPreviewResponse,
-  AiQuestionResponse,
+  // AiPreviewResponse,
+  // AiQuestionResponse,
 } from '@/types/ai';
 
 // 개발일지 목록 더미 데이터
