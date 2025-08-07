@@ -23,6 +23,10 @@ spring:
       access-expiration-time: ${JWT_ACCESS_EXPIRATION}
       refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
 
+invite:
+  secret: ${INVITE_SECRET_KEY}
+  expiration-time: ${INVITE_EXPIRATION}
+
 logging:
   level:
     root: DEBUG
