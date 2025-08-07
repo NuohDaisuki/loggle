@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.devlogproject.dto.DevlogProjectRequestDto;
 import com.loggle.backend.domain.devlogproject.dto.DevlogProjectResponseDto;
+import com.loggle.backend.domain.devlogproject.dto.DevlogProjectUpdateResponseDto;
 import com.loggle.backend.domain.devlogproject.service.DevlogProjectService;
 import com.loggle.backend.global.util.ApiResult;
 
@@ -40,7 +41,6 @@ public class DevlogProjectController {
 		@Valid @RequestBody DevlogProjectRequestDto request
 	) {
 		devlogProjectService.create(userId, request);
-		// Todo. 생성 성공 후 리턴 DATA가 필요한가?
 		return ResponseEntity.ok(ApiResult.message("개발일지 프로젝트 생성 성공"));
 	}
 
@@ -72,9 +72,10 @@ public class DevlogProjectController {
 		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId,
 		@Valid @RequestBody DevlogProjectRequestDto request
 	) {
-		// Todo. 수정 성공 후 리턴 DATA가 필요한가?
-		devlogProjectService.update(userId, projectId, request);
-		return ResponseEntity.ok(ApiResult.message("개발일지 프로젝트 수정 성공"));
+		DevlogProjectResponseDto resultDto = devlogProjectService.update(userId, projectId, request);
+		DevlogProjectUpdateResponseDto response = new DevlogProjectUpdateResponseDto(resultDto.getDevlogProjectId());
+
+		return ResponseEntity.ok(ApiResult.of("개발일지 프로젝트 수정 성공", response));
 	}
 
 	@Operation(summary = "개발일지 프로젝트 삭제", description = "지정한 프로젝트 ID의 개발일지 프로젝트를 삭제합니다.")
