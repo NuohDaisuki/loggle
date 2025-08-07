@@ -29,14 +29,6 @@ pipeline {
             steps {
                 script {
                     echo "Running on branch: ${env.GIT_BRANCH}"
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Verify Branch*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     // 여기에 추가적인 스테이징 관련 CI/CD 로직을 추가할 수 있습니다.
                 }
             }
@@ -47,17 +39,14 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Build Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Building frontend Docker image..."
-                    // NOTE: If the directory name 'loggle-front' changes, update this path.
-                    sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} -f ./loggle-front/Dockerfile ./loggle-front"
+                    withCredentials([
+                        string(credentialsId: 'staging-google-client-id', variable: 'VITE_GOOGLE_CLIENT_ID'),
+                        string(credentialsId: 'staging-google-redirect-uri', variable: 'VITE_GOOGLE_REDIRECT_URI'),
+                        string(credentialsId: 'staging-google-login-url', variable: 'VITE_GOOGLE_LOGIN_URL')
+                    ]) {
+                        sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} --build-arg VITE_GOOGLE_CLIENT_ID=${env.VITE_GOOGLE_CLIENT_ID} --build-arg VITE_GOOGLE_REDIRECT_URI=${env.VITE_GOOGLE_REDIRECT_URI} --build-arg VITE_GOOGLE_LOGIN_URL=${env.VITE_GOOGLE_LOGIN_URL} -f ./front-end/Dockerfile ./front-end"
+                    }
                 }
             }
         }
@@ -67,14 +56,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Build Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Building backend Docker image..."
                     // NOTE: If the directory name 'back-end' changes, update this path.
                     sh "docker build -t registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} -f ./back-end/Dockerfile ./back-end"
@@ -87,14 +68,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Push Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Pushing frontend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -109,14 +82,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Push Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Pushing backend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -131,14 +96,7 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Deploy to Staging*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
+                    
                     echo "Tagging and pushing images with 'staging' tag..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''

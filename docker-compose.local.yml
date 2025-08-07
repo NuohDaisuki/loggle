@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:17.5
+    container_name: postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${LOCAL_POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${LOCAL_POSTGRES_DB_NAME:-loggledb}
+    volumes:
+      - ./infra/db/init_postgre:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - local-network
+
+  redis:
+    image: redis:7.4.5-alpine
+    container_name: redis-local
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
+    volumes:
+      - redis_data:/data
+    command: redis-server --requirepass ${LOCAL_REDIS_PASSWORD:-password}
+    ports:
+      - "6379:6379"
+    networks:
+      - local-network
+
+  backend:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    container_name: loggle-backend-local
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_DEV_URL: jdbc:postgresql://postgres:5432/${LOCAL_POSTGRES_DB_NAME:-loggledb}
+      DB_DEV_USERNAME: ${LOCAL_POSTGRES_USER:-user}
+      DB_DEV_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
+      REDIS_DEV_HOST: redis
+      REDIS_DEV_PORT: 6379
+      REDIS_DEV_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_PASSWORD: ${GOOGLE_CLIENT_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION}
+      FRONT_BASE_URL: ${FRONT_BASE_URL}
+      FRONT_REDIRECT_URI: ${FRONT_REDIRECT_URI}
+      AI_API_COMMIT_FETCH_URL: ${AI_API_COMMIT_FETCH_URL}
+      AI_API_REPORT_URL: ${AI_API_REPORT_URL}
+      AI_API_QUESTION_URL: ${AI_API_QUESTION_URL}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - local-network
+
+  frontend:
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+      args: # Pass build arguments to Dockerfile
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
+        VITE_GOOGLE_REDIRECT_URI: ${VITE_GOOGLE_REDIRECT_URI}
+        VITE_GOOGLE_LOGIN_URL: ${VITE_GOOGLE_LOGIN_URL}
+    container_name: loggle-frontend-local
+    restart: unless-stopped
+    ports:
+      - "80:80" # Frontend serves on port 80
+    depends_on:
+      - backend # Frontend depends on backend for API calls
+    networks:
+      - local-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  local-network:
+    driver: bridge
