@@ -16,8 +16,19 @@ interface UserStore {
   clearUserInfo: () => void;
 }
 
+<<<<<<<< HEAD:loggle-front/src/store/useUserStore.ts
 //스토어 구현
 const useUserStore = create<UserStore>((set) => ({
+========
+
+
+
+
+
+
+
+const useUserAuthStore = create<UserAuthStore>((set) => ({
+>>>>>>>> b12550610f9690d3c960c914100f5ca50d6c2d70:loggle-front/src/store/userAuthStore.ts
   userInfo: dummyUser,
   setUserInfo: (user) => set({ userInfo: user }),
   clearUserInfo: () => set({ userInfo: null }),

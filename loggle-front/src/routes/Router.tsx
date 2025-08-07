@@ -8,6 +8,9 @@ import { GenerateProject } from '@/pages/GenerateProject';
 import CreateDevLog from '@/pages/CreateLog';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
+import CreateLog from '@/pages/CreateLog';
+import ModifyLog from '@/pages/ModifyLog';
+import DetailLog from '@/pages/DetailLog';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -32,6 +35,9 @@ const Router = () => {
         <Route path='/my-page' element={<Mypage />} />
         <Route path='/generate-project' element={<GenerateProject />} />
         <Route path='/CreateDevLog' element={<CreateDevLog />} />
+        <Route path='/CreateLog' element={<CreateLog />} />
+        <Route path='/ModifyLog/:devlogId' element={<ModifyLog />} />
+        <Route path='/DetailLog/:devlogId' element={<DetailLog />} />
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
@@ -47,7 +53,6 @@ const Router = () => {
           path='/CreateDevLog'
           element={<ProtectedRoute children={<CreateDevLog />} />}
         /> */}
-
 
         {/* 기타 */}
         <Route path='/error' element={<Error />} />

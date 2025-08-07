@@ -412,7 +412,8 @@ export const SmallSearchInput = (props: Omit<InputProps, 'type' | 'label'>) => {
         id={props.id}
         name={props.name}
         type='search'
-        defaultValue={props.defaultValue}
+        value={props.value} // ✅ value 연결
+        onChange={props.onChange} // ✅ onChange 연결
         placeholder={props.placeholder || '이름으로 검색하기'}
         disabled={props.disabled}
         className={smallSearchInputClasses}
