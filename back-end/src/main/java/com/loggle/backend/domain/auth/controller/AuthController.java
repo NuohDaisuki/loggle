@@ -46,7 +46,7 @@ public class AuthController {
 	@Operation(summary = "AccessToken 유효성 검사", description = "AccessToken이 유효한지 검증")
 	@GetMapping("/validate")
 	public ResponseEntity<?> validateToken(HttpServletRequest request) {
-		String token = jwtTokenProvider.extractTokenFromCookie(request);
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
 		boolean isValid = jwtTokenProvider.validateToken(token);
 		return ResponseEntity.ok(ApiResult.of("AccessToken 유효성 검사 결과", isValid));
 	}

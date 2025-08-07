@@ -138,12 +138,27 @@ public class JwtTokenProvider {
 	}
 
 	// HttpOnly Cookie에서 AccessToken 추출
-	public String extractTokenFromCookie(HttpServletRequest request) {
+	public String extractAccessTokenFromCookie(HttpServletRequest request) {
 		Cookie[] cookies = request.getCookies();
 
 		if (cookies != null) {
 			for (Cookie cookie : cookies) {
 				if ("accessToken".equals(cookie.getName())) {
+					return cookie.getValue();
+				}
+			}
+		}
+
+		return null;
+	}
+
+	// HttpOnly Cookie에서 RefreshToken 추출
+	public String extractRefreshTokenFromCookie(HttpServletRequest request) {
+		Cookie[] cookies = request.getCookies();
+
+		if (cookies != null) {
+			for (Cookie cookie : cookies) {
+				if ("refreshToken".equals(cookie.getName())) {
 					return cookie.getValue();
 				}
 			}
