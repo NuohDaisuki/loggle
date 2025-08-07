@@ -15,7 +15,7 @@ Loggle 프론트엔드 개발을 위한 프로젝트 폴더입니다.
 - 최초 실행 시
 
 ```bash
-cd loggle-front          # 루트 디렉토리로 이동
+cd front-end          # 루트 디렉토리로 이동
 
 npm install              # 최초 1회만 실행 (의존성 설치)
 npm run dev              # 개발 서버 실행
