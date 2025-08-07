@@ -56,6 +56,35 @@ const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
   );
 };
 
+//네트워크 상태 컴포넌트
+const NetworkStatus: React.FC = () => {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  if (isOnline) return null;
+
+  return (
+    <div className='fixed top-16 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-lg shadow-lg z-50'>
+      <div className='flex items-center'>
+        <span className='mr-2'>📶</span>
+        <span className='text-sm'>네트워크 연결이 끊어졌습니다</span>
+      </div>
+    </div>
+  );
+};
+
 const CreateLog = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -73,6 +102,9 @@ const CreateLog = () => {
     'initial'
   );
   const [isAIContentGenerated, setIsAIContentGenerated] = useState(false);
+
+  //새로운 상태들
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   // 에러 처리 상태
   const [toast, setToast] = useState<{
@@ -92,6 +124,84 @@ const CreateLog = () => {
     message: '',
     onConfirm: () => {},
   });
+
+  // 상수 정의
+  const MAX_TITLE_LENGTH = 100;
+
+  // 네트워크 상태 감지
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      showToast('success', '네트워크가 다시 연결되었습니다');
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      showToast('warning', '네트워크 연결이 끊어졌습니다');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // 페이지 이탈 시 경고
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (title.trim() || content.trim()) {
+        e.preventDefault();
+        e.returnValue = '작성 중인 내용이 있습니다. 정말 나가시겠습니까?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [title, content]);
+
+  // 키보드 단축키 지원: ctrl+enter 누르면 요약, 질문 생성!
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case 'Enter':
+            e.preventDefault();
+            if (!isLoadingAI) {
+              if (!isAIContentGenerated) {
+                generateAIContent();
+              } else {
+                generateAdditionalQuestion();
+              }
+            }
+            break;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [title, content, isAIContentGenerated, isSubmitting, isLoadingAI]);
+
+  // ✨ 질문들을 마크다운 끝에 자동 추가
+  useEffect(() => {
+    if (questions.length > 0 && questions.some((q) => q.trim() !== '')) {
+      const questionsMarkdown =
+        `\n\n## 🤔 생각해볼 질문들\n\n` +
+        questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
+
+      setContent((prevContent) => {
+        const contentWithoutQuestions = prevContent.replace(
+          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
+          ''
+        );
+        return contentWithoutQuestions + questionsMarkdown;
+      });
+    }
+  }, [questions]);
 
   // 토스트 표시 함수
   const showToast = (
@@ -155,8 +265,13 @@ const CreateLog = () => {
     }
   };
 
-  // AI 요약/질문 생성 API 호출
+  // ✨ AI 요약/질문 생성 API 호출
   const generateAIContent = async () => {
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
     setIsLoadingAI(true);
     setLoadingType('initial');
     try {
@@ -164,7 +279,6 @@ const CreateLog = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify({
           projectId: 1,
@@ -179,9 +293,28 @@ const CreateLog = () => {
       const data = await response.json();
 
       if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
-        setTags(data.data.tags || ['', '', '']);
-        setQuestions(data.data.questions || []);
-        setContent(data.data.summary || '');
+        const receivedTags = data.data.tags || [];
+        const paddedTags = [...receivedTags, '', '', ''].slice(0, 3);
+        setTags(paddedTags);
+
+        // ✨ questions 처리
+        const questionsData = data.data.questions || [];
+        const questionsArray = Array.isArray(questionsData)
+          ? questionsData
+          : [questionsData].filter(Boolean);
+
+        setQuestions(questionsArray);
+
+        // ✨ summary 배열 처리
+        const summary = data.data.summary;
+        if (Array.isArray(summary)) {
+          const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
+          setContent(summaryContent);
+        } else {
+          const summaryContent = summary ? `# 요약\n\n${summary}` : '';
+          setContent(summaryContent);
+        }
+
         setIsAIContentGenerated(true);
         showToast('success', 'AI가 질문을 생성했습니다! 🎉');
       }
@@ -192,25 +325,13 @@ const CreateLog = () => {
     }
   };
 
-  // 질문들을 마크다운 끝에 자동 추가
-  useEffect(() => {
-    if (questions.length > 0 && questions.some((q) => q.trim() !== '')) {
-      const questionsMarkdown =
-        `\n\n## 🤔 생각해볼 질문들\n\n` +
-        questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
-
-      setContent((prevContent) => {
-        const contentWithoutQuestions = prevContent.replace(
-          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
-          ''
-        );
-        return contentWithoutQuestions + questionsMarkdown;
-      });
-    }
-  }, [questions]);
-
-  // 추가 질문 생성
+  // ✨ 추가 질문 생성
   const generateAdditionalQuestion = async () => {
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
@@ -218,7 +339,6 @@ const CreateLog = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify({
           projectId: 1,
@@ -243,8 +363,14 @@ const CreateLog = () => {
     }
   };
 
+  // ✨ 개발일지 저장
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim() || isSubmitting) return;
+
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
 
     const devLogData = {
       projectId: 1,
@@ -259,7 +385,6 @@ const CreateLog = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify(devLogData),
       });
@@ -282,7 +407,7 @@ const CreateLog = () => {
     }
   };
 
-  // ✨ 수정된 취소 처리 함수
+  // ✨ 취소 처리 함수
   const handleCancel = () => {
     if (title.trim() || content.trim()) {
       showConfirmModal(
@@ -305,19 +430,12 @@ const CreateLog = () => {
     setTags(newTags);
   };
 
-  const getAccessToken = () => {
-    try {
-      return localStorage.getItem('accessToken');
-    } catch (error) {
-      console.error('localStorage 접근 실패:', error);
-      showToast('error', 'localStorage 접근에 실패했습니다');
-      return null;
-    }
-  };
-
   return (
     <>
       {isLoadingAI && <LoadingScreen type={loadingType} />}
+
+      <NetworkStatus />
+
       {/* 토스트 알림 */}
       {toast && (
         <Toast
@@ -326,12 +444,13 @@ const CreateLog = () => {
           onClose={() => setToast(null)}
         />
       )}
+
       {/* organisms/ConfirmModal 사용 (포커스 트랩 포함) */}
       <ConfirmModal
         isOpen={confirmModal.isOpen}
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={confirmModal.onConfirm}
-        title='작성 취소' // title 추가
+        title='작성 취소'
         message={confirmModal.message}
         confirmText='나가기'
         cancelText='계속 작성'
@@ -424,7 +543,7 @@ const CreateLog = () => {
             </div>
           </div>
 
-          {/* 나머지 JSX는 기존과 동일... */}
+          {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             <div className='space-y-6'>
               {/* 제목 입력 */}
@@ -433,7 +552,17 @@ const CreateLog = () => {
                 name='title'
                 label='제목'
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const newTitle = e.target.value;
+                  if (newTitle.length <= MAX_TITLE_LENGTH) {
+                    setTitle(newTitle);
+                  } else {
+                    showToast(
+                      'warning',
+                      `제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`
+                    );
+                  }
+                }}
                 placeholder='개발일지 제목을 입력하세요'
                 className='text-lg'
               />
