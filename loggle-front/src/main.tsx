@@ -9,13 +9,13 @@ import App from './App.tsx';
 
 // MSW 설정 함수 (하나로 통합)
 async function setupMockingIfNeeded() {
-  // 개발 모드에서만 MSW 활성화
+  // 개발 모드에서만 MSW 활성화(자동 환경 감지)
   if (!import.meta.env.DEV) {
     return;
   }
 
   try {
-    // MSW 브라우저 워커 시작
+    // MSW 브라우저 워커 시작(에러 처리)
     const { worker } = await import('./mocks/browser');
     await worker.start({
       onUnhandledRequest: 'warn', // 처리되지 않은 요청에 대해 경고

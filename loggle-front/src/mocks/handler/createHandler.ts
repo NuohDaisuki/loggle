@@ -126,7 +126,7 @@ public class JwtTokenProvider {
   },
 ];
 
-export const handlers = [
+export default [
   // 개발일지 목록 조회
   http.get('/api/v1/devlogs', ({ request }) => {
     const url = new URL(request.url);
@@ -267,12 +267,19 @@ export const handlers = [
     return HttpResponse.json({
       message: '개발일지 생성 및 AI 요약/질문 완료',
       data: {
-        tags: ['React', 'Testing', 'AI'],
+        tags: ['React', 'Testing'],
         questions: [
           '오늘 배운 것 중 가장 인상깊었던 것은?',
           'React Testing에서 어려웠던 점은?',
         ],
-        summary: '# AI 생성 요약\n오늘은 React Testing에 대해 학습했습니다.',
+        summary: [
+          '오늘은 React Testing Library와 Jest를 활용한 컴포넌트 테스트 방법을 학습했습니다.',
+          'Mock 함수를 사용하여 외부 API 호출을 테스트하는 방법을 익혔습니다.',
+          '사용자 이벤트 시뮬레이션을 통해 실제 사용자 경험과 유사한 테스트를 작성했습니다.',
+          '테스트 커버리지 향상을 위한 다양한 엣지 케이스 처리 방법을 배웠습니다.',
+          '비동기 작업이 포함된 컴포넌트의 테스트 작성 시 주의사항을 파악했습니다.',
+          '테스트 코드의 가독성과 유지보수성을 높이는 리팩토링 기법을 적용했습니다.',
+        ],
       },
     });
   }),
