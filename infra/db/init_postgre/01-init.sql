@@ -6,7 +6,7 @@ CREATE TABLE users
     nickname VARCHAR(255) NOT NULL,
     profile VARCHAR(255),
     provider VARCHAR(255) NOT NULL,
-    providerId VARCHAR(255) NOT NULL,
+    provider_id VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -16,7 +16,7 @@ CREATE TABLE retrospective_project
 (
     retro_project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     owner_id         BIGINT    NOT NULL REFERENCES users (user_id),
-    name             VARCHAR(255),
+    title            VARCHAR(255),
     description      VARCHAR(255),
     is_team          BOOLEAN   NOT NULL DEFAULT FALSE,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -29,8 +29,6 @@ CREATE TABLE retrospective_folder
     retro_folder_id  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
     title            VARCHAR(255),
-    start_date       TIMESTAMP NOT NULL,
-    end_date         TIMESTAMP NOT NULL,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -42,8 +40,6 @@ CREATE TABLE retrospect
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
     retro_folder_id  BIGINT REFERENCES retrospective_folder (retro_folder_id),
     user_id          BIGINT    NOT NULL REFERENCES users (user_id),
-    start_date       TIMESTAMP,
-    end_date         TIMESTAMP,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -65,7 +61,7 @@ CREATE TABLE devlog_project
 (
     devlog_project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id           BIGINT    NOT NULL REFERENCES users (user_id),
-    name              VARCHAR(255),
+    title             VARCHAR(255),
     description       VARCHAR(255),
     last_devlog_at    TIMESTAMP,
     last_commit_at    TIMESTAMP,
@@ -115,7 +111,7 @@ CREATE TABLE tag
 );
 
 -- 11. 일지-태그 다대다 관계
-CREATE TABLE devlog_tags
+CREATE TABLE devlog_tag
 (
     devlog_id BIGINT NOT NULL REFERENCES devlog (devlog_id),
     tag_id    BIGINT NOT NULL REFERENCES tag (tag_id),
@@ -135,7 +131,7 @@ CREATE TABLE git_token
 );
 
 -- 13. Git 연동
-CREATE TABLE git_devproject
+CREATE TABLE git_devlog_project
 (
     devlog_project_id BIGINT NOT NULL REFERENCES devlog_project (devlog_project_id),
     token_id          BIGINT NOT NULL REFERENCES git_token (token_id),
