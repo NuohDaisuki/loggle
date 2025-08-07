@@ -50,7 +50,7 @@ public class GitTokenController {
 		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId
 	) {
 		List<GitTokenResponseDto> tokens = gitTokenService.getAll(userId);
-		return ResponseEntity.ok(ApiResult.of("깃 토큰 조회 성공", tokens));
+		return ResponseEntity.ok(ApiResult.of("깃 토큰 목록 조회 성공", tokens));
 	}
 
 	@Operation(summary = "깃 토큰 타입별 조회")
@@ -60,7 +60,7 @@ public class GitTokenController {
 		@Parameter(description = "깃 토큰 타입 (GITHUB, GITLAB)", required = true) @RequestParam GitType type
 	) {
 		List<GitTokenResponseDto> tokens = gitTokenService.getByType(userId, type);
-		return ResponseEntity.ok(ApiResult.of("깃 토큰 조회 성공", tokens));
+		return ResponseEntity.ok(ApiResult.of("깃 토큰 목록 조회 성공", tokens));
 	}
 
 	@Operation(summary = "깃 토큰 수정")

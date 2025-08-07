@@ -4,6 +4,8 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL UNIQUE,
     nickname VARCHAR(255) NOT NULL,
     profile VARCHAR(255),
+    provider VARCHAR(255) NOT NULL,
+    providerId VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -131,6 +133,3 @@ CREATE TABLE git_commit (
     commit_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     devlog_project_id BIGINT NOT NULL REFERENCES devlog_project(devlog_project_id)
 );
-
-INSERT INTO users (email, nickname, profile)
-VALUES ('testuser@example.com', '테스트유저', 'https://example.com/profile.png');
