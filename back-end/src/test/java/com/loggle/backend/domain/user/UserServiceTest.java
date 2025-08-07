@@ -1,35 +1,28 @@
 package com.loggle.backend.domain.user;
 
-import com.loggle.backend.domain.user.dto.UserCreateRequestDto;
-import com.loggle.backend.domain.user.dto.UserUpdateRequestDto;
-import com.loggle.backend.domain.user.dto.UserResponseDto;
+import com.loggle.backend.domain.user.dto.UserUpdateDto;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.domain.user.mapper.UserMapper;
 import com.loggle.backend.domain.user.repository.UserRepository;
 import com.loggle.backend.domain.user.service.UserService;
 import com.loggle.backend.global.util.EntityValidator;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 /**
-Service 단에서는 유효성 검증 실패 케이스를 따로 테스트하지 않아도 돼,
-왜냐하면 그건 Controller + Spring Validation 시스템의 역할
-*/
+ * Service 단에서는 유효성 검증 실패 케이스를 따로 테스트하지 않아도 돼,
+ * 왜냐하면 그건 Controller + Spring Validation 시스템의 역할
+ */
 @ExtendWith(MockitoExtension.class)
- class UserServiceTest {
+class UserServiceTest {
     @Mock
     private UserRepository userRepository;
     @Mock
@@ -131,7 +124,7 @@ Service 단에서는 유효성 검증 실패 케이스를 따로 테스트하지
         when(entityValidator.validateUser(userId)).thenReturn(user);
 
         // 닉네임만 변경 요청
-        UserUpdateRequestDto dto = new UserUpdateRequestDto("NewNick", null);
+        UserUpdateDto dto = new UserUpdateDto("NewNick", null);
         // 테스트 코드에서 이 userMapper.toDto()에 대한 when(...) 설정을 하지 않았기 때문에 null이 반환됨.. 추가하자!
         when(userMapper.toDto(user)).thenReturn(
                 new UserResponseDto(userId, user.getEmail(), "NewNick", user.getProfile())
@@ -152,7 +145,7 @@ Service 단에서는 유효성 검증 실패 케이스를 따로 테스트하지
         User user = User.create("user@example.com", "닉네임", null);
         when(entityValidator.validateUser(userId)).thenReturn(user);
 
-        UserUpdateRequestDto dto = new UserUpdateRequestDto(null, "http://image.url");
+        UserUpdateDto dto = new UserUpdateDto(null, "http://image.url");
         when(userMapper.toDto(user)).thenReturn(
                 new UserResponseDto(userId, user.getEmail(), user.getNickname(), "http://image.url")
         );
@@ -169,7 +162,7 @@ Service 단에서는 유효성 검증 실패 케이스를 따로 테스트하지
     void updateUser_fail_notFound() {
         // given
         Long userId = 999L;
-        UserUpdateRequestDto dto = new UserUpdateRequestDto("닉네임", "http://profile.url");
+        UserUpdateDto dto = new UserUpdateDto("닉네임", "http://profile.url");
         // entityValidator가 예외를 던지도록 설정 (유저 없음)
         when(entityValidator.validateUser(userId))
                 .thenThrow(new IllegalArgumentException("사용자를 찾을 수 없습니다."));
