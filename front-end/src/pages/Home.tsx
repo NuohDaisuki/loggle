@@ -11,6 +11,7 @@ import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import
 // import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
 import { exampleProjects as initialProjects } from '@/data/projectData';
 import type { ProjectData } from '@/data/projectData';
+// import type { ProjectItem } from '@/types/project';
 import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
 import axiosInstance from '@/lib/axios';
@@ -56,7 +57,7 @@ const Home = () => {
   const totalPages = Math.ceil(logs.length / logsPerPage);
 
   // 프로젝트 데이터
-  const [projects] = useState<ProjectData[]>(initialProjects);
+  // const [projects] = useState<ProjectData[]>(initialProjects);
 
   // 고양이 발바닥 도장 데이터
   const [catPawStamps] = useState<CatPawStamp[]>(initialCatPawStamps);
@@ -66,7 +67,7 @@ const Home = () => {
     // console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
-      window.location.href = '/CreateLog';
+      window.location.href = '/createLog';
     }
   };
 
@@ -145,7 +146,7 @@ const Home = () => {
                   전체 프로젝트 보기
                 </Button>
               </h2>
-              <ProjectFolders projects={projects} />
+              <ProjectFolders />
             </section>
 
             {/* 캘린더와 개발일지 섹션 */}

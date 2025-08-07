@@ -101,7 +101,7 @@ const ModifyLog = () => {
         alert('개발일지가 성공적으로 수정되었습니다.');
         navigate('/');
         setTimeout(() => {
-          navigate(`/DetailLog/${devlogId}`);
+          navigate(`/detailLog/${devlogId}`);
         }, 100);
       }
     } catch (error) {
