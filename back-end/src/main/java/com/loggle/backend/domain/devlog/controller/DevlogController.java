@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
-import com.loggle.backend.domain.devlog.dto.DevlogRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
 import com.loggle.backend.domain.devlog.service.DevlogService;
 import com.loggle.backend.global.util.ApiResult;
 
@@ -58,7 +59,7 @@ public class DevlogController {
 	@PostMapping
 	public ResponseEntity<?> createDevlog(
 		@RequestHeader("X-User-Id") Long userId,
-		@RequestBody @Valid DevlogRequestDto dto
+		@RequestBody @Valid DevlogCreateRequestDto dto
 	) {
 		var response = devlogService.createDevlog(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 저장/등록 성공", response));
@@ -94,7 +95,7 @@ public class DevlogController {
 	public ResponseEntity<?> updateDevlog(
 		@PathVariable Long devlogId,
 		@RequestHeader("X-User-Id") Long userId,
-		@RequestBody @Valid DevlogRequestDto dto
+		@RequestBody @Valid DevlogUpdateRequestDto dto
 	) {
 		var result = devlogService.updateDevlog(userId, devlogId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 수정 성공", result));

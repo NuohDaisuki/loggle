@@ -1,5 +1,7 @@
 package com.loggle.backend.domain.devlogproject.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -7,12 +9,18 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.commit.entity.Commit;
+import com.loggle.backend.domain.commit.repository.CommitRepository;
+import com.loggle.backend.domain.devlog.entity.Devlog;
+import com.loggle.backend.domain.devlog.repository.DevlogRepository;
+import com.loggle.backend.domain.devlog.repository.DevlogTagRepository;
 import com.loggle.backend.domain.devlogproject.dto.DevlogProjectRequestDto;
 import com.loggle.backend.domain.devlogproject.dto.DevlogProjectResponseDto;
 import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.devlogproject.mapper.DevlogProjectMapper;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
+import com.loggle.backend.domain.stamp.repository.StampRepository;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
@@ -26,6 +34,11 @@ public class DevlogProjectService {
 	private final DevlogProjectRepository devlogProjectRepository;
 	private final GitDevlogProjectAsyncService gitDevlogProjectAsyncService;
 	private final EntityValidator entityValidator;
+
+	private final DevlogRepository devlogRepository;
+	private final StampRepository stampRepository;
+	private final DevlogTagRepository devlogTagRepository;
+	private final CommitRepository commitRepository;
 
 	public void create(Long userId, DevlogProjectRequestDto request) {
 		User user = entityValidator.validateUser(userId);
@@ -90,11 +103,14 @@ public class DevlogProjectService {
 		return DevlogProjectMapper.toDto(project, isWrittenToday(project));
 	}
 
-	// TODO: 개발일지 도메인 연동 후 실제 로직 구현 필요
 	private boolean isWrittenToday(DevlogProject project) {
-		// 현재는 개발일지 도메인이 없으므로 임시 false 반환
-		// TODO: devlogRepository.existsByProjectAndDate(project, LocalDate.now()) 등으로 구현
-		return false;
+		LocalDate today = LocalDate.now();
+		LocalDateTime startOfDay = today.atStartOfDay();  // OffsetDateTime 대신 LocalDateTime
+		LocalDateTime endOfDay = today.atTime(23, 59, 59, 999999999);  // OffsetDateTime 대신 LocalDateTime
+
+		return devlogRepository.existsByDevlogProjectAndCreatedAtBetween(
+			project, startOfDay, endOfDay
+		);
 	}
 
 	public void update(Long userId, Long projectId, DevlogProjectRequestDto request) {
@@ -116,8 +132,32 @@ public class DevlogProjectService {
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		entityValidator.validateDevlogProjectOwnership(project, user);
 
+		deleteAllProjectDataSync(project);
+
 		gitDevlogProjectAsyncService.deleteGitDevlogProjects(projectId);
 		devlogProjectRepository.delete(project);
 	}
 
+	// DevlogService의 deleteDevlog 함수 재활용
+	private void deleteAllProjectDataSync(DevlogProject project) {
+		// 1. 해당 프로젝트의 모든 개발일지 조회
+		List<Devlog> devlogs = devlogRepository.findAllByDevlogProject(project);
+
+		if (!devlogs.isEmpty()) {
+			// 2. 스탬프 벌크 삭제 (기존 JPA 메서드)
+			stampRepository.deleteAllByDevlogIn(devlogs);
+
+			// 3. 개발일지-태그 연결 벌크 삭제 (기존 JPA 메서드)
+			devlogTagRepository.deleteAllByDevlogIn(devlogs);
+
+			// 4. 개발일지 벌크 삭제
+			devlogRepository.deleteAll(devlogs);
+		}
+
+		// 커밋 삭제 (프로젝트와 직접 연관, 개발일지와는 독립적)
+		List<Commit> commits = commitRepository.findAllByDevlogProject(project);
+		if (!commits.isEmpty()) {
+			commitRepository.deleteAll(commits);
+		}
+	}
 }

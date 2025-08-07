@@ -15,8 +15,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "개발일지 저장/수정 요청")
-public class DevlogRequestDto {
+@Schema(description = "개발일지 저장 요청")
+public class DevlogCreateRequestDto {
 
 	@NotNull(message = "devlogProjectId는 필수입니다.")
 	private Long devlogProjectId;

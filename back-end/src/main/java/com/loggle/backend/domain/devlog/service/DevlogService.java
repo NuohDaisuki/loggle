@@ -1,7 +1,9 @@
 package com.loggle.backend.domain.devlog.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -28,8 +30,9 @@ import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
-import com.loggle.backend.domain.devlog.dto.DevlogRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
+import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
 import com.loggle.backend.domain.devlog.dto.QuestionDto;
 import com.loggle.backend.domain.devlog.entity.Devlog;
 import com.loggle.backend.domain.devlog.entity.DevlogTag;
@@ -305,7 +308,7 @@ public class DevlogService {
 	}
 
 	@Transactional
-	public DevlogResponseDto createDevlog(Long userId, DevlogRequestDto dto) {
+	public DevlogResponseDto createDevlog(Long userId, DevlogCreateRequestDto dto) {
 		User user = validator.validateUser(userId);
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, user);
@@ -317,6 +320,10 @@ public class DevlogService {
 		// 태그 null 체크 후 태그 생성/연결 처리
 		List<String> tagNames = dto.getTags() != null ? dto.getTags() : List.of(); // null 가능성
 		List<Tag> tags = createAndLinkTags(devlog, tagNames);
+
+		// lastDevlogAt 업데이트
+		project.updateLastDevlogAt(OffsetDateTime.now());
+		devlogProjectRepository.save(project);
 
 		// 🐾 개발일지 작성 시 달력에 도장(잔디) 자동 추가
 		try {
@@ -375,7 +382,7 @@ public class DevlogService {
 	}
 
 	@Transactional
-	public DevlogResponseDto updateDevlog(Long userId, Long devlogId, DevlogRequestDto dto) {
+	public DevlogResponseDto updateDevlog(Long userId, Long devlogId, DevlogUpdateRequestDto dto) {
 		var user = validator.validateUser(userId);
 		var devlog = validator.validateDevlog(devlogId);
 		validator.validateDevlogOwnership(devlog, user);
@@ -435,8 +442,31 @@ public class DevlogService {
 		var devlog = validator.validateDevlog(devlogId);
 		validator.validateDevlogOwnership(devlog, user);
 
-		devlogTagRepository.deleteAll(devlogTagRepository.findByDevlog(devlog));
+		// 스템프 삭제
+		stampRepository.deleteByDevlog(devlog);
+
+		// 태그 연결 데이터 삭제
+		devlogTagRepository.deleteByDevlog(devlog);
+
 		devlogRepository.delete(devlog);
+
+		// 개발일지 삭제 후 lastDevlogAt 재계산 추가
+		updateLastDevlogAtAfterDeletion(devlog.getDevlogProject());
+	}
+
+	private void updateLastDevlogAtAfterDeletion(DevlogProject project) {
+		LocalDateTime latestDevlogTime = devlogRepository
+			.findTopByDevlogProjectOrderByCreatedAtDesc(project)
+			.map(Devlog::getCreatedAt)
+			.orElse(null); // 개발일지가 모두 삭제되면 null
+
+		// LocalDateTime을 OffsetDateTime으로 변환
+		OffsetDateTime offsetDateTime = latestDevlogTime != null
+			? latestDevlogTime.atOffset(ZoneOffset.UTC)
+			: null;
+
+		project.updateLastDevlogAt(offsetDateTime);
+		devlogProjectRepository.save(project);
 	}
 
 }

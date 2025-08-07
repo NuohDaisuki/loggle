@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.loggle.backend.domain.devlog.entity.Devlog;
 import com.loggle.backend.domain.stamp.entity.Stamp;
 import com.loggle.backend.domain.user.entity.User;
 
@@ -31,4 +32,9 @@ public interface StampRepository extends JpaRepository<Stamp, Long> {
 	Long countByUserAndDateRange(@Param("user") User user,
 		@Param("startDate") LocalDateTime startDate,
 		@Param("endDate") LocalDateTime endDate);
+
+	// 해당 개발일지 스탬프 삭제
+	void deleteByDevlog(Devlog devlog);
+
+	void deleteAllByDevlogIn(List<Devlog> devlogs); // 프로젝트 벌크 삭제
 }
