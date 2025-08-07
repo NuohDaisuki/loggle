@@ -68,7 +68,7 @@ const DetailLog = () => {
           setDevlog(data.data);
         }
       } catch (error) {
-        console.error('개발일지 조회 실패:', error);
+        // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
       } finally {
@@ -95,7 +95,7 @@ const DetailLog = () => {
         prev ? { ...prev, isFavorite: !prev.isFavorite } : null
       );
     } catch (error) {
-      console.error('즐겨찾기 변경 실패:', error);
+      // console.error('즐겨찾기 변경 실패:', error);
       alert('즐겨찾기 상태 변경에 실패했습니다.');
     }
   };
@@ -121,7 +121,7 @@ const DetailLog = () => {
         alert('개발일지가 삭제되었습니다.');
         navigate('/');
       } catch (error) {
-        console.error('개발일지 삭제 실패:', error);
+        // console.error('개발일지 삭제 실패:', error);
         alert('개발일지 삭제에 실패했습니다.');
       }
     }

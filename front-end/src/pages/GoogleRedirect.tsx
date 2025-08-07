@@ -37,7 +37,7 @@ const GoogleRedirect = () => {
 
   // userInfo 상태 변경 감지용 (디버깅 목적)
   useEffect(() => {
-    console.log('업데이트된 user:', userInfo);
+    // console.log('업데이트된 user:', userInfo);
   }, [userInfo]);
 
   return (

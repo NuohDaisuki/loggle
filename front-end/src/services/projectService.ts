@@ -27,7 +27,7 @@ export const projectService = {
       await axiosInstance.post(`/devlog-projects`, data);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -50,7 +50,7 @@ export const projectService = {
       await axiosInstance.put(`/devlog-projects/${projectId}`, data);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -73,11 +73,11 @@ export const projectService = {
         success(response.data.data);
       })
       .catch((error) => {
-        console.error('프로젝트 목록 조회 실패:', error);
+        // console.error('프로젝트 목록 조회 실패:', error);
 
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버 연결 실패');
+            // console.error('서버 연결 실패');
             throw new Error('서버 연결 실패');
           }
 
@@ -110,11 +110,11 @@ export const projectService = {
         success(response.data.data);
       })
       .catch((error) => {
-        console.error('프로젝트 목록 조회 실패:', error);
+        // console.error('프로젝트 목록 조회 실패:', error);
 
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버 연결 실패');
+            // console.error('서버 연결 실패');
             throw new Error('서버 연결 실패');
           }
 
@@ -145,7 +145,7 @@ export const projectService = {
       await axiosInstance.delete(`/devlog-projects/${projectId}`);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -170,7 +170,7 @@ export const projectService = {
           success(response.data);
         });
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }

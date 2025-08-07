@@ -19,7 +19,7 @@ const Profile = () => {
           setUserInfo(data);
         })
         .catch((err) => {
-          console.error('사용자 정보 조회 실패:', err);
+          // console.error('사용자 정보 조회 실패:', err);
           // 여기선 이미 userService에서 로그인 리다이렉트 처리함
         });
     }

@@ -32,7 +32,7 @@ const Mypage = () => {
           setUserInfo(data);
         })
         .catch((err) => {
-          console.error('사용자 정보 조회 실패:', err);
+          // console.error('사용자 정보 조회 실패:', err);
           // 여기선 이미 userService에서 로그인 리다이렉트 처리함
         });
     }
@@ -50,7 +50,7 @@ const Mypage = () => {
           navigate('/login');
         },
         (error: ApiErrorResponse) => {
-          console.error('로그아웃 실패:', error);
+          // console.error('로그아웃 실패:', error);
           if (error instanceof Error) {
             if (error.message === '서버 연결 실패') {
               toast.error('잠시 후 다시 시도해주세요.');
@@ -70,7 +70,7 @@ const Mypage = () => {
         }
       );
     } catch (error) {
-      console.error('로그아웃 중 에러 발생:', error);
+      // console.error('로그아웃 중 에러 발생:', error);
       navigate('/error');
     }
   };
@@ -109,7 +109,7 @@ const Mypage = () => {
         setPendingFile(null);
       } catch (error) {
         toast.error('프로필 변경에 실패했습니다. 다시 시도해주세요.');
-        console.error('프로필 변경 실패:', error);
+        // console.error('프로필 변경 실패:', error);
       }
     }
 
@@ -118,7 +118,7 @@ const Mypage = () => {
 
   // 기본 프로필로 변경
   const handleOpenResetModal = () => {
-    console.log('Reset modal open!');
+    // console.log('Reset modal open!');
     setIsResetModalOpen(true);
   };
 

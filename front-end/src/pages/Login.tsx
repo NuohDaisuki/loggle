@@ -17,7 +17,7 @@ const Login = () => {
         navigate('/');
       }
     } catch (error) {
-      console.error('로그인 페이지 접근 실패:', error);
+      // console.error('로그인 페이지 접근 실패:', error);
       if (error instanceof Error) {
         if (error.message === '서버 연결 실패') {
           toast.error('잠시 후 다시 시도해주세요.');

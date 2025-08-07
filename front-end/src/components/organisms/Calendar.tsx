@@ -47,7 +47,7 @@ const Calendar = ({
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
     } catch (error) {
-      console.error('Failed to fetch data:', error);
+      // console.error('Failed to fetch data:', error);
     }
   };
 
@@ -60,7 +60,7 @@ const Calendar = ({
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
     } catch (error) {
-      console.error('Failed to fetch data:', error);
+      // console.error('Failed to fetch data:', error);
     }
   };
 

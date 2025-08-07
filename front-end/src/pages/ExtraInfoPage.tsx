@@ -47,7 +47,7 @@ const ExtraInfoPage = () => {
       navigate('/'); // 홈으로 이동
     } catch (err) {
       toast.error('회원가입에 실패했습니다. 다시 시도해주세요.');
-      console.error(err);
+      // console.error(err);
     }
   };
 

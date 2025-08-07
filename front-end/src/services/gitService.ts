@@ -24,7 +24,7 @@ export const gitService = {
       await axiosInstance.post(`/git`, gitInfo);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -47,7 +47,7 @@ export const gitService = {
       await axiosInstance.patch(`/git/${gitId}`, gitInfo);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -69,7 +69,7 @@ export const gitService = {
         success(response.data.data);
       });
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }
@@ -91,7 +91,7 @@ export const gitService = {
       await axiosInstance.delete(`/git/${gitId}`);
       success();
     } catch (error) {
-      console.error('Error occurred:', error);
+      // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
         fail(error.response?.data);
       }

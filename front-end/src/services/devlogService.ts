@@ -38,10 +38,10 @@ export const devlogService = {
         success(response.data.data);
       })
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -73,10 +73,10 @@ export const devlogService = {
         success(response.data);
       })
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -106,10 +106,10 @@ export const devlogService = {
       .post('/devlogs/questions', request)
       .then(success)
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -140,10 +140,10 @@ export const devlogService = {
         success(response.data.data);
       })
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -175,10 +175,10 @@ export const devlogService = {
         success(response.data.data);
       })
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -209,10 +209,10 @@ export const devlogService = {
       .put(`/devlogs/${devlogId}`, data)
       .then(success)
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -242,10 +242,10 @@ export const devlogService = {
       .delete(`/devlogs/${devlogId}`)
       .then(success)
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -276,10 +276,10 @@ export const devlogService = {
         success(response.data);
       })
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -309,10 +309,10 @@ export const devlogService = {
       .post(`/favorite`, data)
       .then(success)
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 
@@ -342,10 +342,10 @@ export const devlogService = {
       .delete(`/favorite/${devlogId}`)
       .then(success)
       .catch((error) => {
-        console.error('Error occurred:', error);
+        // console.error('Error occurred:', error);
         if (axios.isAxiosError(error)) {
           if (error.code === 'ERR_NETWORK') {
-            console.error('서버에 연결할 수 없습니다.');
+            // console.error('서버에 연결할 수 없습니다.');
             throw new Error('서버 연결 실패');
           }
 

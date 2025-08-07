@@ -63,7 +63,7 @@ const ModifyLog = () => {
           setTags(paddedTags.slice(0, 3));
         }
       } catch (error) {
-        console.error('개발일지 조회 실패:', error);
+        // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
       } finally {
@@ -105,7 +105,7 @@ const ModifyLog = () => {
         }, 100);
       }
     } catch (error) {
-      console.error('개발일지 수정 실패:', error);
+      // console.error('개발일지 수정 실패:', error);
       alert('개발일지 수정에 실패했습니다.');
     }
   };

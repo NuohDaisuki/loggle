@@ -71,19 +71,19 @@ axiosInstance.interceptors.response.use(
     // 기타 에러
     switch (status) {
       case 403:
-        console.error('접근 권한이 없습니다.');
+        // console.error('접근 권한이 없습니다.');
         break;
 
       case 404:
-        console.error('요청한 리소스를 찾을 수 없습니다.');
+        // console.error('요청한 리소스를 찾을 수 없습니다.');
         break;
 
       case 500:
-        console.error('서버 에러가 발생했습니다.');
+        // console.error('서버 에러가 발생했습니다.');
         break;
 
       default:
-        console.error('알 수 없는 에러가 발생했습니다.', error);
+      // console.error('알 수 없는 에러가 발생했습니다.', error);
     }
 
     return Promise.reject(error);

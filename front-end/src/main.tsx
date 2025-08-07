@@ -20,9 +20,9 @@ async function setupMockingIfNeeded() {
     await worker.start({
       onUnhandledRequest: 'warn', // 처리되지 않은 요청에 대해 경고
     });
-    console.log('[MSW] Mocking enabled for development');
+    // console.log('[MSW] Mocking enabled for development');
   } catch (error) {
-    console.error('[MSW] Failed to start mocking:', error);
+    // console.error('[MSW] Failed to start mocking:', error);
   }
 }
 

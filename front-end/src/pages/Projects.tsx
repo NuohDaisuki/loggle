@@ -58,7 +58,7 @@ const Projects = () => {
 
   //프로젝트 생성 핸들러
   const handleCreateProject = () => {
-    console.log('프로젝트 생성 로직 구현 예정');
+    // console.log('프로젝트 생성 로직 구현 예정');
     if (typeof window !== 'undefined') {
       window.location.href = '/generate-project';
     }

@@ -18,7 +18,7 @@ const Landing = () => {
     try {
       navigate('/login');
     } catch (error) {
-      console.error('페이지 이동 실패:', error);
+      // console.error('페이지 이동 실패:', error);
       if (error instanceof Error) {
         if (error.message === '서버 연결 실패') {
           toast.error('잠시 후 다시 시도해주세요.');

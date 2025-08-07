@@ -34,7 +34,7 @@ const ProjectHome = () => {
       const res = await axiosInstance.get('/devlogs');
       setLogs(res.data.devlogs ?? []);
     } catch (error) {
-      console.error('개발일지 불러오기 실패:', error);
+      // console.error('개발일지 불러오기 실패:', error);
     }
   };
 
@@ -179,7 +179,7 @@ const ProjectHome = () => {
 
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
-    console.log('개발일지 생성 로직 구현 예정');
+    // console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
       window.location.href = '/CreateDevLog';
@@ -195,13 +195,13 @@ const ProjectHome = () => {
 
   // 프로젝트 삭제 핸들러
   const handleDeleteProject = () => {
-    console.log('프로젝트 삭제 로직 구현 예정');
+    // console.log('프로젝트 삭제 로직 구현 예정');
     setShowDeleteModal(false);
   };
 
   // 블로그 요약 생성 핸들러
   const handleGenerateBlogSummary = () => {
-    console.log('블로그 요약 생성 로직 구현 예정');
+    // console.log('블로그 요약 생성 로직 구현 예정');
   };
 
   // 오늘 날짜 포맷

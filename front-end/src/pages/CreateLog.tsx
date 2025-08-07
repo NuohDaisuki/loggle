@@ -227,7 +227,7 @@ const CreateLog = () => {
 
   // 에러 처리 함수
   const handleApiError = (error: any, context: string) => {
-    console.error(`${context} 실패:`, error);
+    // console.error(`${context} 실패:`, error);
 
     if (error.message?.includes('HTTP Error:')) {
       const status = parseInt(error.message.split(':')[1]?.trim());
@@ -396,7 +396,7 @@ const CreateLog = () => {
       const data = await response.json();
 
       if (data.message === '개발일지 저장 성공') {
-        console.log('개발일지 생성 완료');
+        // console.log('개발일지 생성 완료');
         showToast('success', '개발일지가 저장되었습니다! 🎉');
         navigate('/');
       }
