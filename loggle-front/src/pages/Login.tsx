@@ -5,13 +5,17 @@ import { useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { AxiosError } from 'axios';
 import { SEO } from '@/components/SEO';
+import useUserStore from '@/store/useUserStore';
 const Login = () => {
   const navigate = useNavigate();
+  const { userInfo } = useUserStore();
 
   useEffect(() => {
     try {
-      // 로그인 페이지로 접근 시, 토큰 삭제
-      sessionStorage.removeItem('user-auth-storage');
+      if (userInfo) {
+        toast.error('잘못된 접근입니다.');
+        navigate('/');
+      }
     } catch (error) {
       console.error('로그인 페이지 접근 실패:', error);
       if (error instanceof Error) {

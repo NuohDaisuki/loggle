@@ -29,15 +29,19 @@ const ExtraInfoPage = () => {
       formData.append('profileImage', profileImage);
     }
 
-    const requestBody = {
-      nickname,
-      profile: null,
-    };
+    // const requestBody = {
+    //   nickname,
+    //   profile: null,
+    // };
 
     try {
-      await axiosInstance.patch('/users', requestBody, {
-        withCredentials: true,
+      await axiosInstance.patch('/users', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
+
+      // await axiosInstance.patch('/users', requestBody, {
+      //   withCredentials: true,
+      // });
 
       toast.success('회원가입 완료! 로그인되었습니다.');
       navigate('/'); // 홈으로 이동

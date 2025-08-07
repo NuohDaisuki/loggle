@@ -6,7 +6,6 @@ import { toast } from 'react-toastify';
 import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 import { SEO } from '@/components/SEO';
 import useUserStore from '@/store/useUserStore';
-import axiosInstance from '@/lib/axios';
 
 const GoogleRedirect = () => {
   const navigate = useNavigate();
@@ -26,7 +25,6 @@ const GoogleRedirect = () => {
 
         toast.success('로그인 성공!');
         navigate('/');
-
       } catch (err) {
         toast.error('구글 로그인 처리에 실패했습니다.');
         console.error('Google redirect error:', err);

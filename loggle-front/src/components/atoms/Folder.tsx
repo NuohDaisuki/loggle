@@ -1,16 +1,7 @@
 import React from 'react';
 
 type FolderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'register';
-type FolderColor =
-  | 'primary'
-  // | 'evening'
-  // | 'night'
-  // | 'day'
-  // | 'off'
-  | 'muted'
-  | 'secondary'
-  | 'tertiary'
-  | 'amber';
+type FolderColor = 'primary' | 'muted' | 'secondary' | 'tertiary' | 'amber';
 
 interface FolderProps {
   size?: FolderSize;
@@ -39,25 +30,6 @@ const colorStyles: Record<
     hover: 'hover:bg-primary hover:text-white',
     pressed: 'active:bg-primary-dark active:text-white',
   },
-  // evening: {
-  //   active: 'bg-duty-evening-bg text-duty-evening',
-  //   hover: 'hover:bg-duty-evening hover:text-white',
-  //   pressed: 'active:bg-duty-evening-dark active:text-white',
-  // },
-  // night: {
-  //   active: 'bg-duty-night-bg text-duty-night',
-  //   hover: 'hover:bg-duty-night hover:text-white',
-  //   pressed: 'active:bg-duty-night-dark active:text-white',
-  // },
-  // day: {
-  //   active: 'bg-duty-day-bg text-duty-day',
-  //   hover: 'hover:bg-duty-day hover:text-white',
-  //   pressed: 'active:bg-duty-day-dark active:text-white',
-  // },
-  // off: {
-  //   active: 'bg-duty-off-bg text-duty-off',
-  //   hover: 'hover:bg-duty-off hover:text-white',
-  //   pressed: 'active:bg-duty-off-dark active:text-white',
   // },
   muted: {
     active: 'bg-base-muted-30 text-base-muted',

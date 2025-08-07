@@ -1,5 +1,6 @@
 // src/types/project.ts
 
+//프로젝트 목록 조회용 아이템
 export interface ProjectItem {
   projectId: number;
   title: string;
@@ -8,33 +9,51 @@ export interface ProjectItem {
   updatedAt: string;
 }
 
+//프로젝트 목록 조회 응답
 export interface ProjectGetResponse {
   message: string;
   data: ProjectItem[];
 }
 
-export interface RepositoryItem{
-    url: string;
-    type: 'github' | 'gitlab';  
+//프로젝트 생성/수정/상세조회용 아이템
+export interface RepositoryItem {
+  url: string;
+  type: 'github' | 'gitlab';
 }
 
-export interface ProjectPostPutResponse {
+//프로젝트 생성/수정 요청
+export interface ProjectPostPutRequest {
   name: string;
   description: string;
   repositories: RepositoryItem[];
 }
 
-export interface ProjectDetailItem{
-    devlogProjectId: string;
-    name: string;
-    description: string;
-    lastDevlogAt: string; //string? Date? datetime?
-    lastCommitAt: string; //string? Date? datetime?
-    repositories: RepositoryItem[];
-    isWrittenToday: boolean;
+//프로젝트 상세 조회용 아이템
+export interface ProjectDetailItem {
+  devlogProjectId: string;
+  name: string;
+  description: string;
+  lastDevlogAt: string; //string? Date? datetime?
+  lastCommitAt: string; //string? Date? datetime?
+  repositories: RepositoryItem[];
+  isWrittenToday: boolean;
 }
 
+//프로젝트 상세 조회 응답
 export interface ProjectDetailGetResponse {
   message: string;
   data: ProjectDetailItem;
+}
+
+//블로그용 마크다운 생성 요청
+export interface ProjectMarkdownRequest {
+  devlogIds: number[];
+}
+
+//블로그용 마크다운 생성 응답
+export interface ProjectMarkdownResponse {
+  message: string;
+  data: {
+    content: string;
+  };
 }

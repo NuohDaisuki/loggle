@@ -150,7 +150,7 @@ const Home = () => {
                       throw new Error('Function not implemented.');
                     }}
                     selectedDate={null}
-                    dutyData={null}
+                    data={null}
                     catPawStamps={catPawStamps}
                   />
                 </div>
