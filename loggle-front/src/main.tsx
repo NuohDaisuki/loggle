@@ -7,22 +7,28 @@ import { HelmetProvider } from 'react-helmet-async';
 
 import App from './App.tsx';
 
-// MSW 설정 함수 (하나로 통합)
+//배포할 때 코드를 건드릴 필요가 없도록 작성함
+// MSW 설정 함수
 async function setupMockingIfNeeded() {
-  // 개발 모드에서만 MSW 활성화
-  if (!import.meta.env.DEV) {
+  const shouldUseMSW =
+    import.meta.env.VITE_USE_MSW === 'true' && import.meta.env.DEV;
+
+  if (!shouldUseMSW) {
+    console.log('[Environment] Production mode - MSW disabled');
     return;
   }
 
   try {
-    // MSW 브라우저 워커 시작
     const { worker } = await import('./mocks/browser');
     await worker.start({
-      onUnhandledRequest: 'warn', // 처리되지 않은 요청에 대해 경고
+      onUnhandledRequest: 'warn',
     });
-    console.log('[MSW] Mocking enabled for development');
+
+    console.log('[MSW] Development mocking enabled');
+    console.log('[MSW] API calls will be intercepted by mock handlers');
   } catch (error) {
     console.error('[MSW] Failed to start mocking:', error);
+    console.log('[MSW] Continuing without mocking...');
   }
 }
 

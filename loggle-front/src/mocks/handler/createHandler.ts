@@ -126,7 +126,7 @@ public class JwtTokenProvider {
   },
 ];
 
-export const handlers = [
+export default [
   // 개발일지 목록 조회
   http.get('/api/v1/devlogs', ({ request }) => {
     const url = new URL(request.url);
