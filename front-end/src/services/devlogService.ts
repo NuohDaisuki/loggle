@@ -159,6 +159,43 @@ export const devlogService = {
         throw error;
       });
   },
+
+  /**
+   * 프로젝트별 개발일지 목록 조회
+   * @param projectId - 프로젝트 ID
+   * @param success - 성공 시 콜백 함수
+   * @param fail - 실패 시 콜백 함수
+   */
+  getProjectDevlogs: (
+    projectId: number,
+    success: (data: DevlogsGetItem[]) => void,
+    fail: (error: ApiErrorResponse) => void
+  ) => {
+    axiosInstance
+      .get<DevlogsGetResponse>(`/devlogs/project/${projectId}`)
+      .then((response) => {
+        success(response.data.data);
+      })
+      .catch((error) => {
+        // console.error('Error occurred:', error);
+        if (axios.isAxiosError(error)) {
+          if (error.code === 'ERR_NETWORK') {
+            // console.error('서버에 연결할 수 없습니다.');
+            throw new Error('서버 연결 실패');
+          }
+
+          if (error.response?.status === 401) {
+            window.location.href = '/login';
+          } else {
+            window.location.href = '/error';
+          }
+
+          fail(error.response?.data);
+        }
+
+        throw error;
+      });
+  },
   /**
    * 개발일지 상세 조회
    * @param success - 성공 시 콜백 함수

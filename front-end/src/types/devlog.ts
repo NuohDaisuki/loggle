@@ -11,9 +11,9 @@ export interface DevlogsGetItem {
   devlogProjectId: number;
   devlogId: number;
   title: string;
-  contants: string;
+  contents: string;
   tags: string[];
-  is_favorite: boolean;
+  isFavorite: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -8,14 +8,10 @@ import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
-// import { exampleLogs as initialLogs } from '@/data/devlogs'; //리스트에 표시할 예시데이터
-import { exampleProjects as initialProjects } from '@/data/projectData';
-import type { ProjectData } from '@/data/projectData';
-// import type { ProjectItem } from '@/types/project';
 import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
-import axiosInstance from '@/lib/axios';
-import type { DevLog } from '@/mocks/handler/devlogsHandler';
+import { devlogService } from '@/services/devlogService';
+import type { DevlogsGetItem } from '@/types/devlog';
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
 
 const Home = () => {
@@ -24,32 +20,76 @@ const Home = () => {
   const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
   // const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
-  //devlog 목록 api
-  const [logs, setLogs] = useState<DevLog[]>([]);
-  const fetchDevLogs = async () => {
-    try {
-      const res = await axiosInstance.get('/devlogs');
-      setLogs(res.data.devlogs ?? []);
-    } catch (error) {
-      console.error('개발일지 불러오기 실패:', error);
-    }
+  // 개발일지 목록 상태
+  const [logs, setLogs] = useState<DevlogsGetItem[]>([]);
+  const [isLogsLoading, setIsLogsLoading] = useState(false);
+  const [logsError, setLogsError] = useState<string | null>(null);
+
+  // 개발일지 목록 API 호출
+  const fetchDevLogs = () => {
+    setIsLogsLoading(true);
+    setLogsError(null);
+
+    devlogService.getDevlogs(
+      (data) => {
+        console.log('개발일지 목록 로드 성공:', data);
+        setLogs(data);
+        setIsLogsLoading(false);
+      },
+      (error) => {
+        console.error('개발일지 목록 로드 실패:', error);
+        setLogsError('개발일지 목록을 불러오는데 실패했습니다.');
+        setIsLogsLoading(false);
+      }
+    );
   };
 
   useEffect(() => {
     fetchDevLogs();
   }, []);
 
-  //즐겨찾기
-  const handleToggleFavorite = (id: number) => {
-    setLogs((prev) =>
-      prev.map((log) =>
-        log.id === id ? { ...log, isFavorite: !log.isFavorite } : log
-      )
-    );
+  // 즐겨찾기 토글
+  const handleToggleFavorite = (devlogId: number) => {
+    const log = logs.find(l => l.devlogId === devlogId);
+    if (!log) return;
+
+    if (log.isFavorite) {
+      // 즐겨찾기 제거
+      devlogService.deleteFavorite(
+        devlogId,
+        () => {
+          console.log('즐겨찾기 제거 성공');
+          setLogs(prev => 
+            prev.map(l => 
+              l.devlogId === devlogId ? { ...l, isFavorite: false } : l
+            )
+          );
+        },
+        (error) => {
+          console.error('즐겨찾기 제거 실패:', error);
+        }
+      );
+    } else {
+      // 즐겨찾기 추가
+      devlogService.postFavorite(
+        { devlogId },
+        () => {
+          console.log('즐겨찾기 추가 성공');
+          setLogs(prev => 
+            prev.map(l => 
+              l.devlogId === devlogId ? { ...l, isFavorite: true } : l
+            )
+          );
+        },
+        (error) => {
+          console.error('즐겨찾기 추가 실패:', error);
+        }
+      );
+    }
   };
   // 페이지네이션
   const [page, setPage] = useState(1);
-  const logsPerPage = 5;
+  const logsPerPage = 3; // 페이지당 3개씩 보여주도록 변경
   const pagedLogs = useMemo(() => {
     const startIdx = (page - 1) * logsPerPage;
     return logs.slice(startIdx, startIdx + logsPerPage);
@@ -140,7 +180,7 @@ const Home = () => {
                   size='sm'
                   width='fit'
                   color='secondary'
-                  onClick={() => navigate('/projects')}
+                  onClick={() => navigate('/devlog-projects')}
                   className='flex items-center gap-2 ml-auto'
                 >
                   전체 프로젝트 보기
@@ -187,13 +227,30 @@ const Home = () => {
                   </Button>
                 </h2>
                 <div className='space-y-4'>
-                  <DevLogList
-                    logs={pagedLogs}
-                    onToggleFavorite={handleToggleFavorite}
-                  />
+                  {isLogsLoading ? (
+                    <div className='text-center py-8'>
+                      <div className='text-gray-500'>개발일지 목록을 불러오는 중...</div>
+                    </div>
+                  ) : logsError ? (
+                    <div className='text-center py-8'>
+                      <div className='text-red-500 mb-2'>{logsError}</div>
+                      <Button 
+                        size='sm' 
+                        color='primary' 
+                        onClick={fetchDevLogs}
+                      >
+                        다시 시도
+                      </Button>
+                    </div>
+                  ) : (
+                    <DevLogList
+                      logs={pagedLogs}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
+                  )}
 
                   {/* 페이지네이션 UI */}
-                  {totalPages > 1 && (
+                  {!isLogsLoading && !logsError && totalPages > 1 && (
                     <div className='flex justify-center items-center gap-2 pt-4 border-t border-gray-100'>
                       <button
                         onClick={() => setPage(Math.max(1, page - 1))}
