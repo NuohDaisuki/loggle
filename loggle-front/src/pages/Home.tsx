@@ -15,13 +15,31 @@ import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
 import axiosInstance from '@/lib/axios';
 import type { DevLog } from '@/mocks/handler/devlogsHandler';
+<<<<<<< HEAD
+=======
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
+>>>>>>> b12550610f9690d3c960c914100f5ca50d6c2d70
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 모달 상태 추가
   const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
   // const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
+
+  //devlog 목록 api
+  const [logs, setLogs] = useState<DevLog[]>([]);
+  const fetchDevLogs = async () => {
+    try {
+      const res = await axiosInstance.get('/devlogs');
+      setLogs(res.data.devlogs ?? []);
+    } catch (error) {
+      console.error('개발일지 불러오기 실패:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDevLogs();
+  }, []);
 
   //devlog 목록 api
   const [logs, setLogs] = useState<DevLog[]>([]);
@@ -162,7 +180,7 @@ const Home = () => {
                       throw new Error('Function not implemented.');
                     }}
                     selectedDate={null}
-                    dutyData={null}
+                    data={null}
                     catPawStamps={catPawStamps}
                   />
                 </div>

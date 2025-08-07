@@ -1,7 +1,4 @@
-// MyShiftCalendar.tsx
-
 import { useState, useEffect } from 'react';
-// import { DutyBadgeKor } from '../atoms/DutyBadgeKor';
 import { CatPawBadge } from '../atoms/CatPawBadge';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import { Button } from '../atoms/Button';
@@ -13,12 +10,9 @@ const weekDays = ['일', '월', '화', '수', '목', '금', '토'] as const;
 interface MyShiftCalendarProps {
   onDateSelect: (date: Date) => void;
   selectedDate: Date | null;
-  dutyData: {
+  data: {
     year: number;
     month: number;
-    prevShifts: string;
-    nextShifts: string;
-    shifts: string;
   } | null;
   onMonthChange?: (year: number, month: number) => void;
   catPawStamps?: CatPawStamp[];
@@ -27,7 +21,7 @@ interface MyShiftCalendarProps {
 const Calendar = ({
   onDateSelect,
   selectedDate: externalSelectedDate,
-  dutyData,
+  data,
   onMonthChange,
   catPawStamps = [],
 }: MyShiftCalendarProps) => {
@@ -53,7 +47,7 @@ const Calendar = ({
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
     } catch (error) {
-      console.error('Failed to fetch duty data:', error);
+      console.error('Failed to fetch data:', error);
     }
   };
 
@@ -66,15 +60,15 @@ const Calendar = ({
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
     } catch (error) {
-      console.error('Failed to fetch duty data:', error);
+      console.error('Failed to fetch data:', error);
     }
   };
 
   useEffect(() => {
-    if (dutyData) {
-      setCurrentDate(new Date(dutyData.year, dutyData.month - 1));
+    if (data) {
+      setCurrentDate(new Date(data.year, data.month - 1));
     }
-  }, [dutyData?.year, dutyData?.month]);
+  }, [data?.year, data?.month]);
 
   const firstDay = new Date(
     currentDate.getFullYear(),

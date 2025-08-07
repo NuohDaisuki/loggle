@@ -20,7 +20,7 @@ export const exampleUsers: Record<string, LoginUser> = {
   },
 };
 
-const authHandler = [
+const userHandler = [
   // GET: 회원 정보 조회
   http.get('/api/v1/users', () => {
     const user = exampleUsers['user1']; // 임시 사용자
@@ -68,4 +68,4 @@ const authHandler = [
   }),
 ];
 
-export default authHandler;
+export default userHandler;

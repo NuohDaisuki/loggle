@@ -1,0 +1,65 @@
+//개발일지 생성 요청
+export interface DevlogPostRequest {
+  projectId: number;
+  title: string;
+  tags: string[];
+  content: string;
+}
+
+//개발일지 목록 조회용 아이템
+export interface DevlogsGetItem {
+  devlogProjectId: number;
+  devlogId: number;
+  title: string;
+  contants: string;
+  tags: string[];
+  is_favorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+//개발일지 목록 조회 응답
+export interface DevlogsGetResponse {
+  message: string;
+  data: DevlogsGetItem[];
+}
+
+//개발일지 상세조회용 아이템
+export interface DevlogDetailGetItem {
+  devlogProjectId: number;
+  devlogId: number;
+  title: string;
+  tags: string[];
+  content: string;
+  isFavorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+//개발일지 상세조회 요청
+export interface DevlogDetailGetResponse {
+  message: string;
+  data: DevlogDetailGetItem;
+}
+
+//개발일지 수정 요청
+export interface DevlogPutRequest {
+  title: string;
+  tags: string[];
+  content: string;
+}
+
+//즐겨찾기 목록 조회 응답
+export interface DevlogFavoriteGetResponse {
+  message: string;
+  data: {
+    devlogId: number;
+    title: string;
+    tags: string[];
+  };
+}
+
+//즐겨찾기 등록 요청
+export interface DevlogFavoritePostRequest {
+  devlogId: number;
+}

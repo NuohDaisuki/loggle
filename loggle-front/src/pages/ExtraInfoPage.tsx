@@ -1,36 +1,13 @@
-// pages/ExtraInfoPage.tsx
-
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/store/useAuthStore';
 import axiosInstance from '@/lib/axios';
 import { toast } from 'react-toastify';
-import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 
 const ExtraInfoPage = () => {
   const navigate = useNavigate();
-  const { auth, clearAuth } = useAuthStore();
-  console.log('추가정보 받기 전 user:', auth);
 
   const [nickname, setNickname] = useState('');
   const [profileImage, setProfileImage] = useState<File | null>(null);
-
-  const [waited, setWaited] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setWaited(true), 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!auth && waited) {
-      toast.error('로그인 정보가 확인되지 않아 로그인 페이지로 이동합니다.');
-      navigate('/login');
-    }
-  }, [auth, waited, navigate]);
-
-  if (!auth && !waited) return <PageLoadingSpinner />;
-  if (!auth && waited) return null; // 위 useEffect에서 리디렉트 처리됨
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -41,33 +18,33 @@ const ExtraInfoPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!auth) return;
-
     if (!nickname.trim()) {
       toast.error('닉네임을 입력해주세요.');
       return;
     }
 
     const formData = new FormData();
-    formData.append('email', auth.email);
-    formData.append('provider', auth.provider);
-    formData.append('providerId', auth.providerId);
     formData.append('nickname', nickname);
     if (profileImage) {
       formData.append('profileImage', profileImage);
     }
 
+    // const requestBody = {
+    //   nickname,
+    //   profile: null,
+    // };
+
     try {
-      await axiosInstance.post('/auth/social/complete', formData, {
+      await axiosInstance.patch('/users', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      toast.success('회원가입 완료! 로그인되었습니다.');
-      navigate('/');
+      // await axiosInstance.patch('/users', requestBody, {
+      //   withCredentials: true,
+      // });
 
-      setTimeout(() => {
-        clearAuth();
-      }, 100); // navigate 이후 다음 tick에서 실행
+      toast.success('회원가입 완료! 로그인되었습니다.');
+      navigate('/'); // 홈으로 이동
     } catch (err) {
       toast.error('회원가입에 실패했습니다. 다시 시도해주세요.');
       console.error(err);

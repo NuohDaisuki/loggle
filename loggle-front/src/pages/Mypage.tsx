@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { IoMdMenu } from 'react-icons/io';
@@ -14,28 +14,63 @@ import ProfileSection from '../components/templates/ProfileSection';
 import ProfileConfirmModal from '../components/templates/ProfileConfirmModal';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import BadCat from '@/components/atoms/ErrorCatAnimation';
+import type { AxiosError } from 'axios';
+import { userService } from '@/services/userService';
+import type { ApiErrorResponse } from '@/types/apiErrorResponse';
 
 const Mypage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { userInfo, setUserInfo, clearUserInfo } = useUserStore();
   const navigate = useNavigate();
 
+  //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
+  useEffect(() => {
+    if (!userInfo) {
+      userService
+        .getUser()
+        .then((data) => {
+          setUserInfo(data);
+        })
+        .catch((err) => {
+          console.error('사용자 정보 조회 실패:', err);
+          // 여기선 이미 userService에서 로그인 리다이렉트 처리함
+        });
+    }
+  }, [userInfo]);
+
   const handleLogoutButton = async () => {
     try {
-      // 1. 서버에 로그아웃 요청 (선택: 서버에서 RefreshToken 제거)
-      await axiosInstance.post('/auth/logout'); // 백엔드가 해당 API 제공해야 함
-
-      // 2. 클라이언트 상태 초기화
-      clearUserInfo();
-      toast.success('로그아웃되었습니다.');
-
-      // 3. 로그인 페이지 등으로 리다이렉트
-      navigate('/login');
+      // 1. 서버에 로그아웃 요청
+      await userService.logout(
+        () => {
+          // 2. 클라이언트 상태 초기화
+          clearUserInfo();
+          toast.success('로그아웃되었습니다.');
+          // 3. 로그인 페이지로 리다이렉트
+          navigate('/login');
+        },
+        (error: ApiErrorResponse) => {
+          console.error('로그아웃 실패:', error);
+          if (error instanceof Error) {
+            if (error.message === '서버 연결 실패') {
+              toast.error('잠시 후 다시 시도해주세요.');
+              return;
+            }
+            if (error.message === 'UNAUTHORIZED') {
+              navigate('/login');
+              return;
+            }
+          }
+          if ((error as unknown as AxiosError)?.response?.status === 400) {
+            toast.error('잘못된 요청입니다.');
+            return;
+          }
+          // 그 외의 모든 에러는 에러 페이지로 이동
+          navigate('/error');
+        }
+      );
     } catch (error) {
-      toast.error('잘못된 요청입니다.');
-      console.error('로그아웃 실패:', error);
-      // fallback 처리: 그래도 유저 상태는 지움
-      clearUserInfo();
+      console.error('로그아웃 중 에러 발생:', error);
       navigate('/error');
     }
   };
@@ -54,13 +89,30 @@ const Mypage = () => {
   };
 
   // 모달에서 확인 시 프로필 업데이트
-  const handleConfirmChange = () => {
+  const handleConfirmChange = async () => {
     if (pendingFile && userInfo) {
-      const profileUrl = URL.createObjectURL(pendingFile);
-      setUserInfo({ ...userInfo, profile: profileUrl });
-      toast.success('프로필이 변경되었습니다.');
-      setPendingFile(null);
+      try {
+        // 프로필 이미지를 위한 FormData 구성
+        const formData = new FormData();
+        formData.append('profileImage', pendingFile);
+
+        // API 호출
+        await axiosInstance.patch('/users', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+
+        // 클라이언트 상태 업데이트
+        const profileUrl = URL.createObjectURL(pendingFile);
+        setUserInfo({ ...userInfo, profile: profileUrl });
+
+        toast.success('프로필이 변경되었습니다.');
+        setPendingFile(null);
+      } catch (error) {
+        toast.error('프로필 변경에 실패했습니다. 다시 시도해주세요.');
+        console.error('프로필 변경 실패:', error);
+      }
     }
+
     setIsModalOpen(false);
   };
 
@@ -110,17 +162,14 @@ const Mypage = () => {
               </div>
 
               <div className='flex items-center gap-2'>
-                <button className='w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'>
+                <button
+                  onClick={handleLogoutButton}
+                  className='w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
+                >
                   로그아웃
                 </button>
               </div>
             </div>
-            <button
-              onClick={handleLogoutButton}
-              className='flex-shrink-0 w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
-            >
-              로그아웃
-            </button>
           </div>
 
           {/* 본문 */}
