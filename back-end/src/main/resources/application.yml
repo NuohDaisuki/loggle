@@ -20,5 +20,6 @@ spring:
             scope: email
 
 front:
+  base-url: ${FRONT_BASE_URL}
   redirect-uri: ${FRONT_REDIRECT_URI}
 
