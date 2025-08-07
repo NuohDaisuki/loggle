@@ -6,11 +6,12 @@ import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import { GenerateProject } from '@/pages/GenerateProject';
-import CreateDevLog from '@/pages/CreateLog';
 import ExtraInfoPage from '@/pages/ExtraInfoPage';
 import GoogleRedirect from '@/pages/GoogleRedirect';
-import Projects from '@/pages/Projects';
-import ProjectHome from '@/pages/ProjectHome';
+import CreateLog from '@/pages/CreateLog';
+import ModifyLog from '@/pages/ModifyLog';
+import DetailLog from '@/pages/DetailLog';
+
 // import type { ReactNode } from 'react';
 
 // //로그인 설정 후 주석 풀어주기
@@ -46,11 +47,9 @@ const Router = () => {
       /> 
       <Route path='/generate-project' 
       element={<ProtectedRoute element={<GenerateProject />} />} />*/}
-        <Route path='/CreateDevLog' element={<CreateDevLog />} />
-        <Route path='/projects' element={<Projects />} />
-
-        {/* ✅ 프로젝트 상세 페이지 동적 라우트 */}
-        <Route path='/projects/:id' element={<ProjectHome />} />
+        <Route path='/CreateLog' element={<CreateLog />} />
+        <Route path='/ModifyLog/:devlogId' element={<ModifyLog />} />
+        <Route path='/DetailLog/:devlogId' element={<DetailLog />} />
 
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
