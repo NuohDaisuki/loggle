@@ -7,13 +7,15 @@ const ExtraInfoPage = () => {
   const navigate = useNavigate();
 
   const [nickname, setNickname] = useState('');
-  const [profileImage, setProfileImage] = useState<File | null>(null);
+  // const [profileImage, setProfileImage] = useState<File | null>(null); //프로필 백엔드 구현 시 주석 해제
+  const [profileImage] = useState<File | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setProfileImage(e.target.files[0]);
-    }
-  };
+  //프로필 백엔드 구현 시 주석 해제
+  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   if (e.target.files && e.target.files.length > 0) {
+  //     setProfileImage(e.target.files[0]);
+  //   }
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +68,8 @@ const ExtraInfoPage = () => {
           />
         </div>
 
-        <div>
+        {/* 프로필 백엔드 구현 시 주석 해제 */}
+        {/* <div>
           <label className='block mb-1 text-sm font-medium'>
             프로필 이미지 (선택)
           </label>
@@ -76,7 +79,7 @@ const ExtraInfoPage = () => {
             onChange={handleFileChange}
             className='w-full text-sm'
           />
-        </div>
+        </div> */}
 
         <button
           type='submit'

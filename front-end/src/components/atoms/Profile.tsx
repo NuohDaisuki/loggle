@@ -59,7 +59,9 @@ const Profile = () => {
               {userInfo?.nickname}
             </span>
             <span className='hidden lg:block text-xs font-semibold'>
-              {userInfo?.email}
+              {userInfo?.email && userInfo.email.length > 17
+                ? userInfo.email.slice(0, 17) + '...'
+                : userInfo?.email}
             </span>
           </div>
         </Link>
@@ -76,7 +78,7 @@ const Profile = () => {
           </span> */}
           <span className='flex justify-start px-4 mt-1 gap-x-6'>
             <a
-              href='https://www.instagram.com/eunwo.o_c/#'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >
@@ -86,7 +88,7 @@ const Profile = () => {
               />
             </a>
             <a
-              href='https://www.youtube.com/@offclCHAEUNWOO'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >
@@ -96,7 +98,7 @@ const Profile = () => {
               />
             </a>
             <a
-              href='https://x.com/chaeunwoo_offcl'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >

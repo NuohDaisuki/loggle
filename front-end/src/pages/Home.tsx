@@ -8,8 +8,8 @@ import Calendar from '@/components/organisms/Calendar';
 import DevLogList from '@/components/organisms/DevLogList';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
-import { exampleCatPawStamps as initialCatPawStamps } from '@/data/catPawStamp';
 import type { CatPawStamp } from '@/data/catPawStamp';
+import { userService } from '@/services/userService';
 import { devlogService } from '@/services/devlogService';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
@@ -106,8 +106,20 @@ const Home = () => {
   // 프로젝트 데이터
   // const [projects] = useState<ProjectData[]>(initialProjects);
 
-  // 고양이 발바닥 도장 데이터
-  const [catPawStamps] = useState<CatPawStamp[]>(initialCatPawStamps);
+  // 고양이 발바닥 도장 데이터 (API 연동)
+  const [catPawStamps, setCatPawStamps] = useState<CatPawStamp[]>([]);
+  useEffect(() => {
+    userService.stamp(
+      (data) => {
+        // UserStampItem과 CatPawStamp 구조 동일(devlogId, createdAt)
+        setCatPawStamps(data as unknown as CatPawStamp[]);
+      },
+      () => {
+        // 실패 시 비워둠
+        setCatPawStamps([]);
+      }
+    );
+  }, []);
 
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
@@ -202,13 +214,11 @@ const Home = () => {
               <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
                 <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
                   <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
-                  일정 관리
+                  개발일지 달력
                 </h2>
                 <div className='overflow-hidden rounded-xl'>
                   <Calendar
-                    onDateSelect={function (_date: Date): void {
-                      throw new Error('Function not implemented.');
-                    }}
+                    onDateSelect={() => {}}
                     selectedDate={null}
                     data={null}
                     catPawStamps={catPawStamps}

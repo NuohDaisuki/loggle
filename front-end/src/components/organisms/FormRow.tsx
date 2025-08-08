@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input } from '../atoms/Input';
 import { Button, type ButtonProps } from '../atoms/Button';
 
@@ -24,6 +24,11 @@ export const FormRow: React.FC<FormRowProps> = ({
   disabledInput = false,
 }) => {
   const [inputValue, setInputValue] = useState(value);
+
+  // 외부 value 변경 시 내부 상태 동기화
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
 
   const handleClick = () => {
     if (onButtonClick) onButtonClick(inputValue);

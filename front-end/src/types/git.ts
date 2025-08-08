@@ -16,13 +16,6 @@ export interface GitPostResponse {
   };
 }
 
-//깃 토큰 수정 요청
-export interface GitPatchRequest {
-  type: 'github' | 'gitlab'; // 선택적 문자열, github 또는 gitlab 중 하나
-  accessToken: string; // 선택적 문자열
-  name?: string; // 선택적 문자열
-}
-
 //깃 토큰 전체 조회용 아이템
 export interface GitGetItem {
   gitId: number;

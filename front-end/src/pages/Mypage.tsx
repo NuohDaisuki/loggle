@@ -6,7 +6,7 @@ import useUserStore from '../store/useUserStore';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { SEO } from '../components/SEO';
-import axiosInstance from '@/lib/axios';
+// import axiosInstance from '@/lib/axios';
 import { Button } from '@/components/atoms/Button';
 import { FormRow } from '@/components/organisms/FormRow';
 
@@ -16,6 +16,8 @@ import ConfirmModal from '@/components/organisms/ConfirmModal';
 import BadCat from '@/components/atoms/ErrorCatAnimation';
 import type { AxiosError } from 'axios';
 import { userService } from '@/services/userService';
+import { gitService } from '@/services/gitService';
+import type { GitGetItem, GitPostRequest } from '@/types/git';
 import type { ApiErrorResponse } from '@/types/apiErrorResponse';
 
 const Mypage = () => {
@@ -47,7 +49,7 @@ const Mypage = () => {
           clearUserInfo();
           toast.success('로그아웃되었습니다.');
           // 3. 로그인 페이지로 리다이렉트
-          navigate('/login');
+          window.location.replace('/login');
         },
         (error: ApiErrorResponse) => {
           // console.error('로그아웃 실패:', error);
@@ -78,8 +80,19 @@ const Mypage = () => {
   // 모달 상태
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
+  const [isEditingNickname, setIsEditingNickname] = useState(false);
+  const [tempNickname, setTempNickname] = useState('');
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  // 액세스 토큰 관리 상태
+  type Provider = 'GitHub' | 'GitLab';
+  interface AccessTokenItem { id: number; provider: Provider; token: string }
+  const [tokens, setTokens] = useState<AccessTokenItem[]>([]);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newProvider, setNewProvider] = useState<Provider>('GitHub');
+  const [newToken, setNewToken] = useState('');
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
   // 프로필 변경 버튼
   const handleProfileChange = (file: File) => {
@@ -88,22 +101,33 @@ const Mypage = () => {
     setIsModalOpen(true);
   };
 
+  // 토큰 초기 로드
+  useEffect(() => {
+    gitService.getGit(
+      (data) => {
+        const mapped: AccessTokenItem[] = data.map((g: GitGetItem) => ({
+          id: g.gitId,
+          provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+          token: g.accessToken,
+        }));
+        setTokens(mapped);
+      },
+      () => {
+        // 무시 또는 토스트
+      }
+    );
+  }, []);
+
   // 모달에서 확인 시 프로필 업데이트
   const handleConfirmChange = async () => {
     if (pendingFile && userInfo) {
       try {
-        // 프로필 이미지를 위한 FormData 구성
-        const formData = new FormData();
-        formData.append('profileImage', pendingFile);
+        // userService를 통해 프로필 업데이트
+        await userService.updateUser({ profileImgFile: pendingFile });
 
-        // API 호출
-        await axiosInstance.patch('/users', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-
-        // 클라이언트 상태 업데이트
-        const profileUrl = URL.createObjectURL(pendingFile);
-        setUserInfo({ ...userInfo, profile: profileUrl });
+        // 최신 사용자 정보 재조회
+        const fresh = await userService.getUser();
+        setUserInfo(fresh);
 
         toast.success('프로필이 변경되었습니다.');
         setPendingFile(null);
@@ -129,6 +153,72 @@ const Mypage = () => {
       toast.success('기본 프로필로 변경되었습니다.');
     }
     setIsResetModalOpen(false);
+  };
+
+  const maskToken = (value: string) => {
+    if (!value) return '';
+    const tail = value.slice(-4);
+    return '•'.repeat(Math.max(8, value.length - 4)) + tail;
+  };
+
+  const handleAddTokenClick = () => {
+    setShowAddForm(true);
+    setNewProvider('GitHub');
+    setNewToken('');
+  };
+
+  const handleRegisterToken = () => {
+    const token = newToken.trim();
+    if (!token) {
+      toast.error('액세스 토큰을 입력해주세요.');
+      return;
+    }
+    const payload: GitPostRequest = {
+      type: newProvider === 'GitHub' ? 'github' : 'gitlab',
+      accessToken: token,
+    };
+    gitService.postGit(
+      payload,
+      () => {
+        gitService.getGit(
+          (data) => {
+            const mapped: AccessTokenItem[] = data.map((g) => ({
+              id: g.gitId,
+              provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+              token: g.accessToken,
+            }));
+            setTokens(mapped);
+          },
+          () => {}
+        );
+        toast.success(`${newProvider} 액세스 토큰이 등록되었습니다.`);
+        setShowAddForm(false);
+        setNewToken('');
+      },
+      (error) => {
+        toast.error(error?.message || '등록에 실패했습니다.');
+      }
+    );
+  };
+
+  const handleDeleteToken = (id: number) => {
+    setDeleteTargetId(id);
+  };
+
+  const confirmDeleteToken = () => {
+    if (deleteTargetId == null) return;
+    gitService.deleteGit(
+      deleteTargetId,
+      () => {
+        setTokens((prev) => prev.filter((t) => t.id !== deleteTargetId));
+        setDeleteTargetId(null);
+        toast.success('액세스 토큰이 삭제되었습니다.');
+      },
+      (error) => {
+        setDeleteTargetId(null);
+        toast.error(error?.message || '삭제에 실패했습니다.');
+      }
+    );
   };
 
   return (
@@ -203,17 +293,112 @@ const Mypage = () => {
                       value={userInfo?.email}
                       disabledInput
                     />
-                    <FormRow
-                      label='닉네임'
-                      value={userInfo?.nickname}
-                      buttonText='변경하기'
-                    />
-                    <FormRow label='GitHub 액세스 토큰' buttonText='변경하기' />
-                    <FormRow
-                      label='GitLab 액세스 토큰'
-                      placeholder='토큰 입력'
-                      buttonText='등록하기'
-                    />
+                    {!isEditingNickname ? (
+                      <FormRow
+                        label='닉네임'
+                        value={userInfo?.nickname}
+                        disabledInput
+                        buttonText='변경'
+                        onButtonClick={() => {
+                          setIsEditingNickname(true);
+                          setTempNickname(userInfo?.nickname || '');
+                        }}
+                      />
+                    ) : (
+                      <FormRow
+                        label='닉네임'
+                        value={tempNickname}
+                        buttonText='저장'
+                        onButtonClick={async (nickname) => {
+                          const next = nickname.trim();
+                          if (!next) {
+                            toast.error('닉네임을 입력해주세요.');
+                            return;
+                          }
+                          try {
+                            await userService.updateUser({ nickname: next });
+                            const fresh = await userService.getUser();
+                            setUserInfo(fresh);
+                            toast.success('닉네임이 변경되었습니다.');
+                            setIsEditingNickname(false);
+                          } catch (e) {
+                            toast.error('닉네임 변경에 실패했습니다.');
+                          }
+                        }}
+                      />
+                    )}
+                    {/* 액세스 토큰 관리 */}
+                    <div className='mt-6'>
+                      <h3 className='text-base font-medium text-gray-800 mb-3'>액세스 토큰</h3>
+                      <div className='space-y-2'>
+                        {tokens.length === 0 ? (
+                          <div className='text-sm text-gray-500'>등록된 토큰이 없습니다.</div>
+                        ) : (
+                          tokens.map((t) => (
+                            <div key={t.id} className='flex items-center gap-2 border rounded-lg px-3 py-2'>
+                              <span className='px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700'>{t.provider}</span>
+                              <input
+                                type='text'
+                                value={maskToken(t.token)}
+                                readOnly
+                                className='flex-1 text-sm bg-transparent outline-none'
+                              />
+                              <button
+                                className='text-xs px-2 py-1 rounded border hover:bg-gray-50'
+                                onClick={() => handleDeleteToken(t.id)}
+                                type='button'
+                              >
+                                삭제
+                              </button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      {!showAddForm ? (
+                        <div className='mt-3'>
+                          <button
+                            className='text-xs px-3 py-2 rounded border hover:bg-gray-50'
+                            onClick={handleAddTokenClick}
+                            type='button'
+                          >
+                            + 추가
+                          </button>
+                        </div>
+                      ) : (
+                        <div className='mt-3 flex items-center gap-2'>
+                          <select
+                            value={newProvider}
+                            onChange={(e) => setNewProvider(e.target.value as Provider)}
+                            className='text-sm border rounded px-2 py-1'
+                          >
+                            <option value='GitHub'>GitHub</option>
+                            <option value='GitLab'>GitLab</option>
+                          </select>
+                          <input
+                            type='text'
+                            placeholder='액세스 토큰 입력'
+                            value={newToken}
+                            onChange={(e) => setNewToken(e.target.value)}
+                            className='flex-1 text-sm border rounded px-3 py-2'
+                          />
+                          <button
+                            className='text-xs px-3 py-2 rounded border border-primary text-primary hover:bg-primary-10'
+                            onClick={handleRegisterToken}
+                            type='button'
+                          >
+                            등록하기
+                          </button>
+                          <button
+                            className='text-xs px-3 py-2 rounded border hover:bg-gray-50'
+                            onClick={() => setShowAddForm(false)}
+                            type='button'
+                          >
+                            취소
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
                     <div className='pt-4'>
                       <Button
@@ -221,6 +406,7 @@ const Mypage = () => {
                         width='full'
                         color='primary'
                         className='border border-gray-200 h-[2.75rem]'
+                        onClick={() => setIsWithdrawModalOpen(true)}
                       >
                         회원 탈퇴
                       </Button>
@@ -259,6 +445,41 @@ const Mypage = () => {
           </p>
         </div>
       </ConfirmModal>
+
+      {/* 토큰 삭제 확인 모달 */}
+      <ConfirmModal
+        isOpen={deleteTargetId !== null}
+        onClose={() => setDeleteTargetId(null)}
+        onConfirm={confirmDeleteToken}
+        title='토큰 삭제'
+        message='선택한 액세스 토큰을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
+        confirmText='삭제'
+        cancelText='취소'
+        confirmColor='secondary'
+      />
+
+      {/* 회원 탈퇴 확인 모달 */}
+      <ConfirmModal
+        isOpen={isWithdrawModalOpen}
+        onClose={() => setIsWithdrawModalOpen(false)}
+        onConfirm={() => userService.withdrawUser(
+          () => {
+            clearUserInfo();
+            toast.success('회원 탈퇴가 완료되었습니다.');
+            setIsWithdrawModalOpen(false);
+            navigate('/login');
+          },
+          (error) => {
+            toast.error(error?.message || '탈퇴에 실패했습니다.');
+            setIsWithdrawModalOpen(false);
+          }
+        )}
+        title='회원 탈퇴'
+        message='정말로 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
+        confirmText='탈퇴'
+        cancelText='취소'
+        confirmColor='secondary'
+      />
     </>
   );
 };
