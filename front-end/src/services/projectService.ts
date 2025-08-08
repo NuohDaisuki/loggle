@@ -136,7 +136,7 @@ export const projectService = {
    * @param success - 성공 시 콜백 함수
    * @param fail - 실패 시 콜백 함수
    */
-  deleteGit: async (
+  deleteProject: async (
     projectId: number,
     success: () => void,
     fail: (error: ApiErrorResponse) => void

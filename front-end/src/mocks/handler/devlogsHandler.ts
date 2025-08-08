@@ -503,27 +503,27 @@ const devlogsHandler = [
     return HttpResponse.json(response);
   }),
 
-  // 개발일지 상세 조회
-  http.get('/api/v1/devlogs/:devlogId', ({ params }) => {
-    const devlogId = Number(params.devlogId);
-    const devlogDetail = exampleDevlogDetails[devlogId];
+  // // 개발일지 상세 조회
+  // http.get('/api/v1/devlogs/:devlogId', ({ params }) => {
+  //   const devlogId = Number(params.devlogId);
+  //   const devlogDetail = exampleDevlogDetails[devlogId];
 
-    if (!devlogDetail) {
-      return HttpResponse.json(
-        {
-          message: '개발일지를 찾을 수 없습니다.',
-          error: 'NOT_FOUND',
-        },
-        { status: 404 }
-      );
-    }
+  //   if (!devlogDetail) {
+  //     return HttpResponse.json(
+  //       {
+  //         message: '개발일지를 찾을 수 없습니다.',
+  //         error: 'NOT_FOUND',
+  //       },
+  //       { status: 404 }
+  //     );
+  //   }
 
-    const response: DevlogDetailGetResponse = {
-      message: '개발일지 상세 조회 성공',
-      data: devlogDetail,
-    };
-    return HttpResponse.json(response);
-  }),
+  //   const response: DevlogDetailGetResponse = {
+  //     message: '개발일지 상세 조회 성공',
+  //     data: devlogDetail,
+  //   };
+  //   return HttpResponse.json(response);
+  // }),
 
   // 개발일지 생성
   http.post('/api/v1/devlogs', async ({ request }) => {

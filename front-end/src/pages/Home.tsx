@@ -114,7 +114,7 @@ const Home = () => {
     // console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
-      window.location.href = '/createLog';
+      window.location.href = '/create-devlog';
     }
   };
 
