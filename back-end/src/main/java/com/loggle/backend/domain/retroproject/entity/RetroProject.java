@@ -2,6 +2,7 @@ package com.loggle.backend.domain.retroproject.entity;
 
 import java.util.List;
 
+import com.loggle.backend.domain.retromember.entity.RetroMembers;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.BaseEntity;
 
