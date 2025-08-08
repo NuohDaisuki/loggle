@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 import { projectService } from '@/services/projectService';
 import { devlogService } from '@/services/devlogService';
 import { useNavigate } from 'react-router-dom';
+import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 
@@ -29,6 +30,7 @@ const ProjectHome = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDevlogsLoading, setIsDevlogsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showBlogModal, setShowBlogModal] = useState(false);
 
   // 즐겨찾기
   // const handleToggleFavorite = (id: number) => {
@@ -49,7 +51,6 @@ const ProjectHome = () => {
   } | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const logsPerPage = 3;
-
 
   // 프로젝트 상세 정보 API 호출
   useEffect(() => {
@@ -266,7 +267,11 @@ const ProjectHome = () => {
             오류가 발생했습니다
           </div>
           <div className='text-sm text-base-muted mb-4'>{error}</div>
-          <Button size='md' color='primary' onClick={() => navigate('/projects')}>
+          <Button
+            size='md'
+            color='primary'
+            onClick={() => navigate('/projects')}
+          >
             프로젝트 목록으로 돌아가기
           </Button>
         </div>
@@ -328,7 +333,7 @@ const ProjectHome = () => {
                     size='sm'
                     width='fit'
                     color='muted'
-                    onClick={handleGenerateBlogSummary}
+                    onClick={() => setShowBlogModal(true)}
                     className='text-xs'
                   >
                     블로그 요약생성
@@ -449,10 +454,11 @@ const ProjectHome = () => {
                 </div>
                 <div className='relative date-picker-container'>
                   <button
-                    className={`px-4 py-2 border rounded-lg transition-colors ${dateFilter
-                      ? 'border-primary bg-primary-10 text-primary'
-                      : 'border-gray-200 hover:bg-gray-50 text-gray-600'
-                      }`}
+                    className={`px-4 py-2 border rounded-lg transition-colors ${
+                      dateFilter
+                        ? 'border-primary bg-primary-10 text-primary'
+                        : 'border-gray-200 hover:bg-gray-50 text-gray-600'
+                    }`}
                     onClick={() => {
                       if (!showDatePicker) {
                         // 드롭다운이 열릴 때 기존 필터 값을 임시 필터에 복사
@@ -461,7 +467,7 @@ const ProjectHome = () => {
                       setShowDatePicker(!showDatePicker);
                     }}
                   >
-                    <Icon name='cat' size={16} />
+                    <Icon name='calendar' size={16} />
                   </button>
 
                   {/* 날짜 필터 UI */}
@@ -637,10 +643,11 @@ const ProjectHome = () => {
                         <button
                           key={num}
                           onClick={() => setPage(num)}
-                          className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${num === page
-                            ? 'bg-primary text-white shadow-md'
-                            : 'text-gray-600 hover:bg-gray-100'
-                            }`}
+                          className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${
+                            num === page
+                              ? 'bg-primary text-white shadow-md'
+                              : 'text-gray-600 hover:bg-gray-100'
+                          }`}
                           aria-current={num === page ? 'page' : undefined}
                           type='button'
                         >
@@ -687,6 +694,12 @@ const ProjectHome = () => {
         confirmText='삭제하기'
         cancelText='취소'
         confirmColor='secondary'
+      />
+      {/*블로그 요약 모달*/}
+      <BlogSummaryModal
+        isOpen={showBlogModal}
+        onClose={() => setShowBlogModal(false)}
+        devlogs={devlogs}
       />
     </>
   );
