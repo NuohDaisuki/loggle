@@ -5,13 +5,14 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack } from 'react-icons/io5';
+import { IoArrowBack, IoClose } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 // API 서비스 import
-import logApi from '@/mocks/logapi';
+import { devlogService } from '@/services/devlogService';
+// import type { DevlogDetailGetItem } from '@/types/devlog';
 
 const ModifyLog = () => {
   const navigate = useNavigate();
@@ -24,7 +25,8 @@ const ModifyLog = () => {
   const [createdAt, setCreatedAt] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [tags, setTags] = useState<string[]>(['', '', '']);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
 
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
@@ -46,27 +48,35 @@ const ModifyLog = () => {
 
       try {
         setLoading(true);
-        const response = await logApi.getDevlogDetail(Number(devlogId));
+        
+        // MSW를 통한 API 호출
+        devlogService.getDevlogDetail(
+          Number(devlogId),
+          (data) => {
+            console.log('개발일지 조회 성공:', data);
+            setProjectName(data.projectName);
+            setCreatedAt(data.createdAt);
+            setTitle(data.title);
+            setContent(data.content);
 
-        if (response.message === '개발일지 조회 성공') {
-          const devlog = response.data;
-          setProjectName(devlog.projectName);
-          setCreatedAt(devlog.createdAt);
-          setTitle(devlog.title);
-          setContent(devlog.content);
-
-          // 태그 배열을 3개 요소로 맞춤
-          const paddedTags = [...devlog.tags];
-          while (paddedTags.length < 3) {
-            paddedTags.push('');
+            // 태그는 무제한, 공백 제거 및 비어있는 값 제거
+            const normalizedTags = (data.tags || [])
+              .map((t) => (typeof t === 'string' ? t.trim() : ''))
+              .filter((t) => t);
+            setTags(normalizedTags);
+            setLoading(false);
+          },
+          (error) => {
+            console.error('개발일지 조회 실패:', error);
+            alert('개발일지를 불러오는데 실패했습니다.');
+            navigate('/');
+            setLoading(false);
           }
-          setTags(paddedTags.slice(0, 3));
-        }
+        );
       } catch (error) {
-        // console.error('개발일지 조회 실패:', error);
+        console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
-      } finally {
         setLoading(false);
       }
     };
@@ -83,29 +93,25 @@ const ModifyLog = () => {
     const updateData = {
       title: title.trim(),
       content: content.trim(),
-      tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
+      tags: tags.filter((tag) => tag.trim() !== ''),
     };
 
     try {
-      // const response = await logApi.updateDevlog(Number(devlogId), updateData);
-      const response = await fetch(`/api/v1/devlogs/${devlogId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
+      // MSW를 통한 API 호출
+      devlogService.putDevlog(
+        updateData,
+        Number(devlogId),
+        () => {
+          alert('개발일지가 성공적으로 수정되었습니다.');
+          navigate(`/detail-devlog/${devlogId}`);
         },
-        body: JSON.stringify(updateData),
-      });
-      const data = await response.json();
-
-      if (data.message === '개발일지 수정 성공') {
-        alert('개발일지가 성공적으로 수정되었습니다.');
-        navigate('/');
-        setTimeout(() => {
-          navigate(`/detailLog/${devlogId}`);
-        }, 100);
-      }
+        (error) => {
+          console.error('개발일지 수정 실패:', error);
+          alert('개발일지 수정에 실패했습니다.');
+        }
+      );
     } catch (error) {
-      // console.error('개발일지 수정 실패:', error);
+      console.error('개발일지 수정 실패:', error);
       alert('개발일지 수정에 실패했습니다.');
     }
   };
@@ -118,11 +124,6 @@ const ModifyLog = () => {
     }
   };
 
-  const handleTagChange = (index: number, value: string) => {
-    const newTags = [...tags];
-    newTags[index] = value;
-    setTags(newTags);
-  };
 
   // 로딩 중일 때
   if (loading) {
@@ -211,24 +212,86 @@ const ModifyLog = () => {
                 className='text-lg'
               />
 
-              {/* 태그 입력칸 (3개) */}
+              {/* 태그 입력칸 (무제한 추가/삭제) */}
               <div>
                 <label className='block text-base font-medium text-base-foreground mb-3'>
-                  태그 (최대 3개)
+                  태그
                 </label>
-                <div className='flex flex-wrap gap-3'>
-                  {tags.map((tag, index) => (
-                    <div key={index} className='flex-1 min-w-[200px]'>
-                      <input
-                        type='text'
-                        value={tag}
-                        onChange={(e) => handleTagChange(index, e.target.value)}
-                        placeholder={`태그 ${index + 1}`}
-                        maxLength={20}
-                        className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
-                      />
-                    </div>
-                  ))}
+
+                {/* 태그 칩 */}
+                <div className='flex flex-wrap gap-2 mb-3'>
+                  {tags.length === 0 ? (
+                    <span className='text-sm text-base-muted'>태그가 없습니다. 아래 입력창에 태그를 추가하세요.</span>
+                  ) : (
+                    tags.map((tag, index) => (
+                      <span
+                        key={`${tag}-${index}`}
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-10 text-primary text-xs'
+                      >
+                        #{tag}
+                        <button
+                          type='button'
+                          aria-label={`${tag} 태그 삭제`}
+                          className='ml-1 hover:opacity-80'
+                          onClick={() => {
+                            setTags((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        >
+                          <IoClose className='w-3.5 h-3.5' />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {/* 태그 추가 입력 */}
+                <div className='flex items-center gap-2'>
+                  <input
+                    type='text'
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = newTag.trim();
+                        if (!value) return;
+                        if (value.length > 20) {
+                          alert('태그는 20자 이내로 입력해주세요');
+                          return;
+                        }
+                        if (tags.includes(value)) {
+                          alert('이미 추가된 태그입니다');
+                          return;
+                        }
+                        setTags((prev) => [...prev, value]);
+                        setNewTag('');
+                      }
+                    }}
+                    placeholder='태그를 입력하고 Enter를 눌러 추가'
+                    aria-label='새 태그 입력'
+                    maxLength={50}
+                    className='flex-1 px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
+                  />
+                  <Button
+                    size='sm'
+                    color='primary'
+                    onClick={() => {
+                      const value = newTag.trim();
+                      if (!value) return;
+                      if (value.length > 20) {
+                        alert('태그는 20자 이내로 입력해주세요');
+                        return;
+                      }
+                      if (tags.includes(value)) {
+                        alert('이미 추가된 태그입니다');
+                        return;
+                      }
+                      setTags((prev) => [...prev, value]);
+                      setNewTag('');
+                    }}
+                  >
+                    추가
+                  </Button>
                 </div>
               </div>
 

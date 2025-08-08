@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
+import { toast } from 'react-toastify';
 
 const ProjectHome = () => {
   const { id } = useParams<{ id: string }>();
@@ -50,7 +51,7 @@ const ProjectHome = () => {
     endDate: string;
   } | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const logsPerPage = 3;
+  const logsPerPage = 5;
 
   // 프로젝트 상세 정보 API 호출
   useEffect(() => {
@@ -197,29 +198,35 @@ const ProjectHome = () => {
     };
   }, [showDatePicker]);
 
-  // 프로젝트 데이터 (사용하지 않음 - API에서 로드)
-  // currentProject는 project 상태를 사용
-  const currentProject = project;
-
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
     // console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
-      window.location.href = '/createDevLog';
+      window.location.href = '/create-devlog';
     }
   };
 
   // 프로젝트 수정 핸들러
   const handleEditProject = () => {
     if (typeof window !== 'undefined') {
-      window.location.href = `/modify-project/${currentProject?.devlogProjectId}`;
+      window.location.href = `/modify-project/${project?.devlogProjectId}`;
     }
   };
 
   // 프로젝트 삭제 핸들러
   const handleDeleteProject = () => {
     // console.log('프로젝트 삭제 로직 구현 예정');
+    projectService.deleteProject(
+      projectId,
+      () => {
+        toast.success('프로젝트가 삭제되었습니다.');
+        navigate('/devlog-projects');
+      },
+      (error) => {
+        toast.error(error.message);
+      }
+    );
     setShowDeleteModal(false);
   };
 
@@ -309,7 +316,7 @@ const ProjectHome = () => {
                   <IoMdMenu className='w-6 h-6 text-gray-600' />
                 </button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
-                  {currentProject?.name || '프로젝트'}
+                  {project?.name || '프로젝트'}
                 </h1>
               </div>
             </div>
@@ -322,10 +329,10 @@ const ProjectHome = () => {
               <div className='flex items-start justify-between mb-4'>
                 <div>
                   <h2 className='text-2xl font-bold text-gray-800 mb-1'>
-                    {currentProject?.name || '프로젝트 이름'}
+                    {project?.name || '프로젝트 이름'}
                   </h2>
                   <p className='text-gray-600 text-sm'>
-                    {currentProject?.description || '프로젝트 설명'}
+                    {project?.description || '프로젝트 설명'}
                   </p>
                 </div>
                 <div className='flex gap-2'>
@@ -362,14 +369,14 @@ const ProjectHome = () => {
                 레포지토리 주소:{' '}
                 <a
                   href={
-                    currentProject?.repositories?.[0]?.url ||
+                    project?.repositories?.[0]?.url ||
                     'https://github.com/westhyuk/codingjoa.git'
                   }
                   target='_blank'
                   rel='noopener noreferrer'
                   className='text-primary hover:underline'
                 >
-                  {currentProject?.repositories?.[0]?.url ||
+                  {project?.repositories?.[0]?.url ||
                     'https://github.com/westhyuk/codingjoa.git'}
                 </a>
               </div>
@@ -584,11 +591,16 @@ const ProjectHome = () => {
                   pagedLogs.map((log) => (
                     <div
                       key={log.devlogId}
-                      className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors'
+                      className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer'
+                      onClick={() => navigate(`/detail-devlog/${log.devlogId}`)}
                     >
                       <button
                         // onClick={() => handleToggleFavorite(log.devlogId)}
                         className='flex-shrink-0'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // handleToggleFavorite(log.devlogId);
+                        }}
                       >
                         <Icon
                           name={log.isFavorite ? 'starFilled' : 'star'}

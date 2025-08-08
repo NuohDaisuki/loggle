@@ -93,7 +93,8 @@ const CreateLog = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // AI로 받은 데이터 상태
-  const [tags, setTags] = useState<string[]>(['', '', '']);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
   const [questions, setQuestions] = useState<string[]>([]);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
 
@@ -293,10 +294,12 @@ const CreateLog = () => {
 
       const data = await response.json();
 
-      if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
-        const receivedTags = data.data.tags || [];
-        const paddedTags = [...receivedTags, '', '', ''].slice(0, 3);
-        setTags(paddedTags);
+      if (data.message === 'AI 요약/질문 생성 성공') {
+        const receivedTags = (data.data.tags || []) as string[];
+        const normalizedTags = receivedTags
+          .map((t) => (typeof t === 'string' ? t.trim() : ''))
+          .filter((t) => t);
+        setTags(normalizedTags);
 
         // ✨ questions 처리
         const questionsData = data.data.questions || [];
@@ -354,7 +357,7 @@ const CreateLog = () => {
 
       const data = await response.json();
 
-      if (data.message === '질문 생성 성공') {
+      if (data.message === 'AI 추가 질문 생성 성공') {
         setQuestions((prev) => [...prev, data.data.question]);
         showToast('info', '새로운 질문이 추가되었습니다! 💡');
       }
@@ -379,7 +382,7 @@ const CreateLog = () => {
       projectId: 1,
       title,
       content,
-      tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
+      tags: tags.filter((tag) => tag.trim() !== ''),
     };
 
     setIsSubmitting(true);
@@ -398,7 +401,7 @@ const CreateLog = () => {
 
       const data = await response.json();
 
-      if (data.message === '개발일지 저장 성공') {
+      if (data.message === '개발일지 생성 성공') {
         // console.log('개발일지 생성 완료');
         showToast('success', '개발일지가 저장되었습니다! 🎉');
         navigate('/');
@@ -428,11 +431,7 @@ const CreateLog = () => {
     }
   };
 
-  const handleTagChange = (index: number, value: string) => {
-    const newTags = [...tags];
-    newTags[index] = value;
-    setTags(newTags);
-  };
+  // 사용하지 않음(이전 입력형 UI용) => 삭제
 
   return (
     <>
@@ -513,7 +512,7 @@ const CreateLog = () => {
                     onClick={generateAIContent}
                     disabled={isLoadingAI}
                   >
-                    🤖 질문 생성하기
+                    AI 요약 및 질문 생성하기
                   </Button>
                 ) : (
                   <Button
@@ -571,29 +570,90 @@ const CreateLog = () => {
                 className='text-lg'
               />
 
-              {/* 태그 입력칸 (3개) */}
+              {/* 태그 입력칸 (무제한 추가/삭제) */}
               <div>
                 <label
                   id='tags-label'
                   className='block text-base font-medium text-base-foreground mb-3'
                 >
-                  태그 (최대 3개)
+                  태그
                 </label>
-                <div className='flex flex-wrap gap-3'>
-                  {tags.map((tag, index) => (
-                    <div key={index} className='flex-1 min-w-[200px]'>
-                      <input
-                        type='text'
-                        value={tag}
-                        onChange={(e) => handleTagChange(index, e.target.value)}
-                        placeholder={`태그 ${index + 1}`}
-                        aria-labelledby='tags-label'
-                        aria-label={`태그 ${index + 1}`}
-                        maxLength={20}
-                        className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
-                      />
-                    </div>
-                  ))}
+
+                {/* 태그 칩 */}
+                <div className='flex flex-wrap gap-2 mb-3'>
+                  {tags.length === 0 ? (
+                    <span className='text-sm text-base-muted'>태그가 없습니다. 아래 입력창에 태그를 추가하세요.</span>
+                  ) : (
+                    tags.map((tag, index) => (
+                      <span
+                        key={`${tag}-${index}`}
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-10 text-primary text-xs'
+                      >
+                        #{tag}
+                        <button
+                          type='button'
+                          aria-label={`${tag} 태그 삭제`}
+                          className='ml-1 hover:opacity-80'
+                          onClick={() => {
+                            setTags((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        >
+                          <IoClose className='w-3.5 h-3.5' />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {/* 태그 추가 입력 */}
+                <div className='flex items-center gap-2'>
+                  <input
+                    type='text'
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = newTag.trim();
+                        if (!value) return;
+                        if (value.length > 20) {
+                          showToast('warning', '태그는 20자 이내로 입력해주세요');
+                          return;
+                        }
+                        if (tags.includes(value)) {
+                          showToast('info', '이미 추가된 태그입니다');
+                          return;
+                        }
+                        setTags((prev) => [...prev, value]);
+                        setNewTag('');
+                      }
+                    }}
+                    placeholder='태그를 입력하고 Enter를 눌러 추가'
+                    aria-labelledby='tags-label'
+                    aria-label='새 태그 입력'
+                    maxLength={50}
+                    className='flex-1 px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
+                  />
+                  <Button
+                    size='sm'
+                    color='primary'
+                    onClick={() => {
+                      const value = newTag.trim();
+                      if (!value) return;
+                      if (value.length > 20) {
+                        showToast('warning', '태그는 20자 이내로 입력해주세요');
+                        return;
+                      }
+                      if (tags.includes(value)) {
+                        showToast('info', '이미 추가된 태그입니다');
+                        return;
+                      }
+                      setTags((prev) => [...prev, value]);
+                      setNewTag('');
+                    }}
+                  >
+                    추가
+                  </Button>
                 </div>
                 <p className='text-xs text-base-muted mt-2'>
                   예: React, TypeScript, 알고리즘 등 (각 태그는 20자 이내)
