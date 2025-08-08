@@ -679,6 +679,9 @@ const devlogsHandler = [
         );
       }
 
+      // 인위적 지연으로 로딩 확인
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+
       const response: AiPreviewResponse = {
         message: 'AI 요약/질문 생성 성공',
         data: exampleAiPreview,
