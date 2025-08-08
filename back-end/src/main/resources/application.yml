@@ -1,12 +1,40 @@
 server:
-  port: ${SERVER_PORT}
+  port: ${SERVER_PORT:8080}
 
 spring:
   application:
     name: back-end
 
   profiles:
-    active: dev
+    active: ${ACTIVE:dev}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+    data:
+      redis:
+        host: ${REDIS_HOST}
+        port: ${REDIS_PORT}
+        password: ${REDIS_PASSWORD}
+      jwt:
+        secret: ${JWT_SECRET_KEY}
+        token:
+          access-expiration-time: ${JWT_ACCESS_EXPIRATION}
+          refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
+
+      jackson:
+        serialization:
+          write-dates-as-timestamps: false  # timestamp 대신 문자열로 직렬화
+        deserialization:
+          adjust-dates-to-context-time-zone: false  # 타임존 유지
+
+    invite:
+      secret: ${INVITE_SECRET_KEY}
+      expiration-time: ${INVITE_EXPIRATION}
+
 
   security:
     oauth2:
@@ -23,3 +51,8 @@ front:
   base-url: ${FRONT_BASE_URL}
   redirect-uri: ${FRONT_REDIRECT_URI}
 
+ai:
+  api:
+    commit-fetch-url: ${AI_API_COMMIT_FETCH_URL}
+    report-url: ${AI_API_REPORT_URL}
+    question-url: ${AI_API_QUESTION_URL}
