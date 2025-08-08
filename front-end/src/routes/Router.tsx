@@ -13,6 +13,7 @@ import ModifyLog from '@/pages/ModifyLog';
 import DetailLog from '@/pages/DetailLog';
 import ProjectHome from '@/pages/ProjectHome';
 import Projects from '@/pages/Projects';
+import CreateRetro from '@/pages/CreateRetro';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -40,8 +41,9 @@ const Router = () => {
         <Route path='/createLog' element={<CreateLog />} />
         <Route path='/modifyLog/:devlogId' element={<ModifyLog />} />
         <Route path='/detailLog/:devlogId' element={<DetailLog />} />
-        <Route path='/devlog-projects' element={<Projects/>}/>
-        <Route path='/devlog-projects/:id' element={<ProjectHome/>}/>
+        <Route path='/devlog-projects' element={<Projects />} />
+        <Route path='/devlog-projects/:id' element={<ProjectHome />} />
+        <Route path='/createRetro' element={<CreateRetro />} />
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
