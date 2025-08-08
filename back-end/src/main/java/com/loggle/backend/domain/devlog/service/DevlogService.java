@@ -452,6 +452,9 @@ public class DevlogService {
 		var devlog = validator.validateDevlog(devlogId);
 		validator.validateDevlogOwnership(devlog, user);
 
+		// 즐겨찾기 삭제
+		favoriteRepository.deleteByDevlog(devlog);
+
 		// 스템프 삭제
 		stampRepository.deleteByDevlog(devlog);
 

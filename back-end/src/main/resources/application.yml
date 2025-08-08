@@ -19,22 +19,17 @@ spring:
         host: ${REDIS_HOST}
         port: ${REDIS_PORT}
         password: ${REDIS_PASSWORD}
-      jwt:
-        secret: ${JWT_SECRET_KEY}
-        token:
-          access-expiration-time: ${JWT_ACCESS_EXPIRATION}
-          refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
+  jwt:
+    secret: ${JWT_SECRET_KEY}
+    token:
+      access-expiration-time: ${JWT_ACCESS_EXPIRATION}
+      refresh-expiration-time: ${JWT_REFRESH_EXPIRATION}
 
-      jackson:
-        serialization:
-          write-dates-as-timestamps: false  # timestamp 대신 문자열로 직렬화
-        deserialization:
-          adjust-dates-to-context-time-zone: false  # 타임존 유지
-
-    invite:
-      secret: ${INVITE_SECRET_KEY}
-      expiration-time: ${INVITE_EXPIRATION}
-
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false  # timestamp 대신 문자열로 직렬화
+    deserialization:
+      adjust-dates-to-context-time-zone: false  # 타임존 유지
 
   security:
     oauth2:
@@ -46,6 +41,10 @@ spring:
             redirect-uri: "{baseUrl}/login/oauth2/code/google"
             authorization-grant-type: authorization_code
             scope: email
+
+invite:
+  secret: ${INVITE_SECRET_KEY}
+  expiration-time: ${INVITE_EXPIRATION}
 
 front:
   base-url: ${FRONT_BASE_URL}
