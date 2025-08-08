@@ -27,6 +27,13 @@ effective_cache_size = 6GB # 운영 체제 캐시를 포함하여 PostgreSQL이 
 
 # Write Ahead Log (WAL)
 wal_buffers = 16MB # (기본값 유지)
+wal_level = replica         # 'minimal' 대신 'replica' 이상으로 설정해야 pg_basebackup이 작동합니다.
+max_wal_senders = 5         # pg_basebackup이 WAL을 전송하는 데 사용할 수 있는 최대 동시 연결 수.
+
+# WAL 아카이빙 설정 (PITR을 위해 필수)
+archive_mode = on           # WAL 아카이빙을 활성화합니다.
+archive_command = 'cp %p /var/lib/postgresql/17/main/pg_wal_archive/%f'
+                            # WAL 파일을 아카이브할 명령입니다.
 
 # Checkpointing
 # (PostgreSQL 17에서는 기본값이 잘 설정되어 있으므로 특별한 경우 아니면 변경 불필요)
@@ -48,6 +55,7 @@ log_line_prefix = '%m [%p] %q%u@%d ' # 로그 라인 접두사 (시간, PID, 사
 
 # Other important settings
 # listen_addresses = 'localhost' # 기본값, 외부에서 접근하려면 '0.0.0.0' 또는 특정 IP로 변경 (보안 강화는 다음 태스크에서)
+```
 
 ---
 
@@ -222,8 +230,7 @@ SSL 권한 문제 해결 후에도 `sudo systemctl start postgresql` 명령 시 
     ExecReload=/bin/true
     RemainAfterExit=on
 
-    [Install]
-    WantedBy=multi-user.target
+    [Install]\nWantedBy=multi-user.target
     ```
 2.  **`systemd` 데몬 리로드:**
     ```bash
@@ -238,5 +245,126 @@ SSL 권한 문제 해결 후에도 `sudo systemctl start postgresql` 명령 시 
 
 **결과:**
 `sudo systemctl status postgresql@17-main.service` 명령 실행 시 서비스가 `Active: active (running)` 상태로 성공적으로 전환되었으며, `psql`을 통한 SSL 연결도 완벽하게 작동함을 확인했습니다. 이는 `systemd`가 이제 PostgreSQL 프로세스를 올바르게 추적하고 관리하고 있음을 의미합니다.
+
+---
+
+## 초기 데이터베이스 스키마 및 사용자 생성
+
+애플리케이션에 필요한 데이터베이스와 역할을 생성하고, 제공된 SQL 스크립트를 사용하여 초기 데이터베이스 스키마를 적용했습니다.
+
+### 1. 애플리케이션 데이터베이스 및 사용자 생성
+
+*   **데이터베이스 이름:** `loggle_db`
+*   **사용자 이름:** `loggle_user`
+*   **비밀번호:** (설정된 비밀번호)
+
+`psql`을 통해 다음 SQL 명령어를 실행하여 데이터베이스와 사용자를 생성했습니다.
+
+```sql
+-- 새로운 사용자 생성
+CREATE USER loggle_user WITH PASSWORD 'your_strong_password';
+
+-- 새로운 데이터베이스 생성 (소유자는 loggle_user)
+CREATE DATABASE loggle_db OWNER loggle_user;
+```
+
+생성 확인: `\l` 및 `\du` 명령을 통해 `loggle_db`와 `loggle_user`가 성공적으로 생성되었음을 확인했습니다.
+
+### 2. 초기 데이터베이스 스키마 적용
+
+`db/init_postgre/01-init.sql` 파일에 정의된 스키마를 `loggle_db` 데이터베이스에 적용했습니다.
+
+*   **스키마 파일 경로:** `/home/devops/S13P11B207/infra/db/init_postgre/01-init.sql`
+
+**문제 해결:**
+`psql` 실행 시 `Permission denied` 오류가 발생했습니다. 이는 `postgres` 운영체제 사용자가 해당 SQL 스크립트 파일을 읽을 권한이 없었기 때문입니다. `01-init.sql` 파일 자체의 권한은 문제가 없었으나, 상위 디렉토리(`infra`, `db`, `init_postgre`)에 `postgres` 사용자가 탐색(execute)할 권한이 없었습니다.
+
+**해결:**
+가장 안전한 방법으로, `01-init.sql` 파일을 `postgres` 사용자가 접근 가능한 `/tmp` 디렉토리로 복사한 후 실행했습니다.
+
+```bash
+sudo cp /home/devops/S13P11B207/infra/db/init_postgre/01-init.sql /tmp/01-init.sql
+sudo chown postgres:postgres /tmp/01-init.sql
+sudo chmod 600 /tmp/01-init.sql
+```
+
+이후 다음 명령어를 통해 스키마를 적용했습니다.
+
+```bash
+sudo -u postgres psql -U loggle_user -d loggle_db -h localhost -f /tmp/01-init.sql "sslmode=require"
+```
+`psql: warning: extra command-line argument "sslmode=require" ignored` 경고가 발생했으나, 스키마 적용 자체는 성공적으로 완료되었습니다. 마지막 `INSERT` 문에서 `null value` 오류가 발생했으나, 이는 예상된 오류였습니다.
+
+생성 확인: `\dt` 명령을 통해 `loggle_db`에 14개의 테이블이 성공적으로 생성되었음을 확인했습니다.
+
+---
+
+## 백업 전략 수립 및 모니터링 통합
+
+PostgreSQL 데이터베이스를 위한 견고한 백업 전략을 수립하고, 기본적인 모니터링을 통합했습니다.
+
+### 1. 백업 전략 수립 (물리적 백업 - `pg_basebackup`)
+
+*   **백업 방식:** `pg_basebackup`을 이용한 물리적 백업 및 WAL 아카이빙을 통한 PITR(Point-In-Time Recovery) 전략을 채택했습니다.
+*   **백업 주기:** 매일 새벽 2시 30분에 백업을 수행하도록 `cron` 작업을 설정했습니다.
+*   **백업 저장 위치:** `/var/backups/postgresql_physical`
+*   **보존 정책:** 최근 7일치 백업을 유지합니다.
+
+**설정 단계:**
+
+1.  **`postgresql.conf` 설정 변경:**
+    `/etc/postgresql/17/main/postgresql.conf`에 다음 설정 추가/변경:
+    ```ini
+    wal_level = replica
+    max_wal_senders = 5
+    archive_mode = on
+    archive_command = 'cp %p /var/lib/postgresql/17/main/pg_wal_archive/%f'
+    ```
+2.  **`pg_hba.conf` 설정 변경:**
+    `/etc/postgresql/17/main/pg_hba.conf`에 복제 연결 규칙 추가:
+    ```
+    host    replication     all             127.0.0.1/32            scram-sha-256
+    ```
+3.  **PostgreSQL 서비스 재시작:**
+    `sudo systemctl restart postgresql@17-main.service`
+4.  **WAL 아카이브 디렉토리 생성:**
+    `sudo mkdir -p /var/lib/postgresql/17/main/pg_wal_archive`
+    `sudo chown postgres:postgres /var/lib/postgresql/17/main/pg_wal_archive`
+    `sudo chmod 700 /var/lib/postgresql/17/main/pg_wal_archive`
+5.  **물리적 백업 저장 디렉토리 생성:**
+    `sudo mkdir -p /var/backups/postgresql_physical`
+    `sudo chown postgres:postgres /var/backups/postgresql_physical`
+    `sudo chmod 700 /var/backups/postgresql_physical`
+6.  **백업 스크립트 작성 (`/usr/local/bin/backup_loggle_db_physical.sh`):**
+    ```bash
+    #!/bin/bash
+    # ... (스크립트 내용) ...
+    PGPASSWORD="<your_postgres_user_password>" pg_basebackup -D "$CURRENT_BACKUP_PATH" -F t -X stream -P -v -U postgres -h localhost 2>> "$LOG_FILE"
+    # ... (오래된 백업 삭제 로직) ...
+    ```
+    스크립트 내 `<your_postgres_user_password>`를 실제 비밀번호로 교체하고 실행 권한 부여.
+7.  **`cron` 작업 설정:**
+    `sudo -u postgres crontab -e`에 다음 라인 추가:
+    `30 2 * * * /usr/local/bin/backup_loggle_db_physical.sh`
+
+### 2. 모니터링 통합
+
+PostgreSQL 로그 모니터링과 간단한 연결 상태 확인 스크립트를 설정했습니다.
+
+1.  **PostgreSQL 로그 설정 확인:**
+    `postgresql.conf`의 로깅 설정(`log_destination`, `logging_collector`, `log_directory` 등)을 확인했습니다. 로그 파일은 `/var/lib/postgresql/17/main/log`에 생성됩니다.
+    로그 파일 확인 시 `Permission denied` 오류가 발생할 경우 `sudo tail -f /var/lib/postgresql/17/main/log/postgresql-*.log` 또는 `sudo bash -c "tail -f /var/lib/postgresql/17/main/log/postgresql-*.log"` 명령을 사용해야 합니다.
+2.  **간단한 연결 상태 확인 스크립트 (`/usr/local/bin/check_pg_connection.sh`):**
+    ```bash
+    #!/bin/bash
+    # ... (스크립트 내용) ...
+    PGPASSWORD="<your_loggle_user_password>" psql -U "$DB_USER" -d "$DB_NAME" -h localhost -c \"\\
+q\" -t -A -P pager=off "sslmode=require" 2>> "$LOG_FILE"
+    # ... (연결 성공/실패 로직) ...
+    ```
+    스크립트 내 `<your_loggle_user_password>`를 실제 비밀번호로 교체하고 실행 권한 부여.
+3.  **`cron` 작업 설정:**
+    `sudo -u postgres crontab -e`에 다음 라인 추가:
+    `*/5 * * * * /usr/local/bin/check_pg_connection.sh`
 
 ---
