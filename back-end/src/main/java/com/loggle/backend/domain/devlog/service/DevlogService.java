@@ -47,6 +47,7 @@ import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.devlogproject.entity.GitDevlogProject;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
 import com.loggle.backend.domain.devlogproject.repository.GitDevlogProjectRepository;
+import com.loggle.backend.domain.favorite.repository.FavoriteRepository;
 import com.loggle.backend.domain.git.entity.GitToken;
 import com.loggle.backend.domain.stamp.entity.Stamp;
 import com.loggle.backend.domain.stamp.repository.StampRepository;
@@ -72,6 +73,7 @@ public class DevlogService {
 	private final DevlogProjectRepository devlogProjectRepository;
 	private final AiGenerationClient aiGenerationClient;
 	private final StampRepository stampRepository;
+	private final FavoriteRepository favoriteRepository;
 	private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
@@ -336,7 +338,9 @@ public class DevlogService {
 			// 도장 실패가 개발일지 생성을 방해하지 않도록 예외를 삼킴
 		}
 
-		return DevlogMapper.toDto(devlog, tags);
+		boolean isFavorite = favoriteRepository.existsByUserAndDevlog(user, devlog);
+
+		return DevlogMapper.toDto(devlog, tags, isFavorite);
 	}
 
 	// 태그 생성 및 연결 헬퍼 메서드
@@ -367,7 +371,10 @@ public class DevlogService {
 			.map(devlog -> {
 				List<Tag> tags = devlogTagRepository.findByDevlog(devlog)
 					.stream().map(DevlogTag::getTag).toList();
-				return DevlogMapper.toDto(devlog, tags);
+
+				boolean isFavorite = favoriteRepository.existsByUserAndDevlog(user, devlog);
+
+				return DevlogMapper.toDto(devlog, tags, isFavorite);
 			}).toList();
 	}
 
@@ -379,7 +386,10 @@ public class DevlogService {
 
 		List<Tag> tags = devlogTagRepository.findByDevlog(devlog)
 			.stream().map(DevlogTag::getTag).toList();
-		return DevlogMapper.toDto(devlog, tags);
+		
+		boolean isFavorite = favoriteRepository.existsByUserAndDevlog(user, devlog);
+
+		return DevlogMapper.toDto(devlog, tags, isFavorite);
 	}
 
 	@Transactional
@@ -395,7 +405,7 @@ public class DevlogService {
 		List<String> newTagNames = dto.getTags() != null ? dto.getTags() : List.of();
 		List<Tag> updatedTags = updateDevlogTags(devlog, newTagNames);
 
-		return DevlogMapper.toDto(devlog, updatedTags);
+		return DevlogMapper.toDto(devlog, updatedTags, false); // update에는 id만 넘겨주므로 그냥 default false를 넣음
 	}
 
 	private List<Tag> updateDevlogTags(Devlog devlog, List<String> newTagNames) {

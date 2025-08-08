@@ -16,6 +16,7 @@ public class DevlogResponseDto {
 	private String title;
 	private String content;
 	private List<String> tags;
+	private boolean isFavorite;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
 }

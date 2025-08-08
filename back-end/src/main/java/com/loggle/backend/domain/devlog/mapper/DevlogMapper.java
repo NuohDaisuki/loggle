@@ -11,7 +11,7 @@ import com.loggle.backend.domain.devlog.entity.Tag;
 
 public class DevlogMapper {
 
-	public static DevlogResponseDto toDto(Devlog devlog, List<Tag> tags) {
+	public static DevlogResponseDto toDto(Devlog devlog, List<Tag> tags, boolean isFavorite) {
 		return DevlogResponseDto.builder()
 			.devlogId(devlog.getDevlogId())
 			.devlogProjectId(devlog.getDevlogProject().getDevlogProjectId())
@@ -19,6 +19,7 @@ public class DevlogMapper {
 			.content(devlog.getContent())
 			.tags(tags.stream().map(Tag::getName).toList())
 			// .tags(tags.stream().map(tag -> new TagDto(tag.getTagId(), tag.getName())).toList())
+			.isFavorite(isFavorite)
 			.createdAt(devlog.getCreatedAt())
 			.updatedAt(devlog.getUpdatedAt())
 			.build();
