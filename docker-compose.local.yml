@@ -36,13 +36,13 @@ services:
     container_name: loggle-backend-local
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: dev
-      DB_DEV_URL: jdbc:postgresql://postgres:5432/${LOCAL_POSTGRES_DB_NAME:-loggledb}
-      DB_DEV_USERNAME: ${LOCAL_POSTGRES_USER:-user}
-      DB_DEV_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
-      REDIS_DEV_HOST: redis
-      REDIS_DEV_PORT: 6379
-      REDIS_DEV_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
+      ACTIVE: ${ACTIVE}
+      DB_URL: jdbc:postgresql://postgres:5432/${LOCAL_POSTGRES_DB_NAME:-loggledb}
+      DB_USERNAME: ${LOCAL_POSTGRES_USER:-user}
+      DB_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_PASSWORD: ${GOOGLE_CLIENT_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
