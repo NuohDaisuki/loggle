@@ -23,13 +23,18 @@ pipeline {
             }
         }
         stage('Verify Branch') {
-            when {
-                expression { env.GIT_BRANCH == 'origin/staging' }
-            }
             steps {
                 script {
-                    echo "Running on branch: ${env.GIT_BRANCH}"
-                    // 여기에 추가적인 스테이징 관련 CI/CD 로직을 추가할 수 있습니다.
+                    def currentBranch = env.BRANCH_NAME
+                    echo "Detected branch: ${currentBranch}"
+
+                    if (currentBranch == 'master') {
+                        echo "This is the master branch."
+                    } else if (currentBranch == 'develop') {
+                        echo "This is the develop branch."
+                    } else {
+                        echo "This is neither master nor develop branch."
+                    }
                 }
             }
         }
