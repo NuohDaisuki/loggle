@@ -34,6 +34,22 @@ docker-compose -f docker-compose.local.yml up --build -d
 docker-compose -f docker-compose.local.yml down
 ```
 
+### 5. 특정 서비스만 실행
+
+모든 서비스를 실행하는 대신, `docker-compose.local.yml` 파일에 정의된 특정 서비스만 선택적으로 실행할 수 있습니다. 예를 들어, `frontend` 서비스만 실행하려면 다음 명령어를 사용합니다.
+
+```bash
+docker-compose -f docker-compose.local.yml up --build -d frontend
+```
+
+여러 서비스를 동시에 실행하려면 서비스 이름을 공백으로 구분하여 나열합니다.
+
+```bash
+docker-compose -f docker-compose.local.yml up --build -d frontend backend
+```
+
+이는 개발 중 특정 부분만 테스트하거나 리소스를 절약해야 할 때 유용합니다.
+
 ## 개발 시 주의사항: 백엔드를 IDE에서 실행하는 경우
 
 `docker-compose.local.yml` 파일의 `frontend` 서비스는 `backend` 서비스에 `depends_on`으로 의존성을 가집니다. 이는 `docker-compose up frontend` 명령 시 `backend` 컨테이너도 함께 시작됨을 의미합니다.
