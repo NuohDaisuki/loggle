@@ -128,42 +128,42 @@ public class JwtTokenProvider {
 
 export default [
   // 개발일지 목록 조회
-  http.get('/api/v1/devlogs', ({ request }) => {
-    const url = new URL(request.url);
-    const projectId = url.searchParams.get('projectId');
-    const keyword = url.searchParams.get('keyword');
+  // http.get('/api/v1/devlogs', ({ request }) => {
+  //   const url = new URL(request.url);
+  //   const projectId = url.searchParams.get('projectId');
+  //   const keyword = url.searchParams.get('keyword');
 
-    let filteredData = mockDevlogDetails;
+  //   let filteredData = mockDevlogDetails;
 
-    if (projectId) {
-      filteredData = filteredData.filter(
-        (item) => item.devlogProjectId === Number(projectId)
-      );
-    }
+  //   if (projectId) {
+  //     filteredData = filteredData.filter(
+  //       (item) => item.devlogProjectId === Number(projectId)
+  //     );
+  //   }
 
-    if (keyword) {
-      const searchTerm = keyword.toLowerCase();
-      filteredData = filteredData.filter(
-        (item) =>
-          item.title.toLowerCase().includes(searchTerm) ||
-          item.content.toLowerCase().includes(searchTerm)
-      );
-    }
+  //   if (keyword) {
+  //     const searchTerm = keyword.toLowerCase();
+  //     filteredData = filteredData.filter(
+  //       (item) =>
+  //         item.title.toLowerCase().includes(searchTerm) ||
+  //         item.content.toLowerCase().includes(searchTerm)
+  //     );
+  //   }
 
-    return HttpResponse.json({
-      message: '개발일지 목록 조회 성공',
-      data: filteredData.map((item) => ({
-        devlogProjectId: item.devlogProjectId,
-        devlogId: item.devlogId,
-        title: item.title,
-        contents: item.content.substring(0, 100),
-        tags: item.tags,
-        is_favorite: item.isFavorite,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-      })),
-    });
-  }),
+  //   return HttpResponse.json({
+  //     message: '개발일지 목록 조회 성공',
+  //     data: filteredData.map((item) => ({
+  //       devlogProjectId: item.devlogProjectId,
+  //       devlogId: item.devlogId,
+  //       title: item.title,
+  //       contents: item.content.substring(0, 100),
+  //       tags: item.tags,
+  //       is_favorite: item.isFavorite,
+  //       createdAt: item.createdAt,
+  //       updatedAt: item.updatedAt,
+  //     })),
+  //   });
+  // }),
 
   // 개발일지 상세 조회
   http.get('/api/v1/devlogs/:devlogId', ({ params }) => {

@@ -1,17 +1,45 @@
 import { Folder } from '../atoms/Folder';
 import { useState, useEffect } from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';
-import type { ProjectData } from '@/data/projectData';
-
+import { useNavigate } from 'react-router-dom'; 
+import type { ProjectItem } from '@/types/project';
+import { projectService } from '@/services/projectService';
 interface ProjectFoldersProps {
-  projects: ProjectData[];
+  projects?: ProjectItem[]; // 선택적으로 변경
 }
 
-const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
+const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [itemsPerView, setItemsPerView] = useState(5);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate(); // ✅ 페이지 이동 훅
+
+  // API에서 프로젝트 데이터 가져오기
+  useEffect(() => {
+    // props로 받은 프로젝트가 있으면 사용, 없으면 API 호출
+    if (propProjects && propProjects.length > 0) {
+      setProjects(propProjects);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    projectService.getProjects(
+      (data) => {
+        console.log('프로젝트 목록 로드 성공:', data);
+        setProjects(data);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('프로젝트 목록 로드 실패:', error);
+        setError('프로젝트 목록을 불러오는데 실패했습니다.');
+        setIsLoading(false);
+      }
+    );
+  }, [propProjects]);
 
   // 반응형으로 보여줄 아이템 개수 설정
   const updateItemsPerView = () => {
@@ -62,6 +90,25 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
     currentIndex + itemsPerView
   );
 
+  // 로딩 상태
+  if (isLoading) {
+    return (
+      <div className='flex justify-center items-center h-32'>
+        <div className='text-gray-500'>프로젝트 목록을 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  // 에러 상태
+  if (error) {
+    return (
+      <div className='flex justify-center items-center h-32'>
+        <div className='text-red-500'>{error}</div>
+      </div>
+    );
+  }
+
+  // 프로젝트가 없는 경우
   if (projects.length === 0) {
     return (
       <div className='flex justify-center items-center h-32'>
@@ -96,12 +143,12 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
       {/* 프로젝트 폴더 컨테이너 */}
       <div className='flex justify-center gap-4 overflow-hidden'>
         {/* visibleProjects.map((project, idx) */}
-        {visibleProjects.map((project) => (
+        {visibleProjects.map((project, index) => (
           <Folder
-            key={project.devlog_project_id}
+            key={project.projectId || `project-${currentIndex}-${index}`}
             color='amber'
             size='xl'
-            onClick={() => navigate(`/projects/${project.devlog_project_id}`)} // ✅ 이동
+            onClick={() => navigate(`/devlog-projects/${project.projectId}`)} 
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg'
           >
             <div className='flex flex-col w-full h-full'>
@@ -111,7 +158,7 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
                     src='cats/cat1.png'
                     width={32}
                     height={32}
-                    alt={project.name}
+                    alt={project.title}
                     className='rounded-full'
                   />
                   <div className='absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-white'></div>
@@ -119,7 +166,7 @@ const ProjectFolders = ({ projects }: ProjectFoldersProps) => {
               </div>
               <div className='text-center'>
                 <span className='text-xs font-medium text-gray-700 leading-tight line-clamp-2'>
-                  {project.name}
+                  {project.title}
                 </span>
               </div>
             </div>

@@ -291,7 +291,7 @@ const DetailLog = () => {
             <Button
               size='md'
               color='primary'
-              onClick={() => navigate(`/ModifyLog/${devlog.devlogId}`)}
+              onClick={() => navigate(`/modifyLog/${devlog.devlogId}`)}
             >
               수정
             </Button>

@@ -275,7 +275,7 @@ class LogApi {
           updatedAt: new Date().toISOString().split('T')[0],
         };
 
-        // console.log('개발일지 수정:', devlogId, updateData);
+        console.log('개발일지 수정:', devlogId, updateData);
         resolve({
           message: '개발일지 수정 성공',
           data: null,
@@ -300,7 +300,7 @@ class LogApi {
         // 배열에서 삭제
         mockDevlogDetails.splice(devlogIndex, 1);
 
-        // console.log('개발일지 삭제:', devlogId);
+        console.log('개발일지 삭제:', devlogId);
         resolve({
           message: '개발일지 삭제 성공',
           data: null,

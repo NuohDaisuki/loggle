@@ -4,52 +4,36 @@ import MSidebar from '@/components/organisms/MSidebar';
 import Sidebar from '@/components/organisms/WSidebar';
 import { SEO } from '@/components/SEO';
 import { Icon } from '@/components/atoms/Icon';
-import {
-  exampleProjects,
-  exampleProjects as initialProjects,
-  type ProjectData,
-} from '@/data/projectData';
-import axiosInstance from '@/lib/axios';
-import type { DevLog } from '@/mocks/handler/devlogsHandler';
 import { useEffect, useMemo, useState } from 'react';
 import { IoMdMenu } from 'react-icons/io';
 import { useParams } from 'react-router-dom';
+import { projectService } from '@/services/projectService';
+import { devlogService } from '@/services/devlogService';
+import { useNavigate } from 'react-router-dom';
+import type { ProjectDetailItem } from '@/types/project';
+import type { DevlogsGetItem } from '@/types/devlog';
 
 const ProjectHome = () => {
+  const { id } = useParams<{ id: string }>();
+  const projectId = useMemo(() => {
+    if (!id) return NaN;
+    return parseInt(id, 10);
+  }, [id]);
+
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const { id } = useParams<{ id: string }>(); // URL 파라미터 받기
-  const project = exampleProjects.find(
-    (p) => p.devlog_project_id.toString() === id
-  );
-
-  if (!project) {
-    return <div className='p-6 text-center'>프로젝트를 찾을 수 없습니다.</div>;
-  }
-  // devlog 목록 api
-  const [logs, setLogs] = useState<DevLog[]>([]);
-  const fetchDevLogs = async () => {
-    try {
-      const res = await axiosInstance.get('/devlogs');
-      setLogs(res.data.devlogs ?? []);
-    } catch (error) {
-      // console.error('개발일지 불러오기 실패:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchDevLogs();
-  }, []);
+  const [project, setProject] = useState<ProjectDetailItem | null>(null);
+  const [devlogs, setDevlogs] = useState<DevlogsGetItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDevlogsLoading, setIsDevlogsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // 즐겨찾기
-  const handleToggleFavorite = (id: number) => {
-    setLogs((prev) =>
-      prev.map((log) =>
-        log.id === id ? { ...log, isFavorite: !log.isFavorite } : log
-      )
-    );
-  };
+  // const handleToggleFavorite = (id: number) => {
+  //   console.log('즐겨찾기 토글 로직 구현 예정');
+  // };
 
   // 페이지네이션 및 정렬 상태
   const [page, setPage] = useState(1);
@@ -64,18 +48,65 @@ const ProjectHome = () => {
     endDate: string;
   } | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const logsPerPage = 5;
+  const logsPerPage = 3;
+
+
+  // 프로젝트 상세 정보 API 호출
+  useEffect(() => {
+    if (!id) {
+      setError('프로젝트 ID가 없습니다.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    projectService.getProjectDetail(
+      projectId,
+      (data) => {
+        console.log('프로젝트 상세 정보 로드 성공:', data);
+        setProject(data);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('프로젝트 상세 정보 로드 실패:', error);
+        setError('프로젝트 정보를 불러오는데 실패했습니다.');
+        setIsLoading(false);
+      }
+    );
+  }, [id]);
+
+  // 프로젝트별 개발일지 목록 API 호출
+  useEffect(() => {
+    if (!projectId || isNaN(projectId)) return;
+
+    setIsDevlogsLoading(true);
+
+    devlogService.getProjectDevlogs(
+      projectId,
+      (data) => {
+        console.log('프로젝트별 개발일지 목록 로드 성공:', data);
+        setDevlogs(data);
+        setIsDevlogsLoading(false);
+      },
+      (error) => {
+        console.error('프로젝트별 개발일지 목록 로드 실패:', error);
+        setDevlogs([]);
+        setIsDevlogsLoading(false);
+      }
+    );
+  }, [projectId]);
 
   // 정렬 및 필터링된 로그
   const filteredAndSortedLogs = useMemo(() => {
-    let filtered = logs;
+    let filtered = devlogs;
 
     // 검색 필터링
     if (searchTerm) {
-      filtered = logs.filter(
+      filtered = devlogs.filter(
         (log) =>
           log.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          log.hashtags?.some((tag) =>
+          log.tags.some((tag) =>
             tag.toLowerCase().includes(searchTerm.toLowerCase())
           )
       );
@@ -99,7 +130,7 @@ const ProjectHome = () => {
     });
 
     return sorted;
-  }, [logs, searchTerm, sortBy, dateFilter]);
+  }, [devlogs, searchTerm, sortBy, dateFilter]);
 
   // 페이지네이션된 로그
   const pagedLogs = useMemo(() => {
@@ -165,31 +196,23 @@ const ProjectHome = () => {
     };
   }, [showDatePicker]);
 
-  // 프로젝트 데이터
-  const [projects] = useState<ProjectData[]>(initialProjects);
-
-  // id에 맞는 프로젝트를 찾아서 currentProject로 지정
-  const currentProject = projects.find(
-    (p) => String(p.devlog_project_id) === id
-  );
-
-  if (!currentProject) {
-    return <div className='p-6 text-center'>프로젝트를 찾을 수 없습니다.</div>;
-  }
+  // 프로젝트 데이터 (사용하지 않음 - API에서 로드)
+  // currentProject는 project 상태를 사용
+  const currentProject = project;
 
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
     // console.log('개발일지 생성 로직 구현 예정');
     // 여기에 실제 개발일지 생성 로직 추가
     if (typeof window !== 'undefined') {
-      window.location.href = '/CreateDevLog';
+      window.location.href = '/createDevLog';
     }
   };
 
   // 프로젝트 수정 핸들러
   const handleEditProject = () => {
     if (typeof window !== 'undefined') {
-      window.location.href = `/modify-project/${currentProject?.devlog_project_id}`;
+      window.location.href = `/modify-project/${currentProject?.devlogProjectId}`;
     }
   };
 
@@ -214,11 +237,42 @@ const ProjectHome = () => {
   };
 
   // 오늘 개발일지가 있는지 확인
-  const hasTodayLog = logs.some((log) => {
+  const hasTodayLog = devlogs.some((log) => {
     const logDate = new Date(log.createdAt);
     const today = new Date();
     return logDate.toDateString() === today.toDateString();
   });
+
+  // 로딩 상태
+  if (isLoading) {
+    return (
+      <div className='w-full min-h-screen flex items-center justify-center bg-base-muted-30'>
+        <div className='text-center'>
+          <div className='text-lg font-medium text-base-muted mb-2'>
+            프로젝트 정보를 불러오는 중...
+          </div>
+          <div className='text-sm text-base-muted'>잠시만 기다려주세요.</div>
+        </div>
+      </div>
+    );
+  }
+
+  // 에러 상태
+  if (error) {
+    return (
+      <div className='w-full min-h-screen flex items-center justify-center bg-base-muted-30'>
+        <div className='text-center'>
+          <div className='text-lg font-medium text-red-600 mb-2'>
+            오류가 발생했습니다
+          </div>
+          <div className='text-sm text-base-muted mb-4'>{error}</div>
+          <Button size='md' color='primary' onClick={() => navigate('/projects')}>
+            프로젝트 목록으로 돌아가기
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -303,14 +357,14 @@ const ProjectHome = () => {
                 레포지토리 주소:{' '}
                 <a
                   href={
-                    currentProject?.repositoryUrl ||
+                    currentProject?.repositories?.[0]?.url ||
                     'https://github.com/westhyuk/codingjoa.git'
                   }
                   target='_blank'
                   rel='noopener noreferrer'
                   className='text-primary hover:underline'
                 >
-                  {currentProject?.repositoryUrl ||
+                  {currentProject?.repositories?.[0]?.url ||
                     'https://github.com/westhyuk/codingjoa.git'}
                 </a>
               </div>
@@ -395,11 +449,10 @@ const ProjectHome = () => {
                 </div>
                 <div className='relative date-picker-container'>
                   <button
-                    className={`px-4 py-2 border rounded-lg transition-colors ${
-                      dateFilter
-                        ? 'border-primary bg-primary-10 text-primary'
-                        : 'border-gray-200 hover:bg-gray-50 text-gray-600'
-                    }`}
+                    className={`px-4 py-2 border rounded-lg transition-colors ${dateFilter
+                      ? 'border-primary bg-primary-10 text-primary'
+                      : 'border-gray-200 hover:bg-gray-50 text-gray-600'
+                      }`}
                     onClick={() => {
                       if (!showDatePicker) {
                         // 드롭다운이 열릴 때 기존 필터 값을 임시 필터에 복사
@@ -511,7 +564,11 @@ const ProjectHome = () => {
 
               {/* 개발일지 목록 */}
               <div className='space-y-3'>
-                {pagedLogs.length === 0 ? (
+                {isDevlogsLoading ? (
+                  <div className='text-center py-8 text-gray-500'>
+                    개발일지 목록을 불러오는 중...
+                  </div>
+                ) : pagedLogs.length === 0 ? (
                   <div className='text-center py-8 text-gray-500'>
                     {searchTerm || dateFilter
                       ? '검색 결과가 없습니다.'
@@ -520,11 +577,11 @@ const ProjectHome = () => {
                 ) : (
                   pagedLogs.map((log) => (
                     <div
-                      key={log.id}
+                      key={log.devlogId}
                       className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors'
                     >
                       <button
-                        onClick={() => handleToggleFavorite(log.id)}
+                        // onClick={() => handleToggleFavorite(log.devlogId)}
                         className='flex-shrink-0'
                       >
                         <Icon
@@ -540,7 +597,7 @@ const ProjectHome = () => {
                           {log.title}
                         </h4>
                         <div className='flex flex-wrap gap-1 mt-1'>
-                          {log.hashtags?.map((tag) => (
+                          {log.tags?.map((tag) => (
                             <span
                               key={tag}
                               className='inline-block px-2 py-1 text-xs bg-primary-10 text-primary rounded-full'
@@ -580,11 +637,10 @@ const ProjectHome = () => {
                         <button
                           key={num}
                           onClick={() => setPage(num)}
-                          className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${
-                            num === page
-                              ? 'bg-primary text-white shadow-md'
-                              : 'text-gray-600 hover:bg-gray-100'
-                          }`}
+                          className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${num === page
+                            ? 'bg-primary text-white shadow-md'
+                            : 'text-gray-600 hover:bg-gray-100'
+                            }`}
                           aria-current={num === page ? 'page' : undefined}
                           type='button'
                         >

@@ -8,6 +8,7 @@ import MSidebar from '@/components/organisms/MSidebar'; // 모바일 사이드�
 import WSidebar from '@/components/organisms/WSidebar'; // 데스크탑 사이드바
 import { useNavigate } from 'react-router-dom';
 import { IoMdMenu } from 'react-icons/io';
+import { toast } from 'react-toastify';
 
 async function createProjectApi(_data: {
   name: string;
@@ -92,8 +93,8 @@ export const GenerateProject: React.FC = () => {
       });
 
       if (response.success) {
-        alert('프로젝트 생성되었습니다.');
-        navigate('/projects');
+        toast.success('프로젝트가 생성되었습니다.');
+        navigate('/devlog-projects');
       } else {
         setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
       }

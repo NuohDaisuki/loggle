@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import type { ProjectData } from '@/data/projectData';
+import type { ProjectItem } from '@/types/project';
 
 interface ProjectTableProps {
-  projects: ProjectData[];
+  projects: ProjectItem[];
 }
 
 const ProjectTable = ({ projects }: ProjectTableProps) => {
@@ -34,13 +34,13 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
         <tbody>
           {projects.map((project, index) => (
             <tr
-              key={project.devlog_project_id}
-              onClick={() => navigate(`/projects/${project.devlog_project_id}`)} // ✅ 이동
+              key={project.projectId}
+              onClick={() => navigate(`/devlog-projects/${project.projectId}`)} // ✅ 이동
               className='border-b hover:bg-gray-50 transition-colors duration-150'
             >
               <td className='px-4 py-3 text-sm text-gray-600'>{index + 1}</td>
               <td className='px-4 py-3 text-sm font-medium text-gray-800'>
-                {project.name}
+                {project.title}
               </td>
               <td className='px-4 py-3 text-sm text-gray-500'>
                 {new Date(project.createdAt ?? Date.now()).toLocaleDateString()}
