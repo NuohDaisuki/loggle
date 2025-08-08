@@ -54,7 +54,7 @@ const DetailLog = () => {
         setLoading(true);
 
         //실제 API 호출
-        const response = await devlogService.getDevlogDetail(Number(devlogId), (data) => {
+        await devlogService.getDevlogDetail(Number(devlogId), (data) => {
           console.log('개발일지 조회 성공:', data);
             setDevlog(data);
         }, (error) => {
@@ -149,9 +149,9 @@ const DetailLog = () => {
         description={devlog.content.substring(0, 150)}
       />
 
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
         {/* Sidebar */}
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
         <MSidebar
@@ -160,7 +160,7 @@ const DetailLog = () => {
         />
 
         {/* 메인 컨텐츠 */}
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
           <button
             onClick={() => setIsSidebarOpen(true)}

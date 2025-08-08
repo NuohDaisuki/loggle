@@ -299,7 +299,16 @@ const CreateLog = () => {
         const normalizedTags = receivedTags
           .map((t) => (typeof t === 'string' ? t.trim() : ''))
           .filter((t) => t);
-        setTags(normalizedTags);
+        if (normalizedTags.length > 0) {
+          setTags((prev) => {
+            const existing = new Set(prev.map((t) => t.toLowerCase()));
+            const merged: string[] = [...prev];
+            normalizedTags.forEach((t) => {
+              if (!existing.has(t.toLowerCase())) merged.push(t);
+            });
+            return merged;
+          });
+        }
 
         // ✨ questions 처리
         const questionsData = data.data.questions || [];
@@ -431,8 +440,6 @@ const CreateLog = () => {
     }
   };
 
-  // 사용하지 않음(이전 입력형 UI용) => 삭제
-
   return (
     <>
       {isLoadingAI && <LoadingScreen type={loadingType} />}
@@ -463,9 +470,9 @@ const CreateLog = () => {
         title='개발일지 작성 | Loggle'
         description='새로운 개발일지를 작성하세요.'
       />
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
         {/* 데스크톱 Sidebar */}
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
         {/* 모바일 Sidebar */}
@@ -475,7 +482,7 @@ const CreateLog = () => {
         />
 
         {/* 메인 컨텐츠 영역 */}
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
           <button
             onClick={() => setIsSidebarOpen(true)}
