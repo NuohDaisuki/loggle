@@ -49,7 +49,7 @@ const ProjectHome = () => {
     endDate: string;
   } | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const logsPerPage = 3;
+  const logsPerPage = 5;
 
   // 프로젝트 상세 정보 API 호출
   useEffect(() => {
@@ -589,11 +589,16 @@ const ProjectHome = () => {
                   pagedLogs.map((log) => (
                     <div
                       key={log.devlogId}
-                      className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors'
+                      className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer'
+                      onClick={() => navigate(`/detail-devlog/${log.devlogId}`)}
                     >
                       <button
                         // onClick={() => handleToggleFavorite(log.devlogId)}
                         className='flex-shrink-0'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // handleToggleFavorite(log.devlogId);
+                        }}
                       >
                         <Icon
                           name={log.isFavorite ? 'starFilled' : 'star'}
