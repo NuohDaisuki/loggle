@@ -119,7 +119,19 @@ pipeline {
                         string(credentialsId: 'staging-redis-password', variable: 'STAGING_REDIS_PASSWORD'),
                         string(credentialsId: 'staging-postgres-full-url', variable: 'STAGING_POSTGRES_FULL_URL'),
                         string(credentialsId: 'staging-redis-host', variable: 'STAGING_REDIS_HOST'),
-                        string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT')
+                        string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT'),
+                        string(credentialsId: 'staging-google-client-id', variable: 'STAGING_GOOGLE_CLIENT_ID'),
+                        string(credentialsId: 'staging-google-client-password', variable: 'STAGING_GOOGLE_CLIENT_PASSWORD'),
+                        string(credentialsId: 'staging-jwt-secret-key', variable: 'STAGING_JWT_SECRET_KEY'),
+                        string(credentialsId: 'staging-jwt-access-expiration', variable: 'STAGING_JWT_ACCESS_EXPIRATION'),
+                        string(credentialsId: 'staging-jwt-refresh-expiration', variable: 'STAGING_JWT_REFRESH_EXPIRATION'),
+                        string(credentialsId: 'staging-front-base-url', variable: 'STAGING_FRONT_BASE_URL'),
+                        string(credentialsId: 'staging-front-redirect-uri', variable: 'STAGING_FRONT_REDIRECT_URI'),
+                        string(credentialsId: 'staging-ai-api-commit-fetch-url', variable: 'STAGING_AI_API_COMMIT_FETCH_URL'),
+                        string(credentialsId: 'staging-ai-api-report-url', variable: 'STAGING_AI_API_REPORT_URL'),
+                        string(credentialsId: 'staging-ai-api-question-url', variable: 'STAGING_AI_API_QUESTION_URL'),
+                        string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
+                        string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION')
                     ]) {
                         sh "docker compose -f ./infra/ci-cd/apps/staging/docker-compose.staging.yml up -d"
                     }
