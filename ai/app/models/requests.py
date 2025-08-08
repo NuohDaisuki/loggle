@@ -73,3 +73,23 @@ class QuestionGenerateRequest(BaseModel):
         if not v or not isinstance(v, list):
             raise ValueError('Commits data is required')
         return v
+    
+# 아래는 블로그 마크다운
+class Tag(BaseModel):
+    id: int
+    name: str
+
+class DevlogEntry(BaseModel):
+    title: str
+    tags: List[Tag]
+    contents: str  # 마크다운 형식 문자열
+
+class BlogGenerateRequest(BaseModel):
+    devlogs: List[DevlogEntry]
+
+    @field_validator("devlogs")
+    @classmethod
+    def validate_entries(cls, v):
+        if not v or not isinstance(v, list):
+            raise ValueError("devlogs는 비어 있으면 안 됩니다.")
+        return v

@@ -43,3 +43,6 @@ class QuestionResponse(BaseModel):
     type: str
     question: str
     sourceData: Optional[Dict[str, Any]] = None  # 확장용
+
+class BlogGenerateResponse(BaseModel):
+    blogMarkdown: str
