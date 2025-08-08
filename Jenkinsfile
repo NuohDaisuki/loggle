@@ -48,9 +48,11 @@ pipeline {
                     withCredentials([
                         string(credentialsId: 'staging-google-client-id', variable: 'VITE_GOOGLE_CLIENT_ID'),
                         string(credentialsId: 'staging-google-redirect-uri', variable: 'VITE_GOOGLE_REDIRECT_URI'),
-                        string(credentialsId: 'staging-google-login-url', variable: 'VITE_GOOGLE_LOGIN_URL')
+                        string(credentialsId: 'staging-google-login-url', variable: 'VITE_GOOGLE_LOGIN_URL'),
+                        string(credentialsId: 'staging-api-url', variable: 'VITE_API_URL'),
+                        string(credentialsId: 'staging-use-msw', variable: 'VITE_USE_MSW')
                     ]) {
-                        sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} --build-arg VITE_GOOGLE_CLIENT_ID=${env.VITE_GOOGLE_CLIENT_ID} --build-arg VITE_GOOGLE_REDIRECT_URI=${env.VITE_GOOGLE_REDIRECT_URI} --build-arg VITE_GOOGLE_LOGIN_URL=${env.VITE_GOOGLE_LOGIN_URL} -f ./front-end/Dockerfile ./front-end"
+                        sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} --build-arg VITE_GOOGLE_CLIENT_ID=${env.VITE_GOOGLE_CLIENT_ID} --build-arg VITE_GOOGLE_REDIRECT_URI=${env.VITE_GOOGLE_REDIRECT_URI} --build-arg VITE_GOOGLE_LOGIN_URL=${env.VITE_GOOGLE_LOGIN_URL} --build-arg VITE_API_URL=${env.VITE_API_URL} --build-arg VITE_USE_MSW=${env.VITE_USE_MSW} -f ./front-end/Dockerfile ./front-end"
                     }
                 }
             }
