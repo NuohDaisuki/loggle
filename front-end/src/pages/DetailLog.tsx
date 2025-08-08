@@ -8,30 +8,29 @@ import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { toast } from 'react-toastify';
+import { devlogService } from '@/services/devlogService';
+import type { DevlogDetailGetItem } from '@/types/devlog';
 
-// 모킹 관련 import 주석 처리
-// import logApi from '@/mocks/logapi';
-// import type { DevlogDetail } from '@/mocks/logapi';
-
-// DevlogDetail 타입 정의 (필요시)
-interface DevlogDetail {
-  devlogProjectId: number;
-  devlogId: number;
-  projectName: string;
-  title: string;
-  tags: string[];
-  content: string;
-  isFavorite: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+// // DevlogDetail 타입 정의 (필요시)
+// interface DevlogDetail {
+//   devlogProjectId: number;
+//   devlogId: number;
+//   projectName: string;
+//   title: string;
+//   tags: string[];
+//   content: string;
+//   isFavorite: boolean;
+//   createdAt: string;
+//   updatedAt: string;
+// }
 
 const DetailLog = () => {
   const navigate = useNavigate();
   const { devlogId } = useParams<{ devlogId: string }>();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [devlog, setDevlog] = useState<DevlogDetail | null>(null);
+  const [devlog, setDevlog] = useState<DevlogDetailGetItem | null>(null);
 
   // 날짜 포맷 함수
   const formatDate = (dateStr: string) => {
@@ -54,19 +53,13 @@ const DetailLog = () => {
       try {
         setLoading(true);
 
-        // 모킹 함수 호출 주석 처리
-        // const response = await logApi.getDevlogDetail(Number(devlogId));
-        // if (response.message === '개발일지 조회 성공') {
-        //   setDevlog(response.data);
-        // }
-
-        // fetch로 실제 API 호출
-        const response = await fetch(`/api/v1/devlogs/${devlogId}`);
-        const data = await response.json();
-
-        if (data.message === '개발일지 조회 성공') {
-          setDevlog(data.data);
-        }
+        //실제 API 호출
+        const response = await devlogService.getDevlogDetail(Number(devlogId), (data) => {
+          console.log('개발일지 조회 성공:', data);
+            setDevlog(data);
+        }, (error) => {
+          console.error('개발일지 조회 실패:', error);
+        });
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
@@ -110,19 +103,17 @@ const DetailLog = () => {
       )
     ) {
       try {
-        // 모킹 함수 호출 주석 처리
-        // await logApi.deleteDevlog(devlog.devlogId);
-
-        // fetch로 실제 API 호출
-        await fetch(`/api/v1/devlogs/${devlog.devlogId}`, {
-          method: 'DELETE',
+        // 실제 API 호출
+        await devlogService.deleteDevlog(devlog.devlogId, () => {
+          toast.success('개발일지가 삭제되었습니다.');
+          navigate('/');
+        }, (error) => {
+          console.error('개발일지 삭제 실패:', error);
+          toast.error('개발일지 삭제에 실패했습니다.');
         });
-
-        alert('개발일지가 삭제되었습니다.');
-        navigate('/');
       } catch (error) {
         // console.error('개발일지 삭제 실패:', error);
-        alert('개발일지 삭제에 실패했습니다.');
+        toast.error('개발일지 삭제에 실패했습니다.');
       }
     }
   };
@@ -291,7 +282,7 @@ const DetailLog = () => {
             <Button
               size='md'
               color='primary'
-              onClick={() => navigate(`/modifyLog/${devlog.devlogId}`)}
+              onClick={() => navigate(`/modify-devlog/${devlog.devlogId}`)}
             >
               수정
             </Button>

@@ -11,7 +11,6 @@ export interface DevlogsGetItem {
   devlogProjectId: number;
   devlogId: number;
   title: string;
-  contents: string;
   tags: string[];
   isFavorite: boolean;
   createdAt: string;
@@ -28,6 +27,7 @@ export interface DevlogsGetResponse {
 export interface DevlogDetailGetItem {
   devlogProjectId: number;
   devlogId: number;
+  projectName: string;
   title: string;
   tags: string[];
   content: string;

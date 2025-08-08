@@ -12,9 +12,13 @@ import type {
 import type {
   // AiRequest,
   AiPreviewItem,
+  AiPreviewResponse,
+  AiQuestionResponse,
+  AiRequest,
   // AiPreviewResponse,
   // AiQuestionResponse,
 } from '@/types/ai';
+import { exampleProjectDetails } from './projectHandler';
 
 // 개발일지 목록 더미 데이터
 export const exampleDevlogs: DevlogsGetItem[] = [
@@ -22,7 +26,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 1,
     devlogId: 1,
     title: 'React 상태관리 알아보기',
-    contents: 'React에서 상태관리를 위한 다양한 방법들을 살펴보았습니다...',
     tags: ['React', '상태관리', 'Zustand'],
     isFavorite: true,
     createdAt: '2024-01-15T10:00:00Z',
@@ -32,7 +35,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 1,
     devlogId: 2,
     title: 'Tailwind CSS 커스텀 변수 사용법',
-    contents: 'Tailwind CSS에서 커스텀 변수를 정의하고 사용하는 방법을 정리했습니다...',
     tags: ['Tailwind', 'CSS', '디자인시스템'],
     isFavorite: false,
     createdAt: '2024-01-14T14:30:00Z',
@@ -42,7 +44,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 2,
     devlogId: 3,
     title: 'TypeScript 기초 문법 정리',
-    contents: 'TypeScript의 기본 문법과 타입 시스템에 대해 학습한 내용을 정리했습니다...',
     tags: ['TypeScript', '타입', '기초'],
     isFavorite: true,
     createdAt: '2024-01-13T09:15:00Z',
@@ -52,7 +53,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 2,
     devlogId: 4,
     title: 'React Query를 활용한 서버 상태 관리',
-    contents: 'React Query를 사용하여 서버 상태를 효율적으로 관리하는 방법을 알아보았습니다...',
     tags: ['React Query', '서버상태', 'API'],
     isFavorite: false,
     createdAt: '2024-01-12T16:45:00Z',
@@ -62,7 +62,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 3,
     devlogId: 5,
     title: 'Vite와 ESLint 환경 구축',
-    contents: 'Vite를 사용한 개발 환경 구축과 ESLint 설정에 대해 정리했습니다...',
     tags: ['Vite', 'ESLint', '환경설정'],
     isFavorite: false,
     createdAt: '2024-01-11T11:20:00Z',
@@ -72,7 +71,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 1,
     devlogId: 6,
     title: 'Next.js Dynamic Routing',
-    contents: 'Next.js의 동적 라우팅 기능을 활용한 페이지 구현 방법을 정리했습니다...',
     tags: ['Next.js', '라우팅', '동적라우팅'],
     isFavorite: true,
     createdAt: '2024-01-10T09:15:00Z',
@@ -82,7 +80,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 2,
     devlogId: 7,
     title: 'JavaScript 비동기 처리 이해하기',
-    contents: 'JavaScript의 비동기 처리 방식과 Promise, async/await 사용법을 정리했습니다...',
     tags: ['JavaScript', '비동기', 'Promise'],
     isFavorite: false,
     createdAt: '2024-01-09T14:30:00Z',
@@ -92,7 +89,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 1,
     devlogId: 8,
     title: 'React 컴포넌트 최적화 전략',
-    contents: 'React 컴포넌트의 성능 최적화 방법과 메모이제이션 기법을 정리했습니다...',
     tags: ['React', '최적화', '성능'],
     isFavorite: true,
     createdAt: '2024-01-08T16:45:00Z',
@@ -102,7 +98,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 3,
     devlogId: 9,
     title: 'Docker 컨테이너 기초',
-    contents: 'Docker 컨테이너의 기본 개념과 사용법에 대해 학습한 내용을 정리했습니다...',
     tags: ['Docker', '컨테이너', 'DevOps'],
     isFavorite: false,
     createdAt: '2024-01-07T13:20:00Z',
@@ -112,7 +107,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 4,
     devlogId: 10,
     title: 'React Native 네비게이션 설정',
-    contents: 'React Native에서 네비게이션을 설정하고 사용하는 방법을 정리했습니다...',
     tags: ['React Native', '네비게이션', '모바일'],
     isFavorite: true,
     createdAt: '2024-01-06T10:30:00Z',
@@ -122,7 +116,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 5,
     devlogId: 11,
     title: '머신러닝 모델 학습 과정',
-    contents: '머신러닝 모델을 학습시키는 과정과 하이퍼파라미터 튜닝에 대해 정리했습니다...',
     tags: ['머신러닝', 'AI', '모델학습'],
     isFavorite: false,
     createdAt: '2024-01-05T15:45:00Z',
@@ -132,7 +125,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 6,
     devlogId: 12,
     title: '이더리움 스마트 컨트랙트 개발',
-    contents: '이더리움 블록체인에서 스마트 컨트랙트를 개발하는 방법을 정리했습니다...',
     tags: ['블록체인', '이더리움', '스마트컨트랙트'],
     isFavorite: true,
     createdAt: '2024-01-04T12:15:00Z',
@@ -142,7 +134,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 7,
     devlogId: 13,
     title: '데이터 시각화 차트 라이브러리 비교',
-    contents: 'Chart.js, D3.js, Recharts 등 다양한 데이터 시각화 라이브러리를 비교 분석했습니다...',
     tags: ['데이터시각화', 'Chart.js', 'D3.js'],
     isFavorite: false,
     createdAt: '2024-01-03T09:40:00Z',
@@ -152,7 +143,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 8,
     devlogId: 14,
     title: '소셜 로그인 구현하기',
-    contents: 'Google, Facebook, GitHub OAuth를 활용한 소셜 로그인 구현 방법을 정리했습니다...',
     tags: ['OAuth', '소셜로그인', '인증'],
     isFavorite: true,
     createdAt: '2024-01-02T14:25:00Z',
@@ -162,7 +152,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 9,
     devlogId: 15,
     title: 'Unity 게임 개발 기초',
-    contents: 'Unity 엔진을 사용한 2D 게임 개발의 기본 개념과 구조에 대해 정리했습니다...',
     tags: ['Unity', '게임개발', 'C#'],
     isFavorite: false,
     createdAt: '2024-01-01T11:50:00Z',
@@ -172,7 +161,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 10,
     devlogId: 16,
     title: '라즈베리파이 IoT 프로젝트',
-    contents: '라즈베리파이를 활용한 IoT 프로젝트 구축 과정을 정리했습니다...',
     tags: ['라즈베리파이', 'IoT', '센서'],
     isFavorite: true,
     createdAt: '2023-12-31T16:10:00Z',
@@ -182,7 +170,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 11,
     devlogId: 17,
     title: 'AWS EC2 인스턴스 설정',
-    contents: 'AWS EC2 인스턴스를 생성하고 웹 서버를 구축하는 과정을 정리했습니다...',
     tags: ['AWS', 'EC2', '클라우드'],
     isFavorite: false,
     createdAt: '2023-12-30T13:35:00Z',
@@ -192,7 +179,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 12,
     devlogId: 18,
     title: '웹 보안 취약점 분석',
-    contents: 'XSS, CSRF, SQL Injection 등 주요 웹 보안 취약점과 방어 방법을 정리했습니다...',
     tags: ['보안', 'XSS', 'CSRF'],
     isFavorite: true,
     createdAt: '2023-12-29T10:20:00Z',
@@ -202,7 +188,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 13,
     devlogId: 19,
     title: '음성 인식 API 활용',
-    contents: 'Google Speech-to-Text API를 활용한 음성 인식 기능 구현 방법을 정리했습니다...',
     tags: ['음성인식', 'API', 'Google'],
     isFavorite: false,
     createdAt: '2023-12-28T15:55:00Z',
@@ -212,7 +197,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 14,
     devlogId: 20,
     title: 'WebSocket 실시간 통신',
-    contents: 'WebSocket을 활용한 실시간 양방향 통신 구현 방법을 정리했습니다...',
     tags: ['WebSocket', '실시간통신', '소켓'],
     isFavorite: true,
     createdAt: '2023-12-27T12:30:00Z',
@@ -222,7 +206,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 15,
     devlogId: 21,
     title: '마이크로서비스 아키텍처 설계',
-    contents: '마이크로서비스 아키텍처의 설계 원칙과 구현 방법을 정리했습니다...',
     tags: ['마이크로서비스', '아키텍처', '분산시스템'],
     isFavorite: false,
     createdAt: '2023-12-26T09:15:00Z',
@@ -232,7 +215,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 1,
     devlogId: 22,
     title: 'GraphQL API 설계',
-    contents: 'GraphQL을 활용한 효율적인 API 설계 방법과 REST API와의 차이점을 정리했습니다...',
     tags: ['GraphQL', 'API', '데이터쿼리'],
     isFavorite: true,
     createdAt: '2023-12-25T14:40:00Z',
@@ -242,7 +224,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 2,
     devlogId: 23,
     title: 'Jest 테스트 코드 작성법',
-    contents: 'Jest를 사용한 JavaScript/TypeScript 테스트 코드 작성 방법을 정리했습니다...',
     tags: ['Jest', '테스트', 'TDD'],
     isFavorite: false,
     createdAt: '2023-12-24T11:25:00Z',
@@ -252,7 +233,6 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogProjectId: 3,
     devlogId: 24,
     title: 'CI/CD 파이프라인 구축',
-    contents: 'GitHub Actions를 활용한 CI/CD 파이프라인 구축 과정을 정리했습니다...',
     tags: ['CI/CD', 'GitHub Actions', '자동화'],
     isFavorite: true,
     createdAt: '2023-12-23T16:50:00Z',
@@ -265,6 +245,7 @@ export const exampleDevlogDetails: Record<number, DevlogDetailGetItem> = {
   1: {
     devlogProjectId: 1,
     devlogId: 1,
+    projectName: exampleProjectDetails[1].name,
     title: 'React 상태관리 알아보기',
     tags: ['React', '상태관리', 'Zustand'],
     content: `# React 상태관리 알아보기
@@ -295,6 +276,7 @@ React에서 상태관리를 위한 다양한 방법들을 살펴보았습니다.
   2: {
     devlogProjectId: 1,
     devlogId: 2,
+    projectName: exampleProjectDetails[1].name,
     title: 'Tailwind CSS 커스텀 변수 사용법',
     tags: ['Tailwind', 'CSS', '디자인시스템'],
     content: `# Tailwind CSS 커스텀 변수 사용법
@@ -335,6 +317,7 @@ module.exports = {
   3: {
     devlogProjectId: 2,
     devlogId: 3,
+    projectName: exampleProjectDetails[2].name,
     title: 'TypeScript 기초 문법 정리',
     tags: ['TypeScript', '타입', '기초'],
     content: `# TypeScript 기초 문법 정리
@@ -373,6 +356,7 @@ TypeScript를 사용하면 런타임 에러를 컴파일 타임에 잡을 수 �
   4: {
     devlogProjectId: 2,
     devlogId: 4,
+    projectName: exampleProjectDetails[2].name,
     title: 'React Query를 활용한 서버 상태 관리',
     tags: ['React Query', '서버상태', 'API'],
     content: `# React Query를 활용한 서버 상태 관리
@@ -409,6 +393,7 @@ React Query를 사용하면 서버 상태 관리를 훨씬 효율적으로 할 �
   5: {
     devlogProjectId: 3,
     devlogId: 5,
+    projectName: exampleProjectDetails[3].name,
     title: 'Vite와 ESLint 환경 구축',
     tags: ['Vite', 'ESLint', '환경설정'],
     content: `# Vite와 ESLint 환경 구축
@@ -464,7 +449,7 @@ export const exampleAiPreview: AiPreviewItem = {
     'Zustand와 Redux의 주요 차이점은 무엇인가요?',
     '성능 최적화를 위한 상태관리 전략은 어떻게 수립해야 하나요?',
   ],
-  tags: ['React', '상태관리', 'Zustand', 'Redux', '성능최적화'],
+  tags: ['React', '상태관리', 'Zustand'],
 };
 
 // 개발일지 핸들러
@@ -549,7 +534,6 @@ const devlogsHandler = [
         devlogProjectId: body.projectId,
         devlogId: newDevlogId,
         title: body.title,
-        contents: body.content.substring(0, 100) + '...', // 미리보기용
         tags: body.tags,
         isFavorite: false,
         createdAt: new Date().toISOString(),
@@ -559,17 +543,18 @@ const devlogsHandler = [
       // 목록에 추가
       exampleDevlogs.unshift(newDevlog); // 최신순으로 정렬
 
-      // 상세 정보도 생성
-      const newDevlogDetail: DevlogDetailGetItem = {
-        devlogProjectId: body.projectId,
-        devlogId: newDevlogId,
-        title: body.title,
-        tags: body.tags,
-        content: body.content,
-        isFavorite: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+             // 상세 정보도 생성
+       const newDevlogDetail: DevlogDetailGetItem = {
+         devlogProjectId: body.projectId,
+         devlogId: newDevlogId,
+         projectName: exampleProjectDetails[body.projectId]?.name || `Project ${body.projectId}`,
+         title: body.title,
+         tags: body.tags,
+         content: body.content,
+         isFavorite: false,
+         createdAt: new Date().toISOString(),
+         updatedAt: new Date().toISOString(),
+       };
 
       exampleDevlogDetails[newDevlogId] = newDevlogDetail;
 
@@ -622,7 +607,6 @@ const devlogsHandler = [
 
       // 목록 업데이트
       existingDevlog.title = body.title;
-      existingDevlog.contents = body.content.substring(0, 100) + '...';
       existingDevlog.tags = body.tags;
       existingDevlog.updatedAt = new Date().toISOString();
 
@@ -679,73 +663,76 @@ const devlogsHandler = [
     );
   }),
 
-  // // AI 첫 요약/질문 생성
-  // http.post('/api/v1/devlogs/ai-preview', async ({ request }) => {
-  //   try {
-  //     const body = await request.json() as AiRequest;
+  // AI 첫 요약/질문 생성
+  http.post('/api/v1/devlogs/ai-preview', async ({ request }) => {
+    try {
+      const body = await request.json() as AiRequest;
 
-  //     // 유효성 검사
-  //     if (!body.projectId) {
-  //       return HttpResponse.json(
-  //         {
-  //           message: '프로젝트 ID가 필요합니다.',
-  //           error: 'VALIDATION_ERROR',
-  //         },
-  //         { status: 400 }
-  //       );
-  //     }
+      // 유효성 검사
+      if (!body.projectId) {
+        return HttpResponse.json(
+          {
+            message: '프로젝트 ID가 필요합니다.',
+            error: 'VALIDATION_ERROR',
+          },
+          { status: 400 }
+        );
+      }
 
-  //     const response: AiPreviewResponse = {
-  //       message: 'AI 요약/질문 생성 성공',
-  //       data: exampleAiPreview,
-  //     };
+      // 인위적 지연으로 로딩 확인
+      await new Promise((resolve) => setTimeout(resolve, 4000));
 
-  //     return HttpResponse.json(response);
-  //   } catch (error) {
-  //     return HttpResponse.json(
-  //       {
-  //         message: 'AI 요약/질문 생성 중 오류가 발생했습니다.',
-  //         error: 'INTERNAL_ERROR',
-  //       },
-  //       { status: 500 }
-  //     );
-  //   }
-  // }),
+      const response: AiPreviewResponse = {
+        message: 'AI 요약/질문 생성 성공',
+        data: exampleAiPreview,
+      };
 
-  // // AI 추가 질문 생성
-  // http.post('/api/v1/devlogs/questions', async ({ request }) => {
-  //   try {
-  //     const body = await request.json() as AiRequest;
+      return HttpResponse.json(response);
+    } catch (error) {
+      return HttpResponse.json(
+        {
+          message: 'AI 요약/질문 생성 중 오류가 발생했습니다.',
+          error: 'INTERNAL_ERROR',
+        },
+        { status: 500 }
+      );
+    }
+  }),
 
-  //     // 유효성 검사
-  //     if (!body.projectId) {
-  //       return HttpResponse.json(
-  //         {
-  //           message: '프로젝트 ID가 필요합니다.',
-  //           error: 'VALIDATION_ERROR',
-  //         },
-  //         { status: 400 }
-  //       );
-  //     }
+  // AI 추가 질문 생성
+  http.post('/api/v1/devlogs/questions', async ({ request }) => {
+    try {
+      const body = await request.json() as AiRequest;
 
-  //     const response: AiQuestionResponse = {
-  //       message: 'AI 추가 질문 생성 성공',
-  //       data: {
-  //         question: '이 개발 과정에서 가장 어려웠던 부분은 무엇이었고, 어떻게 해결하셨나요?',
-  //       },
-  //     };
+      // 유효성 검사
+      if (!body.projectId) {
+        return HttpResponse.json(
+          {
+            message: '프로젝트 ID가 필요합니다.',
+            error: 'VALIDATION_ERROR',
+          },
+          { status: 400 }
+        );
+      }
 
-  //     return HttpResponse.json(response);
-  //   } catch (error) {
-  //     return HttpResponse.json(
-  //       {
-  //         message: 'AI 추가 질문 생성 중 오류가 발생했습니다.',
-  //         error: 'INTERNAL_ERROR',
-  //       },
-  //       { status: 500 }
-  //     );
-  //   }
-  // }),
+      const response: AiQuestionResponse = {
+        message: 'AI 추가 질문 생성 성공',
+        data: {
+          question: '이 개발 과정에서 가장 어려웠던 부분은 무엇이었고, 어떻게 해결하셨나요?',
+        },
+      };
+
+      return HttpResponse.json(response);
+    } catch (error) {
+      return HttpResponse.json(
+        {
+          message: 'AI 추가 질문 생성 중 오류가 발생했습니다.',
+          error: 'INTERNAL_ERROR',
+        },
+        { status: 500 }
+      );
+    }
+  }),
 
   // 즐겨찾기 목록 조회
   http.get('/api/v1/favorite', () => {
