@@ -20,8 +20,8 @@ class BlogGenerator:
 너는 기술 블로그 글을 전문적으로 작성하는 작가야.
 
 아래는 한 명의 개발자가 작성한 **하나의 프로젝트 내 여러 개발일지 데이터**야.  
-각 일지는 `title`, `tags`, `contents`로 구성돼 있고,  
-`contents`에는 마크다운 형식의 요약, 질문과 답변, 자유로운 기술 내용이 포함돼 있어.  
+각 일지는 `title`, `tags`, `content`로 구성돼 있고,  
+`content`에는 마크다운 형식의 요약, 질문과 답변, 자유로운 기술 내용이 포함돼 있어.  
 일지에는 학습, 실험, 개발 등 다양한 성격이 섞여 있다는 점도 고려해야 해.
 
 ---
@@ -93,7 +93,7 @@ class BlogGenerator:
         devlog_blocks = []
         for entry in entries:
             tag_names = ", ".join(tag.name for tag in entry.tags)
-            block = f"# {entry.title}\nTags: {tag_names}\n\n{entry.contents}"
+            block = f"# {entry.title}\nTags: {tag_names}\n\n{entry.content}"
             devlog_blocks.append(block)
 
         devlog_datas = "\n\n---\n\n".join(devlog_blocks)

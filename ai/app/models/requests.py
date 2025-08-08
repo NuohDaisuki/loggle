@@ -82,10 +82,11 @@ class Tag(BaseModel):
 class DevlogEntry(BaseModel):
     title: str
     tags: List[Tag]
-    contents: str  # 마크다운 형식 문자열
+    content: str  # 마크다운 형식 문자열
 
 class BlogGenerateRequest(BaseModel):
     devlogs: List[DevlogEntry]
+    prompt: str
 
     @field_validator("devlogs")
     @classmethod
