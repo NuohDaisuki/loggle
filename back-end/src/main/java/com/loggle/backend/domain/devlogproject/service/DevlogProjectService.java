@@ -20,6 +20,7 @@ import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
 import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.devlogproject.mapper.DevlogProjectMapper;
 import com.loggle.backend.domain.devlogproject.repository.DevlogProjectRepository;
+import com.loggle.backend.domain.favorite.repository.FavoriteRepository;
 import com.loggle.backend.domain.stamp.repository.StampRepository;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
@@ -39,6 +40,7 @@ public class DevlogProjectService {
 	private final StampRepository stampRepository;
 	private final DevlogTagRepository devlogTagRepository;
 	private final CommitRepository commitRepository;
+	private final FavoriteRepository favoriteRepository;
 
 	public void create(Long userId, DevlogProjectRequestDto request) {
 		User user = entityValidator.validateUser(userId);
@@ -147,6 +149,8 @@ public class DevlogProjectService {
 		List<Devlog> devlogs = devlogRepository.findAllByDevlogProject(project);
 
 		if (!devlogs.isEmpty()) {
+			favoriteRepository.deleteAllByDevlogIn(devlogs);
+
 			// 2. 스탬프 벌크 삭제 (기존 JPA 메서드)
 			stampRepository.deleteAllByDevlogIn(devlogs);
 
