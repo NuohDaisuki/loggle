@@ -1,9 +1,7 @@
 package com.loggle.backend.domain.devlog.controller;
 
-import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -77,8 +75,6 @@ public class DevlogController {
 	public ResponseEntity<?> getDevlogs(
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestParam(required = false) Long projectId,
-		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
 		@RequestParam(required = false) String keyword,
 		@RequestParam(defaultValue = "desc") String sort
 	) {
