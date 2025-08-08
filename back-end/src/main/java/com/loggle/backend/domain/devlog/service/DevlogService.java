@@ -1,6 +1,5 @@
 package com.loggle.backend.domain.devlog.service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -32,6 +31,7 @@ import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogDetailResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
 import com.loggle.backend.domain.devlog.dto.QuestionDto;
@@ -357,8 +357,7 @@ public class DevlogService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<DevlogResponseDto> getAllDevlogs(Long userId, Long projectId,
-		LocalDate startDate, LocalDate endDate, String keyword, String sort) {
+	public List<DevlogResponseDto> getAllDevlogs(Long userId, Long projectId, String keyword, String sort) {
 		User user = validator.validateUser(userId);
 		if (projectId != null) {
 			DevlogProject project = validator.validateDevlogProject(projectId);
@@ -379,17 +378,17 @@ public class DevlogService {
 	}
 
 	@Transactional(readOnly = true)
-	public DevlogResponseDto getDevlog(Long userId, Long devlogId) {
+	public DevlogDetailResponseDto getDevlog(Long userId, Long devlogId) {
 		var user = validator.validateUser(userId);
 		var devlog = validator.validateDevlog(devlogId);
 		validator.validateDevlogOwnership(devlog, user);
 
 		List<Tag> tags = devlogTagRepository.findByDevlog(devlog)
 			.stream().map(DevlogTag::getTag).toList();
-		
+
 		boolean isFavorite = favoriteRepository.existsByUserAndDevlog(user, devlog);
 
-		return DevlogMapper.toDto(devlog, tags, isFavorite);
+		return DevlogMapper.toDetailDto(devlog, tags, isFavorite);
 	}
 
 	@Transactional

@@ -21,6 +21,7 @@ import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogDetailResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateResponseDto;
@@ -81,8 +82,7 @@ public class DevlogController {
 		@RequestParam(required = false) String keyword,
 		@RequestParam(defaultValue = "desc") String sort
 	) {
-		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, startDate, endDate, keyword,
-			sort);
+		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, keyword, sort);
 		return ResponseEntity.ok(ApiResult.of("개발일지 목록 조회 성공", response));
 	}
 
@@ -92,7 +92,7 @@ public class DevlogController {
 		@PathVariable Long devlogId,
 		@RequestHeader("X-User-Id") Long userId
 	) {
-		DevlogResponseDto response = devlogService.getDevlog(userId, devlogId);
+		DevlogDetailResponseDto response = devlogService.getDevlog(userId, devlogId);
 		return ResponseEntity.ok(ApiResult.of("개발일지 조회 성공", response));
 	}
 

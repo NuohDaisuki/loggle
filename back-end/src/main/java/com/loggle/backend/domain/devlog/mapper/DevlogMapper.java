@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.loggle.backend.domain.commit.dto.ReportResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
+import com.loggle.backend.domain.devlog.dto.DevlogDetailResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
 import com.loggle.backend.domain.devlog.dto.QuestionDto;
 import com.loggle.backend.domain.devlog.entity.Devlog;
@@ -16,7 +17,19 @@ public class DevlogMapper {
 			.devlogId(devlog.getDevlogId())
 			.devlogProjectId(devlog.getDevlogProject().getDevlogProjectId())
 			.title(devlog.getTitle())
-			.content(devlog.getContent())
+			.tags(tags.stream().map(Tag::getName).toList())
+			// .tags(tags.stream().map(tag -> new TagDto(tag.getTagId(), tag.getName())).toList())
+			.isFavorite(isFavorite)
+			.createdAt(devlog.getCreatedAt())
+			.build();
+	}
+
+	public static DevlogDetailResponseDto toDetailDto(Devlog devlog, List<Tag> tags, boolean isFavorite) {
+		return DevlogDetailResponseDto.builder()
+			.devlogId(devlog.getDevlogId())
+			.devlogProjectId(devlog.getDevlogProject().getDevlogProjectId())
+			.devlogProjectTitle(devlog.getDevlogProject().getTitle())
+			.title(devlog.getTitle())
 			.tags(tags.stream().map(Tag::getName).toList())
 			// .tags(tags.stream().map(tag -> new TagDto(tag.getTagId(), tag.getName())).toList())
 			.isFavorite(isFavorite)
