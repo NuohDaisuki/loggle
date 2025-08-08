@@ -73,8 +73,8 @@ services:
     restart: unless-stopped
     ports:
       - "80:80" # Frontend serves on port 80
-    depends_on:
-      - backend # Frontend depends on backend for API calls
+    # depends_on:
+    #   - backend # Frontend depends on backend for API calls
     networks:
       - local-network
 

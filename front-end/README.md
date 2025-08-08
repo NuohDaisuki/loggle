@@ -1,71 +1,79 @@
-# React + TypeScript + Vite
+# Loggle Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Loggle 프론트엔드 개발을 위한 프로젝트 폴더입니다.
 
-Currently, two official plugins are available:
+## 기술스택
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `React` + `Vite` + `TypeScript`
+- `Tailwind CSS`: 스타일링
+- `Zustand`: 글로벌 상태 관리
+- `Axios`: API 통신
+- `msw`: API Mocking Test
 
-## Expanding the ESLint configuration
+## 실행 방법
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- 최초 실행 시
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+cd front-end          # 루트 디렉토리로 이동
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+npm install              # 최초 1회만 실행 (의존성 설치)
+npm run dev              # 개발 서버 실행
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 개발 서버
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- 기본 주소: http://localhost:5173
+- 포트는 `vite.config.ts`에서 변경 가능
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Vscode 추천 확장
+
+- ESLint
+- Prettier
+- Tailwind CSS IntelliSense
+
+## 프로젝트 구조
+
+```bash
+src/
+├── components/                # 재사용성 기준으로 분리된 컴포넌트
+│   ├── atoms/                 # 버튼, 라벨, 인풋 등 최소 단위
+│   ├── molecules/             # atom들의 조합 (예: 인풋+버튼)
+│   ├── organisms/             # 복잡한 UI 구조 (예: 로그인 폼)
+│   └── templates/             # 페이지 레이아웃 구조
+├── pages/                     # 실제 라우팅 단위
+│
+├── stores/                    # Zustand 등 전역 상태관리 (기존 sample.store.ts 등 통합)
+├── apis/                      # API 호출 함수 정리
+│   └── user.api.ts            # getUserById, updateUser 등
+├── services/                  # API 호출을 포함한 비즈니스 흐름을 구성
+│   └── user.service.ts        # getUserProfile, isUserLoggedIn 등
+├── types/                     # 전역 타입 정의
+├── lib/                       # axios 인스턴스 등 유틸
+├── styles/                    # global.css, tailwind.css 등
+├── routes/                    # App.tsx에서 분리된 라우팅 정의
+├── utils/                     # 단순 유틸리티 함수 모음 (숫자 계산, 문자열 처리 등)
+├── App.tsx
+└── main.tsx
+```
+
+## 코드 규칙
+
+### 네이밍
+
+- 컴포넌트 파일명: `UpperCamelCase.tsx`
+- 그 외(함수, 폴더 등): `lowerCamelCase`
+
+### 함수 정의
+
+- 함수 표현식으로 통일
+
+```tsx
+// ✅ 함수 표현식
+const Component = () => {};
+
+// ❌ 함수 선언문
+function Component() {}
 ```
 
 # Loggle 프론트엔드 애플리케이션
