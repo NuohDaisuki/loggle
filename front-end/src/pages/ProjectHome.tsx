@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 import { projectService } from '@/services/projectService';
 import { devlogService } from '@/services/devlogService';
 import { useNavigate } from 'react-router-dom';
+import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { toast } from 'react-toastify';
@@ -30,6 +31,7 @@ const ProjectHome = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDevlogsLoading, setIsDevlogsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showBlogModal, setShowBlogModal] = useState(false);
 
   // 즐겨찾기
   // const handleToggleFavorite = (id: number) => {
@@ -338,7 +340,7 @@ const ProjectHome = () => {
                     size='sm'
                     width='fit'
                     color='muted'
-                    onClick={handleGenerateBlogSummary}
+                    onClick={() => setShowBlogModal(true)}
                     className='text-xs'
                   >
                     블로그 요약생성
@@ -472,7 +474,7 @@ const ProjectHome = () => {
                       setShowDatePicker(!showDatePicker);
                     }}
                   >
-                    <Icon name='cat' size={16} />
+                    <Icon name='calendar' size={16} />
                   </button>
 
                   {/* 날짜 필터 UI */}
@@ -704,6 +706,12 @@ const ProjectHome = () => {
         confirmText='삭제하기'
         cancelText='취소'
         confirmColor='secondary'
+      />
+      {/*블로그 요약 모달*/}
+      <BlogSummaryModal
+        isOpen={showBlogModal}
+        onClose={() => setShowBlogModal(false)}
+        devlogs={devlogs}
       />
     </>
   );
