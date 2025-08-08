@@ -8,7 +8,7 @@ public class DevlogProjectMapper {
 	public static DevlogProjectResponseDto toDto(DevlogProject project, boolean isWrittenToday) {
 		return DevlogProjectResponseDto.builder()
 			.devlogProjectId(project.getDevlogProjectId())
-			.name(project.getName())
+			.title(project.getTitle())
 			.description(project.getDescription())
 			.lastDevlogAt(project.getLastDevlogAt())
 			.lastCommitAt(project.getLastCommitAt())

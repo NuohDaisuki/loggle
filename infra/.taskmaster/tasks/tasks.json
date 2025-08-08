@@ -412,7 +412,7 @@
         "dependencies": [
           6
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
@@ -667,11 +667,145 @@
             "testStrategy": "Trigger a pipeline run that includes a manual approval step. Verify that the pipeline pauses at the approval step, allows for manual intervention, and proceeds or aborts based on the approval decision."
           }
         ]
+      },
+      {
+        "id": 11,
+        "title": "프로덕션 데이터베이스 설정 (설치형)",
+        "description": "프로덕션 환경을 위한 설치형 PostgreSQL 데이터베이스 인스턴스를 설치, 구성 및 보안 설정합니다. 초기 스키마 설정 및 기본적인 운영 고려 사항을 포함합니다.",
+        "details": "",
+        "testStrategy": "",
+        "status": "in-progress",
+        "dependencies": [
+          1
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "PostgreSQL 설치 및 초기 설정",
+            "description": "프로비저닝된 서버에 PostgreSQL 데이터베이스 서버를 설치하고, 데이터 디렉토리를 초기화하며, PostgreSQL 서비스가 올바르게 시작되는지 확인합니다.",
+            "dependencies": [],
+            "details": "Ubuntu 패키지 관리자(apt)를 사용하여 PostgreSQL을 설치합니다. PostgreSQL 전용 시스템 사용자 및 그룹이 생성되었는지 확인하고, 데이터베이스 클러스터를 초기화합니다. 서비스가 자동으로 시작되도록 설정합니다.",
+            "status": "done",
+            "testStrategy": "PostgreSQL 서비스가 활성 상태로 실행 중인지 확인합니다 (`systemctl status postgresql`). `psql` 명령어를 사용하여 로컬에서 데이터베이스에 연결하고 버전 정보를 조회합니다 (`sudo -u postgres psql -c 'SELECT version();'`)."
+          },
+          {
+            "id": 2,
+            "title": "프로덕션 환경을 위한 PostgreSQL 성능 구성",
+            "description": "프로덕션 환경의 성능 및 리소스 활용에 최적화되도록 PostgreSQL 설정 파일(`postgresql.conf`)을 조정합니다. 여기에는 메모리, 연결 수, 로깅 및 백그라운드 프로세스 관련 설정이 포함됩니다.",
+            "dependencies": [
+              "11.1"
+            ],
+            "details": "`shared_buffers`, `work_mem`, `maintenance_work_mem`, `max_connections`, `wal_buffers` 등 핵심 파라미터를 서버 리소스에 맞춰 설정합니다. 로깅 설정을 조정하여 문제 해결 및 모니터링에 필요한 정보를 수집하도록 합니다.",
+            "status": "done",
+            "testStrategy": "PostgreSQL 서비스를 재시작하고, `psql`에서 `SHOW all;` 명령어를 통해 변경된 설정이 올바르게 적용되었는지 확인합니다. 서버의 메모리 및 CPU 사용량을 모니터링하여 설정 변경 후 안정성을 검증합니다."
+          },
+          {
+            "id": 3,
+            "title": "데이터베이스 보안 강화",
+            "description": "PostgreSQL 인스턴스의 보안을 강화하기 위해 `pg_hba.conf`를 구성하여 안전한 클라이언트 인증을 설정하고, SSL/TLS를 통한 암호화된 연결을 활성화하며, 데이터베이스 역할 및 권한을 관리합니다.",
+            "dependencies": [
+              "11.2"
+            ],
+            "details": "`pg_hba.conf`를 편집하여 신뢰할 수 있는 호스트 및 사용자만 접근하도록 제한하고, `md5` 또는 `scram-sha-256`과 같은 강력한 인증 방식을 사용합니다. SSL/TLS 인증서를 생성하고 PostgreSQL에 적용하여 모든 클라이언트 연결이 암호화되도록 합니다. 애플리케이션별 최소 권한 원칙에 따라 데이터베이스 역할과 권한을 설정합니다.",
+            "status": "done",
+            "testStrategy": "승인되지 않은 호스트나 사용자로 데이터베이스 연결을 시도하여 접근이 거부되는지 확인합니다. SSL/TLS를 사용하여 연결하고, 연결이 암호화되었는지 확인합니다 (`\\conninfo` 명령). 생성된 애플리케이션 사용자 역할로 데이터베이스에 연결하여 필요한 권한만 부여되었는지 검증합니다."
+          },
+          {
+            "id": 4,
+            "title": "초기 데이터베이스 스키마 및 사용자 생성",
+            "description": "애플리케이션에 필요한 데이터베이스와 역할을 생성하고, 제공된 SQL 스크립트 또는 ORM 마이그레이션을 사용하여 초기 데이터베이스 스키마(테이블, 인덱스, 제약 조건 등)를 적용합니다.",
+            "dependencies": [
+              "11.3"
+            ],
+            "details": "애플리케이션별 데이터베이스 이름과 사용자 역할을 정의합니다. `CREATE DATABASE`, `CREATE USER`, `GRANT` 문을 실행하여 필요한 객체를 생성합니다. 초기 스키마를 포함하는 SQL 스크립트(`initial_schema.sql` 등)를 `psql -f` 명령으로 실행하거나, 애플리케이션의 ORM 마이그레이션 도구를 사용하여 스키마를 적용합니다.",
+            "status": "done",
+            "testStrategy": "새로 생성된 데이터베이스에 애플리케이션 사용자로 연결합니다. `\\dt` 명령을 사용하여 모든 테이블이 올바르게 생성되었는지 확인하고, 샘플 데이터를 삽입 및 조회하여 스키마가 정상적으로 작동하는지 검증합니다."
+          },
+          {
+            "id": 5,
+            "title": "백업 전략 수립 및 모니터링 통합",
+            "description": "PostgreSQL 데이터베이스를 위한 견고한 백업 전략을 수립하고, 기존 모니터링 솔루션(예: Prometheus, Grafana 또는 기본 로그 모니터링)과 통합하여 데이터베이스 상태를 지속적으로 감시합니다.",
+            "dependencies": [
+              "11.4"
+            ],
+            "details": "`pg_dump` 또는 `pg_basebackup`을 사용하여 정기적인 데이터베이스 백업을 구현하고, `cron` 작업을 통해 자동화합니다. PostgreSQL 로그를 중앙 집중식 로깅 시스템으로 전송하도록 설정합니다. 데이터베이스 상태, 성능 및 가용성(예: 연결 수, 디스크 사용량, 쿼리 성능)을 모니터링하기 위한 지표를 설정하고, 경고 시스템과 연동합니다.",
+            "status": "done",
+            "testStrategy": "테스트 백업을 수행하고, 별도의 위치에 복원하여 백업의 무결성을 검증합니다. PostgreSQL 지표가 모니터링 시스템에 올바르게 표시되는지 확인합니다. 데이터베이스에 고의적인 부하를 주거나 문제를 발생시켜 경고 시스템이 정상적으로 작동하는지 테스트합니다."
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "프로덕션 Redis 설정 (설치형)",
+        "description": "프로덕션 환경을 위한 설치형 Redis 인스턴스를 설치, 구성 및 보안 설정합니다. 기본적인 운영 고려 사항을 포함합니다.",
+        "details": "",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          1
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Redis 컨테이너 초기 배포 및 볼륨 설정",
+            "description": "프로덕션 환경에 적합한 Redis Docker 이미지를 사용하여 초기 컨테이너를 배포하고, 데이터 영속성을 위한 볼륨을 설정합니다.",
+            "dependencies": [],
+            "details": "`docker-compose.yml` 파일을 생성하여 Redis 서비스를 정의하고, 데이터 디렉토리를 호스트 볼륨에 마운트합니다. Redis 이미지 버전은 프로덕션 환경에 적합한 안정적인 버전을 선택합니다.",
+            "status": "done",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Redis 프로덕션 설정 파일 구성",
+            "description": "Redis 인스턴스의 성능, 영속성(RDB/AOF), 메모리 관리 및 네트워크 바인딩을 위한 `redis.conf` 파일을 구성합니다.",
+            "dependencies": [
+              "12.1"
+            ],
+            "details": "`redis.conf` 파일을 작성하여 AOF 영속성 활성화, `maxmemory` 및 `maxmemory-policy` 설정, `bind` 주소 지정(예: 127.0.0.1 또는 내부 네트워크 IP) 등을 포함합니다. 이 설정 파일을 Docker 컨테이너 내부에 마운트합니다.",
+            "status": "done",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Redis 보안 설정 적용",
+            "description": "Redis 인스턴스에 대한 접근 제어 및 인증을 포함한 필수 보안 설정을 적용합니다.",
+            "dependencies": [
+              "12.2"
+            ],
+            "details": "`redis.conf`에 강력한 `requirepass`를 설정하고, 불필요한 명령어를 비활성화하거나 이름을 변경합니다. 서버 방화벽(예: UFW)을 구성하여 Redis 포트(기본 6379)에 대한 외부 접근을 제한하고, 필요한 내부 서비스만 접근하도록 허용합니다.",
+            "status": "done",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Redis 자동 시작 및 모니터링 연동",
+            "description": "서버 재부팅 시 Redis 인스턴스가 자동으로 시작되도록 설정하고, 기본적인 상태 모니터링 및 로깅 방안을 마련합니다.",
+            "dependencies": [
+              "12.3"
+            ],
+            "details": "`docker-compose.yml`에 `restart: always` 정책을 추가하여 서버 재부팅 시 Redis 컨테이너가 자동으로 시작되도록 합니다. Redis 로그를 호스트 시스템으로 전달하거나 Docker 로깅 드라이버를 설정합니다. `redis-cli info`를 활용한 기본적인 상태 확인 스크립트 또는 방법을 고려합니다.",
+            "status": "done",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Redis 기능 및 보안 검증",
+            "description": "배포된 Redis 인스턴스의 기능적 동작, 데이터 영속성, 그리고 적용된 보안 설정이 올바르게 작동하는지 종합적으로 검증합니다.",
+            "dependencies": [
+              "12.4"
+            ],
+            "details": "`redis-cli`를 사용하여 인증 후 데이터 읽기/쓰기 작업을 수행하고, 컨테이너 재시작 후 데이터 영속성을 확인합니다. 잘못된 비밀번호나 허용되지 않은 IP에서 접근을 시도하여 보안 설정의 유효성을 검증합니다.",
+            "status": "done",
+            "testStrategy": "`redis-cli -a <password>`로 접속하여 `SET key value` 및 `GET key` 명령어를 실행하여 데이터 저장 및 조회를 확인합니다. Redis 컨테이너를 재시작한 후 이전에 저장된 데이터가 유지되는지 확인합니다. `redis-cli -a wrongpassword` 또는 허용되지 않은 IP에서 접속을 시도하여 연결이 거부되는지 확인합니다."
+          }
+        ]
       }
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-06T08:29:28.215Z",
+      "updated": "2025-08-08T04:49:34.767Z",
       "description": "Tasks for master context"
     }
   }
