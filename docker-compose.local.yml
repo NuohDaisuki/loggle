@@ -69,6 +69,8 @@ services:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
         VITE_GOOGLE_REDIRECT_URI: ${VITE_GOOGLE_REDIRECT_URI}
         VITE_GOOGLE_LOGIN_URL: ${VITE_GOOGLE_LOGIN_URL}
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_USE_MSW: ${VITE_USE_MSW}
     container_name: loggle-frontend-local
     restart: unless-stopped
     ports:
