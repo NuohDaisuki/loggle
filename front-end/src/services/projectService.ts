@@ -63,7 +63,7 @@ export const projectService = {
    * @param success - 성공 시 콜백 (ProjectItem[] 반환)
    * @param fail - 실패 시 콜백 (ApiErrorResponse 반환)
    */
-  getProjectDetail: (
+   getProjects: (
     success: (data: ProjectItem[]) => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
@@ -99,7 +99,7 @@ export const projectService = {
    * @param success - 성공 시 콜백 (ProjectDetailItem[] 반환)
    * @param fail - 실패 시 콜백 (ApiErrorResponse 반환)
    */
-  getProjects: (
+  getProjectDetail: (
     projectId: number,
     success: (data: ProjectDetailItem) => void,
     fail: (error: ApiErrorResponse) => void

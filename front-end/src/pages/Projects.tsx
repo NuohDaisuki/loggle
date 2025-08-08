@@ -1,26 +1,55 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import ProjectTable from '@/components/organisms/ProjectTable';
 import { SmallSearchInput } from '@/components/atoms/Input'; // 작은 검색 인풋
-import { exampleProjects as initialProjects } from '@/data/projectData';
-import type { ProjectData } from '@/data/projectData';
 import { Button } from '@/components/atoms/Button';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
+import { projectService } from '@/services/projectService';
+import type { ProjectItem } from '@/types/project';
 
 const Projects = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // ✅ 프로젝트 데이터
-  const [projects] = useState<ProjectData[]>(initialProjects);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // ✅ 검색 상태
   const [searchTerm, setSearchTerm] = useState('');
 
   // ✅ 정렬 상태
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
+
+  // 프로젝트 목록 API 호출
+  useEffect(() => {
+    setIsLoading(true);
+    setError(null);
+
+    projectService.getProjects(
+      (data) => {
+        console.log('프로젝트 목록 로드 성공:', data);
+        const convertedData: ProjectItem[] = data.map((item) => ({
+          projectId: item.projectId,
+          title: item.title,
+          description: item.description,
+          createdAt: item.createdAt,
+          updatedAt: item.createdAt,
+          repositoryUrl: '', // API에서 제공하지 않는 필드
+        }));
+        setProjects(convertedData);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error('프로젝트 목록 로드 실패:', error);
+        setError('프로젝트 목록을 불러오는데 실패했습니다.');
+        setIsLoading(false);
+      }
+    );
+  }, []);
 
   // ✅ 검색 + 정렬 필터 적용
   const filteredProjects = useMemo(() => {
@@ -29,7 +58,7 @@ const Projects = () => {
     // 검색 필터
     if (searchTerm.trim()) {
       result = result.filter((project) =>
-        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+        project.title.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -158,13 +187,23 @@ const Projects = () => {
               </div>
 
               {/* ✅ 프로젝트 테이블 */}
-              <ProjectTable projects={pagedProjects} />
+              {isLoading ? (
+                <div className='flex justify-center items-center h-32'>
+                  <div className='text-gray-500'>프로젝트 목록을 불러오는 중...</div>
+                </div>
+              ) : error ? (
+                <div className='flex justify-center items-center h-32'>
+                  <div className='text-red-500'>{error}</div>
+                </div>
+              ) : (
+                <ProjectTable projects={pagedProjects} />
+              )}
 
               {/* ✅ 페이지네이션 + 생성 버튼 */}
-              <div className='relative pt-4 border-t border-gray-100'>
-                {/* 왼쪽: 페이지네이션 */}
+              <div className='pt-4 border-t border-gray-100 space-y-4'>
+                {/* 페이지네이션 */}
                 {totalPages > 1 && (
-                  <div className='absolute left-1/2 -translate-x-1/2 flex items-center gap-2'>
+                  <div className='flex justify-center items-center gap-2'>
                     <button
                       onClick={() => setPage(Math.max(1, page - 1))}
                       disabled={page === 1}
@@ -201,14 +240,14 @@ const Projects = () => {
                   </div>
                 )}
 
-                {/* 오른쪽: 프로젝트 생성 버튼 */}
-                <div className='flex justify-end'>
+                {/* 프로젝트 생성 버튼 */}
+                <div className='flex justify-center sm:justify-end'>
                   <Button
                     size='sm'
                     width='fit'
                     color='primary'
                     onClick={() => setShowCreateModal(true)}
-                    className='flex items-center gap-2 ml-auto'
+                    className='flex items-center gap-2'
                   >
                     <span>+</span>
                     프로젝트 생성하기
