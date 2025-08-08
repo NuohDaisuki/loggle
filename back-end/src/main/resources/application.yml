@@ -55,3 +55,4 @@ ai:
     commit-fetch-url: ${AI_API_COMMIT_FETCH_URL}
     report-url: ${AI_API_REPORT_URL}
     question-url: ${AI_API_QUESTION_URL}
+    markdown-url: ${AI_API_MARKDOWN_URL}
