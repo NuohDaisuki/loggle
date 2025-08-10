@@ -3,53 +3,93 @@ import { useState, useMemo, useEffect } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
-import { IoMdMenu } from 'react-icons/io';
+import { IoIosArrowBack, IoIosArrowForward, IoMdMenu } from 'react-icons/io';
 import Calendar from '@/components/organisms/Calendar';
-import DevLogList from '@/components/organisms/DevLogList';
+import DevLogList from '@/components/organisms/DevLogListProps';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
-import ConfirmModal from '@/components/organisms/ConfirmModal'; // 모달 import 추가
-import type { CatPawStamp } from '@/data/catPawStamp';
 import { userService } from '@/services/userService';
 import { devlogService } from '@/services/devlogService';
 import type { DevlogsGetItem } from '@/types/devlog';
+import useUserStore from '@/store/useUserStore';
+// import useProjectStore from '@/store/useProjectStore';
+import useStampStore from '@/store/useStampStore';
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
+// import { projectService } from '@/services/projectService';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  // 모달 상태 추가
-  const [showCreateModal, setShowCreateModal] = useState(false); // 개발일지 생성 모달 상태 추가
-  // const [showProjectModal, setShowProjectModal] = useState(false); // 프로젝트 생성 모달 상태 추가
 
+  // 사용자 정보 상태 
+  const { userInfo, setUserInfo } = useUserStore();
+  // 프로젝트 목록 상태
+  // const { projects, setProjects } = useProjectStore();
   // 개발일지 목록 상태
   const [logs, setLogs] = useState<DevlogsGetItem[]>([]);
-  const [isLogsLoading, setIsLogsLoading] = useState(false);
-  const [logsError, setLogsError] = useState<string | null>(null);
+  // 고양이 발바닥 도장 목록 상태
+  const { stamps, setStamps } = useStampStore();
+  const [isLogsLoading] = useState(false);
+  const [logsError] = useState<string | null>(null);
 
-  // 개발일지 목록 API 호출
-  const fetchDevLogs = () => {
-    setIsLogsLoading(true);
-    setLogsError(null);
-
-    devlogService.getDevlogs(
-      (data) => {
-        console.log('개발일지 목록 로드 성공:', data);
-        setLogs(data);
-        setIsLogsLoading(false);
-      },
-      (error) => {
-        console.error('개발일지 목록 로드 실패:', error);
-        setLogsError('개발일지 목록을 불러오는데 실패했습니다.');
-        setIsLogsLoading(false);
-      }
-    );
-  };
-
+  //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
   useEffect(() => {
-    fetchDevLogs();
-  }, []);
+    if (!userInfo) {
+      userService
+        .getUser()
+        .then((data) => {
+          setUserInfo(data);
+        })
+        .catch((err) => {
+          console.error('사용자 정보 조회 실패:', err);
+          // 여기선 이미 userService에서 로그인 리다이렉트 처리함
+        });
+    }
+  }, [userInfo]);
+
+  //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
+  useEffect(() => {
+    if (!logs) {
+      devlogService.getDevlogs(
+        (data) => {
+          setLogs(data);
+        },
+        (error) => {
+          console.error('개발일지 목록 조회 실패:', error);
+        }
+      );
+    }
+  }, [logs]);
+
+  // //프로젝트 목록이 zustand에 없다면 프로젝트 목록 조회 api 호출
+  // useEffect(() => {
+  //   if (!projects) {
+  //     projectService.getProjects(
+  //       (data) => {
+  //         setProjects(data);
+  //       },
+  //       (error) => {
+  //         console.error('프로젝트 목록 조회 실패:', error);
+  //       }
+  //     );
+  //   }
+  // }, [projects]);
+
+  //고양이 발바닥 도장 목록이 zustand에 없다면 고양이 발바닥 도장 목록 조회 api 호출
+  useEffect(() => {
+    if (!stamps) {
+      userService.stamp(
+        (data) => {
+          setStamps(data);
+        },
+        (error) => {
+          console.error('고양이 발바닥 도장 목록 조회 실패:', error);
+        }
+      );
+    }
+  }, [stamps]);
 
   // 즐겨찾기 토글
   const handleToggleFavorite = (devlogId: number) => {
+    if (!logs || logs.length === 0) return;
     const log = logs.find(l => l.devlogId === devlogId);
     if (!log) return;
 
@@ -91,53 +131,18 @@ const Home = () => {
   // 개발일지 선택 핸들러
   const handleDevLogSelect = (devlogId: number) => {
     console.log('개발일지 선택:', devlogId);
-    navigate(`/detail-devlog/${devlogId}`);
+    navigate(`/devlogs/${devlogId}`);
   };
 
   // 페이지네이션
   const [page, setPage] = useState(1);
   const logsPerPage = 5; // 페이지당 5개씩 보여주도록 변경
   const pagedLogs = useMemo(() => {
+    if (!logs || logs.length === 0) return [];
     const startIdx = (page - 1) * logsPerPage;
     return logs.slice(startIdx, startIdx + logsPerPage);
   }, [logs, page]);
-  const totalPages = Math.ceil(logs.length / logsPerPage);
-
-  // 프로젝트 데이터
-  // const [projects] = useState<ProjectData[]>(initialProjects);
-
-  // 고양이 발바닥 도장 데이터 (API 연동)
-  const [catPawStamps, setCatPawStamps] = useState<CatPawStamp[]>([]);
-  useEffect(() => {
-    userService.stamp(
-      (data) => {
-        // UserStampItem과 CatPawStamp 구조 동일(devlogId, createdAt)
-        setCatPawStamps(data as unknown as CatPawStamp[]);
-      },
-      () => {
-        // 실패 시 비워둠
-        setCatPawStamps([]);
-      }
-    );
-  }, []);
-
-  // 개발일지 생성 핸들러
-  const handleCreateDevLog = () => {
-    // console.log('개발일지 생성 로직 구현 예정');
-    // 여기에 실제 개발일지 생성 로직 추가
-    if (typeof window !== 'undefined') {
-      window.location.href = '/create-devlog';
-    }
-  };
-
-  // // 프로젝트 생성 핸들러 추가
-  // const handleCreateProject = () => {
-  //   console.log('프로젝트 생성 로직 구현 예정');
-  //   // 여기에 실제 프로젝트 생성 로직 추가
-  //   if (typeof window !== 'undefined') {
-  //     window.location.href = '/generate-project';
-  //   }
-  // };
+  const totalPages = Math.ceil((logs?.length || 0) / logsPerPage);
 
   const navigate = useNavigate();
 
@@ -164,12 +169,13 @@ const Home = () => {
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-3'>
                 {/* 모바일 메뉴 버튼 */}
-                <button
+                <Button
+                  variant="icon"
                   onClick={() => setIsSidebarOpen(true)}
-                  className='lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200'
+                  className='lg:hidden'
                 >
-                  <IoMdMenu className='w-6 h-6 text-gray-600' />
-                </button>
+                  <IoMdMenu className='w-6 h-6' />
+                </Button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
                 </h1>
@@ -181,26 +187,16 @@ const Home = () => {
           <div className='flex-1 overflow-y-auto px-4 lg:px-8 py-6 space-y-6'>
             {/* 프로젝트 폴더 섹션 */}
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-              <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2'>
-                <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
-                프로젝트 폴더
-                {/* 버튼 영역
+              <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center justify-between flex-wrap gap-2'>
+                <div className='flex items-center gap-2'>
+                  <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
+                  프로젝트 폴더
+                </div>
                 <Button
                   size='sm'
                   width='fit'
                   color='primary'
-                  onClick={() => setShowProjectModal(true)} // 프로젝트 모달 열기
-                  className='flex items-center gap-2 ml-auto'
-                >
-                  <span>+</span>
-                  프로젝트 생성하기
-                </Button> */}
-                <Button
-                  size='sm'
-                  width='fit'
-                  color='secondary'
-                  onClick={() => navigate('/devlog-projects')}
-                  className='flex items-center gap-2 ml-auto'
+                  onClick={() => navigate('/projects')}
                 >
                   전체 프로젝트 보기
                 </Button>
@@ -221,43 +217,31 @@ const Home = () => {
                     onDateSelect={() => {}}
                     selectedDate={null}
                     data={null}
-                    catPawStamps={catPawStamps}
+                    catPawStamps={stamps}
                   />
                 </div>
               </section>
 
               {/* 개발일지 섹션 */}
               <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-                <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center gap-2 w-full'>
-                  <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
-                  최근 개발일지
-                  {/* 버튼 영역 */}
+                <h2 className='text-lg font-medium text-gray-800 mb-4 flex items-center justify-between flex-wrap gap-2'>
+                  <div className='flex items-center gap-2'>
+                    <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
+                    최근 개발일지
+                  </div>
                   <Button
                     size='sm'
-                    width='fit'
                     color='primary'
-                    onClick={() => setShowCreateModal(true)}
-                    className='flex items-center gap-2 ml-auto'
+                    width='fit'
+                    onClick={() => navigate('/devlogs')}
                   >
-                    <span>+</span>
-                    개발일지 생성하기
+                    전체 개발일지 보기
                   </Button>
                 </h2>
                 <div className='space-y-4'>
                   {isLogsLoading ? (
                     <div className='text-center py-8'>
                       <div className='text-gray-500'>개발일지 목록을 불러오는 중...</div>
-                    </div>
-                  ) : logsError ? (
-                    <div className='text-center py-8'>
-                      <div className='text-red-500 mb-2'>{logsError}</div>
-                      <Button 
-                        size='sm' 
-                        color='primary' 
-                        onClick={fetchDevLogs}
-                      >
-                        다시 시도
-                      </Button>
                     </div>
                   ) : (
                     <DevLogList
@@ -270,44 +254,38 @@ const Home = () => {
                   {/* 페이지네이션 UI */}
                   {!isLogsLoading && !logsError && totalPages > 1 && (
                     <div className='flex justify-center items-center gap-2 pt-4 border-t border-gray-100'>
-                      <button
+                      <Button
+                        variant="pagination"
                         onClick={() => setPage(Math.max(1, page - 1))}
                         disabled={page === 1}
-                        className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
-                        type='button'
                       >
-                        이전
-                      </button>
+                        <IoIosArrowBack />
+                      </Button>
 
                       <div className='flex items-center gap-1'>
                         {Array.from(
                           { length: totalPages },
                           (_, i) => i + 1
                         ).map((num) => (
-                          <button
+                          <Button
                             key={num}
+                            variant="pagination"
                             onClick={() => setPage(num)}
-                            className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${
-                              num === page
-                                ? 'bg-primary text-white shadow-md'
-                                : 'text-gray-600 hover:bg-gray-100'
-                            }`}
-                            aria-current={num === page ? 'page' : undefined}
-                            type='button'
+                            active={num === page}
+                            className='w-8'
                           >
                             {num}
-                          </button>
+                          </Button>
                         ))}
                       </div>
 
-                      <button
+                      <Button
+                        variant="pagination"
                         onClick={() => setPage(Math.min(totalPages, page + 1))}
                         disabled={page === totalPages}
-                        className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
-                        type='button'
                       >
-                        다음
-                      </button>
+                        <IoIosArrowForward />
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -316,28 +294,6 @@ const Home = () => {
           </div>
         </div>
       </div>
-      {/* 개발일지 생성 확인 모달 */}
-      <ConfirmModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        onConfirm={handleCreateDevLog}
-        title='개발일지 생성'
-        message='새로운 개발일지를 생성하시겠습니까?'
-        confirmText='생성하기'
-        cancelText='취소'
-        confirmColor='primary'
-      />
-      {/* 프로젝트 생성 확인 모달
-      <ConfirmModal
-        isOpen={showProjectModal}
-        onClose={() => setShowProjectModal(false)}
-        onConfirm={handleCreateProject}
-        title='프로젝트 생성'
-        message='새로운 프로젝트를 생성하시겠습니까?'
-        confirmText='생성하기'
-        cancelText='취소'
-        confirmColor='primary'
-      /> */}
     </>
   );
 };

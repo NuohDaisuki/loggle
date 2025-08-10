@@ -25,20 +25,20 @@ const Mypage = () => {
   const { userInfo, setUserInfo, clearUserInfo } = useUserStore();
   const navigate = useNavigate();
 
-  //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
-  useEffect(() => {
-    if (!userInfo) {
-      userService
-        .getUser()
-        .then((data) => {
-          setUserInfo(data);
-        })
-        .catch((err) => {
-          console.error('사용자 정보 조회 실패:', err);
-          // 여기선 이미 userService에서 로그인 리다이렉트 처리함
-        });
-    }
-  }, [userInfo]);
+  // //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
+  // useEffect(() => {
+  //   if (!userInfo) {
+  //     userService
+  //       .getUser()
+  //       .then((data) => {
+  //         setUserInfo(data);
+  //       })
+  //       .catch((err) => {
+  //         console.error('사용자 정보 조회 실패:', err);
+  //         // 여기선 이미 userService에서 로그인 리다이렉트 처리함
+  //       });
+  //   }
+  // }, [userInfo]);
 
   const handleLogoutButton = async () => {
     try {
@@ -240,24 +240,28 @@ const Mypage = () => {
           <div className='sticky top-0 z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200/50 px-4 lg:px-8 py-4'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-3'>
-                <button
+                {/* 모바일 메뉴 버튼 */}
+                <Button
+                  variant="icon"
                   onClick={() => setIsSidebarOpen(true)}
-                  className='lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200'
+                  className='lg:hidden'
                 >
-                  <IoMdMenu className='w-6 h-6 text-gray-600' />
-                </button>
+                  <IoMdMenu className='w-6 h-6' />
+                </Button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   마이페이지
                 </h1>
               </div>
 
               <div className='flex items-center gap-2'>
-                <button
+                <Button
+                  size='sm'
+                  color='muted'
                   onClick={handleLogoutButton}
-                  className='w-[6.25rem] px-[0.75rem] py-[0.5rem] bg-white text-gray-900 border border-gray-200 rounded-md hover:bg-gray-50 text-xs lg:text-sm h-[2.25rem]'
+                  className='w-[6.25rem] h-[2.25rem]'
                 >
                   로그아웃
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -343,13 +347,14 @@ const Mypage = () => {
                                 readOnly
                                 className='flex-1 text-sm bg-transparent outline-none'
                               />
-                              <button
-                                className='text-xs px-2 py-1 rounded border hover:bg-gray-50'
+                              <Button
+                                size='xs'
+                                variant='outline'
                                 onClick={() => handleDeleteToken(t.id)}
-                                type='button'
+                                className='text-xs px-2 py-1'
                               >
                                 삭제
-                              </button>
+                              </Button>
                             </div>
                           ))
                         )}
@@ -357,13 +362,14 @@ const Mypage = () => {
 
                       {!showAddForm ? (
                         <div className='mt-3'>
-                          <button
-                            className='text-xs px-3 py-2 rounded border hover:bg-gray-50'
+                          <Button
+                            size='xs'
+                            variant='outline'
                             onClick={handleAddTokenClick}
-                            type='button'
+                            className='text-xs px-3 py-2'
                           >
                             + 추가
-                          </button>
+                          </Button>
                         </div>
                       ) : (
                         <div className='mt-3 flex items-center gap-2'>
@@ -382,20 +388,23 @@ const Mypage = () => {
                             onChange={(e) => setNewToken(e.target.value)}
                             className='flex-1 text-sm border rounded px-3 py-2'
                           />
-                          <button
-                            className='text-xs px-3 py-2 rounded border border-primary text-primary hover:bg-primary-10'
+                          <Button
+                            size='xs'
+                            color='primary'
+                            variant='outline'
                             onClick={handleRegisterToken}
-                            type='button'
+                            className='text-xs px-3 py-2'
                           >
                             등록하기
-                          </button>
-                          <button
-                            className='text-xs px-3 py-2 rounded border hover:bg-gray-50'
+                          </Button>
+                          <Button
+                            size='xs'
+                            variant='outline'
                             onClick={() => setShowAddForm(false)}
-                            type='button'
+                            className='text-xs px-3 py-2'
                           >
                             취소
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
