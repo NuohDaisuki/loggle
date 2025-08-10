@@ -1,5 +1,5 @@
 import useUserStore from '@/store/useUserStore';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 

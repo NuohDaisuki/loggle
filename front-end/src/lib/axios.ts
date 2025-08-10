@@ -22,7 +22,6 @@ axiosInstance.interceptors.request.use(
     console.log('=== Axios 요청 인터셉터 ===');
     console.log('요청 URL:', config.url);
     console.log('요청 메서드:', config.method);
-    console.log('요청 헤더:', config.headers);
     console.log('요청 데이터:', config.data);
     return config;
   },

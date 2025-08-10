@@ -5,10 +5,13 @@ import { exampleDevlogs } from './devlogsHandler';
 
 // In-memory DB
 let user: UserGetResponse = {
-  email: 'gildongloggle@gmail.com',
-  nickname: '홍길동',
-  profile: null,
-};
+  message: '사용자 조회 성공',
+  data: {
+    email: 'gildongloggle@gmail.com',
+    nickname: '홍길동',
+    profile: null,
+  },
+  };
 
 // devlogsHandler의 더미데이터와 일치하도록 생성
 let stamps: UserStampItem[] = exampleDevlogs.map((d) => ({
@@ -34,7 +37,7 @@ export const userHandler = [
       const contentType = request.headers.get('content-type') || '';
       if (contentType.includes('multipart/form-data')) {
         // 실제 파싱은 생략하고 닉네임만 임의로 반영
-        user = { ...user, nickname: user.nickname };
+        user = { ...user, data: { ...user.data, nickname: user.data.nickname } };
       }
       return HttpResponse.json({ message: '사용자 수정 성공' });
     } catch {
@@ -44,7 +47,7 @@ export const userHandler = [
 
   // 회원 탈퇴
   http.delete('/api/v1/users', () => {
-    user = { email: '', nickname: '', profile: null };
+    user = { message: '사용자 조회 성공', data: { email: '', nickname: '', profile: null } };
     stamps = [];
     gitTokens = [];
     return HttpResponse.json({ message: '회원 탈퇴 성공' });
