@@ -7,7 +7,7 @@ import PageLoadingSpinner from '@/components/atoms/PageLoadingSpinner';
 import { SEO } from '@/components/SEO';
 import useUserStore from '@/store/useUserStore';
 
-const GoogleRedirect = () => {
+const LoginGoogleRedirect = () => {
   const navigate = useNavigate();
   const { userInfo, setUserInfo } = useUserStore();
 
@@ -15,8 +15,10 @@ const GoogleRedirect = () => {
     const fetchAuthInfo = async () => {
       try {
         const searchParams = new URLSearchParams(window.location.search);
+        
         const isFirst = searchParams.get('isFirst') === 'true';
-
+        console.log('최종 isFirst boolean 값:', isFirst);
+        
         if (isFirst) {
           toast.success('추가정보 입력창으로 이동합니다');
           navigate('/extra-info');
@@ -48,4 +50,4 @@ const GoogleRedirect = () => {
   );
 };
 
-export default GoogleRedirect;
+export default LoginGoogleRedirect;

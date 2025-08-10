@@ -25,7 +25,7 @@ import type { DevlogDetailGetItem } from '@/types/devlog';
 //   updatedAt: string;
 // }
 
-const DetailLog = () => {
+const DevlogDetail = () => {
   const navigate = useNavigate();
   const { devlogId } = useParams<{ devlogId: string }>();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -162,12 +162,13 @@ const DetailLog = () => {
         {/* 메인 컨텐츠 */}
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
@@ -182,7 +183,8 @@ const DetailLog = () => {
               </div>
               <button
                 onClick={handleToggleFavorite}
-                className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors'
+                className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors group relative'
+                title={devlog.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
               >
                 <Icon
                   name={devlog.isFavorite ? 'starFilled' : 'star'}
@@ -191,6 +193,10 @@ const DetailLog = () => {
                     devlog.isFavorite ? 'text-primary' : 'text-base-muted'
                   }
                 />
+                {/* 커스텀 툴팁 */}
+                <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10'>
+                  {devlog.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                </div>
               </button>
             </div>
 
@@ -203,7 +209,7 @@ const DetailLog = () => {
               {devlog.tags.map((tag, index) => (
                 <span
                   key={index}
-                  className='px-3 py-1 bg-primary-bg text-primary-dark text-sm rounded-full'
+                  className='px-3 py-1 bg-base-muted-30 text-base-foreground border border-base-muted text-sm rounded-full'
                 >
                   {tag}
                 </span>
@@ -282,7 +288,7 @@ const DetailLog = () => {
             <Button
               size='md'
               color='primary'
-              onClick={() => navigate(`/modify-devlog/${devlog.devlogId}`)}
+              onClick={() => navigate(`/devlogs/${devlog.devlogId}/modify`)}
             >
               수정
             </Button>
@@ -296,4 +302,4 @@ const DetailLog = () => {
   );
 };
 
-export default DetailLog;
+export default DevlogDetail;

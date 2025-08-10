@@ -6,11 +6,13 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack, IoClose } from 'react-icons/io5';
+import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
 import { useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
+import { projectService } from '@/services/projectService';
+import type { ProjectItem } from '@/types/project';
 
 // ✨ 토스트 컴포넌트
 interface ToastProps {
@@ -85,12 +87,18 @@ const NetworkStatus: React.FC = () => {
   );
 };
 
-const CreateLog = () => {
+const DevlogCreate = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // 프로젝트 관련 상태 추가
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
 
   // AI로 받은 데이터 상태
   const [tags, setTags] = useState<string[]>([]);
@@ -204,6 +212,44 @@ const CreateLog = () => {
     }
   }, [questions]);
 
+  // 프로젝트 목록 가져오기
+  useEffect(() => {
+    const fetchProjects = () => {
+      setIsLoadingProjects(true);
+      projectService.getProjects(
+        (data) => {
+          setProjects(data);
+          // 자동 선택하지 않음 - 사용자가 직접 선택하도록 함
+        },
+        (error) => {
+          console.error('프로젝트 목록 조회 실패:', error);
+          showToast('error', '프로젝트 목록을 불러오는데 실패했습니다');
+        }
+      );
+      setIsLoadingProjects(false);
+    };
+
+    fetchProjects();
+  }, []);
+
+  // 드롭다운 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.project-dropdown')) {
+        setIsProjectDropdownOpen(false);
+      }
+    };
+
+    if (isProjectDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isProjectDropdownOpen]);
+
   // 토스트 표시 함수
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
@@ -274,6 +320,11 @@ const CreateLog = () => {
       return;
     }
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     setIsLoadingAI(true);
     setLoadingType('initial');
     try {
@@ -283,7 +334,7 @@ const CreateLog = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          projectId: 1,
+          projectId: selectedProjectId,
           prompt: '',
         }),
       });
@@ -346,6 +397,11 @@ const CreateLog = () => {
       return;
     }
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
@@ -355,7 +411,7 @@ const CreateLog = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          projectId: 1,
+          projectId: selectedProjectId,
           prompt: '',
         }),
       });
@@ -382,13 +438,18 @@ const CreateLog = () => {
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim() || isSubmitting) return;
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     if (!isOnline) {
       showToast('warning', '네트워크 연결을 확인해주세요');
       return;
     }
 
     const devLogData = {
-      projectId: 1,
+      projectId: selectedProjectId,
       title,
       content,
       tags: tags.filter((tag) => tag.trim() !== ''),
@@ -413,7 +474,7 @@ const CreateLog = () => {
       if (data.message === '개발일지 생성 성공') {
         // console.log('개발일지 생성 완료');
         showToast('success', '개발일지가 저장되었습니다! 🎉');
-        navigate('/');
+        navigate('/devlogs');
       }
     } catch (error) {
       // handleApiError(error, '개발일지 저장');
@@ -432,11 +493,11 @@ const CreateLog = () => {
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           showToast('info', '작성이 취소되었습니다');
-          navigate('/');
+          navigate(-1);
         }
       );
     } else {
-      navigate('/');
+      navigate(-1);
     }
   };
 
@@ -484,23 +545,25 @@ const CreateLog = () => {
         {/* 메인 컨텐츠 영역 */}
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
-                <button
+                <Button
+                  variant="icon"
                   onClick={handleCancel}
-                  className='p-2 hover:bg-transparent rounded-lg transition-colors'
+                  className='p-2 hover:bg-transparent'
                 >
-                  <IoArrowBack className='w-5 h-5 text-base-muted' />
-                </button>
+                  <IoArrowBack className='w-5 h-5' />
+                </Button>
                 <div>
                   <h1 className='text-2xl font-bold text-base-foreground'>
                     개발일지 작성하기
@@ -556,6 +619,101 @@ const CreateLog = () => {
           {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             <div className='space-y-6'>
+              {/* 프로젝트 선택 드롭다운 */}
+              <div>
+                <label className='block text-base font-medium text-base-foreground mb-3'>
+                  프로젝트 선택
+                </label>
+                <div className='relative project-dropdown'>
+                  <button
+                    type='button'
+                    onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsProjectDropdownOpen(!isProjectDropdownOpen);
+                      }
+                    }}
+                    className='w-full flex items-center justify-between px-4 py-3 border border-base-muted rounded-lg bg-base-white hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary transition-colors'
+                    disabled={isLoadingProjects}
+                    aria-haspopup='listbox'
+                    aria-expanded={isProjectDropdownOpen}
+                    aria-label='프로젝트 선택'
+                  >
+                    <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
+                      {selectedProjectId 
+                        ? projects.find(p => p.projectId === selectedProjectId)?.title || '프로젝트 선택'
+                        : '프로젝트를 선택해주세요'
+                      }
+                    </span>
+                    <IoChevronDown 
+                      className={`w-5 h-5 text-base-muted transition-transform ${
+                        isProjectDropdownOpen ? 'rotate-180' : ''
+                      }`} 
+                    />
+                  </button>
+                  
+                  {isProjectDropdownOpen && (
+                    <div 
+                      className='absolute z-10 w-full mt-1 bg-base-white border border-base-muted rounded-lg shadow-lg max-h-60 overflow-y-auto'
+                      role='listbox'
+                      aria-label='프로젝트 목록'
+                    >
+                      {isLoadingProjects ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트 목록을 불러오는 중...
+                        </div>
+                      ) : projects.length === 0 ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트가 없습니다
+                        </div>
+                      ) : (
+                        projects.map((project) => (
+                          <button
+                            key={project.projectId}
+                            type='button'
+                            onClick={() => {
+                              setSelectedProjectId(project.projectId);
+                              setIsProjectDropdownOpen(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedProjectId(project.projectId);
+                                setIsProjectDropdownOpen(false);
+                              }
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-base-muted-30 transition-colors ${
+                              selectedProjectId === project.projectId 
+                                ? 'bg-primary text-base-white' 
+                                : 'text-base-foreground'
+                            }`}
+                            role='option'
+                            aria-selected={selectedProjectId === project.projectId}
+                          >
+                            <div className='font-medium'>{project.title}</div>
+                            {project.description && (
+                              <div className={`text-sm mt-1 ${
+                                selectedProjectId === project.projectId 
+                                  ? 'text-base-white/80' 
+                                  : 'text-base-muted'
+                              }`}>
+                                {project.description}
+                              </div>
+                            )}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+                {selectedProjectId && (
+                  <p className='text-xs text-base-muted mt-2'>
+                    선택된 프로젝트: {projects.find(p => p.projectId === selectedProjectId)?.title}
+                  </p>
+                )}
+              </div>
+
               {/* 제목 입력 */}
               <Input
                 id='devlog-title'
@@ -594,7 +752,7 @@ const CreateLog = () => {
                     tags.map((tag, index) => (
                       <span
                         key={`${tag}-${index}`}
-                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-10 text-primary text-xs'
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-base-muted-30 text-base-foreground border border-base-muted text-xs'
                       >
                         #{tag}
                         <button
@@ -863,4 +1021,4 @@ const CreateLog = () => {
   );
 };
 
-export default CreateLog;
+export default DevlogCreate;

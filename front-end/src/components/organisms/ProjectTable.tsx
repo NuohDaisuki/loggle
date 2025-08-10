@@ -35,7 +35,7 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
           {projects.map((project, index) => (
             <tr
               key={project.projectId}
-              onClick={() => navigate(`/devlog-projects/${project.projectId}`)} // ✅ 이동
+              onClick={() => navigate(`/projects/${project.projectId}`)} // ✅ 이동
               className='border-b hover:bg-gray-50 transition-colors duration-150 cursor-pointer'
             >
               <td className='px-4 py-3 text-sm text-gray-600'>{index + 1}</td>

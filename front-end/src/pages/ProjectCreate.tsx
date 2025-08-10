@@ -21,7 +21,7 @@ async function createProjectApi(_data: {
   );
 }
 
-export const GenerateProject: React.FC = () => {
+const ProjectCreate: React.FC = () => {
   const navigate = useNavigate();
 
   // 사이드바 모바일 열림 상태
@@ -94,7 +94,7 @@ export const GenerateProject: React.FC = () => {
 
       if (response.success) {
         toast.success('프로젝트가 생성되었습니다.');
-        navigate('/devlog-projects');
+        navigate('/projects');
       } else {
         setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
       }
@@ -152,12 +152,13 @@ export const GenerateProject: React.FC = () => {
 
         {/* 모바일 메뉴 열기 버튼 */}
         {isMobile && (
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-gray-600' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
         )}
 
         {/* 상단 에러 알림 */}
@@ -232,3 +233,5 @@ export const GenerateProject: React.FC = () => {
     </div>
   );
 };
+
+export default ProjectCreate;

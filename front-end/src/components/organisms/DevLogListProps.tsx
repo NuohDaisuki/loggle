@@ -64,13 +64,13 @@ const DevLogList = ({ logs, onSelect, onToggleFavorite }: DevLogListProps) => {
               {/* 제목/해시태그 묶음 - 바로 이 부분이 핵심 */}
               <div className='flex flex-col md:flex-row md:items-center xl:flex-col xl:items-start flex-1 min-w-0'>
                 <div className='text-sm font-semibold truncate text-base-foreground'>
-                  {log.title}
+                  {log.title}&nbsp;&nbsp;&nbsp;
                 </div>
                 <div className='mt-1 md:mt-0 flex flex-wrap gap-2'>
                   {log.tags.map((tag) => (
                     <span
                       key={tag}
-                      className='bg-primary-bg text-primary text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap'
+                      className='bg-base-muted-30 text-base-foreground text-[10px] font-medium px-2 py-0.5 border border-base-muted rounded-full whitespace-nowrap'
                     >
                       #{tag}
                     </span>

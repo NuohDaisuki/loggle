@@ -4,15 +4,16 @@ import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
-import { GenerateProject } from '@/pages/GenerateProject';
-import ExtraInfoPage from '@/pages/ExtraInfoPage';
-import GoogleRedirect from '@/pages/GoogleRedirect';
-import CreateLog from '@/pages/CreateLog';
-import ModifyLog from '@/pages/ModifyLog';
-import DetailLog from '@/pages/DetailLog';
-import ProjectHome from '@/pages/ProjectHome';
-import Projects from '@/pages/Projects';
-import ModifyProject from '@/pages/ModifyProject';
+import ProjectCreate from '@/pages/ProjectCreate';
+import ExtraInfoPage from '@/pages/LoginExtraInfoPage';
+import GoogleRedirect from '@/pages/LoginGoogleRedirect';
+import DevlogCreate from '@/pages/DevlogCreate';
+import DevlogModify from '@/pages/DevlogModify';
+import DevlogDetail from '@/pages/DevlogDetail';
+import ProjectDetail from '@/pages/ProjectDetail';
+import Projects from '@/pages/ProjectList';
+import ModifyProject from '@/pages/ProjectModify';
+import DevlogList from '@/pages/DevlogList';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -34,14 +35,21 @@ const Router = () => {
 
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
+        
+        {/* 사용자 관련 */}
         <Route path='/my-page' element={<Mypage />} />
-        <Route path='/generate-project' element={<GenerateProject />} />
-        <Route path='/create-devlog' element={<CreateLog />} />
-        <Route path='/modify-devlog/:devlogId' element={<ModifyLog />} />
-        <Route path='/detail-devlog/:devlogId' element={<DetailLog />} />
-        <Route path='/devlog-projects' element={<Projects/>}/>
-        <Route path='/devlog-projects/:id' element={<ProjectHome/>}/>
-        <Route path='/modify-project/:projectId' element={<ModifyProject/>}/>
+        
+        {/* 개발일지 관련 */}
+        <Route path='/devlogs' element={<DevlogList />} />
+        <Route path='/devlogs/create' element={<DevlogCreate />} />
+        <Route path='/devlogs/:devlogId' element={<DevlogDetail />} />
+        <Route path='/devlogs/:devlogId/modify' element={<DevlogModify />} />
+        
+        {/* 프로젝트 관련 */}
+        <Route path='/projects' element={<Projects />} />
+        <Route path='/projects/create' element={<ProjectCreate />} />
+        <Route path='/projects/:id' element={<ProjectDetail />} />
+        <Route path='/projects/:id/modify' element={<ModifyProject />} />
         
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />

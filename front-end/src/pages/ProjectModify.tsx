@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
@@ -12,9 +12,13 @@ import { projectService } from '@/services/projectService';
 import type { ProjectDetailItem, ProjectPostPutRequest } from '@/types/project';
 import type { ApiErrorResponse } from '@/types/apiErrorResponse';
 
-export const ModifyProject: React.FC = () => {
+export const ProjectModify: React.FC = () => {
   const navigate = useNavigate();
-  const { projectId } = useParams<{ projectId: string }>();
+  const { id } = useParams<{ id: string }>();
+  const projectId = useMemo(() => {
+    if (!id) return NaN;
+    return parseInt(id, 10);
+  }, [id]);
 
   // 사이드바 모바일 열림 상태
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -63,7 +67,7 @@ export const ModifyProject: React.FC = () => {
 
     const loadProjectData = () => {
       projectService.getProjectDetail(
-        parseInt(projectId),
+        projectId,
         (data: ProjectDetailItem) => {
           setProjectName(data.name);
           setProjectDescription(data.description);
@@ -117,11 +121,11 @@ export const ModifyProject: React.FC = () => {
       };
 
       projectService.putProjects(
-        parseInt(projectId),
+        projectId,
         updateData,
         () => {
           toast.success('프로젝트가 수정되었습니다.');
-          window.location.href = `/devlog-projects/${projectId}`;
+          window.location.href = `/projects/${projectId}`;
         },
         (error: ApiErrorResponse) => {
           setFormErrors({
@@ -183,12 +187,13 @@ export const ModifyProject: React.FC = () => {
 
         {/* 모바일 메뉴 열기 버튼 */}
         {isMobile && (
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-gray-600' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
         )}
 
         {/* 상단 에러 알림 */}
@@ -197,7 +202,7 @@ export const ModifyProject: React.FC = () => {
             {formErrors.general}
             <button
               type='button'
-              onClick={() => navigate('/devlog-projects')}
+              onClick={() => navigate('/projects')}
               className='ml-2 underline text-primary'
             >
               프로젝트 목록으로
@@ -264,4 +269,4 @@ export const ModifyProject: React.FC = () => {
   );
 };
 
-export default ModifyProject;
+export default ProjectModify;

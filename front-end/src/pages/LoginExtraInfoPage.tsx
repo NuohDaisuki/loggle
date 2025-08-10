@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axiosInstance from '@/lib/axios';
 import { toast } from 'react-toastify';
+import userService from '@/services/userService';
 
-const ExtraInfoPage = () => {
+const LoginExtraInfoPage = () => {
   const navigate = useNavigate();
 
   const [nickname, setNickname] = useState('');
@@ -35,21 +35,24 @@ const ExtraInfoPage = () => {
     //   nickname,
     //   profile: null,
     // };
-
     try {
-      await axiosInstance.patch('/users', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      await userService.updateUser({
+        nickname: nickname,
+        // profile: profileImage
       });
-
-      // await axiosInstance.patch('/users', requestBody, {
-      //   withCredentials: true,
-      // });
-
       toast.success('회원가입 완료! 로그인되었습니다.');
       navigate('/'); // 홈으로 이동
     } catch (err) {
-      toast.error('회원가입에 실패했습니다. 다시 시도해주세요.');
-      // console.error(err);
+      // 에러 타입에 따른 구체적인 메시지
+      if (err instanceof Error) {
+        if (err.message === '서버 연결 실패') {
+          toast.error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.');
+        } else {
+          toast.error(`회원가입 실패: ${err.message}`);
+        }
+      } else {
+        toast.error('회원가입에 실패했습니다. 다시 시도해주세요.');
+      }
     }
   };
 
@@ -92,4 +95,4 @@ const ExtraInfoPage = () => {
   );
 };
 
-export default ExtraInfoPage;
+export default LoginExtraInfoPage;
