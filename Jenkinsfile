@@ -16,7 +16,7 @@ pipeline {
                         mattermostSend (
                             color: '#00BFFF', // Light Blue
                             message: "🚀 *빌드 시작!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 시작됨\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                            endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }
                 }
@@ -169,7 +169,7 @@ pipeline {
                     mattermostSend (
                         color: '#00FF00',
                         message: "✅ *빌드 성공!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 성공\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -181,7 +181,7 @@ pipeline {
                     mattermostSend (
                         color: '#FF0000',
                         message: "❌ *빌드 실패!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 실패\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -193,7 +193,7 @@ pipeline {
                     mattermostSend (
                         color: '#FFFF00',
                         message: "⚠️ *빌드 불안정!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 불안정\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -205,7 +205,7 @@ pipeline {
                     mattermostSend (
                         color: '#808080',
                         message: "🚫 *빌드 중단!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 중단됨\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
