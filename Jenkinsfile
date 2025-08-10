@@ -25,15 +25,15 @@ pipeline {
         stage('Verify Branch') {
             steps {
                 script {
-                    def currentBranch = env.BRANCH_NAME
+                    def currentBranch = env.GIT_BRANCH
                     echo "Detected branch: ${currentBranch}"
 
-                    if (currentBranch == 'master') {
+                    if (currentBranch == 'origin/master') {
                         echo "This is the master branch."
-                    } else if (currentBranch == 'develop') {
-                        echo "This is the develop branch."
+                    } else if (currentBranch == 'origin/staging') {
+                        echo "This is the staging branch."
                     } else {
-                        echo "This is neither master nor develop branch."
+                        echo "This is neither master nor staging branch."
                     }
                 }
             }
@@ -137,6 +137,16 @@ pipeline {
                     ]) {
                         sh "docker compose -f ./infra/ci-cd/apps/staging/docker-compose.staging.yml up -d"
                     }
+                }
+            }
+        }
+        stage('Deploy to Production') {
+            when {
+                expression { env.GIT_BRANCH == 'origin/master' }
+            }
+            steps {
+                script {
+                    echo "Placeholder for Production Blue/Green Deployment logic."
                 }
             }
         }
