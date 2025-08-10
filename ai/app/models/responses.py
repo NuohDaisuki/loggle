@@ -46,3 +46,7 @@ class QuestionResponse(BaseModel):
 
 class BlogGenerateResponse(BaseModel):
     blogMarkdown: str
+
+class RetroGenerateResponse(BaseModel):
+    template: str
+    content: Dict[str, str]  # 템플릿에 따라 다른 구조

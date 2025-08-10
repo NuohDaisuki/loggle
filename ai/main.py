@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import commits, reports, questions, blog_generator
+from app.api import commits, reports, questions, blog_generator, retro_generator
 from app.core.config import settings
 
 app = FastAPI(
@@ -23,6 +23,7 @@ app.include_router(commits.router, prefix="/api/v1", tags=["commits"])
 app.include_router(reports.router, prefix="/api/v1", tags=["reports"])
 app.include_router(questions.router, prefix="/api/v1", tags=["questions"])
 app.include_router(blog_generator.router, prefix="/api/v1", tags=["markdown_blogs"])
+app.include_router(retro_generator.router, prefix="/api/v1", tags=["retro"])
 
 @app.get("/health")
 async def health_check():

@@ -94,3 +94,28 @@ class BlogGenerateRequest(BaseModel):
         if not v or not isinstance(v, list):
             raise ValueError("devlogs는 비어 있으면 안 됩니다.")
         return v
+
+# 회고 ai
+class DevlogForRetro(BaseModel):
+    title: str
+    content: str
+    tags: List[str]
+    createdAt: str  # ISO 형식 날짜
+
+class RetroGenerateRequest(BaseModel):
+    devlogs: List[DevlogForRetro]
+    template: str  # KPT, TIL, CSS, NONE
+
+    @field_validator("devlogs")
+    @classmethod
+    def validate_devlogs(cls, v):
+        if not v or not isinstance(v, list):
+            raise ValueError("devlogs는 비어 있으면 안 됩니다.")
+        return v
+    
+    @field_validator("template")
+    @classmethod
+    def validate_template(cls, v):
+        if v not in ["KPT", "TIL", "CSS", "NONE"]:
+            raise ValueError("template는 KPT, TIL, CSS, NONE 중 하나여야 합니다.")
+        return v
