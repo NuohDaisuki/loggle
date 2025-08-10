@@ -16,28 +16,25 @@ pipeline {
                         mattermostSend (
                             color: '#00BFFF', // Light Blue
                             message: "🚀 *빌드 시작!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 시작됨\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                            endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }
                 }
             }
         }
         stage('Verify Branch') {
-            when {
-                expression { env.GIT_BRANCH == 'origin/staging' }
-            }
             steps {
                 script {
-                    echo "Running on branch: ${env.GIT_BRANCH}"
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Verify Branch*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
+                    def currentBranch = env.GIT_BRANCH
+                    echo "Detected branch: ${currentBranch}"
+
+                    if (currentBranch == 'origin/master') {
+                        echo "This is the master branch."
+                    } else if (currentBranch == 'origin/staging') {
+                        echo "This is the staging branch."
+                    } else {
+                        echo "This is neither master nor staging branch."
                     }
-                    // 여기에 추가적인 스테이징 관련 CI/CD 로직을 추가할 수 있습니다.
                 }
             }
         }
@@ -47,17 +44,25 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Build Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Building frontend Docker image..."
-                    // NOTE: If the directory name 'loggle-front' changes, update this path.
-                    sh "docker build -t registry.loggle.ideasidus.dev/frontend:${env.BUILD_NUMBER} -f ./loggle-front/Dockerfile ./loggle-front"
+                    withCredentials([
+                        string(credentialsId: 'staging-google-client-id', variable: 'VITE_GOOGLE_CLIENT_ID'),
+                        string(credentialsId: 'staging-google-redirect-uri', variable: 'VITE_GOOGLE_REDIRECT_URI'),
+                        string(credentialsId: 'staging-google-login-url', variable: 'VITE_GOOGLE_LOGIN_URL'),
+                        string(credentialsId: 'staging-api-url', variable: 'VITE_API_URL'),
+                        string(credentialsId: 'staging-use-msw', variable: 'VITE_USE_MSW')
+                    ]) {
+                        sh '''
+                            set -eu
+                            docker build -t registry.loggle.ideasidus.dev/frontend:${BUILD_NUMBER} \
+                            --build-arg VITE_GOOGLE_CLIENT_ID="$VITE_GOOGLE_CLIENT_ID" \
+                            --build-arg VITE_GOOGLE_REDIRECT_URI="$VITE_GOOGLE_REDIRECT_URI" \
+                            --build-arg VITE_GOOGLE_LOGIN_URL="$VITE_GOOGLE_LOGIN_URL" \
+                            --build-arg VITE_API_URL="$VITE_API_URL" \
+                            --build-arg VITE_USE_MSW="$VITE_USE_MSW" \
+                            -f ./front-end/Dockerfile ./front-end
+                        '''
+                    }
                 }
             }
         }
@@ -67,14 +72,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Build Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Building backend Docker image..."
                     // NOTE: If the directory name 'back-end' changes, update this path.
                     sh "docker build -t registry.loggle.ideasidus.dev/backend:${env.BUILD_NUMBER} -f ./back-end/Dockerfile ./back-end"
@@ -87,14 +84,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Push Frontend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Pushing frontend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -109,14 +98,6 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Push Backend Image*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
                     echo "Pushing backend Docker image to private registry..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -131,14 +112,7 @@ pipeline {
             }
             steps {
                 script {
-                    // 스테이지 시작 알림
-                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
-                        mattermostSend (
-                            color: '#ADD8E6', // Light Blue
-                            message: "▶️ *스테이지 시작: Deploy to Staging*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n자세히 보기: `${env.BUILD_URL}`",
-                            webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
-                        )
-                    }
+                    
                     echo "Tagging and pushing images with 'staging' tag..."
                     withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
                         sh '''echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin registry.loggle.ideasidus.dev'''
@@ -156,10 +130,32 @@ pipeline {
                         string(credentialsId: 'staging-redis-password', variable: 'STAGING_REDIS_PASSWORD'),
                         string(credentialsId: 'staging-postgres-full-url', variable: 'STAGING_POSTGRES_FULL_URL'),
                         string(credentialsId: 'staging-redis-host', variable: 'STAGING_REDIS_HOST'),
-                        string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT')
+                        string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT'),
+                        string(credentialsId: 'staging-google-client-id', variable: 'STAGING_GOOGLE_CLIENT_ID'),
+                        string(credentialsId: 'staging-google-client-password', variable: 'STAGING_GOOGLE_CLIENT_PASSWORD'),
+                        string(credentialsId: 'staging-jwt-secret-key', variable: 'STAGING_JWT_SECRET_KEY'),
+                        string(credentialsId: 'staging-jwt-access-expiration', variable: 'STAGING_JWT_ACCESS_EXPIRATION'),
+                        string(credentialsId: 'staging-jwt-refresh-expiration', variable: 'STAGING_JWT_REFRESH_EXPIRATION'),
+                        string(credentialsId: 'staging-front-base-url', variable: 'STAGING_FRONT_BASE_URL'),
+                        string(credentialsId: 'staging-front-redirect-uri', variable: 'STAGING_FRONT_REDIRECT_URI'),
+                        string(credentialsId: 'staging-ai-api-commit-fetch-url', variable: 'STAGING_AI_API_COMMIT_FETCH_URL'),
+                        string(credentialsId: 'staging-ai-api-report-url', variable: 'STAGING_AI_API_REPORT_URL'),
+                        string(credentialsId: 'staging-ai-api-question-url', variable: 'STAGING_AI_API_QUESTION_URL'),
+                        string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
+                        string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION')
                     ]) {
                         sh "docker compose -f ./infra/ci-cd/apps/staging/docker-compose.staging.yml up -d"
                     }
+                }
+            }
+        }
+        stage('Deploy to Production') {
+            when {
+                expression { env.GIT_BRANCH == 'origin/master' }
+            }
+            steps {
+                script {
+                    echo "Placeholder for Production Blue/Green Deployment logic."
                 }
             }
         }
@@ -182,7 +178,7 @@ pipeline {
                     mattermostSend (
                         color: '#00FF00',
                         message: "✅ *빌드 성공!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 성공\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -194,7 +190,7 @@ pipeline {
                     mattermostSend (
                         color: '#FF0000',
                         message: "❌ *빌드 실패!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 실패\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -206,7 +202,7 @@ pipeline {
                     mattermostSend (
                         color: '#FFFF00',
                         message: "⚠️ *빌드 불안정!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 불안정\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
@@ -218,7 +214,7 @@ pipeline {
                     mattermostSend (
                         color: '#808080',
                         message: "🚫 *빌드 중단!*\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n상태: 중단됨\n자세히 보기: `${env.BUILD_URL}`",
-                        webhookUrl: "${MATTERMOST_WEBHOOK_URL}"
+                        endpoint: MATTERMOST_WEBHOOK_URL
                     )
                 }
             }
