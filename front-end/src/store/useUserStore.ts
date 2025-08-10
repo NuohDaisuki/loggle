@@ -1,4 +1,4 @@
-// src/store/userUserStore.ts
+// src/store/useUserStore.ts
 import { create } from 'zustand';
 // import { dummyUser } from '@/data/dummyUser';
 
