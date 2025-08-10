@@ -1,9 +1,7 @@
 package com.loggle.backend.domain.devlog.controller;
 
-import java.time.LocalDate;
 import java.util.List;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +19,7 @@ import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogCreateRequestDto;
+import com.loggle.backend.domain.devlog.dto.DevlogDetailResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogUpdateResponseDto;
@@ -76,13 +75,10 @@ public class DevlogController {
 	public ResponseEntity<?> getDevlogs(
 		@RequestHeader("X-User-Id") Long userId,
 		@RequestParam(required = false) Long projectId,
-		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
 		@RequestParam(required = false) String keyword,
 		@RequestParam(defaultValue = "desc") String sort
 	) {
-		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, startDate, endDate, keyword,
-			sort);
+		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, keyword, sort);
 		return ResponseEntity.ok(ApiResult.of("개발일지 목록 조회 성공", response));
 	}
 
@@ -92,7 +88,7 @@ public class DevlogController {
 		@PathVariable Long devlogId,
 		@RequestHeader("X-User-Id") Long userId
 	) {
-		DevlogResponseDto response = devlogService.getDevlog(userId, devlogId);
+		DevlogDetailResponseDto response = devlogService.getDevlog(userId, devlogId);
 		return ResponseEntity.ok(ApiResult.of("개발일지 조회 성공", response));
 	}
 
