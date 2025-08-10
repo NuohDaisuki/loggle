@@ -412,7 +412,7 @@
         "dependencies": [
           6
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -451,7 +451,7 @@
             "description": "Ensure the Jenkins job associated with the `Jenkinsfile` is correctly configured to detect and trigger builds for pushes to the `main` branch.",
             "dependencies": [],
             "details": "Verify the SCM configuration in the Jenkins job (e.g., Git plugin settings) includes the `main` branch in its branch specifiers (e.g., `*/main` or `main`) for polling or webhook-based triggers. This ensures the pipeline is activated upon `main` branch changes.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Push a minor, non-functional change (e.g., a README update) to the `main` branch of the repository. Observe if Jenkins automatically triggers a new build for the pipeline."
           },
           {
@@ -465,7 +465,7 @@
               "7.4"
             ],
             "details": "This subtask validates the integration of all previous steps. It confirms that a `main` branch push leads to the intended pipeline execution path, including the conditional stage and its placeholder content.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Push a small, functional change to the `main` branch. Monitor the Jenkins build log to confirm that the 'Production' stage is executed and the placeholder message is present. Additionally, push to `develop` to confirm the 'Production' stage is correctly skipped."
           }
         ]
@@ -488,7 +488,7 @@
             "description": "Establish a clear directory structure or naming convention for Blue and Green Docker Compose environments. Implement a mechanism (e.g., a state file, environment variables, or port mapping) within the script to identify the currently active environment and the inactive target environment.",
             "dependencies": [],
             "details": "This includes defining how `docker-compose.prod.yml` will be used to manage two distinct sets of containers (e.g., `docker-compose -f docker-compose.blue.yml` and `docker-compose -f docker-compose.green.yml`, or using different project names). The script needs to read/write this state to determine the next deployment target.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually run script sections to verify it correctly identifies and reports the active/inactive environments based on the defined state mechanism (e.g., by checking a state file or environment variable output)."
           },
           {
@@ -499,7 +499,7 @@
               "8.1"
             ],
             "details": "The script must dynamically select the correct `docker-compose` file or project name based on the identified inactive group. It should execute `docker-compose pull` for new images and `docker-compose up -d` to bring up the new containers, ensuring existing containers for the inactive group are stopped and removed before new ones are brought up.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run the script in a test environment. Verify that new containers are successfully deployed to the inactive group without affecting the active group. Check container logs for successful startup and correct image versions."
           },
           {
@@ -510,7 +510,7 @@
               "8.2"
             ],
             "details": "Configure the script to accept application health check URLs (e.g., `/health`, `/status`) and expected HTTP status codes (e.g., 200 OK). Use `curl` or similar tools. The script should wait for a configurable period for the application to become healthy, with multiple retries before declaring failure.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Deploy a version with a known healthy endpoint and verify the health check passes. Deploy a version with a known unhealthy endpoint or a non-responsive application and verify the health check fails after retries/timeout, reporting the failure correctly."
           },
           {
@@ -521,7 +521,7 @@
               "8.3"
             ],
             "details": "The script should update its internal state to mark the newly deployed environment as the 'candidate active' one. It should output or store the target endpoint (e.g., `blue_ip:port` or `green_ip:port`) that the Nginx Proxy Manager needs to point to. This subtask focuses on the script's internal readiness for the switch, not the actual API call.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run the script up to this point, ensuring health checks pass. Verify that the script correctly identifies and outputs the target endpoint for the newly deployed (and healthy) environment, ready for traffic redirection by an external system."
           },
           {
@@ -533,7 +533,7 @@
               "8.4"
             ],
             "details": "The script should retain the previous active environment's state or `docker-compose` setup for quick rollback. If a rollback is triggered (e.g., by health check failure), it should switch the internal state back to the previous version. Cleanup involves removing containers/images of the *old* inactive environment after a successful switch to free up resources.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Simulate a failed health check (e.g., by deploying an unhealthy app) and verify the script attempts to revert to the previous active environment. Manually trigger the rollback logic and confirm the previous version becomes the designated active one. Verify old containers and images are cleaned up after a successful deployment and switch."
           }
         ]
@@ -548,7 +548,7 @@
         "dependencies": [
           8
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -556,7 +556,7 @@
             "description": "Investigate the Nginx Proxy Manager API documentation to understand how to programmatically update proxy host targets. Set up API key or token authentication for the deployment script.",
             "dependencies": [],
             "details": "Identify the specific API endpoints for managing proxy hosts (e.g., for `loggle.ideasidus.dev`). Determine the required authentication method (e.g., API key, token). Securely store and access these credentials within the Jenkins environment (potentially leveraging Task 10's scope for secure credentials).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Successfully make a test API call to NPM (e.g., list proxy hosts) from a script using the configured authentication."
           },
           {
@@ -567,7 +567,7 @@
               "9.1"
             ],
             "details": "The script should accept parameters indicating the new target IP/port of the Green environment. It must identify the `loggle.ideasidus.dev` proxy host by its domain and update its 'Forward Host' and 'Forward Port' settings via the NPM API. The script should be idempotent.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually run the script with mock Blue/Green environment details and verify the `loggle.ideasidus.dev` proxy host configuration changes correctly in NPM UI."
           },
           {
@@ -578,7 +578,7 @@
               "9.2"
             ],
             "details": "Define the health check endpoint(s) for `loggle.ideasidus.dev` (both frontend and backend if applicable). The script should poll these endpoints for a defined period, with retries, to ensure the new environment is fully operational and responsive. It should return a clear success/failure status.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Deploy a 'Green' environment, then run the health check script. Verify it correctly identifies healthy and unhealthy states. Simulate a failed health check (e.g., by stopping the application) to ensure the script reports failure."
           },
           {
@@ -590,7 +590,7 @@
               "9.3"
             ],
             "details": "The script needs to retain information about the previous (Blue) environment's target IP/port. If health checks (from 9.3) fail, or a manual trigger is activated, the script should use the NPM API to switch `loggle.ideasidus.dev` back to the Blue environment. Ensure the previous version is retained for a short, configurable period (e.g., 24-48 hours) for quick rollbacks.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Simulate a failed deployment (e.g., by deploying an unhealthy Green version) and verify the automatic rollback to Blue occurs. Manually trigger the rollback script and confirm traffic switches back to Blue."
           },
           {
@@ -604,7 +604,7 @@
               "9.4"
             ],
             "details": "Modify the `Jenkinsfile` to include steps for: deploying the Green environment, running health checks, calling the NPM API for traffic switch, and invoking rollback logic. Ensure proper logging and status reporting within the pipeline. This step also includes setting up the 'short period' retention for the previous version.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a full Production pipeline run. Verify traffic switches to the new version (`loggle.ideasidus.dev`). Simulate a failure during deployment or health check to test the automatic rollback functionality. Verify manual rollback option works as expected."
           }
         ]
@@ -674,7 +674,7 @@
         "description": "프로덕션 환경을 위한 설치형 PostgreSQL 데이터베이스 인스턴스를 설치, 구성 및 보안 설정합니다. 초기 스키마 설정 및 기본적인 운영 고려 사항을 포함합니다.",
         "details": "",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           1
         ],
@@ -805,7 +805,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-10T10:49:58.142Z",
+      "updated": "2025-08-10T16:36:57.660Z",
       "description": "Tasks for master context"
     }
   }
