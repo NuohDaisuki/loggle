@@ -420,7 +420,7 @@
             "description": "Modify the `Jenkinsfile` to include logic that accurately identifies the current Git branch (e.g., `env.BRANCH_NAME` or `scm.branches`) at the start of the pipeline.",
             "dependencies": [],
             "details": "Utilize Jenkins pipeline built-in environment variables or SCM steps to determine if the current build is triggered by the `main` branch or `develop` branch. This detection will be crucial for subsequent conditional stage execution.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Add a temporary `echo` statement in the `Jenkinsfile` to print the detected branch name. Trigger builds from both `main` and `develop` branches and verify the output correctly reflects the branch."
           },
           {
@@ -431,7 +431,7 @@
               "7.1"
             ],
             "details": "Implement a `when` condition within the Jenkins pipeline stage definition to ensure this 'Production' stage only runs for the `main` branch. This stage will serve as the entry point for future production-specific logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the pipeline with both `develop` and `main` branches. Verify that the new 'Production' stage is skipped for `develop` branch builds and successfully initiated for `main` branch builds."
           },
           {
@@ -442,7 +442,7 @@
               "7.2"
             ],
             "details": "The placeholder can be a basic `echo` command (e.g., `echo 'Placeholder: Production Blue/Green Deployment logic goes here.'`) or a commented-out script block. The purpose is to mark the intended location for future implementation without adding actual deployment steps yet.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a `main` branch build and inspect the Jenkins console output for the 'Production' stage. Confirm that the placeholder message or step is clearly visible and executed."
           },
           {
@@ -805,7 +805,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-08T04:49:34.767Z",
+      "updated": "2025-08-10T10:49:58.142Z",
       "description": "Tasks for master context"
     }
   }
