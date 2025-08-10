@@ -10,44 +10,44 @@ import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import { userService } from '@/services/userService';
 import { devlogService } from '@/services/devlogService';
 import type { DevlogsGetItem } from '@/types/devlog';
-import useUserStore from '@/store/useUserStore';
 // import useProjectStore from '@/store/useProjectStore';
 import useStampStore from '@/store/useStampStore';
+import useUserStore from '@/store/useUserStore';
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
 // import { projectService } from '@/services/projectService';
+import { gitService } from '@/services/gitService';
+import type { GitGetItem } from '@/types/git';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // 사용자 정보 상태 
-  const { userInfo, setUserInfo } = useUserStore();
   // 프로젝트 목록 상태
   // const { projects, setProjects } = useProjectStore();
   // 개발일지 목록 상태
   const [logs, setLogs] = useState<DevlogsGetItem[]>([]);
   // 고양이 발바닥 도장 목록 상태
   const { stamps, setStamps } = useStampStore();
+  // 사용자 정보 상태
+  const { userInfo, setUserInfo } = useUserStore();
   const [isLogsLoading] = useState(false);
   const [logsError] = useState<string | null>(null);
 
-  //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
-  useEffect(() => {
-    if (!userInfo) {
-      userService
-        .getUser()
-        .then((data) => {
-          setUserInfo(data);
-        })
-        .catch((err) => {
-          console.error('사용자 정보 조회 실패:', err);
-          // 여기선 이미 userService에서 로그인 리다이렉트 처리함
-        });
-    }
-  }, [userInfo]);
+  // Git 토큰 정보 상태
+  type Provider = 'GitHub' | 'GitLab';
+  interface AccessTokenItem { 
+    id: number; 
+    provider: Provider; 
+    token: string 
+  }
+  const [, setTokens] = useState<AccessTokenItem[]>([]);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
+
+  const navigate = useNavigate();
 
   //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
   useEffect(() => {
-    if (!logs) {
+    if (!logs || logs.length === 0) {
       devlogService.getDevlogs(
         (data) => {
           setLogs(data);
@@ -57,7 +57,7 @@ const Home = () => {
         }
       );
     }
-  }, [logs]);
+  }, []); // 의존성 배열을 빈 배열로 변경
 
   // //프로젝트 목록이 zustand에 없다면 프로젝트 목록 조회 api 호출
   // useEffect(() => {
@@ -75,7 +75,7 @@ const Home = () => {
 
   //고양이 발바닥 도장 목록이 zustand에 없다면 고양이 발바닥 도장 목록 조회 api 호출
   useEffect(() => {
-    if (!stamps) {
+    if (!stamps || stamps.length === 0) {
       userService.stamp(
         (data) => {
           setStamps(data);
@@ -85,7 +85,51 @@ const Home = () => {
         }
       );
     }
-  }, [stamps]);
+  }, []); // 의존성 배열을 빈 배열로 변경
+
+  // Git 토큰 정보 로드
+  useEffect(() => {
+    gitService.getGit(
+      (data) => {
+        const mapped: AccessTokenItem[] = data.map((g: GitGetItem) => ({
+          id: g.gitId,
+          provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+          token: g.accessToken,
+        }));
+        setTokens(mapped);
+        
+        // 토큰이 없으면 모달 띄우기
+        if (mapped.length === 0) {
+          setIsTokenModalOpen(true);
+        }
+      },
+      (error) => {
+        console.error('Git 토큰 정보 조회 실패:', error);
+        // 에러 발생 시에도 토큰이 없다고 간주하고 모달 띄우기
+        setIsTokenModalOpen(true);
+      }
+    );
+  }, []);
+
+  // 사용자 정보 조회 : zustand에 없다면 사용자 정보 조회 api 호출
+  useEffect(() => {
+    if (!userInfo) {
+      userService
+        .getUser()
+        .then((response) => {
+          if (response && response.data) {
+            setUserInfo(response.data);
+          } else {
+            console.error('사용자 정보 응답 구조가 올바르지 않습니다:', response);
+          }
+        })
+        .catch((err) => {
+          console.error('사용자 정보 조회 실패:', err);
+          // 로그인이 필요한 경우 로그인 페이지로 이동
+          navigate('/login');
+        });
+    }
+  }, [userInfo, setUserInfo, navigate]);
 
   // 즐겨찾기 토글
   const handleToggleFavorite = (devlogId: number) => {
@@ -144,7 +188,11 @@ const Home = () => {
   }, [logs, page]);
   const totalPages = Math.ceil((logs?.length || 0) / logsPerPage);
 
-  const navigate = useNavigate();
+  // 토큰 등록 모달 확인 버튼 클릭 핸들러
+  const handleTokenModalConfirm = () => {
+    setIsTokenModalOpen(false);
+    navigate('/my-page');
+  };
 
   return (
     <>
@@ -294,6 +342,17 @@ const Home = () => {
           </div>
         </div>
       </div>
+
+      {/* 토큰 등록 모달 */}
+      <ConfirmModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        onConfirm={handleTokenModalConfirm}
+        title="Git 토큰 등록 필요"
+        message="개발일지를 작성하기 위해서는 GitHub 또는 GitLab 액세스 토큰을 등록해야 합니다. 마이페이지에서 토큰을 등록해주세요."
+        confirmText="마이페이지로 이동"
+        cancelText="나중에"
+      />
     </>
   );
 };

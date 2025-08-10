@@ -25,21 +25,6 @@ const Mypage = () => {
   const { userInfo, setUserInfo, clearUserInfo } = useUserStore();
   const navigate = useNavigate();
 
-  // //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
-  // useEffect(() => {
-  //   if (!userInfo) {
-  //     userService
-  //       .getUser()
-  //       .then((data) => {
-  //         setUserInfo(data);
-  //       })
-  //       .catch((err) => {
-  //         console.error('사용자 정보 조회 실패:', err);
-  //         // 여기선 이미 userService에서 로그인 리다이렉트 처리함
-  //       });
-  //   }
-  // }, [userInfo]);
-
   const handleLogoutButton = async () => {
     try {
       // 1. 서버에 로그아웃 요청
@@ -111,12 +96,41 @@ const Mypage = () => {
           token: g.accessToken,
         }));
         setTokens(mapped);
+        
+        // 토큰이 없으면 모달 띄우기
+        if (mapped.length === 0) {
+          // Mypage에서는 이미 토큰 등록 폼이 보이므로 모달은 띄우지 않음
+          // 대신 토스트 메시지로 안내
+          toast.info('Git 토큰을 등록해주세요.');
+        }
       },
-      () => {
-        // 무시 또는 토스트
+      (error) => {
+        console.error('Git 토큰 정보 조회 실패:', error);
+        // 에러 발생 시에도 토스트 메시지로 안내
+        toast.info('Git 토큰을 등록해주세요.');
       }
     );
   }, []);
+
+  // 사용자 정보 조회 : zustand에 없다면 사용자 정보 조회 api 호출
+  useEffect(() => {
+    if (!userInfo) {
+      userService
+        .getUser()
+        .then((response) => {
+          if (response && response.data) {
+            setUserInfo(response.data);
+          } else {
+            console.error('사용자 정보 응답 구조가 올바르지 않습니다:', response);
+          }
+        })
+        .catch((err) => {
+          console.error('사용자 정보 조회 실패:', err);
+          // 로그인이 필요한 경우 로그인 페이지로 이동
+          navigate('/login');
+        });
+    }
+  }, [userInfo, setUserInfo, navigate]);
 
   // 모달에서 확인 시 프로필 업데이트
   const handleConfirmChange = async () => {
@@ -126,7 +140,7 @@ const Mypage = () => {
         await userService.updateUser({ profileImgFile: pendingFile });
 
         // 최신 사용자 정보 재조회
-        const fresh = await userService.getUser();
+        const fresh = (await userService.getUser()).data;
         setUserInfo(fresh);
 
         toast.success('프로필이 변경되었습니다.');
@@ -321,7 +335,7 @@ const Mypage = () => {
                           }
                           try {
                             await userService.updateUser({ nickname: next });
-                            const fresh = await userService.getUser();
+                            const fresh = (await userService.getUser()).data;
                             setUserInfo(fresh);
                             toast.success('닉네임이 변경되었습니다.');
                             setIsEditingNickname(false);
