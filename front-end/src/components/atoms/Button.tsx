@@ -2,13 +2,15 @@ import React from 'react';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'register';
 type ButtonWidth = 'short' | 'long' | 'fit' | 'full';
-type ButtonColor = 'primary' | 'muted' | 'secondary' | 'tertiary';
+type ButtonColor = 'primary' | 'muted' | 'secondary' | 'tertiary' | 'pagination' | 'toggle' | 'icon';
 type ButtonCursor = 'pointer' | 'wait' | 'not-allowed' | 'default';
+type ButtonVariant = 'default' | 'outline' | 'ghost' | 'pagination' | 'toggle' | 'icon';
 
 interface ButtonProps {
   size?: ButtonSize;
   width?: ButtonWidth;
   color?: ButtonColor;
+  variant?: ButtonVariant;
   cursor?: ButtonCursor;
   children: React.ReactNode;
   onClick?: () => void;
@@ -16,6 +18,8 @@ interface ButtonProps {
   disabled?: boolean;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
+  active?: boolean; // 토글 버튼용
+  icon?: React.ReactNode; // 아이콘 전용 버튼용
 }
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -90,6 +94,30 @@ const colorStyles: Record<
     hover: 'hover:bg-tertiary hover:text-white',
     pressed: 'active:bg-tertiary-dark active:text-white',
   },
+  pagination: {
+    active: 'bg-gray-100 text-gray-600',
+    hover: 'hover:bg-gray-200 hover:text-gray-700',
+    pressed: 'active:bg-gray-300 active:text-gray-800',
+  },
+  toggle: {
+    active: 'bg-gray-100 text-gray-600',
+    hover: 'hover:bg-gray-200 hover:text-gray-700',
+    pressed: 'active:bg-gray-300 active:text-gray-800',
+  },
+  icon: {
+    active: 'bg-transparent text-gray-600',
+    hover: 'hover:bg-gray-100 hover:text-gray-700',
+    pressed: 'active:bg-gray-200 active:text-gray-800',
+  },
+};
+
+const variantStyles: Record<ButtonVariant, string> = {
+  default: '',
+  outline: 'border border-gray-300 bg-transparent hover:bg-gray-50',
+  ghost: 'bg-transparent hover:bg-gray-100',
+  pagination: 'min-w-[2rem] h-8 text-sm font-medium rounded-lg transition-all duration-200 px-2',
+  toggle: 'px-3 py-1 rounded-full transition-colors duration-200',
+  icon: 'p-2 rounded-lg transition-colors duration-200',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -98,6 +126,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size = 'md',
       width = 'fit',
       color = 'primary',
+      variant = 'default',
       cursor = 'pointer',
       children,
       onClick,
@@ -105,9 +134,70 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       disabled,
       className,
       type = 'button',
+      active = false,
+      icon,
     },
     ref
   ) => {
+    // 특수한 variant에 대한 스타일 처리
+    if (variant === 'pagination') {
+      return (
+        <button
+          ref={ref}
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          className={`
+            ${variantStyles.pagination}
+            ${active ? 'bg-primary text-white shadow-md' : 'text-gray-600 hover:bg-gray-100'}
+            ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+            ${className || ''}
+          `}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    if (variant === 'toggle') {
+      return (
+        <button
+          ref={ref}
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          className={`
+            ${variantStyles.toggle}
+            ${active ? 'bg-primary text-white shadow' : 'text-gray-600 hover:bg-gray-200'}
+            ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+            ${className || ''}
+          `}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    if (variant === 'icon') {
+      return (
+        <button
+          ref={ref}
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          className={`
+            ${variantStyles.icon}
+            ${colorStyles.icon.active} ${colorStyles.icon.hover} ${colorStyles.icon.pressed}
+            ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+            ${className || ''}
+          `}
+        >
+          {icon || children}
+        </button>
+      );
+    }
+
+    // 기본 버튼 스타일
     return (
       <button
         ref={ref}
@@ -117,6 +207,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={`
         ${sizeStyles[size]} 
         ${fullWidth ? 'w-full' : widthStyles[width][size]}
+        ${variantStyles[variant]}
         ${
           disabled
             ? 'bg-base-muted text-white cursor-not-allowed'
@@ -138,4 +229,4 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 );
 
-export type { ButtonProps, ButtonSize, ButtonWidth, ButtonColor };
+export type { ButtonProps, ButtonSize, ButtonWidth, ButtonColor, ButtonVariant };
