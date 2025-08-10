@@ -167,11 +167,9 @@ pipeline {
     }
 
     post {
-        // 빌드 후 알림
         success {
-            when { expression { env.DEPLOY_ENV_NAME } }
-            steps {
-                script {
+            script {
+                if (env.DEPLOY_ENV_NAME) {
                     withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                         mattermostSend(
                             color: '#00FF00',
@@ -183,13 +181,25 @@ pipeline {
             }
         }
         failure {
-            when { expression { env.DEPLOY_ENV_NAME } }
-            steps {
-                script {
+            script {
+                if (env.DEPLOY_ENV_NAME) {
                     withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                         mattermostSend(
                             color: '#FF0000',
                             message: "❌ *빌드 실패* (${env.DEPLOY_ENV_NAME})\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n브랜치: `${env.BRANCH_RESOLVED}`\n자세히 보기: `${env.BUILD_URL}`",
+                            endpoint: MATTERMOST_WEBHOOK_URL
+                        )
+                    }
+                }
+            }
+        }
+        aborted {
+            script {
+                if (env.DEPLOY_ENV_NAME) {
+                    withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
+                        mattermostSend(
+                            color: '#808080',
+                            message: "🚫 *빌드 중단* (${env.DEPLOY_ENV_NAME})\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n브랜치: `${env.BRANCH_RESOLVED}`\n자세히 보기: `${env.BUILD_URL}`",
                             endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }
