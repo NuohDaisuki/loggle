@@ -6,13 +6,14 @@ import com.loggle.backend.domain.retro.dto.RetroAIDraftResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroDetailResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroListResponseDto;
 import com.loggle.backend.domain.retro.entity.Retro;
+import com.loggle.backend.domain.retrofolder.type.TemplateType;
 
 public class RetroMapper {
 
 	public static RetroListResponseDto toListDto(Retro retro) {
 		return RetroListResponseDto.builder()
 			.retroId(retro.getRetroId())
-			.title(retro.getTitle())
+			.title(retro.getRetroFolder().getTitle())
 			.authorId(retro.getUser().getUserId())
 			.createdAt(retro.getCreatedAt())
 			.build();
@@ -24,16 +25,16 @@ public class RetroMapper {
 			.retroProjectId(retro.getRetroProject().getRetroProjectId())
 			.retroFolderId(retro.getRetroFolder() != null ? retro.getRetroFolder().getRetroFolderId() : null)
 			.isTeam(retro.getRetroProject().getIsTeam())
-			.title(retro.getTitle())
-			.description(retro.getDescription())
-			.template(retro.getTemplate())
+			.title(retro.getRetroFolder().getTitle())
+			.description(retro.getRetroFolder().getDescription())
+			.template(retro.getRetroFolder().getTemplate())
 			.content(retro.getContent())
 			.createdAt(retro.getCreatedAt())
 			.updatedAt(retro.getUpdatedAt())
 			.build();
 	}
 
-	public static RetroAIDraftResponseDto toDraftDto(String template, Object aiContent) {
+	public static RetroAIDraftResponseDto toDraftDto(TemplateType template, Object aiContent) {
 		return RetroAIDraftResponseDto.builder()
 			.template(template)
 			.aiRetro(aiContent)
@@ -41,27 +42,27 @@ public class RetroMapper {
 	}
 
 	// 템플릿별 AI 응답 생성 헬퍼
-	public static Object createAIContentByTemplate(String template, String aiResponse) {
-		switch (template.toUpperCase()) {
-			case "KPT":
+	public static Object createAIContentByTemplate(TemplateType template, String aiResponse) {
+		switch (template) {
+			case KPT:
 				return Map.of(
 					"keep", extractSection(aiResponse, "keep"),
 					"problem", extractSection(aiResponse, "problem"),
 					"try", extractSection(aiResponse, "try")
 				);
-			case "TIL":
+			case TIL:
 				return Map.of(
 					"today", extractSection(aiResponse, "today"),
 					"insight", extractSection(aiResponse, "insight"),
 					"learned", extractSection(aiResponse, "learned")
 				);
-			case "CSS":
+			case CSS:
 				return Map.of(
 					"continue", extractSection(aiResponse, "continue"),
 					"stop", extractSection(aiResponse, "stop"),
 					"start", extractSection(aiResponse, "start")
 				);
-			case "NONE":
+			case NONE:
 			default:
 				return Map.of("text", aiResponse);
 		}

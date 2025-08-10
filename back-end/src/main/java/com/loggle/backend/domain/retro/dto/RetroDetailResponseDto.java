@@ -2,6 +2,8 @@ package com.loggle.backend.domain.retro.dto;
 
 import java.time.LocalDateTime;
 
+import com.loggle.backend.domain.retrofolder.type.TemplateType;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,7 +19,7 @@ public class RetroDetailResponseDto {
 	private Boolean isTeam;
 	private String title;
 	private String description;
-	private String template;
+	private TemplateType template;
 	private Object content;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;

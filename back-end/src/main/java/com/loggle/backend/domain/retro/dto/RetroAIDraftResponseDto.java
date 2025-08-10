@@ -1,6 +1,7 @@
 package com.loggle.backend.domain.retro.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.loggle.backend.domain.retrofolder.type.TemplateType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.Getter;
 public class RetroAIDraftResponseDto {
 
 	@Schema(description = "사용된 템플릿")
-	private String template;
+	private TemplateType template;
 
 	@Schema(description = "AI 생성 회고 내용")
 	@JsonProperty("aiRetro")

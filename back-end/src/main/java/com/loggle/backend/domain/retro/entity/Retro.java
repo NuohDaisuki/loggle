@@ -2,6 +2,8 @@ package com.loggle.backend.domain.retro.entity;
 
 import org.hibernate.annotations.Type;
 
+import com.loggle.backend.domain.retrofolder.entity.RetroFolder;
+import com.loggle.backend.domain.retroproject.entity.RetroProject;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.BaseEntity;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
@@ -14,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +24,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+@Table(name = "retrospect") // 테이블명 변경
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
@@ -31,51 +35,36 @@ public class Retro extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long retroId;
 
-	@Column(nullable = false)
-	private String title;
-
-	private String description;
-
-	private String template; // KPT, TIL, CSS, NONE
-
-	@Type(JsonBinaryType.class)
-	@Column(columnDefinition = "jsonb", nullable = false)
-	private Object content; // 템플릿별 다른 구조
-
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "retro_project_id", nullable = false)
 	private RetroProject retroProject;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "retro_folder_id")
-	private RetroFolder retroFolder; // 팀 프로젝트용, 개인은 null
+	private RetroFolder retroFolder; // nullable (개인 프로젝트는 null)
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id", nullable = false)
-	private User user; // 작성자
+	private User user;
 
-	public static Retro create(String title, String description, String template, Object content,
-		RetroProject retroProject, RetroFolder retroFolder, User user) {
+	// content 필드 타입을 명확히 해야 합니다 (JSONB로 저장하려면)
+	@Type(JsonBinaryType.class)
+	@Column(columnDefinition = "jsonb")
+	private Object content;
+
+	// title, description, template 필드 제거 (DB에 없음)
+
+	public static Retro create(RetroProject retroProject, RetroFolder retroFolder, User user, Object content) {
 		return Retro.builder()
-			.title(title)
-			.description(description)
-			.template(template)
-			.content(content)
 			.retroProject(retroProject)
 			.retroFolder(retroFolder)
 			.user(user)
+			.content(content) // content 추가
 			.build();
 	}
 
-	public void update(String title, String description, Object content) {
-		if (title != null)
-			this.title = title;
-		if (description != null)
-			this.description = description;
-		this.content = content;
-	}
-
-	public void updateContentOnly(Object content) {
+	// content 업데이트 메서드 추가
+	public void updateContent(Object content) {
 		this.content = content;
 	}
 }

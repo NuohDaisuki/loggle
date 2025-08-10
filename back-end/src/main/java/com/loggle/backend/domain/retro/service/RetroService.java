@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.loggle.backend.domain.devlog.entity.Devlog;
-import com.loggle.backend.domain.devlog.repository.DevlogRepository;
 import com.loggle.backend.domain.retro.dto.RetroAIDraftRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroAIDraftResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroCreateRequestDto;
@@ -15,12 +14,12 @@ import com.loggle.backend.domain.retro.dto.RetroListResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateResponseDto;
 import com.loggle.backend.domain.retro.entity.Retro;
-import com.loggle.backend.domain.retro.entity.RetroFolder;
-import com.loggle.backend.domain.retro.entity.RetroProject;
 import com.loggle.backend.domain.retro.mapper.RetroMapper;
-import com.loggle.backend.domain.retro.repository.RetroFolderRepository;
-import com.loggle.backend.domain.retro.repository.RetroProjectRepository;
 import com.loggle.backend.domain.retro.repository.RetroRepository;
+import com.loggle.backend.domain.retrofolder.entity.RetroFolder;
+import com.loggle.backend.domain.retrofolder.repository.RetroFolderRepository;
+import com.loggle.backend.domain.retrofolder.type.TemplateType;
+import com.loggle.backend.domain.retroproject.entity.RetroProject;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
@@ -35,10 +34,8 @@ public class RetroService {
 
 	private final EntityValidator validator;
 	private final RetroRepository retroRepository;
-	private final RetroProjectRepository retroProjectRepository;
 	private final RetroFolderRepository retroFolderRepository;
-	private final DevlogRepository devlogRepository;
-	// private final AiGenerationClient aiGenerationClient; // AI 클라이언트 주입 필요
+	private final RetroAIClient retroAIClient;
 
 	public RetroAIDraftResponseDto generateDraft(Long userId, RetroAIDraftRequestDto dto) {
 		User user = validator.validateUser(userId);
@@ -46,9 +43,9 @@ public class RetroService {
 		validator.validateRetroProjectOwnership(project, user);
 
 		// 개발일지 검증 및 조회
-		List<Devlog> devlogs = validateAndGetDevlogs(dto.getDevlogIds(), user);
+		List<Devlog> devlogs = validator.validateAndGetDevlogs(dto.getDevlogIds(), user);
 
-		String template;
+		TemplateType templateType;
 		if (project.getIsTeam()) {
 			// 팀 프로젝트: 폴더 필수, 템플릿 오버라이드 금지
 			if (dto.getRetroFolderId() == null) {
@@ -60,7 +57,7 @@ public class RetroService {
 
 			RetroFolder folder = validator.validateRetroFolder(dto.getRetroFolderId());
 			validator.validateFolderOwnership(folder, project);
-			template = folder.getTemplate();
+			templateType = folder.getTemplate(); // 이미 TemplateType
 
 		} else {
 			// 개인 프로젝트: 폴더 금지, 템플릿 필수
@@ -70,13 +67,31 @@ public class RetroService {
 			if (dto.getTemplate() == null) {
 				throw new IllegalArgumentException("개인 프로젝트에서는 템플릿이 필수입니다.");
 			}
-			template = dto.getTemplate();
+			templateType = dto.getTemplate();
 		}
 
 		// AI 초안 생성 요청
-		Object aiContent = requestAIDraft(devlogs, template);
+		Object aiContent = requestAIDraft(devlogs, templateType);
 
-		return RetroMapper.toDraftDto(template, aiContent);
+		return RetroMapper.toDraftDto(templateType, aiContent);
+	}
+
+	private Object requestAIDraft(List<Devlog> devlogs, TemplateType template) {
+		// TODO: AI 클라이언트를 통한 실제 AI 요청 구현
+		try {
+			// AI 클라이언트를 통한 실제 AI 요청
+			Object aiContent = retroAIClient.generateRetro(devlogs, template.name());
+
+			log.info("AI 회고 초안 생성 완료: 템플릿={}, 개발일지 수={}", template, devlogs.size());
+			return aiContent;
+
+		} catch (Exception e) {
+			log.error("AI 회고 초안 생성 실패: {}", e.getMessage(), e);
+
+			// 실패 시 더미 데이터 반환 (fallback)
+			log.warn("더미 데이터로 대체합니다.");
+			return RetroMapper.createAIContentByTemplate(template, "AI 서버 연결 실패로 인한 더미 데이터");
+		}
 	}
 
 	public void createRetro(Long userId, RetroCreateRequestDto dto) {
@@ -85,36 +100,36 @@ public class RetroService {
 		validator.validateRetroProjectOwnership(project, user);
 
 		RetroFolder folder = null;
-		String template;
 
 		if (project.getIsTeam()) {
-			// 팀 프로젝트: 폴더 필수, 제목은 자동 생성
+			// 팀 프로젝트: 기존 폴더 사용
 			if (dto.getRetroFolderId() == null) {
 				throw new IllegalArgumentException("팀 프로젝트에서는 회고 폴더 ID가 필수입니다.");
 			}
 
 			folder = validator.validateRetroFolder(dto.getRetroFolderId());
 			validator.validateFolderOwnership(folder, project);
-			template = folder.getTemplate();
-
-			// 팀 프로젝트는 제목 자동 생성
-			String title = user.getNickname() + "의 회고";
-
-			Retro retro = Retro.create(title, dto.getDescription(), template,
-				dto.getContent(), project, folder, user);
-			retroRepository.save(retro);
 
 		} else {
-			// 개인 프로젝트: 폴더 금지
+			// 개인 프로젝트: 동적으로 RetroFolder 생성
 			if (dto.getRetroFolderId() != null) {
 				throw new IllegalArgumentException("개인 프로젝트에서는 회고 폴더 ID를 지정할 수 없습니다.");
 			}
-			template = dto.getTemplate();
+			if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
+				throw new IllegalArgumentException("개인 프로젝트에서는 제목이 필수입니다.");
+			}
+			if (dto.getTemplate() == null) {
+				throw new IllegalArgumentException("개인 프로젝트에서는 템플릿이 필수입니다.");
+			}
 
-			Retro retro = Retro.create(dto.getTitle(), dto.getDescription(), template,
-				dto.getContent(), project, null, user);
-			retroRepository.save(retro);
+			// 개인용 RetroFolder 생성 (title, description, template 저장)
+			folder = RetroFolder.create(project, dto.getTitle(), dto.getDescription(), dto.getTemplate());
+			retroFolderRepository.save(folder);
 		}
+
+		// 회고 생성 (항상 folder 연결)
+		Retro retro = Retro.create(project, folder, user, dto.getContent());
+		retroRepository.save(retro);
 	}
 
 	@Transactional(readOnly = true)
@@ -137,9 +152,9 @@ public class RetroService {
 			}
 		} else {
 			// 개인 프로젝트: 폴더 지정 시 에러
-			if (retroFolderId != null) {
-				throw new IllegalArgumentException("개인 프로젝트에서는 회고 폴더를 지정할 수 없습니다.");
-			}
+			// if (retroFolderId != null) {
+			// 	throw new IllegalArgumentException("개인 프로젝트에서는 회고 폴더를 지정할 수 없습니다.");
+			// }
 			retros = retroRepository.findByRetroProject(project);
 		}
 
@@ -162,15 +177,26 @@ public class RetroService {
 		Retro retro = validator.validateRetro(retroId);
 		validator.validateRetroOwnership(retro, user);
 
+		RetroFolder folder = retro.getRetroFolder();
 		if (retro.getRetroProject().getIsTeam()) {
-			// 팀 프로젝트: 제목/설명 수정 금지
+			// 팀 프로젝트: content만 수정
 			if (dto.getTitle() != null || dto.getDescription() != null) {
 				throw new IllegalArgumentException("팀 프로젝트에서는 제목과 설명을 수정할 수 없습니다.");
 			}
-			retro.updateContentOnly(dto.getContent());
+			// content만 업데이트
+			retro.updateContent(dto.getContent());
+
 		} else {
-			// 개인 프로젝트: 모든 항목 수정 가능
-			retro.update(dto.getTitle(), dto.getDescription(), dto.getContent());
+			// 개인 프로젝트: RetroFolder의 title, description 수정 + content 수정
+			if (dto.getTitle() != null || dto.getDescription() != null) {
+				folder.update(
+					dto.getTitle() != null ? dto.getTitle() : folder.getTitle(),
+					dto.getDescription() != null ? dto.getDescription() : folder.getDescription(),
+					folder.getTemplate()
+				);
+			}
+			// content 업데이트
+			retro.updateContent(dto.getContent());
 		}
 
 		return new RetroUpdateResponseDto(retro.getRetroId());
@@ -181,26 +207,14 @@ public class RetroService {
 		Retro retro = validator.validateRetro(retroId);
 		validator.validateRetroOwnership(retro, user);
 
-		retroRepository.delete(retro);
-	}
-
-	private List<Devlog> validateAndGetDevlogs(List<Long> devlogIds, User user) {
-		List<Devlog> devlogs = devlogRepository.findByDevlogIdInAndUser(devlogIds, user);
-
-		if (devlogs.size() != devlogIds.size()) {
-			throw new IllegalArgumentException("일부 개발일지를 찾을 수 없거나 접근 권한이 없습니다.");
+		// 개인 프로젝트의 경우 RetroFolder도 삭제 (동적 생성된 것이므로)
+		if (!retro.getRetroProject().getIsTeam()) {
+			RetroFolder folder = retro.getRetroFolder();
+			retroRepository.delete(retro);
+			retroFolderRepository.delete(folder);
+		} else {
+			// 팀 프로젝트는 회고만 삭제 (폴더는 유지)
+			retroRepository.delete(retro);
 		}
-
-		return devlogs;
 	}
-
-	private Object requestAIDraft(List<Devlog> devlogs, String template) {
-		// TODO: AI 클라이언트를 통한 실제 AI 요청 구현
-		// String aiResponse = aiGenerationClient.generateRetro(devlogs, template);
-		// return RetroMapper.createAIContentByTemplate(template, aiResponse);
-
-		// 임시 더미 데이터
-		return RetroMapper.createAIContentByTemplate(template, "AI 생성된 회고 내용");
-	}
-
 }
