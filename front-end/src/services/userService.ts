@@ -27,7 +27,7 @@ export const userService = {
               break;
             default:
               // console.error('Error occurred:', error);
-              window.location.href = '/error';
+              // window.location.href = '/error';
               break;
           }
         }
@@ -37,30 +37,70 @@ export const userService = {
 
   // 회원 정보 수정 (닉네임 변경, 프로필 이미지 변경, 프로필 이미지 삭제 모두 여기서 해결)
   updateUser: (data: UserUpdateRequest) => {
+    // 방법 1: 빈 FormData 생성 후 append
     const formData = new FormData();
-    if (data.nickname) formData.append('nickname', data.nickname); // 문자열도 formData 가능, 선택적으로 첨부
-    if (data.profileImgFile) formData.append('file', data.profileImgFile); // 선택적으로 첨부
-
-    return axiosInstance
+    
+    // 빈 문자열이 아닌 경우에만 추가
+    if (data.nickname && data.nickname.trim() !== '') {
+      const appendResult = formData.append('nickname', data.nickname);
+      console.log('append 메서드 호출 결과:', appendResult); // undefined는 정상
+      console.log('nickname 추가 완료');
+    }
+    if (data.profileImgFile) {
+      formData.append('file', data.profileImgFile);
+    }
+    
+    // 프로필 백엔드 구현 시 사용
+    const formDataRequest = axiosInstance
       .patch('/users', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
+      });
+    
+    // 프로필 백엔드 구현 전 : JSON 방식 사용
+    const jsonData = { nickname: data.nickname };
+    
+    const jsonRequest = axiosInstance
+      .patch('/users', jsonData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+    // FormData 방식 먼저 시도
+    return formDataRequest
+      .then((response) => {
+        console.log('FormData 방식 성공:', response.data);
+        return response.data;
       })
-      .then((response) => response.data)
+      .catch(() => {
+        console.log('FormData 방식 실패, JSON 방식 시도...');
+        return jsonRequest
+          .then((response) => {
+            console.log('JSON 방식 성공:', response.data);
+            return response.data;
+          })
+          .catch((jsonError) => {
+            console.log('JSON 방식도 실패, 에러 처리...');
+            throw jsonError; // JSON 방식도 실패하면 에러 처리
+          });
+      })
       .catch((error) => {
         if (error.code === 'ERR_NETWORK') {
+          console.log('네트워크 에러 발생 - 서버 연결 실패');
           // console.error('서버에 연결할 수 없습니다.');
           throw new Error('서버 연결 실패');
         }
         if (error.response) {
+          console.log('HTTP 응답 에러 발생');
           switch (error.response.status) {
             case 401:
+              console.log('401 에러 - 로그인 페이지로 이동');
               window.location.href = '/login';
               break;
             default:
-              // console.error('Error occurred:', error);
-              window.location.href = '/error';
+              // window.location.href = '/error'; // 이 줄을 주석 처리
               break;
           }
         }

@@ -70,7 +70,12 @@ export const projectService = {
     axiosInstance
       .get<ProjectGetResponse>('/devlog-projects')
       .then((response) => {
-        success(response.data.data);
+        if (response.data && response.data.data) {
+          success(response.data.data);
+        } else {
+          console.warn('API 응답에 data 필드가 없습니다:', response.data);
+          success([]);
+        }
       })
       .catch((error) => {
         // console.error('프로젝트 목록 조회 실패:', error);
@@ -84,7 +89,8 @@ export const projectService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -121,7 +127,8 @@ export const projectService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
