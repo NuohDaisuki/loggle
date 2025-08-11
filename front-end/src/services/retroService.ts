@@ -1,16 +1,17 @@
 import type {
   Devlog,
   AIRetroContent,
-  CreateRetroRequest,
+  SaveRetroRequest,
   GenerateAIRetroRequest,
   DevlogsResponse,
   AIRetroResponse,
   CreateRetroResponse,
+  RetroTemplate,
 } from '@/types/retro';
 
 const API_BASE_URL = '/api/v1';
 
-// API 에러 처리 유틸리티
+// API 에러 처리
 class APIError extends Error {
   constructor(
     public status: number,
@@ -21,7 +22,6 @@ class APIError extends Error {
   }
 }
 
-// HTTP 요청 헬퍼 함수
 async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
   try {
     const response = await fetch(url, {
@@ -45,11 +45,22 @@ async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
   }
 }
 
-// 회고 관련 API 서비스
-export const retroService = {
-  /**
-   * 개발일지 목록 조회
-   */
+// getFolderTemplate 메서드 추가
+export interface RetroService {
+  fetchDevlogs(retroProjectId: number): Promise<Devlog[]>;
+  generateAIRetro(request: GenerateAIRetroRequest): Promise<AIRetroContent>;
+  saveRetro(request: SaveRetroRequest): Promise<number>;
+  getFolderTemplate(
+    retroProjectId: number,
+    retroFolderId: number
+  ): Promise<{
+    message: string;
+    data: { template: RetroTemplate };
+  }>;
+}
+
+// 실제 구현 (기존과 동일)
+export const retroService: RetroService = {
   async fetchDevlogs(retroProjectId: number): Promise<Devlog[]> {
     const response = await apiRequest<DevlogsResponse>(
       `${API_BASE_URL}/retro/devlogs?retro_project_id=${retroProjectId}`
@@ -62,9 +73,6 @@ export const retroService = {
     throw new Error('개발일지 목록을 불러올 수 없습니다');
   },
 
-  /**
-   * AI 회고 초안 생성
-   */
   async generateAIRetro(
     request: GenerateAIRetroRequest
   ): Promise<AIRetroContent> {
@@ -83,10 +91,7 @@ export const retroService = {
     throw new Error('AI 회고 초안 생성에 실패했습니다');
   },
 
-  /**
-   * 회고 저장
-   */
-  async saveRetro(request: CreateRetroRequest): Promise<number> {
+  async saveRetro(request: SaveRetroRequest): Promise<number> {
     const response = await apiRequest<CreateRetroResponse>(
       `${API_BASE_URL}/retro`,
       {
@@ -95,16 +100,36 @@ export const retroService = {
       }
     );
 
-    if (response.message === '개인 회고 저장 성공') {
+    if (
+      response.message === '개인 회고 저장 성공' ||
+      response.message === '팀 회고 저장 성공'
+    ) {
       return response.data?.retroId || 0;
     }
 
     throw new Error('회고 저장에 실패했습니다');
   },
+
+  /**
+   * 폴더 템플릿 조회 (팀 프로젝트용)
+   */
+  async getFolderTemplate(retroProjectId: number, retroFolderId: number) {
+    const response = await apiRequest<{
+      message: string;
+      data: { template: RetroTemplate };
+    }>(
+      `${API_BASE_URL}/retros/templates?retroProjectId=${retroProjectId}&retroFolderId=${retroFolderId}`
+    );
+
+    if (response.message === '회고 템플릿 조회 성공') {
+      return response;
+    }
+
+    throw new Error('템플릿 조회에 실패했습니다');
+  },
 };
 
-// 에러 메시지 매핑
-export const getErrorMessage = (error: any): string => {
+export const getErrorMessage = (error: unknown): string => {
   if (error instanceof APIError) {
     switch (error.status) {
       case 400:
@@ -124,5 +149,9 @@ export const getErrorMessage = (error: any): string => {
     }
   }
 
-  return error.message || '네트워크 연결을 확인해주세요';
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return '네트워크 연결을 확인해주세요';
 };

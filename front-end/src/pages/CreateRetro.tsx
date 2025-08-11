@@ -1,3 +1,4 @@
+import React from 'react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
@@ -18,12 +19,84 @@ import { retroService, getErrorMessage } from '@/services/retroService';
 import type {
   RetroTemplate,
   Devlog,
-  AIRetroContent,
   RetroTemplateOption,
   ToastState,
   ConfirmModalState,
 } from '@/types/retro';
 import { FocusTrap } from '@/components/atoms/FocusTrap';
+
+// 🔥 NEW: 템플릿별 컨텐츠 타입 정의
+interface KPTContent {
+  keep: string;
+  problem: string;
+  try: string;
+}
+
+interface TILContent {
+  today: string;
+  insight: string;
+  learned: string;
+}
+
+interface CSSContent {
+  continue: string;
+  stop: string;
+  start: string;
+}
+
+interface NONETextContent {
+  text: string;
+}
+
+interface NONEQAContent {
+  Q1: string;
+  A1: string;
+  Q2: string;
+  A2: string;
+  Q3: string;
+  A3: string;
+}
+
+// 🔥 MODIFIED: 유니온 타입으로 AIRetroContent 정의
+type AIRetroContent =
+  | KPTContent
+  | TILContent
+  | CSSContent
+  | NONETextContent
+  | NONEQAContent;
+
+// 🔥 NEW: API 요청/응답 타입 정의
+interface GeneratePersonalRetroRequest {
+  retroProjectId: number;
+  template: RetroTemplate;
+  devlogIds: number[];
+}
+
+interface GenerateTeamRetroRequest {
+  retroProjectId: number;
+  retroFolderId: number;
+  devlogIds: number[];
+}
+
+type GenerateAIRetroRequest =
+  | GeneratePersonalRetroRequest
+  | GenerateTeamRetroRequest;
+
+interface SavePersonalRetroRequest {
+  retroProjectId: number;
+  title: string;
+  description?: string;
+  template: RetroTemplate;
+  content: AIRetroContent;
+}
+
+interface SaveTeamRetroRequest {
+  retroProjectId: number;
+  retroFolderId: number;
+  content: AIRetroContent;
+}
+
+type SaveRetroRequest = SavePersonalRetroRequest | SaveTeamRetroRequest;
 
 // 토스트 컴포넌트
 interface ToastProps {
@@ -103,7 +176,7 @@ interface DevlogSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (selectedIds: number[]) => void;
-  devlogs: Devlog[]; // 타입 수정
+  devlogs: Devlog[];
 }
 
 const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
@@ -156,9 +229,9 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
       onClick={handleClose}
     >
       <div
-        ref={containerRef} // 포커스 트랩 ref 적용
+        ref={containerRef}
         className='bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden'
-        role='dialog' // 접근성 개선
+        role='dialog'
         aria-modal='true'
         aria-labelledby='modal-title'
         onClick={(e) => e.stopPropagation()}
@@ -243,44 +316,70 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
   );
 };
 
-const CreateRetro = () => {
+// 🔥 NEW: 타입 가드 함수들
+const isKPTContent = (content: AIRetroContent): content is KPTContent => {
+  return 'keep' in content && 'problem' in content && 'try' in content;
+};
+
+const isTILContent = (content: AIRetroContent): content is TILContent => {
+  return 'today' in content && 'insight' in content && 'learned' in content;
+};
+
+const isCSSContent = (content: AIRetroContent): content is CSSContent => {
+  return 'continue' in content && 'stop' in content && 'start' in content;
+};
+
+const isNONETextContent = (
+  content: AIRetroContent
+): content is NONETextContent => {
+  return 'text' in content;
+};
+
+const isNONEQAContent = (content: AIRetroContent): content is NONEQAContent => {
+  return 'Q1' in content && 'A1' in content;
+};
+
+const CreateRetro: React.FC = () => {
   const navigate = useNavigate();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
   // 기본 정보
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
   const [selectedTemplate, setSelectedTemplate] =
-    useState<RetroTemplate>('KPT'); // 타입 수정
+    useState<RetroTemplate>('KPT');
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
-  const [retroProjectId] = useState(1); // 실제로는 프로젝트 선택 로직 필요
+  const [retroProjectId] = useState<number>(1);
   const [retroFolderId, setRetroFolderId] = useState<number | null>(null);
+
+  // 팀/개인 프로젝트 구분 추가
+  const [isTeamProject, setIsTeamProject] = useState<boolean>(false);
+  const folderTemplate: RetroTemplate = 'KPT';
 
   // AI 생성된 회고 내용
   const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(
     null
-  ); // 타입 수정
+  );
 
   // 상태 관리
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingAI, setIsLoadingAI] = useState(false);
-  const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
-  const [devlogs, setDevlogs] = useState<Devlog[]>([]); // 타입 수정
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isLoadingAI, setIsLoadingAI] = useState<boolean>(false);
+  const [isDevlogModalOpen, setIsDevlogModalOpen] = useState<boolean>(false);
+  const [devlogs, setDevlogs] = useState<Devlog[]>([]);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup');
 
   // 에러 및 토스트
-  const [toast, setToast] = useState<ToastState | null>(null); // 타입 수정
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   // 확인 모달
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
-    // 타입 수정
     isOpen: false,
     title: '',
     message: '',
     onConfirm: () => {},
   });
 
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
 
   // 템플릿 옵션
   const templates: RetroTemplateOption[] = [
@@ -348,10 +447,24 @@ const CreateRetro = () => {
     }
   }, [isDevlogModalOpen]);
 
+  // 프로젝트 타입에 따른 유효성 검사
+  useEffect(() => {
+    // 개인 프로젝트에서 폴더 ID가 있으면 제거
+    if (!isTeamProject && retroFolderId) {
+      setRetroFolderId(null);
+      showToast('warning', '개인 프로젝트에서는 폴더를 사용할 수 없습니다');
+    }
+
+    // 팀 프로젝트에서 템플릿은 폴더 템플릿으로 자동 설정
+    if (isTeamProject) {
+      setSelectedTemplate(folderTemplate);
+    }
+  }, [isTeamProject, retroFolderId]);
+
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
     message: string
-  ) => {
+  ): void => {
     setToast({ type, message });
   };
 
@@ -359,7 +472,7 @@ const CreateRetro = () => {
     title: string,
     message: string,
     onConfirm: () => void
-  ) => {
+  ): void => {
     setConfirmModal({
       isOpen: true,
       title,
@@ -368,8 +481,8 @@ const CreateRetro = () => {
     });
   };
 
-  // 개발일지 목록 불러오기 - retroService 사용
-  const fetchDevlogs = async () => {
+  // 개발일지 목록 불러오기
+  const fetchDevlogs = async (): Promise<void> => {
     try {
       const devlogList = await retroService.fetchDevlogs(retroProjectId);
       setDevlogs(devlogList);
@@ -379,8 +492,8 @@ const CreateRetro = () => {
     }
   };
 
-  // AI 회고 초안 생성 - retroService 사용
-  const generateAIRetro = async () => {
+  //AI 회고 초안 생성
+  const generateAIRetro = async (): Promise<void> => {
     if (!isOnline || selectedDevlogIds.length === 0) {
       showToast('warning', '개발일지를 선택해주세요');
       return;
@@ -388,10 +501,15 @@ const CreateRetro = () => {
 
     setIsLoadingAI(true);
     try {
-      const aiRetro = await retroService.generateAIRetro({
-        template: selectedTemplate,
+      const request: GenerateAIRetroRequest = {
+        retroProjectId,
         devlogIds: selectedDevlogIds,
-      });
+        ...(isTeamProject
+          ? { retroFolderId: retroFolderId! } // 팀 프로젝트
+          : { template: selectedTemplate }), // 개인 프로젝트
+      };
+
+      const aiRetro = await retroService.generateAIRetro(request);
 
       setAiRetroContent(aiRetro);
       setStep('generated');
@@ -404,9 +522,14 @@ const CreateRetro = () => {
     }
   };
 
-  // 회고 저장 - retroService 사용
-  const handleSaveRetro = async () => {
-    if (!title.trim() || !aiRetroContent || isSubmitting) return;
+  // 회고 저장
+  const handleSaveRetro = async (): Promise<void> => {
+    if (!aiRetroContent || isSubmitting) return;
+
+    if (!isTeamProject && !title.trim()) {
+      showToast('warning', '회고 제목을 입력해주세요');
+      return;
+    }
 
     if (!isOnline) {
       showToast('warning', '네트워크 연결을 확인해주세요');
@@ -415,15 +538,19 @@ const CreateRetro = () => {
 
     setIsSubmitting(true);
     try {
-      await retroService.saveRetro({
+      const request: SaveRetroRequest = {
         retroProjectId,
-        retroFolderId,
-        title,
-        description,
-        template: selectedTemplate,
-        aiRetro: aiRetroContent,
-      });
+        content: aiRetroContent,
+        ...(isTeamProject
+          ? { retroFolderId: retroFolderId! } // 팀 프로젝트
+          : {
+              title,
+              description,
+              template: selectedTemplate,
+            }), // 개인 프로젝트
+      };
 
+      await retroService.saveRetro(request);
       showToast('success', '회고가 저장되었습니다! 🎉');
       navigate('/retro');
     } catch (error) {
@@ -434,7 +561,7 @@ const CreateRetro = () => {
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = (): void => {
     if (title.trim() || description.trim() || selectedDevlogIds.length > 0) {
       showConfirmModal(
         '작성 취소',
@@ -450,98 +577,249 @@ const CreateRetro = () => {
     }
   };
 
-  // AI 회고 내용 수정
-  const handleContentChange = (field: string, value: string) => {
-    setAiRetroContent((prev: AIRetroContent | null) => ({
-      ...prev,
-      [field]: value,
-    }));
+  // 타입 안전한 컨텐츠 변경 함수
+  const handleContentChange = (field: string, value: string): void => {
+    setAiRetroContent((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        [field]: value,
+      } as AIRetroContent;
+    });
   };
 
-  const renderAIContent = () => {
+  // 각 템플릿별 렌더링 함수들
+  const renderKPTContent = (content: KPTContent): React.ReactElement => (
+    <div className='space-y-6'>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Keep (계속할 것)
+        </label>
+        <textarea
+          value={content.keep || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('keep', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='잘했던 점, 계속 유지할 부분을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Problem (문제점)
+        </label>
+        <textarea
+          value={content.problem || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('problem', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='개선이 필요한 문제점을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Try (시도할 것)
+        </label>
+        <textarea
+          value={content.try || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('try', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='앞으로 시도해볼 점을 입력하세요...'
+        />
+      </div>
+    </div>
+  );
+
+  const renderTILContent = (content: TILContent): React.ReactElement => (
+    <div className='space-y-6'>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Today (오늘 한 일)
+        </label>
+        <textarea
+          value={content.today || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('today', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='오늘 한 일을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Insight (깨달은 점)
+        </label>
+        <textarea
+          value={content.insight || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('insight', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='깨달은 점을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Learned (배운 것)
+        </label>
+        <textarea
+          value={content.learned || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('learned', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='새로 배운 것을 입력하세요...'
+        />
+      </div>
+    </div>
+  );
+
+  const renderCSSContent = (content: CSSContent): React.ReactElement => (
+    <div className='space-y-6'>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Continue (계속할 것)
+        </label>
+        <textarea
+          value={content.continue || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('continue', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='계속 유지할 것들을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Stop (중단할 것)
+        </label>
+        <textarea
+          value={content.stop || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('stop', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='중단할 것들을 입력하세요...'
+        />
+      </div>
+      <div>
+        <label className='block text-base font-medium text-base-foreground mb-3'>
+          Start (시작할 것)
+        </label>
+        <textarea
+          value={content.start || ''}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+            handleContentChange('start', e.target.value)
+          }
+          className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+          placeholder='새로 시작할 것들을 입력하세요...'
+        />
+      </div>
+    </div>
+  );
+
+  const renderNONETextContent = (
+    content: NONETextContent
+  ): React.ReactElement => (
+    <div>
+      <label className='block text-base font-medium text-base-foreground mb-3'>
+        자유 회고
+      </label>
+      <textarea
+        value={content.text || ''}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+          handleContentChange('text', e.target.value)
+        }
+        className='w-full h-32 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+        placeholder='자유롭게 회고 내용을 입력하세요...'
+      />
+    </div>
+  );
+
+  const renderNONEQAContent = (content: NONEQAContent): React.ReactElement => {
+    const questions: (keyof Pick<NONEQAContent, 'Q1' | 'Q2' | 'Q3'>)[] = [
+      'Q1',
+      'Q2',
+      'Q3',
+    ];
+    const answers: (keyof Pick<NONEQAContent, 'A1' | 'A2' | 'A3'>)[] = [
+      'A1',
+      'A2',
+      'A3',
+    ];
+
+    return (
+      <div className='space-y-6'>
+        {questions.map((qKey, index) => (
+          <div key={index}>
+            <div className='mb-3'>
+              <label className='block text-base font-medium text-base-foreground mb-2'>
+                질문 {index + 1}
+              </label>
+              <input
+                type='text'
+                value={content[qKey] || ''}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  handleContentChange(qKey, e.target.value)
+                }
+                className='w-full p-3 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+                placeholder={`질문 ${index + 1}을 입력하세요...`}
+              />
+            </div>
+            <div>
+              <label className='block text-base font-medium text-base-foreground mb-2'>
+                답변 {index + 1}
+              </label>
+              <textarea
+                value={content[answers[index]] || ''}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  handleContentChange(answers[index], e.target.value)
+                }
+                className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+                placeholder={`질문 ${index + 1}에 대한 답변을 입력하세요...`}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // 🔥 MODIFIED: 타입 가드를 사용한 안전한 렌더링
+  const renderAIContent = (): React.ReactElement | null => {
     if (!aiRetroContent) return null;
 
     switch (selectedTemplate) {
       case 'KPT':
-        return (
-          <div className='space-y-6'>
-            <div>
-              <label className='block text-base font-medium text-base-foreground mb-3'>
-                Keep (계속할 것)
-              </label>
-              <textarea
-                value={aiRetroContent.keep || ''}
-                onChange={(e) => handleContentChange('keep', e.target.value)}
-                className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                placeholder='잘했던 점, 계속 유지할 부분을 입력하세요...'
-              />
-            </div>
-            <div>
-              <label className='block text-base font-medium text-base-foreground mb-3'>
-                Problem (문제점)
-              </label>
-              <textarea
-                value={aiRetroContent.problem || ''}
-                onChange={(e) => handleContentChange('problem', e.target.value)}
-                className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                placeholder='개선이 필요한 문제점을 입력하세요...'
-              />
-            </div>
-            <div>
-              <label className='block text-base font-medium text-base-foreground mb-3'>
-                Try (시도할 것)
-              </label>
-              <textarea
-                value={aiRetroContent.try || ''}
-                onChange={(e) => handleContentChange('try', e.target.value)}
-                className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                placeholder='앞으로 시도해볼 점을 입력하세요...'
-              />
-            </div>
-          </div>
-        );
+        if (isKPTContent(aiRetroContent)) {
+          return renderKPTContent(aiRetroContent);
+        }
+        break;
+      case 'TIL':
+        if (isTILContent(aiRetroContent)) {
+          return renderTILContent(aiRetroContent);
+        }
+        break;
+      case 'CSS':
+        if (isCSSContent(aiRetroContent)) {
+          return renderCSSContent(aiRetroContent);
+        }
+        break;
+      case 'NONE':
+        if (isNONETextContent(aiRetroContent)) {
+          return renderNONETextContent(aiRetroContent);
+        } else if (isNONEQAContent(aiRetroContent)) {
+          return renderNONEQAContent(aiRetroContent);
+        }
+        break;
       default:
-        // TIL, CSS, NONE의 경우 Q&A 형식
-        const questions = ['Q1', 'Q2', 'Q3'];
-        const answers = ['A1', 'A2', 'A3'];
-
-        return (
-          <div className='space-y-6'>
-            {questions.map((qKey, index) => (
-              <div key={index}>
-                <div className='mb-3'>
-                  <label className='block text-base font-medium text-base-foreground mb-2'>
-                    질문 {index + 1}
-                  </label>
-                  <input
-                    type='text'
-                    value={aiRetroContent[qKey as keyof AIRetroContent] || ''}
-                    onChange={(e) => handleContentChange(qKey, e.target.value)}
-                    className='w-full p-3 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                    placeholder={`질문 ${index + 1}을 입력하세요...`}
-                  />
-                </div>
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-2'>
-                    답변 {index + 1}
-                  </label>
-                  <textarea
-                    value={
-                      aiRetroContent[answers[index] as keyof AIRetroContent] ||
-                      ''
-                    }
-                    onChange={(e) =>
-                      handleContentChange(answers[index], e.target.value)
-                    }
-                    className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                    placeholder={`질문 ${index + 1}에 대한 답변을 입력하세요...`}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        );
+        return null;
     }
+    return null;
   };
 
   return (
@@ -637,7 +915,7 @@ const CreateRetro = () => {
                     size='md'
                     color='primary'
                     onClick={handleSaveRetro}
-                    disabled={!title.trim() || isSubmitting}
+                    disabled={(!isTeamProject && !title.trim()) || isSubmitting}
                   >
                     {isSubmitting ? '저장 중...' : '회고 저장'}
                   </Button>
@@ -689,88 +967,168 @@ const CreateRetro = () => {
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             {step === 'setup' && (
               <div className='space-y-6'>
-                {/* 기본 정보 */}
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                  <Input
-                    label='회고 제목'
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder='회고 제목을 입력하세요'
-                    id={''}
-                    name={''}
-                  />
+                {/* 프로젝트 타입 선택 */}
+                <div>
+                  <label className='block text-base font-medium text-base-foreground mb-4'>
+                    프로젝트 타입
+                  </label>
+                  <div className='flex gap-4'>
+                    <div
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
+                        !isTeamProject
+                          ? 'border-primary bg-primary-bg'
+                          : 'border-base-muted hover:border-primary-light'
+                      }`}
+                      onClick={() => setIsTeamProject(false)}
+                    >
+                      <h3 className='font-medium text-base-foreground'>
+                        개인 프로젝트
+                      </h3>
+                      <p className='text-sm text-base-muted mt-1'>
+                        개인적으로 진행하는 프로젝트
+                      </p>
+                    </div>
+                    <div
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
+                        isTeamProject
+                          ? 'border-primary bg-primary-bg'
+                          : 'border-base-muted hover:border-primary-light'
+                      }`}
+                      onClick={() => setIsTeamProject(true)}
+                    >
+                      <h3 className='font-medium text-base-foreground'>
+                        팀 프로젝트
+                      </h3>
+                      <p className='text-sm text-base-muted mt-1'>
+                        팀으로 진행하는 프로젝트
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
+                {/* 기본 정보 - 개인 프로젝트일 때만 표시 */}
+                {!isTeamProject && (
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+                    <Input
+                      label='회고 제목'
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder='회고 제목을 입력하세요'
+                      id='retro-title'
+                      name='retro-title'
+                    />
+                  </div>
+                )}
+
+                {/* 폴더 ID - 팀 프로젝트일 때만 표시 */}
+                {isTeamProject && (
                   <div>
                     <label className='block text-base font-medium text-base-foreground mb-2'>
-                      폴더 ID (선택사항)
+                      폴더 ID (필수)
                     </label>
                     <input
                       type='number'
                       value={retroFolderId || ''}
-                      onChange={(e) =>
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                         setRetroFolderId(
                           e.target.value ? parseInt(e.target.value) : null
                         )
                       }
-                      placeholder='주차별 폴더 ID (선택사항)'
+                      placeholder='팀 프로젝트 폴더 ID를 입력하세요'
+                      required
                       className='w-full p-3 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
                     />
+                    <p className='text-sm text-base-muted mt-1'>
+                      팀 프로젝트에서는 폴더 ID가 필수입니다
+                    </p>
                   </div>
-                </div>
+                )}
 
-                {/* 설명 */}
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-2'>
-                    회고 설명
-                  </label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder='이번 회고의 목적이나 배경을 간단히 설명해주세요'
-                    className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
-                  />
-                </div>
+                {/* 설명 - 개인 프로젝트일 때만 표시 */}
+                {!isTeamProject && (
+                  <div>
+                    <label className='block text-base font-medium text-base-foreground mb-2'>
+                      회고 설명
+                    </label>
+                    <textarea
+                      value={description}
+                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                        setDescription(e.target.value)
+                      }
+                      placeholder='이번 회고의 목적이나 배경을 간단히 설명해주세요'
+                      className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
+                    />
+                  </div>
+                )}
 
-                {/* 템플릿 선택 */}
+                {/* 템플릿 선택 - 개인 프로젝트일 때만 선택 가능 */}
                 <div>
                   <label className='block text-base font-medium text-base-foreground mb-4'>
                     회고 템플릿 선택
+                    {isTeamProject && (
+                      <span className='text-sm text-base-muted ml-2'>
+                        (팀 프로젝트에서는 폴더 템플릿을 사용합니다)
+                      </span>
+                    )}
                   </label>
-                  <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                    {templates.map((template) => (
-                      <div
-                        key={template.value}
-                        className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                          selectedTemplate === template.value
-                            ? 'border-primary bg-primary-bg'
-                            : 'border-base-muted hover:border-primary-light'
-                        }`}
-                        onClick={() => setSelectedTemplate(template.value)}
-                      >
-                        <div className='flex items-start'>
-                          <div
-                            className={`w-5 h-5 rounded-full border-2 mt-1 mr-3 ${
-                              selectedTemplate === template.value
-                                ? 'border-primary bg-primary'
-                                : 'border-base-muted'
-                            }`}
-                          >
-                            {selectedTemplate === template.value && (
-                              <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
-                            )}
-                          </div>
-                          <div>
-                            <h3 className='font-medium text-base-foreground'>
-                              {template.label}
-                            </h3>
-                            <p className='text-sm text-base-muted mt-1'>
-                              {template.description}
-                            </p>
-                          </div>
+                  {isTeamProject ? (
+                    // 팀 프로젝트: 폴더 템플릿 표시만
+                    <div className='p-4 border border-base-muted rounded-lg bg-base-muted-30'>
+                      <div className='flex items-center'>
+                        <div className='w-5 h-5 rounded-full border-2 border-primary bg-primary mr-3'>
+                          <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
+                        </div>
+                        <div>
+                          <h3 className='font-medium text-base-foreground'>
+                            {
+                              templates.find((t) => t.value === folderTemplate)
+                                ?.label
+                            }
+                          </h3>
+                          <p className='text-sm text-base-muted'>
+                            폴더에서 설정된 템플릿이 사용됩니다
+                          </p>
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ) : (
+                    // 개인 프로젝트: 템플릿 선택 가능
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                      {templates.map((template) => (
+                        <div
+                          key={template.value}
+                          className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
+                            selectedTemplate === template.value
+                              ? 'border-primary bg-primary-bg'
+                              : 'border-base-muted hover:border-primary-light'
+                          }`}
+                          onClick={() => setSelectedTemplate(template.value)}
+                        >
+                          <div className='flex items-start'>
+                            <div
+                              className={`w-5 h-5 rounded-full border-2 mt-1 mr-3 ${
+                                selectedTemplate === template.value
+                                  ? 'border-primary bg-primary'
+                                  : 'border-base-muted'
+                              }`}
+                            >
+                              {selectedTemplate === template.value && (
+                                <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
+                              )}
+                            </div>
+                            <div>
+                              <h3 className='font-medium text-base-foreground'>
+                                {template.label}
+                              </h3>
+                              <p className='text-sm text-base-muted mt-1'>
+                                {template.description}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* 개발일지 선택 */}
@@ -810,19 +1168,33 @@ const CreateRetro = () => {
                   {renderAIContent()}
                 </div>
 
-                {/* 최종 확인을 위한 제목/설명 표시 */}
+                {/* 최종 확인을 위한 요약 */}
                 <div className='bg-base-muted-30 p-4 rounded-lg'>
                   <h3 className='font-medium text-base-foreground mb-2'>
                     회고 요약
                   </h3>
                   <div className='space-y-2 text-sm'>
                     <p>
-                      <span className='font-medium'>제목:</span> {title}
+                      <span className='font-medium'>프로젝트 타입:</span>{' '}
+                      {isTeamProject ? '팀 프로젝트' : '개인 프로젝트'}
                     </p>
-                    <p>
-                      <span className='font-medium'>설명:</span>{' '}
-                      {description || '없음'}
-                    </p>
+                    {!isTeamProject && (
+                      <>
+                        <p>
+                          <span className='font-medium'>제목:</span> {title}
+                        </p>
+                        <p>
+                          <span className='font-medium'>설명:</span>{' '}
+                          {description || '없음'}
+                        </p>
+                      </>
+                    )}
+                    {isTeamProject && (
+                      <p>
+                        <span className='font-medium'>폴더 ID:</span>{' '}
+                        {retroFolderId || '미설정'}
+                      </p>
+                    )}
                     <p>
                       <span className='font-medium'>템플릿:</span>{' '}
                       {
