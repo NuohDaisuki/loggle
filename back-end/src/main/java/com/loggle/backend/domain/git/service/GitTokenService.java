@@ -34,7 +34,6 @@ public class GitTokenService {
 		GitToken gitToken = GitToken.create(
 			request.getType(),
 			request.getAccessToken(),
-			request.getName(),
 			user
 		);
 
@@ -65,7 +64,7 @@ public class GitTokenService {
 		User user = entityValidator.validateUser(userId);
 		GitToken token = entityValidator.validateTokenIdAndUser(tokenId, user);
 
-		token.update(dto.getType(), dto.getAccessToken(), dto.getName());
+		token.update(dto.getType(), dto.getAccessToken());
 	}
 
 	// 깃 토큰 Delete 메서드
