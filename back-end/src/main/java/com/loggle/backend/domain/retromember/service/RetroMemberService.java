@@ -44,21 +44,44 @@ public class RetroMemberService {
 	}
 
 	// 팀원 권한 수정
-	public void updateMember(Long retroProjectId, RetroMemberId retroMemberId) {
-		RetroMembers member = entityValidator.validateRetroMembers(retroMemberId);
+	public void updateMember(Long retroProjectId, RetroMemberId retroMemberId, Long userId) {
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
+		User user = entityValidator.validateUser(userId);
 
+		boolean actingIsLeader = retroMemberRepository
+			.existsByUserAndRetroProjectAndIsLeaderTrue(user, retroProject);
+		if (!actingIsLeader) {
+			throw new IllegalStateException("팀장만 권한을 변경할 수 있습니다.");
+		}
+
+		RetroMembers member = entityValidator.validateRetroMembers(retroMemberId);
 		entityValidator.validateRetroMemberOwnership(member, retroProject);
+
+		if (member.getUser().getUserId().equals(userId)) {
+			throw new IllegalArgumentException("본인에게 팀장 권한을 위임할 수 없습니다.");
+		}
+
+		RetroMembers owner = retroMemberRepository.findByUserAndRetroProject(user, retroProject);
+
 		member.updateLeader();
+		owner.updateLeader();
 	}
 
 	// 팀원 삭제
 	@Transactional
-	public void removeMember(Long retroProjectId, RetroMemberId retroMemberId) {
+	public void removeMember(Long retroProjectId, RetroMemberId retroMemberId, Long userId) {
 		RetroMembers member = entityValidator.validateRetroMembers(retroMemberId);
+		User user = entityValidator.validateUser(userId);
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
 
+		boolean actingIsLeader = retroMemberRepository
+			.existsByUserAndRetroProjectAndIsLeaderTrue(user, retroProject);
+		if (!actingIsLeader) {
+			throw new IllegalStateException("팀장만 팀원을 삭제할 수 있습니다.");
+		}
+
 		entityValidator.validateRetroMemberOwnership(member, retroProject);
+		
 		retroMemberRepository.delete(member);
 	}
 }

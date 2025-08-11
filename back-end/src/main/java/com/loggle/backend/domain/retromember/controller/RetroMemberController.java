@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.retromember.dto.RetroMemberDto;
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 
 @Tag(name = "RetroMember", description = "회고 프로젝트 팀원 관련 API")
 @RestController
-@RequestMapping("/api/v1/retro-member")
+@RequestMapping("/api/v1/retro-members")
 @RequiredArgsConstructor
 public class RetroMemberController {
 
@@ -33,31 +33,32 @@ public class RetroMemberController {
 	@Operation(summary = "회고 프로젝트 팀원 목록 조회", description = "회고 프로젝트에 소속된 팀원 전체 목록을 조회합니다.")
 	@GetMapping
 	public ResponseEntity<?> getMemberList(
-		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestBody Long retroProjectId
+		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestParam Long retroProjectId
 	) {
 		List<RetroMemberDto> result = retroMemberService.getMemberList(retroProjectId);
 		return ResponseEntity.ok(ApiResult.of("팀원 목록 조회 성공", result));
 	}
 
-	@Operation(summary = "회고 프로젝트 팀원 권한 수정", description = "회고 프로젝트 팀장의 여부를 수정합니다. 팀장만 권한 수정 가능합니다.")
+	@Operation(summary = "회고 프로젝트 관리자 변경", description = "회고 프로젝트의 관리자를 변경합니다. 팀장만 권한 수정 가능합니다.")
 	@PatchMapping("/{memberId}")
 	public ResponseEntity<?> updateMember(
-		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestBody Long retroProjectId,
+		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestParam Long retroProjectId,
 		@Parameter(description = "회고 팀원 ID", required = true) @PathVariable RetroMemberId memberId,
 		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId
 	) {
-		retroMemberService.updateMember(retroProjectId, memberId);
-		return ResponseEntity.ok(ApiResult.message("팀원 권한 수정 성공"));
+		retroMemberService.updateMember(retroProjectId, memberId, userId);
+
+		return ResponseEntity.ok(ApiResult.message("관리자 변경 성공"));
 	}
 
 	@Operation(summary = "회고 프로젝트 팀원 삭제", description = "회고 프로젝트에서 특정 팀원을 삭제합니다. 팀장만 팀원을 삭제할 수 있습니다.")
-	@DeleteMapping("/{memberId}")
+	@DeleteMapping("{memberId}")
 	public ResponseEntity<?> removeMember(
-		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestBody Long retroProjectId,
+		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestParam Long retroProjectId,
 		@Parameter(description = "회고 팀원 ID", required = true) @PathVariable RetroMemberId memberId,
 		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId
 	) {
-		retroMemberService.removeMember(retroProjectId, memberId);
+		retroMemberService.removeMember(retroProjectId, memberId, userId);
 		return ResponseEntity.ok(ApiResult.message("팀원 삭제 성공"));
 	}
 }

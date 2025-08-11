@@ -40,7 +40,7 @@ public class RetroProject extends BaseEntity {
 
 	private String title;
 
-	private String description;
+	// private String description;
 
 	@Column(name = "is_team", nullable = false)
 	private Boolean isTeam;
@@ -49,17 +49,15 @@ public class RetroProject extends BaseEntity {
 	private List<RetroMembers> retrospectiveMembers;
 
 	// 정적 팩토리 메서드
-	public static RetroProject create(User owner, String title, String description, Boolean isTeam) {
+	public static RetroProject create(User owner, String title, Boolean isTeam) {
 		return RetroProject.builder()
 			.owner(owner)
 			.title(title)
-			.description(description)
 			.isTeam(isTeam)
 			.build();
 	}
 
-	public void update(String title, String description) {
+	public void update(String title) {
 		this.title = title;
-		this.description = description;
 	}
 }

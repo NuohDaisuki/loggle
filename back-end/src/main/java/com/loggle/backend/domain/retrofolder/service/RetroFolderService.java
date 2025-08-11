@@ -83,7 +83,6 @@ public class RetroFolderService {
 		User user = entityValidator.validateUser(userId);
 		RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
 		entityValidator.validateRetroFolderAccess(folder, user);
-
 		return RetroFolderMapper.toDetailDto(folder);
 	}
 

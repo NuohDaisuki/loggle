@@ -1,6 +1,7 @@
 package com.loggle.backend.domain.retromember.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -23,4 +24,8 @@ public interface RetroMemberRepository extends JpaRepository<RetroMembers, Retro
 
 	// 특정 회고 프로젝트의 모든 멤버 삭제
 	void deleteByRetroProject(RetroProject retroProject);
+	// (EntityValidator에서 사용) 특정 멤버 조회
+	Optional<RetroMembers> findById(RetroMemberId id);
+
+	RetroMembers findByUserAndRetroProject(User user, RetroProject retroProject);
 }

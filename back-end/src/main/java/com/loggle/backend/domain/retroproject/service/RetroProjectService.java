@@ -1,9 +1,7 @@
 package com.loggle.backend.domain.retroproject.service;
 
 import java.io.IOException;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
@@ -49,7 +47,6 @@ public class RetroProjectService {
 		RetroProject retroProject = RetroProject.create(
 			owner,
 			request.getTitle(),
-			request.getDescription(),
 			request.getIsTeam()
 		);
 		retroProjectRepository.save(retroProject);
@@ -79,30 +76,30 @@ public class RetroProjectService {
 		return retroProjectMapper.toDtoList(retroProjects);
 	}
 
-	public List<RetroProjectResponseDto> getAllByType(Long userId, boolean isTeam, String sort, String keyword) {
-		User user = entityValidator.validateUser(userId);
-
-		List<RetroProject> projects;
-		if (isTeam) {
-			projects = retroProjectRepository.findTeamProjects(user.getUserId());
-		} else {
-			projects = retroProjectRepository.findByOwnerUserIdAndIsTeamFalse(user.getUserId());
-		}
-
-		Stream<RetroProject> stream = projects.stream();
-
-		if (keyword != null && !keyword.isBlank()) {
-			stream = stream.filter(p -> p.getTitle().toLowerCase().contains(keyword.toLowerCase()));
-		}
-
-		if ("asc".equalsIgnoreCase(sort)) {
-			stream = stream.sorted(Comparator.comparing(RetroProject::getCreatedAt));
-		} else {
-			stream = stream.sorted(Comparator.comparing(RetroProject::getCreatedAt).reversed());
-		}
-
-		return retroProjectMapper.toDtoList(stream.toList());
-	}
+	// public List<RetroProjectResponseDto> getAllByType(Long userId, boolean isTeam, String sort, String keyword) {
+	// 	User user = entityValidator.validateUser(userId);
+	//
+	// 	List<RetroProject> projects;
+	// 	if (isTeam) {
+	// 		projects = retroProjectRepository.findTeamProjects(user.getUserId());
+	// 	} else {
+	// 		projects = retroProjectRepository.findByOwnerUserIdAndIsTeamFalse(user.getUserId());
+	// 	}
+	//
+	// 	Stream<RetroProject> stream = projects.stream();
+	//
+	// 	if (keyword != null && !keyword.isBlank()) {
+	// 		stream = stream.filter(p -> p.getTitle().toLowerCase().contains(keyword.toLowerCase()));
+	// 	}
+	//
+	// 	if ("asc".equalsIgnoreCase(sort)) {
+	// 		stream = stream.sorted(Comparator.comparing(RetroProject::getCreatedAt));
+	// 	} else {
+	// 		stream = stream.sorted(Comparator.comparing(RetroProject::getCreatedAt).reversed());
+	// 	}
+	//
+	// 	return retroProjectMapper.toDtoList(stream.toList());
+	// }
 
 	public RetroProjectResponseDto getById(Long userId, Long retroProjectId) {
 		User user = entityValidator.validateUser(userId);
@@ -116,7 +113,7 @@ public class RetroProjectService {
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
 		entityValidator.validateRetroProjectOwnership(retroProject, user);
 
-		retroProject.update(request.getTitle(), request.getDescription());
+		retroProject.update(request.getTitle());
 	}
 
 	public void delete(Long userId, Long retroProjectId) {
@@ -159,18 +156,17 @@ public class RetroProjectService {
 	}
 
 	// 팀원 추가 메서드
-	public void insertMember(String inviteToken, Long userId, HttpServletResponse response) throws IOException {
+	public Long insertMember(String inviteToken, Long userId, HttpServletResponse response) throws IOException {
 		// 초대 토큰 유효성 검사
 		if (!inviteTokenProvider.validateToken(inviteToken)) {
 			throw new IllegalArgumentException("해당 초대 링크를 찾을 수 없습니다.");
 		}
 		// 초대 토큰 -> 회고 프로젝트 ID 추출
-		String retroProjectId = inviteTokenProvider.getRetroProjectIdFromToken(inviteToken);
+		Long retroProjectId = Long.parseLong(inviteTokenProvider.getRetroProjectIdFromToken(inviteToken));
 
 		// 해당 회고 프로젝트에 팀원 추가
-		retroMemberService.addMember(Long.parseLong(retroProjectId), userId, false);
+		retroMemberService.addMember(retroProjectId, userId, false);
 
-		// 해당 회고 프로젝트 페이지로 리다이렉트
-		response.sendRedirect(String.format("%s/retro-project/%s", frontUrl, retroProjectId));
+		return retroProjectId;
 	}
 }

@@ -16,8 +16,8 @@ public class RetroProjectMapper {
 			.retroProjectId(retroProject.getRetroProjectId())
 			.ownerId(retroProject.getOwner().getUserId())
 			.title(retroProject.getTitle())
-			.description(retroProject.getDescription())
 			.isTeam(retroProject.getIsTeam())
+			.createdAt(retroProject.getCreatedAt())
 			.build();
 	}
 
