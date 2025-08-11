@@ -98,6 +98,14 @@ pipeline {
             }
         }
 
+        stage('Build AI Service Image') {
+            when { expression { env.DEPLOY_ENV_NAME } }
+            steps {
+                echo "Building AI Service image for ${env.DEPLOY_ENV_NAME}"
+                sh "docker build -t ${DOCKER_REGISTRY}/ai-service:${BUILD_NUMBER} -f ./ai/Dockerfile ./ai"
+            }
+        }
+
         stage('Push Images') {
             when { expression { env.DEPLOY_ENV_NAME } }
             steps {
