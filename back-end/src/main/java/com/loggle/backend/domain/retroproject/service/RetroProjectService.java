@@ -42,7 +42,7 @@ public class RetroProjectService {
 		User owner = entityValidator.validateUser(userId);
 		RetroProject retroProject = RetroProject.create(
 			owner,
-			request.getName(),
+			request.getTitle(),
 			request.getDescription(),
 			request.getIsTeam()
 		);
@@ -86,7 +86,7 @@ public class RetroProjectService {
 		Stream<RetroProject> stream = projects.stream();
 
 		if (keyword != null && !keyword.isBlank()) {
-			stream = stream.filter(p -> p.getName().toLowerCase().contains(keyword.toLowerCase()));
+			stream = stream.filter(p -> p.getTitle().toLowerCase().contains(keyword.toLowerCase()));
 		}
 
 		if ("asc".equalsIgnoreCase(sort)) {
@@ -110,7 +110,7 @@ public class RetroProjectService {
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
 		entityValidator.validateRetroProjectOwnership(retroProject, user);
 
-		retroProject.update(request.getName(), request.getDescription());
+		retroProject.update(request.getTitle(), request.getDescription());
 	}
 
 	public void delete(Long userId, Long retroProjectId) {

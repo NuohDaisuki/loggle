@@ -16,7 +16,7 @@ public class RetroProjectResponseDto {
 	private Long ownerId;
 
 	@Schema(description = "회고 프로젝트 이름", example = "7월 회고")
-	private String name;
+	private String title;
 
 	@Schema(description = "회고 프로젝트 설명", example = "전체 회고입니다")
 	private String description;

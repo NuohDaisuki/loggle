@@ -12,5 +12,13 @@ import com.loggle.backend.domain.user.entity.User;
 public interface RetroMemberRepository extends JpaRepository<RetroMembers, RetroMemberId> {
 	boolean existsByRetroProjectAndUser(RetroProject project, User user);
 
+	// 특정 회고 프로젝트의 모든 멤버 조회
 	List<RetroMembers> findAllByRetroProject(RetroProject retroProject);
+
+	// 사용자가 특정 회고 프로젝트의 멤버인지 확인
+	boolean existsByUserAndRetroProject(User user, RetroProject retroProject);
+
+	// 사용자가 특정 회고 프로젝트의 팀장인지 확인
+	boolean existsByUserAndRetroProjectAndIsLeaderTrue(User user, RetroProject retroProject);
+
 }
