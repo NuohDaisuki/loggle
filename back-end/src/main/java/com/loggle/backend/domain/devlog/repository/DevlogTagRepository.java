@@ -13,4 +13,5 @@ public interface DevlogTagRepository extends JpaRepository<DevlogTag, Long> {
 	void deleteByDevlog(Devlog devlog);
 
 	void deleteAllByDevlogIn(List<Devlog> devlogs);
+
 }
