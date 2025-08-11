@@ -69,7 +69,7 @@ axiosInstance.interceptors.response.use(
     // accessToken 만료: 재발급 시도  => 백이랑 얘기해서 코드 수정해야함
     if (
       status === 401 &&
-      message === 'ACCESS_TOKEN_EXPIRED' &&
+      message === '토큰이 만료되었습니다.' &&
       !originalRequest._retry
     ) {
       console.log('AccessToken 만료 - 재발급 시도');
