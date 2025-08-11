@@ -42,7 +42,9 @@ const Profile = () => {
           <span className='text-sm font-semibold'>{userInfo?.email}</span> */}
           <div>
             <span className='block text-sm font-semibold'>
-              {userInfo?.nickname}
+              {userInfo?.nickname && userInfo.nickname.length > 10
+                ? userInfo.nickname.slice(0, 10) + '...'
+                : userInfo?.nickname}
             </span>
             <span className='hidden lg:block text-xs font-semibold'>
               {userInfo?.email && userInfo.email.length > 17
