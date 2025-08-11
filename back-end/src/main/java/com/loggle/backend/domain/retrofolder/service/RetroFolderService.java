@@ -1,5 +1,12 @@
 package com.loggle.backend.domain.retrofolder.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderCreateRequestDto;
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderDetailDto;
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderResponseDto;
@@ -10,83 +17,88 @@ import com.loggle.backend.domain.retrofolder.repository.RetroFolderRepository;
 import com.loggle.backend.domain.retroproject.entity.RetroProject;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class RetroFolderService {
 
-    private final EntityValidator entityValidator;
-    private final RetroFolderRepository retroFolderRepository;
+	private final EntityValidator entityValidator;
+	private final RetroFolderRepository retroFolderRepository;
 
-    // 팀 회고 폴더 생성
-    public void create(Long userId, RetroFolderCreateRequestDto request) {
-        User user = entityValidator.validateUser(userId);
-        RetroProject retroProject = entityValidator.validateRetroProject(request.getRetroProjectId());
+	// 팀 회고 폴더 생성
+	public void create(Long userId, RetroFolderCreateRequestDto request) {
+		User user = entityValidator.validateUser(userId);
+		RetroProject retroProject = entityValidator.validateRetroProject(request.getRetroProjectId());
 
-        RetroFolder retroFolder = RetroFolder.create(
-                retroProject,
-                request.getTitle(),
-                request.getDescription(),
-                request.getTemplate()
-        );
+		// 팀 프로젝트에서만 폴더 생성 가능
+		entityValidator.validateTeamProjectForFolder(retroProject);
 
-        retroFolderRepository.save(retroFolder);
-    }
+		// 소유자 또는 팀장만 폴더 생성 가능
+		entityValidator.validateRetroProjectLeaderOrOwner(retroProject, user);
 
-    //회고 폴더 목록 조회
-    @Transactional(readOnly = true)
-    public List<RetroFolderResponseDto> getAll(Long userId, Long retroProjectId, String sort, String keyword) {
-        User user = entityValidator.validateUser(userId);
-        RetroProject project = entityValidator.validateRetroProject(retroProjectId);
+		RetroFolder retroFolder = RetroFolder.create(
+			retroProject,
+			request.getTitle(),
+			request.getDescription(),
+			request.getTemplate()
+		);
 
-        Sort.Direction direction = Sort.Direction.DESC;
-        if ("asc".equalsIgnoreCase(sort)) {
-            direction = Sort.Direction.ASC;
-        }
+		retroFolderRepository.save(retroFolder);
+	}
 
-        Sort sortOption = Sort.by(direction, "createdAt");
+	//회고 폴더 목록 조회
+	@Transactional(readOnly = true)
+	public List<RetroFolderResponseDto> getAll(Long userId, Long retroProjectId, String sort, String keyword) {
+		User user = entityValidator.validateUser(userId);
+		RetroProject project = entityValidator.validateRetroProject(retroProjectId);
+		entityValidator.validateRetroProjectMember(user, project);
 
-        List<RetroFolder> folders;
-        if (keyword != null && !keyword.isBlank()) {
-            folders = retroFolderRepository.findByRetroProjectAndTitleContainingIgnoreCase(project, keyword, sortOption);
-        } else {
-            folders = retroFolderRepository.findByRetroProject(project, sortOption);
-        }
+		Sort.Direction direction = Sort.Direction.DESC;
+		if ("asc".equalsIgnoreCase(sort)) {
+			direction = Sort.Direction.ASC;
+		}
 
-        return folders.stream().map(RetroFolderMapper::toDto).collect(Collectors.toList());
-    }
+		Sort sortOption = Sort.by(direction, "createdAt");
 
-    // 회고 폴더 상세 조회
-    @Transactional(readOnly = true)
-    public RetroFolderDetailDto getById(Long userId, Long retroFolderId) {
-        User user = entityValidator.validateUser(userId);
-        RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
-        // TODO: 해당 프로젝트의 팀장과 팀원만 볼 수 있게 검증 로직 구현
+		List<RetroFolder> folders;
+		if (keyword != null && !keyword.isBlank()) {
+			folders = retroFolderRepository.findByRetroProjectAndTitleContainingIgnoreCase(project, keyword,
+				sortOption);
+		} else {
+			folders = retroFolderRepository.findByRetroProject(project, sortOption);
+		}
 
-        return RetroFolderMapper.toDetailDto(folder);
-    }
+		return folders.stream().map(RetroFolderMapper::toDto).collect(Collectors.toList());
+	}
 
-    // 팀 회고 폴더 수정
-    public void update(Long userId, Long retroFolderId, RetroFolderUpdateDto request) {
-        User user = entityValidator.validateUser(userId);
-        RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
+	// 회고 폴더 상세 조회
+	@Transactional(readOnly = true)
+	public RetroFolderDetailDto getById(Long userId, Long retroFolderId) {
+		User user = entityValidator.validateUser(userId);
+		RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
+		entityValidator.validateRetroFolderAccess(folder, user);
 
-        folder.update(request.getTitle(), request.getDescription(), request.getTemplate());
-    }
+		return RetroFolderMapper.toDetailDto(folder);
+	}
 
-    // 팀 회고 폴더 삭제
-    public void delete(Long userId, Long retroFolderId) {
-        User user = entityValidator.validateUser(userId);
-        RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
+	// 팀 회고 폴더 수정
+	public void update(Long userId, Long retroFolderId, RetroFolderUpdateDto request) {
+		User user = entityValidator.validateUser(userId);
+		RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
+		entityValidator.validateRetroFolderManageAccess(folder, user);
 
-        retroFolderRepository.delete(folder);
-    }
+		folder.update(request.getTitle(), request.getDescription(), request.getTemplate());
+	}
+
+	// 팀 회고 폴더 삭제
+	public void delete(Long userId, Long retroFolderId) {
+		User user = entityValidator.validateUser(userId);
+		RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
+		entityValidator.validateRetroFolderManageAccess(folder, user);
+
+		retroFolderRepository.delete(folder);
+	}
 }

@@ -18,6 +18,6 @@ public class RetroAIDraftResponseDto {
 	private TemplateType template;
 
 	@Schema(description = "AI 생성 회고 내용")
-	@JsonProperty("aiRetro")
-	private Object aiRetro; // 템플릿에 따라 다른 객체 구조
+	@JsonProperty("content")
+	private Object content; // 템플릿에 따라 다른 객체 구조
 }

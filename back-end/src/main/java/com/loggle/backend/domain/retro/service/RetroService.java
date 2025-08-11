@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
 
 import com.loggle.backend.domain.devlog.entity.Devlog;
 import com.loggle.backend.domain.retro.dto.RetroAIDraftRequestDto;
@@ -77,7 +78,6 @@ public class RetroService {
 	}
 
 	private Object requestAIDraft(List<Devlog> devlogs, TemplateType template) {
-		// TODO: AI 클라이언트를 통한 실제 AI 요청 구현
 		try {
 			// AI 클라이언트를 통한 실제 AI 요청
 			Object aiContent = retroAIClient.generateRetro(devlogs, template.name());
@@ -85,12 +85,14 @@ public class RetroService {
 			log.info("AI 회고 초안 생성 완료: 템플릿={}, 개발일지 수={}", template, devlogs.size());
 			return aiContent;
 
+		} catch (RestClientException e) {
+			// 외부(FastAPI) 통신 실패
+			log.error("AI 회고 초안 생성 실패 (통신): {}", e.getMessage(), e);
+			throw new RuntimeException("AI 서버와 통신에 실패했습니다.", e);
 		} catch (Exception e) {
-			log.error("AI 회고 초안 생성 실패: {}", e.getMessage(), e);
-
-			// 실패 시 더미 데이터 반환 (fallback)
-			log.warn("더미 데이터로 대체합니다.");
-			return RetroMapper.createAIContentByTemplate(template, "AI 서버 연결 실패로 인한 더미 데이터");
+			// 기타 내부 예외
+			log.error("AI 회고 초안 생성 실패 (내부): {}", e.getMessage(), e);
+			throw new RuntimeException("회고 초안 생성 중 오류가 발생했습니다.", e);
 		}
 	}
 

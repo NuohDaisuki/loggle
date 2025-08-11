@@ -55,7 +55,7 @@ public class RetroAIClient {
 			if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
 				RetroAIDraftResponseDto responseBody = response.getBody();
 				log.info("회고 생성 성공: 템플릿={}", template);
-				return responseBody.getAiRetro();
+				return responseBody.getContent();
 			} else {
 				throw new RuntimeException("AI 서버에서 올바른 응답을 받지 못했습니다.");
 			}

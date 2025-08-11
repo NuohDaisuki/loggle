@@ -34,10 +34,10 @@ public class RetroMapper {
 			.build();
 	}
 
-	public static RetroAIDraftResponseDto toDraftDto(TemplateType template, Object aiContent) {
+	public static RetroAIDraftResponseDto toDraftDto(TemplateType template, Object content) {
 		return RetroAIDraftResponseDto.builder()
 			.template(template)
-			.aiRetro(aiContent)
+			.content(content)
 			.build();
 	}
 
