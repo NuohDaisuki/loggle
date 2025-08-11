@@ -189,6 +189,7 @@ pipeline {
                             string(credentialsId: 'staging-ai-api-commit-fetch-url', variable: 'STAGING_AI_API_COMMIT_FETCH_URL'),
                             string(credentialsId: 'staging-ai-api-report-url', variable: 'STAGING_AI_API_REPORT_URL'),
                             string(credentialsId: 'staging-ai-api-question-url', variable: 'STAGING_AI_API_QUESTION_URL'),
+                            string(credentialsId: 'staging-ai-api-markdown-url', variable: 'STAGING_AI_API_MARKDOWN_URL'),
                             string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
                             string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION'),
                             // --- AI 서비스 관련 Credentials 추가 ---

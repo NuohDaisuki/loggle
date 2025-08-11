@@ -55,6 +55,7 @@ services:
       AI_API_COMMIT_FETCH_URL: ${STAGING_AI_API_COMMIT_FETCH_URL}
       AI_API_REPORT_URL: ${STAGING_AI_API_REPORT_URL}
       AI_API_QUESTION_URL: ${STAGING_AI_API_QUESTION_URL}
+      AI_API_MARKDOWN_URL: ${STAGING_AI_API_MARKDOWN_URL}
       INVITE_SECRET_KEY: ${STAGING_INVITE_SECRET_KEY}
       INVITE_EXPIRATION: ${STAGING_INVITE_EXPIRATION}
     depends_on:
@@ -64,7 +65,7 @@ services:
       - staging-network
       - nginx-proxy-manager_default
 
-  ai:
+  ai-staging:
     image: registry.loggle.ideasidus.dev/ai:staging # 이미지 이름은 Jenkinsfile에서 태그할 이름과 일치해야 합니다.
     container_name: loggle-ai-staging
     restart: unless-stopped
