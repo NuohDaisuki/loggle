@@ -64,6 +64,30 @@ services:
       - staging-network
       - nginx-proxy-manager_default
 
+  ai:
+    image: registry.loggle.ideasidus.dev/ai:staging # 이미지 이름은 Jenkinsfile에서 태그할 이름과 일치해야 합니다.
+    container_name: loggle-ai-staging
+    restart: unless-stopped
+    environment:
+      # AI 서비스에 필요한 환경 변수들을 여기에 정의합니다.
+      # .env.example에서 확인했던 변수들을 사용합니다.
+      OPENAI_API_KEY: ${STAGING_OPENAI_API_KEY}
+      OPENAI_API_BASE: ${STAGING_OPENAI_API_BASE}
+      GITHUB_API_BASE: ${STAGING_GITHUB_API_BASE}
+      GITLAB_API_BASE: ${STAGING_GITLAB_API_BASE}
+      GITLAB_SSAFY_API_BASE: ${STAGING_GITLAB_SSAFY_API_BASE}
+      ALLOWED_ORIGINS: ${STAGING_ALLOWED_ORIGINS}
+      PROJECT_NAME: ${STAGING_PROJECT_NAME}
+      MAX_CONCURRENT_REQUESTS: ${STAGING_CONCURRENT_REQUESTS}
+      MAX_COMMITS_PER_TASK: ${STAGING_MAX_COMMITS_PER_TASK}
+      DAYS_TO_COLLECT: ${STAGING_DAYS_TO_COLLECT}
+      API_V1_STR: ${STAGING_API_V1_STR}
+    depends_on:
+      - backend-staging # AI 서비스가 백엔드에 의존하는 경우
+    networks:
+      - staging-network
+      - nginx-proxy-manager_default # Nginx Proxy Manager와 통신을 위해 추가
+
 volumes:
   postgres_staging_data:
   redis_staging_data:

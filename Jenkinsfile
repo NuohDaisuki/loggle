@@ -102,7 +102,7 @@ pipeline {
             when { expression { env.DEPLOY_ENV_NAME } }
             steps {
                 echo "Building AI Service image for ${env.DEPLOY_ENV_NAME}"
-                sh "docker build -t ${DOCKER_REGISTRY}/ai-service:${BUILD_NUMBER} -f ./ai/Dockerfile ./ai"
+                sh "docker build -t ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER} -f ./ai/Dockerfile ./ai"
             }
         }
 
@@ -116,6 +116,7 @@ pipeline {
                     sh """
                         docker push ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER}
                         docker push ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER}
+                        docker push ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER}
                     """
                 }
             }
@@ -135,6 +136,8 @@ pipeline {
                         docker push ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
                         docker tag ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER} ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
                         docker push ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
+                        docker tag ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER} ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
+                        docker push ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
                     """
 
                     // 2. 브랜치에 따라 다른 배포 방식 실행
@@ -189,7 +192,9 @@ pipeline {
                             string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
                             string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION')
                         ]) {
-                            sh "docker compose -f ./infra/ci-cd/apps/staging/docker-compose.staging.yml up -d"
+                            dir('./infra/ci-cd/apps/staging') {
+                                sh "docker compose -f docker-compose.staging.yml up -d"
+                            }
                         }
                     }
                 }

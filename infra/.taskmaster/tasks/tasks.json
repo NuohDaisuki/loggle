@@ -823,7 +823,7 @@
         "dependencies": [
           13
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": []
       },
       {
@@ -836,7 +836,7 @@
         "dependencies": [
           14
         ],
-        "status": "todo",
+        "status": "done",
         "subtasks": []
       },
       {
@@ -849,7 +849,7 @@
         "dependencies": [
           13
         ],
-        "status": "todo",
+        "status": "done",
         "subtasks": []
       },
       {
@@ -863,7 +863,7 @@
           15,
           16
         ],
-        "status": "todo",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -871,7 +871,7 @@
             "description": "Create the new `stage('Deploy to Staging')` block within the `Jenkinsfile`, defining its basic structure and agent configuration. This stage will house the deployment logic for the AI service.",
             "dependencies": [],
             "details": "Add a `stage('Deploy to Staging') { agent { label 'your-jenkins-agent-label' } steps { ... } }` block to the `Jenkinsfile`, ensuring it's positioned after the image push stage (Task 15).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify the `Jenkinsfile` syntax is valid and the new stage appears in the Jenkins pipeline view after a build."
           },
           {
@@ -882,7 +882,7 @@
               "17.1"
             ],
             "details": "Within the `Deploy to Staging` stage, add a `dir('ci-cd/apps/staging') { ... }` block or `sh 'cd ci-cd/apps/staging'` command to ensure `docker-compose` commands are run from the correct context.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a build and verify that the `cd` command executes successfully in the Jenkins console output, showing the correct working directory."
           },
           {
@@ -893,7 +893,7 @@
               "17.2"
             ],
             "details": "Inside the `dir` block (or after `cd`), add `sh 'docker-compose -f docker-compose.staging.yml up -d'`. This command will pull the latest AI service image and recreate/start containers as needed, ensuring proper service restart/update.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a build and observe the Jenkins console output to confirm `docker-compose up -d` executes without errors. Check the staging server to see if new containers are started."
           },
           {
@@ -904,7 +904,7 @@
               "17.3"
             ],
             "details": "After the `docker-compose up -d` command, add `sh` commands to check the AI service container's status (e.g., `docker ps -f name=ai-service --format \"{{.Status}}\" | grep \"Up\"`) or make a simple HTTP request to a health endpoint of the AI service.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a build and ensure the health check step passes. Manually access the AI service on staging to confirm functionality."
           },
           {
@@ -915,7 +915,7 @@
               "17.4"
             ],
             "details": "Wrap the deployment steps in a `try/catch` block or use Jenkins `post` actions (e.g., `always`, `success`, `failure`) to send email/Slack notifications and potentially perform cleanup or rollback actions on failure.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a build (both successful and intentionally failed, if possible) and verify that the correct notifications are sent and error handling logic is executed."
           }
         ]
@@ -993,7 +993,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-11T03:16:21.727Z",
+      "updated": "2025-08-11T04:09:55.233Z",
       "description": "Tasks for master context"
     }
   }

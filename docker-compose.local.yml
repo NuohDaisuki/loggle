@@ -82,7 +82,7 @@ services:
     networks:
       - local-network
 
-  ai-service:
+  ai:
     build:
       context: ./ai
       dockerfile: Dockerfile
