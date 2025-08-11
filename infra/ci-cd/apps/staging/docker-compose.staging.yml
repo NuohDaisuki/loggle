@@ -29,6 +29,8 @@ services:
     image: registry.loggle.ideasidus.dev/frontend:staging
     container_name: loggle-frontend-staging
     restart: unless-stopped
+    depends_on:
+      - backend-staging
     networks:
       - staging-network
       - nginx-proxy-manager_default
@@ -39,11 +41,11 @@ services:
     restart: unless-stopped
     environment:
       ACTIVE: prod
-      DB_URL: ${STAGING_POSTGRES_FULL_URL}
+      DB_URL: jdbc:postgresql://postgres-staging:5432/${STAGING_POSTGRES_DB_NAME}
       DB_USERNAME: ${STAGING_POSTGRES_USER}
       DB_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
-      REDIS_HOST: ${STAGING_REDIS_HOST}
-      REDIS_PORT: ${STAGING_REDIS_PORT}
+      REDIS_HOST: redis-staging
+      REDIS_PORT: 6379
       REDIS_PASSWORD: ${STAGING_REDIS_PASSWORD}
       GOOGLE_CLIENT_ID: ${STAGING_GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_PASSWORD: ${STAGING_GOOGLE_CLIENT_PASSWORD}
@@ -52,26 +54,25 @@ services:
       JWT_REFRESH_EXPIRATION: ${STAGING_JWT_REFRESH_EXPIRATION}
       FRONT_BASE_URL: ${STAGING_FRONT_BASE_URL}
       FRONT_REDIRECT_URI: ${STAGING_FRONT_REDIRECT_URI}
-      AI_API_COMMIT_FETCH_URL: ${STAGING_AI_API_COMMIT_FETCH_URL}
-      AI_API_REPORT_URL: ${STAGING_AI_API_REPORT_URL}
-      AI_API_QUESTION_URL: ${STAGING_AI_API_QUESTION_URL}
-      AI_API_MARKDOWN_URL: ${STAGING_AI_API_MARKDOWN_URL}
+      AI_API_COMMIT_FETCH_URL: http://ai-staging:8000/api/v1/commits
+      AI_API_REPORT_URL: http://ai-staging:8000/api/v1/generate-reports
+      AI_API_QUESTION_URL: http://ai-staging:8000/api/v1/generate-question
+      AI_API_MARKDOWN_URL: http://ai-staging:8000/api/v1/generate-blog
       INVITE_SECRET_KEY: ${STAGING_INVITE_SECRET_KEY}
       INVITE_EXPIRATION: ${STAGING_INVITE_EXPIRATION}
     depends_on:
       - postgres-staging
       - redis-staging
+      - ai-staging
     networks:
       - staging-network
       - nginx-proxy-manager_default
 
   ai-staging:
-    image: registry.loggle.ideasidus.dev/ai:staging # 이미지 이름은 Jenkinsfile에서 태그할 이름과 일치해야 합니다.
+    image: registry.loggle.ideasidus.dev/ai:staging
     container_name: loggle-ai-staging
     restart: unless-stopped
     environment:
-      # AI 서비스에 필요한 환경 변수들을 여기에 정의합니다.
-      # .env.example에서 확인했던 변수들을 사용합니다.
       OPENAI_API_KEY: ${STAGING_OPENAI_API_KEY}
       OPENAI_API_BASE: ${STAGING_OPENAI_API_BASE}
       GITHUB_API_BASE: ${STAGING_GITHUB_API_BASE}
@@ -83,11 +84,9 @@ services:
       MAX_COMMITS_PER_TASK: ${STAGING_MAX_COMMITS_PER_TASK}
       DAYS_TO_COLLECT: ${STAGING_DAYS_TO_COLLECT}
       API_V1_STR: ${STAGING_API_V1_STR}
-    depends_on:
-      - backend-staging # AI 서비스가 백엔드에 의존하는 경우
     networks:
       - staging-network
-      - nginx-proxy-manager_default # Nginx Proxy Manager와 통신을 위해 추가
+      - nginx-proxy-manager_default
 
 volumes:
   postgres_staging_data:

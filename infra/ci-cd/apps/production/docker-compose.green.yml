@@ -3,6 +3,8 @@ services:
     image: registry.loggle.ideasidus.dev/frontend:master
     container_name: loggle-frontend-green
     restart: unless-stopped
+    depends_on:
+      - backend-green
     networks:
       - production-green-network
       - nginx-proxy-manager_default
@@ -18,7 +20,7 @@ services:
       DB_USERNAME: ${PROD_POSTGRES_USER}
       DB_PASSWORD: ${PROD_POSTGRES_PASSWORD}
       REDIS_HOST: ${PROD_REDIS_HOST}
-      REDIS_PORT: ${PROD_REDIS_PORT}
+      REDIS_PORT: 6379
       REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
       GOOGLE_CLIENT_ID: ${PROD_GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_PASSWORD: ${PROD_GOOGLE_CLIENT_PASSWORD}
@@ -27,11 +29,14 @@ services:
       JWT_REFRESH_EXPIRATION: ${PROD_JWT_REFRESH_EXPIRATION}
       FRONT_BASE_URL: ${PROD_FRONT_BASE_URL}
       FRONT_REDIRECT_URI: ${PROD_FRONT_REDIRECT_URI}
-      AI_API_COMMIT_FETCH_URL: http://ai-green:8000/v1/commits
-      AI_API_REPORT_URL: http://ai-green:8000/v1/reports
-      AI_API_QUESTION_URL: http://ai-green:8000/v1/questions
+      AI_API_COMMIT_FETCH_URL: http://ai-green:8000/api/v1/commits
+      AI_API_REPORT_URL: http://ai-green:8000/api/v1/generate-reports
+      AI_API_QUESTION_URL: http://ai-green:8000/api/v1/generate-question
+      AI_API_MARKDOWN_URL: http://ai-green:8000/api/v1/generate-blog
       INVITE_SECRET_KEY: ${PROD_INVITE_SECRET_KEY}
       INVITE_EXPIRATION: ${PROD_INVITE_EXPIRATION}
+    depends_on:
+      - ai-green
     networks:
       - production-green-network
       - nginx-proxy-manager_default
@@ -53,8 +58,6 @@ services:
       MAX_COMMITS_PER_TASK: ${PROD_MAX_COMMITS_PER_TASK}
       DAYS_TO_COLLECT: ${PROD_DAYS_TO_COLLECT}
       API_V1_STR: ${PROD_API_V1_STR}
-    depends_on:
-      - backend-green
     networks:
       - production-green-network
       - nginx-proxy-manager_default
