@@ -59,7 +59,7 @@ public class GitTokenController {
 	// @Operation(summary = "깃 토큰 타입별 조회")
 	// @GetMapping("/type")
 	// public ResponseEntity<?> getGitTokensByType(
-	// 	@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId,
+	// 	@Parameter(description = "사용자 ID", required = true) HttpServletRequest request,
 	// 	@Parameter(description = "깃 토큰 타입 (GITHUB, GITLAB)", required = true) @RequestParam GitType type
 	// ) {
 	// 	List<GitTokenResponseDto> tokens = gitTokenService.getByType(userId, type);
@@ -69,7 +69,7 @@ public class GitTokenController {
 	// @Operation(summary = "깃 토큰 수정")
 	// @PatchMapping("/{tokenId}")
 	// public ResponseEntity<?> updateGitToken(@PathVariable Long tokenId,
-	// 	@RequestHeader("X-User-Id") Long userId,
+	// 	HttpServletRequest request,
 	// 	@RequestBody @Valid GitTokenRequestDto dto
 	// ) {
 	// 	gitTokenService.update(userId, tokenId, dto);

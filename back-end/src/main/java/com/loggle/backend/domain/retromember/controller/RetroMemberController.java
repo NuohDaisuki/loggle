@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.loggle.backend.domain.auth.jwt.JwtTokenProvider;
 import com.loggle.backend.domain.retromember.dto.RetroMemberDto;
 import com.loggle.backend.domain.retromember.entity.RetroMemberId;
 import com.loggle.backend.domain.retromember.service.RetroMemberService;
@@ -20,6 +20,7 @@ import com.loggle.backend.global.util.ApiResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @Tag(name = "RetroMember", description = "회고 프로젝트 팀원 관련 API")
@@ -29,6 +30,8 @@ import lombok.RequiredArgsConstructor;
 public class RetroMemberController {
 
 	private final RetroMemberService retroMemberService;
+
+	private final JwtTokenProvider jwtTokenProvider;
 
 	@Operation(summary = "회고 프로젝트 팀원 목록 조회", description = "회고 프로젝트에 소속된 팀원 전체 목록을 조회합니다.")
 	@GetMapping
@@ -44,8 +47,11 @@ public class RetroMemberController {
 	public ResponseEntity<?> updateMember(
 		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestParam Long retroProjectId,
 		@Parameter(description = "회고 팀원 ID", required = true) @PathVariable RetroMemberId memberId,
-		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId
+		HttpServletRequest request
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		retroMemberService.updateMember(retroProjectId, memberId, userId);
 
 		return ResponseEntity.ok(ApiResult.message("관리자 변경 성공"));
@@ -56,8 +62,11 @@ public class RetroMemberController {
 	public ResponseEntity<?> removeMember(
 		@Parameter(description = "회고 프로젝트 ID", required = true) @RequestParam Long retroProjectId,
 		@Parameter(description = "회고 팀원 ID", required = true) @PathVariable RetroMemberId memberId,
-		@Parameter(description = "사용자 ID", required = true) @RequestHeader("X-User-Id") Long userId
+		HttpServletRequest request
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+		
 		retroMemberService.removeMember(retroProjectId, memberId, userId);
 		return ResponseEntity.ok(ApiResult.message("팀원 삭제 성공"));
 	}
