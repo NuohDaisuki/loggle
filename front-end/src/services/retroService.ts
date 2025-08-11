@@ -7,6 +7,7 @@ import type {
   AIRetroResponse,
   CreateRetroResponse,
   RetroTemplate,
+  RetroFolder, // 👈 추가
 } from '@/types/retro';
 
 const API_BASE_URL = '/api/v1';
@@ -45,7 +46,25 @@ async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
   }
 }
 
-// getFolderTemplate 메서드 추가
+// 👇 회고 폴더 관련 타입 추가
+interface RetroFoldersResponse {
+  message: string;
+  data: RetroFolder[];
+}
+
+interface RetroFolderRequest {
+  retro_project_id: number;
+  title: string;
+  description: string;
+  template: string;
+}
+
+interface RetroFolderResponse {
+  message: string;
+  data: null;
+}
+
+// 👇 인터페이스에 회고 폴더 메서드 추가
 export interface RetroService {
   fetchDevlogs(retroProjectId: number): Promise<Devlog[]>;
   generateAIRetro(request: GenerateAIRetroRequest): Promise<AIRetroContent>;
@@ -57,9 +76,12 @@ export interface RetroService {
     message: string;
     data: { template: RetroTemplate };
   }>;
+  // 👇 회고 폴더 관련 메서드 추가
+  getRetroFolders(retroProjectId: number): Promise<RetroFolder[]>;
+  createRetroFolder(request: RetroFolderRequest): Promise<void>;
 }
 
-// 실제 구현 (기존과 동일)
+// 실제 구현
 export const retroService: RetroService = {
   async fetchDevlogs(retroProjectId: number): Promise<Devlog[]> {
     const response = await apiRequest<DevlogsResponse>(
@@ -127,6 +149,36 @@ export const retroService: RetroService = {
 
     throw new Error('템플릿 조회에 실패했습니다');
   },
+
+  // 👇 회고 폴더 목록 조회
+  async getRetroFolders(retroProjectId: number): Promise<RetroFolder[]> {
+    const response = await apiRequest<RetroFoldersResponse>(
+      `${API_BASE_URL}/retro-folders?retroProjectId=${retroProjectId}`
+    );
+
+    if (response.message === '회고 폴더 리스트 조회 성공') {
+      return response.data || [];
+    }
+
+    throw new Error('회고 폴더 목록을 불러올 수 없습니다');
+  },
+
+  // 👇 회고 폴더 생성
+  async createRetroFolder(request: RetroFolderRequest): Promise<void> {
+    const response = await apiRequest<RetroFolderResponse>(
+      `${API_BASE_URL}/retro-folders`,
+      {
+        method: 'POST',
+        body: JSON.stringify(request),
+      }
+    );
+
+    if (response.message === '팀 회고 폴더 생성 성공') {
+      return;
+    }
+
+    throw new Error('회고 폴더 생성에 실패했습니다');
+  },
 };
 
 export const getErrorMessage = (error: unknown): string => {
@@ -154,4 +206,18 @@ export const getErrorMessage = (error: unknown): string => {
   }
 
   return '네트워크 연결을 확인해주세요';
+};
+
+// 👇 편의를 위한 콜백 방식 래퍼 함수들 (기존 RetroFolders 컴포넌트 호환용)
+export const retroServiceCallbacks = {
+  getRetroFolders: (
+    retroProjectId: number,
+    onSuccess: (data: RetroFolder[]) => void,
+    onError: (error: string) => void
+  ) => {
+    retroService
+      .getRetroFolders(retroProjectId)
+      .then(onSuccess)
+      .catch((error) => onError(getErrorMessage(error)));
+  },
 };

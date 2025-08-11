@@ -12,10 +12,11 @@ import ModifyLog from '@/pages/ModifyLog';
 import DetailLog from '@/pages/DetailLog';
 import ProjectHome from '@/pages/ProjectHome';
 import Projects from '@/pages/Projects';
-import CreateRetro from '@/pages/CreateRetro';
 import ModifyProject from '@/pages/ModifyProject';
 import PersonalCreateRetro from '@/pages/PersonalCreateReto';
 import TeamCreateRetro from '@/pages/TeamCreateRetro';
+import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
+import RetroFolderList from '@/pages/RetroFolderList';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -34,7 +35,6 @@ const Router = () => {
         <Route path='/login' element={<Login />} />
         <Route path='/extra-info' element={<ExtraInfoPage />} />
         <Route path='/google-redirect' element={<GoogleRedirect />} />
-
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/' element={<Home />} />
         <Route path='/my-page' element={<Mypage />} />
@@ -47,7 +47,16 @@ const Router = () => {
         <Route path='/modify-project/:projectId' element={<ModifyProject />} />
         <Route path='/personalretro' element={<PersonalCreateRetro />} />
         <Route path='/teamretro' element={<TeamCreateRetro />} />
-
+        <Route
+          path='/retro-team-folder-create'
+          element={<RetroTeamFolderCreate />}
+        />
+        <Route path='/retro' element={<div>회고 프로젝트 목록 페이지</div>} />{' '}
+        {/* 임시 페이지 */}
+        <Route
+          path='/projects/:projectId/retro-folders'
+          element={<RetroFolderList />}
+        />
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
         <Route
@@ -58,7 +67,6 @@ const Router = () => {
           path='/generate-project'
           element={<ProtectedRoute children={<GenerateProject />} />}
         /> */}
-
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />

@@ -101,3 +101,14 @@ export interface ConfirmModalState {
   message: string;
   onConfirm: () => void;
 }
+
+export interface RetroFolder {
+  retroFolderId: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface RetroFoldersResponse {
+  message: string;
+  data: RetroFolder[];
+}
