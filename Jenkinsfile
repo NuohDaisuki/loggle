@@ -163,10 +163,22 @@ pipeline {
                             string(credentialsId: 'production-ai-api-report-url', variable: 'PROD_AI_API_REPORT_URL'),
                             string(credentialsId: 'production-ai-api-question-url', variable: 'PROD_AI_API_QUESTION_URL'),
                             string(credentialsId: 'production-invite-secret-key', variable: 'PROD_INVITE_SECRET_KEY'),
-                            string(credentialsId: 'production-invite-expiration', variable: 'PROD_INVITE_EXPIRATION')
+                            string(credentialsId: 'production-invite-expiration', variable: 'PROD_INVITE_EXPIRATION'),
+                            // --- AI 서비스 관련 Credentials 추가 ---
+                            string(credentialsId: 'production-openai-api-key', variable: 'PROD_OPENAI_API_KEY'),
+                            string(credentialsId: 'production-openai-api-base', variable: 'PROD_OPENAI_API_BASE'),
+                            string(credentialsId: 'production-github-api-base', variable: 'PROD_GITHUB_API_BASE'),
+                            string(credentialsId: 'production-gitlab-api-base', variable: 'PROD_GITLAB_API_BASE'),
+                            string(credentialsId: 'production-gitlab-ssafy-api-base', variable: 'PROD_GITLAB_SSAFY_API_BASE'),
+                            string(credentialsId: 'production-allowed-origins', variable: 'PROD_ALLOWED_ORIGINS'),
+                            string(credentialsId: 'production-project-name', variable: 'PROD_PROJECT_NAME'),
+                            string(credentialsId: 'production-max-concurrent-requests', variable: 'PROD_MAX_CONCURRENT_REQUESTS'),
+                            string(credentialsId: 'production-max-commits-per-task', variable: 'PROD_MAX_COMMITS_PER_TASK'),
+                            string(credentialsId: 'production-days-to-collect', variable: 'PROD_DAYS_TO_COLLECT'),
+                            string(credentialsId: 'production-api-v1-str', variable: 'PROD_API_V1_STR')
                         ]) {
                             sh "chmod +x ./infra/ci-cd/deploy.sh"
-                            sh "./infra/ci-cd/deploy.sh"
+                            sh "./infra/ci-cd/apps/production/deploy.sh"
                         }
                     } else if (env.BRANCH_RESOLVED == 'staging') {
                         echo "Deploying applications to Staging environment..."

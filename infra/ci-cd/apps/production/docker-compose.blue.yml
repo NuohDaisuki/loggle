@@ -39,6 +39,30 @@ services:
     ports:
       - "8081:8080"
 
+  ai-blue:
+    image: registry.loggle.ideasidus.dev/ai:master
+    container_name: loggle-ai-blue
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${PROD_OPENAI_API_KEY}
+      OPENAI_API_BASE: ${PROD_OPENAI_API_BASE}
+      GITHUB_API_BASE: ${PROD_GITHUB_API_BASE}
+      GITLAB_API_BASE: ${PROD_GITLAB_API_BASE}
+      GITLAB_SSAFY_API_BASE: ${PROD_GITLAB_SSAFY_API_BASE}
+      ALLOWED_ORIGINS: ${PROD_ALLOWED_ORIGINS}
+      PROJECT_NAME: ${PROD_PROJECT_NAME}
+      MAX_CONCURRENT_REQUESTS: ${PROD_CONCURRENT_REQUESTS}
+      MAX_COMMITS_PER_TASK: ${PROD_MAX_COMMITS_PER_TASK}
+      DAYS_TO_COLLECT: ${PROD_DAYS_TO_COLLECT}
+      API_V1_STR: ${PROD_API_V1_STR}
+    depends_on:
+      - backend-blue
+    networks:
+      - production-blue-network
+      - nginx-proxy-manager_default
+    ports:
+      - "8084:8000"
+
 networks:
   production-blue-network:
     driver: bridge

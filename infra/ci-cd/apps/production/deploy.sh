@@ -6,8 +6,9 @@ set -e
 # ==============================================================================
 # 경로 정의
 # ==============================================================================
-# 프로덕션 애플리케이션 배포 디렉토리 경로
-PRODUCTION_APP_DIR="./infra/ci-cd/apps/production"
+# 스크립트가 위치한 디렉토리를 기준으로 경로를 설정합니다.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PRODUCTION_APP_DIR="$SCRIPT_DIR"
 
 # ==============================================================================
 # 함수 정의
@@ -50,7 +51,7 @@ check_health() {
     #       실제 애플리케이션이 정상적으로 작동하고 응답하는지 확인하기 위해
     #       curl을 사용한 실제 HTTP 헬스 체크 로직으로 교체해야 합니다.
     #       원래 curl 기반 로직은 아래에 주석 처리되어 있습니다.
-    sleep 60
+    sleep 180
 
     echo "60초 대기 후 ${url}에 대한 헬스 체크가 통과했다고 가정합니다."
     return 0 # 현재는 항상 성공을 반환합니다.
@@ -122,6 +123,8 @@ if [ "$CURRENT_ACTIVE_ENV" == "blue" ]; then
     ACTIVE_BACKEND_PORT="8081"
     INACTIVE_FRONTEND_PORT="8082"
     INACTIVE_BACKEND_PORT="8083"
+    ACTIVE_AI_PORT="8084"
+    INACTIVE_AI_PORT="8085"
 elif [ "$CURRENT_ACTIVE_ENV" == "green" ]; then
     CURRENT_INACTIVE_ENV="blue"
     ACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.green.yml"
@@ -130,6 +133,8 @@ elif [ "$CURRENT_ACTIVE_ENV" == "green" ]; then
     ACTIVE_BACKEND_PORT="8083"
     INACTIVE_FRONTEND_PORT="8080"
     INACTIVE_BACKEND_PORT="8081"
+    ACTIVE_AI_PORT="8085"
+    INACTIVE_AI_PORT="8084"
 else
     # CURRENT_ACTIVE_ENV가 'blue'나 'green'이 아닌 경우 오류 처리
     echo "오류: 잘못된 활성 환경이 감지되었습니다: ${CURRENT_ACTIVE_ENV}. 'blue' 또는 'green'이어야 합니다."
@@ -161,6 +166,12 @@ fi
 # check_health 함수가 0이 아닌 값을 반환(실패)하면 배포를 중단합니다.
 if ! check_health "${HOST_IP}" "${INACTIVE_BACKEND_PORT}" "/actuator/health" 10 5; then
     echo "백엔드 헬스 체크 실패. 배포를 중단합니다."
+    exit 1
+fi
+
+# AI 서비스 헬스 체크
+if ! check_health "${HOST_IP}" "${INACTIVE_AI_PORT}" "/health" 10 5; then
+    echo "AI 서비스 헬스 체크 실패. 배포를 중단합니다."
     exit 1
 fi
 
