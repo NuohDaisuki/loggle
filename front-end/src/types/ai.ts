@@ -1,6 +1,6 @@
 //AI 질문 생성 요청 (첫 질문 및 추가질문 생성용)
 export interface AiRequest {
-  projectId: number;
+  devlogProjectId: number;
   prompt?: string; //optional
 }
 

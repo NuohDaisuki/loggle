@@ -1,28 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
-//import { ErrorMessage } from '@/components/atoms/ErrorMessage';
 import { RepositoryInputList } from '@/components/organisms/RepositoryInputList';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import MSidebar from '@/components/organisms/MSidebar'; // 모바일 사이드바
 import WSidebar from '@/components/organisms/WSidebar'; // 데스크탑 사이드바
-import { useNavigate } from 'react-router-dom';
 import { IoMdMenu } from 'react-icons/io';
 import { toast } from 'react-toastify';
+import { projectService } from '@/services/projectService';
+import type { ProjectDetailItem, ProjectPostPutRequest } from '@/types/project';
+import type { ApiErrorResponse } from '@/types/apiErrorResponse';
 
-async function createProjectApi(_data: {
-  name: string;
-  description: string;
-  repositories: { url: string; type: 'github' | 'gitlab' }[];
-}) {
-  // 실제 API 요청 영역에 맞게 변경 예정
-  return new Promise((resolve) =>
-    setTimeout(() => resolve({ success: true }), 1000)
-  );
-}
-
-export const GenerateProject: React.FC = () => {
+export const ProjectModify: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const projectId = useMemo(() => {
+    if (!id) return NaN;
+    return parseInt(id, 10);
+  }, [id]);
 
   // 사이드바 모바일 열림 상태
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -30,16 +26,8 @@ export const GenerateProject: React.FC = () => {
   // 화면 너비 감지 (반응형 처리)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
-      if (window.innerWidth >= 1024) {
-        setIsSidebarOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  // 로딩 상태
+  const [isLoading, setIsLoading] = useState(true);
 
   // 폼 상태
   const [projectName, setProjectName] = useState('');
@@ -57,6 +45,49 @@ export const GenerateProject: React.FC = () => {
 
   // 제출 로딩 상태
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 1024);
+      if (window.innerWidth >= 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // 프로젝트 정보 로드
+  useEffect(() => {
+    if (!projectId) {
+      setFormErrors({ general: '프로젝트 ID가 없습니다.' });
+      setIsLoading(false);
+      return;
+    }
+
+    const loadProjectData = () => {
+      projectService.getProjectDetail(
+        projectId,
+        (data: ProjectDetailItem) => {
+          setProjectName(data.title);
+          setProjectDescription(data.description);
+          setRepositories(data.repositories.map((repo) => ({
+            url: repo.url,
+            type: repo.type === 'GITHUB' ? 'github' : 'gitlab',
+          })));
+          setIsLoading(false);
+        },
+        (error: ApiErrorResponse) => {
+          setFormErrors({
+            general: error.message || '프로젝트 정보를 불러오는데 실패했습니다.',
+          });
+          setIsLoading(false);
+        }
+      );
+    };
+
+    loadProjectData();
+  }, [projectId]);
 
   // 유효성 검사
   const validate = () => {
@@ -80,24 +111,34 @@ export const GenerateProject: React.FC = () => {
   // 제출 핸들러
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || !projectId) return;
 
     setIsSubmitting(true);
     setFormErrors({});
 
     try {
-      const response: any = await createProjectApi({
-        name: projectName,
+      const updateData: ProjectPostPutRequest = {
+        title: projectName,
         description: projectDescription,
-        repositories,
-      });
+        repositories: repositories.map((repo) => ({
+          url: repo.url,
+          type: repo.type === 'github' ? 'GITHUB' : 'GITLAB',
+        })),
+      };
 
-      if (response.success) {
-        toast.success('프로젝트가 생성되었습니다.');
-        navigate('/devlog-projects');
-      } else {
-        setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
-      }
+      projectService.putProjects(
+        projectId,
+        updateData,
+        () => {
+          toast.success('프로젝트가 수정되었습니다.');
+          window.location.href = `/projects/${projectId}`;
+        },
+        (error: ApiErrorResponse) => {
+          setFormErrors({
+            general: error.message || '프로젝트 수정에 실패했습니다.',
+          });
+        }
+      );
     } catch (error: any) {
       setFormErrors({
         general:
@@ -109,25 +150,25 @@ export const GenerateProject: React.FC = () => {
     }
   };
 
-  // 이런 핸들러들이 union 타입으로 선언되어야 함
-  // const handleProjectNameChange = (
-  //   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  // ) => {
-  //   setProjectName(e.target.value);
-  // };
-
-  // const handleInvalid = (
-  //   e: React.InvalidEvent<HTMLInputElement | HTMLTextAreaElement>
-  // ) => {
-  //   console.log(`Invalid field: ${e.target.name}`);
-  // };
-
   // RepositoryInputList 상태 변경 핸들러
   const handleRepositoriesChange = (
     updatedRepos: { url: string; type: 'github' | 'gitlab' }[]
   ) => {
     setRepositories(updatedRepos);
   };
+
+  if (isLoading) {
+    return (
+      <div className='flex min-h-screen bg-gray-50'>
+        <div className='flex-1 flex items-center justify-center'>
+          <div className='text-center'>
+            <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4'></div>
+            <p className='text-gray-600'>프로젝트 정보를 불러오는 중...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className='flex min-h-screen bg-gray-50'>
@@ -148,16 +189,17 @@ export const GenerateProject: React.FC = () => {
 
       {/* 메인 콘텐츠 영역 */}
       <main className='flex-1 p-6 relative overflow-x-hidden'>
-        <h1 className='text-2xl font-bold mb-6'>프로젝트 생성</h1>
+        <h1 className='text-2xl font-bold mb-6'>프로젝트 수정</h1>
 
         {/* 모바일 메뉴 열기 버튼 */}
         {isMobile && (
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-gray-600' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
         )}
 
         {/* 상단 에러 알림 */}
@@ -166,10 +208,10 @@ export const GenerateProject: React.FC = () => {
             {formErrors.general}
             <button
               type='button'
-              onClick={() => navigate('/mypage')}
+              onClick={() => navigate('/projects')}
               className='ml-2 underline text-primary'
             >
-              마이페이지
+              프로젝트 목록으로
             </button>
           </ErrorAlert>
         )}
@@ -224,7 +266,7 @@ export const GenerateProject: React.FC = () => {
               disabled={isSubmitting}
               size='md'
             >
-              {isSubmitting ? '생성 중...' : '프로젝트 생성 완료'}
+              {isSubmitting ? '수정 중...' : '프로젝트 수정 완료'}
             </Button>
           </div>
         </form>
@@ -232,3 +274,5 @@ export const GenerateProject: React.FC = () => {
     </div>
   );
 };
+
+export default ProjectModify;

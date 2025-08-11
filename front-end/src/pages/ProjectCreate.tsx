@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
+//import { ErrorMessage } from '@/components/atoms/ErrorMessage';
 import { RepositoryInputList } from '@/components/organisms/RepositoryInputList';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import MSidebar from '@/components/organisms/MSidebar'; // 모바일 사이드바
 import WSidebar from '@/components/organisms/WSidebar'; // 데스크탑 사이드바
+import { useNavigate } from 'react-router-dom';
 import { IoMdMenu } from 'react-icons/io';
 import { toast } from 'react-toastify';
 import { projectService } from '@/services/projectService';
-import type { ProjectDetailItem, ProjectPostPutRequest } from '@/types/project';
-import type { ApiErrorResponse } from '@/types/apiErrorResponse';
+import type { ProjectPostPutRequest } from '@/types/project';
 
-export const ModifyProject: React.FC = () => {
+const ProjectCreate: React.FC = () => {
   const navigate = useNavigate();
-  const { projectId } = useParams<{ projectId: string }>();
 
   // 사이드바 모바일 열림 상태
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -22,8 +21,16 @@ export const ModifyProject: React.FC = () => {
   // 화면 너비 감지 (반응형 처리)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
 
-  // 로딩 상태
-  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 1024);
+      if (window.innerWidth >= 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // 폼 상태
   const [projectName, setProjectName] = useState('');
@@ -38,49 +45,10 @@ export const ModifyProject: React.FC = () => {
     repositories?: string;
     general?: string;
   }>({});
+  const [errorAction, setErrorAction] = useState<{ label: string; to: string } | null>(null);
 
   // 제출 로딩 상태
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
-      if (window.innerWidth >= 1024) {
-        setIsSidebarOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // 프로젝트 정보 로드
-  useEffect(() => {
-    if (!projectId) {
-      setFormErrors({ general: '프로젝트 ID가 없습니다.' });
-      setIsLoading(false);
-      return;
-    }
-
-    const loadProjectData = () => {
-      projectService.getProjectDetail(
-        parseInt(projectId),
-        (data: ProjectDetailItem) => {
-          setProjectName(data.name);
-          setProjectDescription(data.description);
-          setRepositories(data.repositories);
-          setIsLoading(false);
-        },
-        (error: ApiErrorResponse) => {
-          setFormErrors({
-            general: error.message || '프로젝트 정보를 불러오는데 실패했습니다.',
-          });
-          setIsLoading(false);
-        }
-      );
-    };
-
-    loadProjectData();
-  }, [projectId]);
 
   // 유효성 검사
   const validate = () => {
@@ -104,37 +72,46 @@ export const ModifyProject: React.FC = () => {
   // 제출 핸들러
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate() || !projectId) return;
+    if (!validate()) return;
 
     setIsSubmitting(true);
     setFormErrors({});
+    setErrorAction(null);
 
     try {
-      const updateData: ProjectPostPutRequest = {
-        name: projectName,
+      const payload: ProjectPostPutRequest = {
+        title: projectName,
         description: projectDescription,
-        repositories,
+        repositories: repositories.map((repo) => ({
+          url: repo.url,
+          type: (repo.type.toUpperCase() as 'GITHUB' | 'GITLAB'),
+        })),
       };
 
-      projectService.putProjects(
-        parseInt(projectId),
-        updateData,
-        () => {
-          toast.success('프로젝트가 수정되었습니다.');
-          window.location.href = `/devlog-projects/${projectId}`;
+      await projectService.postProjects(
+        payload,
+        (message) => {
+          toast.success(message || '프로젝트가 생성되었습니다.');
+          navigate('/projects');
         },
-        (error: ApiErrorResponse) => {
-          setFormErrors({
-            general: error.message || '프로젝트 수정에 실패했습니다.',
-          });
+        (error) => {
+          const backendMessage = error?.message ?? '';
+          const isMissingToken = backendMessage.startsWith('해당 타입 토큰 없음');
+
+          if (isMissingToken) {
+            toast.error('해당 타입의 토큰이 없습니다.');
+            setFormErrors({ general: '해당 타입의 토큰이 없습니다.' });
+            setErrorAction({ label: '마이페이지로 이동', to: '/my-page' });
+            return;
+          }
+
+          toast.error('프로젝트 생성에 실패했습니다.');
+          setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
+          setErrorAction({ label: '프로젝트 목록으로 이동', to: '/projects' });
         }
       );
-    } catch (error: any) {
-      setFormErrors({
-        general:
-          error?.response?.data?.message ??
-          '알 수 없는 오류가 발생했습니다. 다시 시도해주세요.',
-      });
+    } catch (_error) {
+      // 에러는 서비스에서 콜백으로 처리됨 (필요 시 추가 처리 가능)
     } finally {
       setIsSubmitting(false);
     }
@@ -146,19 +123,6 @@ export const ModifyProject: React.FC = () => {
   ) => {
     setRepositories(updatedRepos);
   };
-
-  if (isLoading) {
-    return (
-      <div className='flex min-h-screen bg-gray-50'>
-        <div className='flex-1 flex items-center justify-center'>
-          <div className='text-center'>
-            <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4'></div>
-            <p className='text-gray-600'>프로젝트 정보를 불러오는 중...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className='flex min-h-screen bg-gray-50'>
@@ -179,29 +143,32 @@ export const ModifyProject: React.FC = () => {
 
       {/* 메인 콘텐츠 영역 */}
       <main className='flex-1 p-6 relative overflow-x-hidden'>
-        <h1 className='text-2xl font-bold mb-6'>프로젝트 수정</h1>
+        <h1 className='text-2xl font-bold mb-6'>프로젝트 생성</h1>
 
         {/* 모바일 메뉴 열기 버튼 */}
         {isMobile && (
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-gray-100 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-gray-600' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
         )}
 
         {/* 상단 에러 알림 */}
         {formErrors.general && (
           <ErrorAlert>
             {formErrors.general}
-            <button
-              type='button'
-              onClick={() => navigate('/devlog-projects')}
-              className='ml-2 underline text-primary'
-            >
-              프로젝트 목록으로
-            </button>
+            {errorAction && (
+              <button
+                type='button'
+                onClick={() => navigate(errorAction.to)}
+                className='ml-2 underline text-primary'
+              >
+                {errorAction.label}
+              </button>
+            )}
           </ErrorAlert>
         )}
 
@@ -255,7 +222,7 @@ export const ModifyProject: React.FC = () => {
               disabled={isSubmitting}
               size='md'
             >
-              {isSubmitting ? '수정 중...' : '프로젝트 수정 완료'}
+              {isSubmitting ? '생성 중...' : '프로젝트 생성 완료'}
             </Button>
           </div>
         </form>
@@ -264,4 +231,4 @@ export const ModifyProject: React.FC = () => {
   );
 };
 
-export default ModifyProject;
+export default ProjectCreate;

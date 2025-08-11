@@ -10,11 +10,9 @@ import type {
   DevlogDetailGetResponse,
   DevlogPutRequest,
   DevlogFavoriteGetResponse,
-  DevlogFavoritePostRequest,
 } from '@/types/devlog';
 import type {
   AiRequest,
-  AiPreviewItem,
   AiPreviewResponse,
   AiQuestionResponse,
 } from '@/types/ai';
@@ -29,13 +27,13 @@ export const devlogService = {
    */
   postAiPreview: (
     aiRequest: AiRequest,
-    success: (data: AiPreviewItem) => void,
+    success: (data: AiPreviewResponse) => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
       .post<AiPreviewResponse>('/devlogs/ai-preview', aiRequest)
       .then((response) => {
-        success(response.data.data);
+        success(response.data);
       })
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -48,10 +46,18 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
-          fail(error.response?.data);
+          const respStatus = error.response?.status;
+          const respData = error.response?.data as ApiErrorResponse | undefined;
+          const merged: ApiErrorResponse = {
+            message: respData?.message ?? '요청 실패',
+            timestamp: respData?.timestamp ?? new Date().toISOString(),
+            status: String(respStatus ?? respData?.status ?? ''),
+          };
+          fail(merged);
         }
 
         throw error;
@@ -83,10 +89,18 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
-          fail(error.response?.data);
+          const respStatus = error.response?.status;
+          const respData = error.response?.data as ApiErrorResponse | undefined;
+          const merged: ApiErrorResponse = {
+            message: respData?.message ?? '요청 실패',
+            timestamp: respData?.timestamp ?? new Date().toISOString(),
+            status: String(respStatus ?? respData?.status ?? ''),
+          };
+          fail(merged);
         }
 
         throw error;
@@ -103,7 +117,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .post('/devlogs/questions', request)
+      .post('/devlogs', request)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -116,7 +130,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -150,7 +165,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -172,7 +188,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .get<DevlogsGetResponse>(`/devlogs/project/${projectId}`)
+      .get<DevlogsGetResponse>(`/devlogs?projectId=${projectId}`)
       .then((response) => {
         success(response.data.data);
       })
@@ -187,7 +203,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -222,7 +239,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -256,7 +274,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -289,7 +308,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -308,7 +328,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .get<DevlogFavoriteGetResponse>(`/favorite`)
+      .get<DevlogFavoriteGetResponse>(`/favorites`)
       .then((response) => {
         success(response.data);
       })
@@ -323,7 +343,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -338,12 +359,12 @@ export const devlogService = {
    * @param fail - 실패 시 콜백 함수
    */
   postFavorite: (
-    data: DevlogFavoritePostRequest,
+    devlogId: number,
     success: () => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .post(`/favorite`, data)
+      .post(`/favorites/${devlogId}`)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -356,7 +377,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);
@@ -376,7 +398,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .delete(`/favorite/${devlogId}`)
+      .delete(`/favorites/${devlogId}`)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -389,7 +411,8 @@ export const devlogService = {
           if (error.response?.status === 401) {
             window.location.href = '/login';
           } else {
-            window.location.href = '/error';
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
           fail(error.response?.data);

@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
 import { renderWithProviders } from '@/tests/testUtils';
-import CreateLog from '@/pages/CreateLog';
+import CreateLog from '@/pages/DevlogCreate';
 
 // react-router-dom 모킹
 const mockNavigate = vi.fn();
