@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import com.loggle.backend.domain.user.entity.User;
 import com.loggle.backend.global.util.EntityValidator;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -80,6 +81,8 @@ public class JwtTokenProvider {
 				// 2. JWT를 파싱 → 유효하지 않으면 예외 발생
 				.parseClaimsJws(token);
 			return true; // 3. 파싱 성공 → 유효한 토큰
+		} catch (ExpiredJwtException e) {
+			throw new JwtException("토큰이 만료되었습니다.");
 		} catch (JwtException | IllegalArgumentException e) {
 			// 4. 서명 오류, 만료, 손상 등 문제가 있으면 false
 			return false;
