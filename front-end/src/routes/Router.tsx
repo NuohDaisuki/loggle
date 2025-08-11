@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import Error from '../pages/Error';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -18,7 +18,7 @@ import useUserStore from '@/store/useUserStore';
 import type { ReactNode } from 'react';
 import userService from '@/services/userService';
 import { useEffect } from 'react';
-import CreateRetro from '@/pages/CreateRetro';=
+import CreateRetro from '@/pages/CreateRetro';
 
 //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
@@ -75,7 +75,7 @@ const Router = () => {
         <Route path='/projects/:id' element={<ProtectedRoute children={<ProjectDetail />} />} />
         <Route path='/projects/:id/modify' element={<ProtectedRoute children={<ModifyProject />} />} />
 
-        {{/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
+        {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
         <Route path='/createRetro' element={<CreateRetro />} />
 
         {/* 기타 */}

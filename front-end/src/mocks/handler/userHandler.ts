@@ -20,8 +20,8 @@ let stamps: UserStampItem[] = exampleDevlogs.map((d) => ({
 }));
 
 let gitTokens: GitGetItem[] = [
-  { gitId: 1, type: 'github', accessToken: 'ghp_example_token_1234', name: 'main' },
-  { gitId: 2, type: 'gitlab', accessToken: 'glp_example_token_abcd', name: 'secondary' },
+  { tokenId: 1, type: 'GITHUB', accessToken: 'ghp_example_token_1234', name: 'main' },
+  { tokenId: 2, type: 'GITLAB', accessToken: 'glp_example_token_abcd', name: 'secondary' },
 ];
 
 export const userHandler = [
@@ -84,9 +84,9 @@ export const userHandler = [
   // 깃 토큰 등록
   http.post('/api/v1/git', async ({ request }) => {
     const body = (await request.json()) as any;
-    const newId = (gitTokens.at(-1)?.gitId ?? 0) + 1;
+    const newId = (gitTokens.at(-1)?.tokenId ?? 0) + 1;
     const newItem: GitGetItem = {
-      gitId: newId,
+      tokenId: newId,
       type: body.type,
       accessToken: body.accessToken,
       name: body.name,
@@ -99,7 +99,7 @@ export const userHandler = [
   http.patch('/api/v1/git/:gitId', async ({ params, request }) => {
     const gitId = Number(params.gitId);
     const body = (await request.json()) as Record<string, any>;
-    const idx = gitTokens.findIndex((g) => g.gitId === gitId);
+    const idx = gitTokens.findIndex((g) => g.tokenId === gitId);
     if (idx === -1) {
       return HttpResponse.json({ message: 'NOT_FOUND' }, { status: 404 });
     }
@@ -110,7 +110,7 @@ export const userHandler = [
   // 깃 토큰 삭제
   http.delete('/api/v1/git/:gitId', ({ params }) => {
     const gitId = Number(params.gitId);
-    gitTokens = gitTokens.filter((g) => g.gitId !== gitId);
+    gitTokens = gitTokens.filter((g) => g.tokenId !== gitId);
     return HttpResponse.json({ message: '깃 토큰 삭제 성공' });
   }),
 ];

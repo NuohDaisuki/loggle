@@ -156,7 +156,7 @@ const Home = () => {
     } else {
       // 즐겨찾기 추가
       devlogService.postFavorite(
-        { devlogId },
+        devlogId,
         () => {
           console.log('즐겨찾기 추가 성공');
           setLogs(prev => 

@@ -30,7 +30,7 @@ export interface ProjectPostPutRequest {
 
 //프로젝트 상세 조회용 아이템
 export interface ProjectDetailItem {
-  devlogProjectId: string;
+  devlogProjectId: number;
   title: string;
   description: string;
   lastDevlogAt: string; //string? Date? datetime?
