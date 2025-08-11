@@ -206,10 +206,10 @@ const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
       >
         {projects?.map((project, index) => (
           <Folder
-            key={project.projectId || `project-${index}`}
+            key={project.devlogProjectId || `project-${index}`}
             color='amber'
             size='xl'
-            onClick={() => navigate(`/projects/${project.projectId}`)}
+            onClick={() => navigate(`/projects/${project.devlogProjectId}`)}
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg w-[clamp(9rem,22vw,14rem)] snap-start'
           >
             <div className='flex flex-col w-full h-full'>

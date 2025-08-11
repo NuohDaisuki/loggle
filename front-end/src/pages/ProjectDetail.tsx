@@ -77,7 +77,7 @@ const ProjectDetail = () => {
         setIsLoading(false);
       }
     );
-  }, [id]);
+  }, [id, projectId]);
 
   // 프로젝트별 개발일지 목록 API 호출
   useEffect(() => {
@@ -349,7 +349,7 @@ const ProjectDetail = () => {
               <div className='flex items-start justify-between mb-4'>
                 <div>
                   <h2 className='text-2xl font-bold text-gray-800 mb-1'>
-                    {project?.name || '프로젝트 이름'}
+                    {project?.title || '프로젝트 이름'}
                   </h2>
                   <p className='text-gray-600 text-sm'>
                     {project?.description || '프로젝트 설명'}

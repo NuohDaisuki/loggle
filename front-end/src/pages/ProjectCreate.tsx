@@ -9,17 +9,8 @@ import WSidebar from '@/components/organisms/WSidebar'; // 데스크탑 사이�
 import { useNavigate } from 'react-router-dom';
 import { IoMdMenu } from 'react-icons/io';
 import { toast } from 'react-toastify';
-
-async function createProjectApi(_data: {
-  name: string;
-  description: string;
-  repositories: { url: string; type: 'github' | 'gitlab' }[];
-}) {
-  // 실제 API 요청 영역에 맞게 변경 예정
-  return new Promise((resolve) =>
-    setTimeout(() => resolve({ success: true }), 1000)
-  );
-}
+import { projectService } from '@/services/projectService';
+import type { ProjectPostPutRequest } from '@/types/project';
 
 const ProjectCreate: React.FC = () => {
   const navigate = useNavigate();
@@ -54,6 +45,7 @@ const ProjectCreate: React.FC = () => {
     repositories?: string;
     general?: string;
   }>({});
+  const [errorAction, setErrorAction] = useState<{ label: string; to: string } | null>(null);
 
   // 제출 로딩 상태
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,43 +76,46 @@ const ProjectCreate: React.FC = () => {
 
     setIsSubmitting(true);
     setFormErrors({});
+    setErrorAction(null);
 
     try {
-      const response: any = await createProjectApi({
-        name: projectName,
+      const payload: ProjectPostPutRequest = {
+        title: projectName,
         description: projectDescription,
-        repositories,
-      });
+        repositories: repositories.map((repo) => ({
+          url: repo.url,
+          type: (repo.type.toUpperCase() as 'GITHUB' | 'GITLAB'),
+        })),
+      };
 
-      if (response.success) {
-        toast.success('프로젝트가 생성되었습니다.');
-        navigate('/projects');
-      } else {
-        setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
-      }
-    } catch (error: any) {
-      setFormErrors({
-        general:
-          error?.response?.data?.message ??
-          '알 수 없는 오류가 발생했습니다. 다시 시도해주세요.',
-      });
+      await projectService.postProjects(
+        payload,
+        (message) => {
+          toast.success(message || '프로젝트가 생성되었습니다.');
+          navigate('/projects');
+        },
+        (error) => {
+          const backendMessage = error?.message ?? '';
+          const isMissingToken = backendMessage.startsWith('해당 타입 토큰 없음');
+
+          if (isMissingToken) {
+            toast.error('해당 타입의 토큰이 없습니다.');
+            setFormErrors({ general: '해당 타입의 토큰이 없습니다.' });
+            setErrorAction({ label: '마이페이지로 이동', to: '/my-page' });
+            return;
+          }
+
+          toast.error('프로젝트 생성에 실패했습니다.');
+          setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
+          setErrorAction({ label: '프로젝트 목록으로 이동', to: '/projects' });
+        }
+      );
+    } catch (_error) {
+      // 에러는 서비스에서 콜백으로 처리됨 (필요 시 추가 처리 가능)
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  // 이런 핸들러들이 union 타입으로 선언되어야 함
-  // const handleProjectNameChange = (
-  //   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  // ) => {
-  //   setProjectName(e.target.value);
-  // };
-
-  // const handleInvalid = (
-  //   e: React.InvalidEvent<HTMLInputElement | HTMLTextAreaElement>
-  // ) => {
-  //   console.log(`Invalid field: ${e.target.name}`);
-  // };
 
   // RepositoryInputList 상태 변경 핸들러
   const handleRepositoriesChange = (
@@ -165,13 +160,15 @@ const ProjectCreate: React.FC = () => {
         {formErrors.general && (
           <ErrorAlert>
             {formErrors.general}
-            <button
-              type='button'
-              onClick={() => navigate('/mypage')}
-              className='ml-2 underline text-primary'
-            >
-              마이페이지
-            </button>
+            {errorAction && (
+              <button
+                type='button'
+                onClick={() => navigate(errorAction.to)}
+                className='ml-2 underline text-primary'
+              >
+                {errorAction.label}
+              </button>
+            )}
           </ErrorAlert>
         )}
 

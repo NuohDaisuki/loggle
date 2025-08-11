@@ -69,9 +69,12 @@ export const ProjectModify: React.FC = () => {
       projectService.getProjectDetail(
         projectId,
         (data: ProjectDetailItem) => {
-          setProjectName(data.name);
+          setProjectName(data.title);
           setProjectDescription(data.description);
-          setRepositories(data.repositories);
+          setRepositories(data.repositories.map((repo) => ({
+            url: repo.url,
+            type: repo.type === 'GITHUB' ? 'github' : 'gitlab',
+          })));
           setIsLoading(false);
         },
         (error: ApiErrorResponse) => {
@@ -115,9 +118,12 @@ export const ProjectModify: React.FC = () => {
 
     try {
       const updateData: ProjectPostPutRequest = {
-        name: projectName,
+        title: projectName,
         description: projectDescription,
-        repositories,
+        repositories: repositories.map((repo) => ({
+          url: repo.url,
+          type: repo.type === 'github' ? 'GITHUB' : 'GITLAB',
+        })),
       };
 
       projectService.putProjects(

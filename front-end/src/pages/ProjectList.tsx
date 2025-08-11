@@ -39,12 +39,11 @@ const ProjectList = () => {
           return;
         }
         const convertedData: ProjectItem[] = data.map((item) => ({
-          projectId: item.projectId,
+          devlogProjectId: item.devlogProjectId,
           title: item.title,
           description: item.description,
           createdAt: item.createdAt,
-          updatedAt: item.createdAt,
-          repositoryUrl: '', // API에서 제공하지 않는 필드
+          updatedAt: item.updatedAt, // 오타 수정: updatedAt에 item.updatedAt 할당
         }));
         setProjects(convertedData);
         setIsLoading(false);

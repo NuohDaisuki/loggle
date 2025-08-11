@@ -20,12 +20,13 @@ export const projectService = {
    */
   postProjects: async (
     data: ProjectPostPutRequest,
-    success: () => void,
+    success: (message: string) => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
     try {
-      await axiosInstance.post(`/devlog-projects`, data);
-      success();
+      await axiosInstance.post(`/devlog-projects`, data).then((response) => {
+        success(response.data.message);
+      });
     } catch (error) {
       // console.error('Error occurred:', error);
       if (axios.isAxiosError(error)) {
@@ -70,10 +71,10 @@ export const projectService = {
     axiosInstance
       .get<ProjectGetResponse>('/devlog-projects')
       .then((response) => {
-        if (response.data && response.data.data) {
+        if (response.data && response.data.data && response.data.data.length > 0) {
           success(response.data.data);
         } else {
-          console.warn('API 응답에 data 필드가 없습니다:', response.data);
+          console.warn('API 응답에 data 필드가 없습니다:', response.data.data);
           success([]);
         }
       })
