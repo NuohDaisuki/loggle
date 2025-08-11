@@ -1,6 +1,6 @@
 //개발일지 생성 요청
 export interface DevlogPostRequest {
-  projectId: number;
+  devlogProjectId: number;
   title: string;
   tags: string[];
   content: string;
@@ -27,7 +27,7 @@ export interface DevlogsGetResponse {
 export interface DevlogDetailGetItem {
   devlogProjectId: number;
   devlogId: number;
-  projectName: string;
+  devlogProjectTitle: string;
   title: string;
   tags: string[];
   content: string;

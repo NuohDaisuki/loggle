@@ -5,7 +5,7 @@ import Sidebar from '@/components/organisms/WSidebar';
 import { SEO } from '@/components/SEO';
 import { Icon } from '@/components/atoms/Icon';
 import { useEffect, useMemo, useState } from 'react';
-import { IoMdMenu } from 'react-icons/io';
+import { IoIosArrowBack, IoIosArrowForward, IoMdMenu } from 'react-icons/io';
 import { useParams } from 'react-router-dom';
 import { projectService } from '@/services/projectService';
 import { devlogService } from '@/services/devlogService';
@@ -15,7 +15,7 @@ import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { toast } from 'react-toastify';
 
-const ProjectHome = () => {
+const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const projectId = useMemo(() => {
     if (!id) return NaN;
@@ -32,6 +32,7 @@ const ProjectHome = () => {
   const [isDevlogsLoading, setIsDevlogsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showBlogModal, setShowBlogModal] = useState(false);
+  const [showRepositoryDropdown, setShowRepositoryDropdown] = useState(false);
 
   // 즐겨찾기
   // const handleToggleFavorite = (id: number) => {
@@ -76,7 +77,7 @@ const ProjectHome = () => {
         setIsLoading(false);
       }
     );
-  }, [id]);
+  }, [id, projectId]);
 
   // 프로젝트별 개발일지 목록 API 호출
   useEffect(() => {
@@ -98,6 +99,24 @@ const ProjectHome = () => {
       }
     );
   }, [projectId]);
+
+  // 레포지토리 드롭다운 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.repository-dropdown')) {
+        setShowRepositoryDropdown(false);
+      }
+    };
+
+    if (showRepositoryDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showRepositoryDropdown]);
 
   // 정렬 및 필터링된 로그
   const filteredAndSortedLogs = useMemo(() => {
@@ -200,17 +219,13 @@ const ProjectHome = () => {
 
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
-    // console.log('개발일지 생성 로직 구현 예정');
-    // 여기에 실제 개발일지 생성 로직 추가
-    if (typeof window !== 'undefined') {
-      window.location.href = '/create-devlog';
-    }
+    navigate('/devlogs/create', { state: { devlogProjectId: projectId } });
   };
 
   // 프로젝트 수정 핸들러
   const handleEditProject = () => {
     if (typeof window !== 'undefined') {
-      window.location.href = `/modify-project/${project?.devlogProjectId}`;
+      window.location.href = `/projects/${project?.devlogProjectId}/modify`;
     }
   };
 
@@ -221,7 +236,7 @@ const ProjectHome = () => {
       projectId,
       () => {
         toast.success('프로젝트가 삭제되었습니다.');
-        navigate('/devlog-projects');
+        navigate('/projects');
       },
       (error) => {
         toast.error(error.message);
@@ -231,9 +246,9 @@ const ProjectHome = () => {
   };
 
   // 블로그 요약 생성 핸들러
-  const handleGenerateBlogSummary = () => {
-    // console.log('블로그 요약 생성 로직 구현 예정');
-  };
+  // const handleGenerateBlogSummary = () => {
+  //   // console.log('블로그 요약 생성 로직 구현 예정');
+  // };
 
   // 오늘 날짜 포맷
   const getTodayString = () => {
@@ -309,14 +324,15 @@ const ProjectHome = () => {
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-3'>
                 {/* 모바일 메뉴 버튼 */}
-                <button
+                <Button
+                  variant="icon"
                   onClick={() => setIsSidebarOpen(true)}
-                  className='lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200'
+                  className='lg:hidden'
                 >
-                  <IoMdMenu className='w-6 h-6 text-gray-600' />
-                </button>
+                  <IoMdMenu className='w-6 h-6' />
+                </Button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
-                  {project?.name || '프로젝트'}
+                  프로젝트 대시보드
                 </h1>
               </div>
             </div>
@@ -329,7 +345,7 @@ const ProjectHome = () => {
               <div className='flex items-start justify-between mb-4'>
                 <div>
                   <h2 className='text-2xl font-bold text-gray-800 mb-1'>
-                    {project?.name || '프로젝트 이름'}
+                    {project?.title || '프로젝트 이름'}
                   </h2>
                   <p className='text-gray-600 text-sm'>
                     {project?.description || '프로젝트 설명'}
@@ -365,20 +381,72 @@ const ProjectHome = () => {
                   </Button>
                 </div>
               </div>
-              <div className='text-sm text-gray-600'>
-                레포지토리 주소:{' '}
-                <a
-                  href={
-                    project?.repositories?.[0]?.url ||
-                    'https://github.com/westhyuk/codingjoa.git'
-                  }
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='text-primary hover:underline'
-                >
-                  {project?.repositories?.[0]?.url ||
-                    'https://github.com/westhyuk/codingjoa.git'}
-                </a>
+              <div className='text-sm text-gray-600 relative repository-dropdown'>
+                <div className='flex items-center gap-2'>
+                  <button
+                    onClick={() => setShowRepositoryDropdown(!showRepositoryDropdown)}
+                    className='text-primary hover:underline flex items-center gap-1'
+                  >
+                    {project?.repositories && project.repositories.length > 0 
+                      ? `${project.repositories.length}개 레포지토리 보기`
+                      : '레포지토리 보기'
+                    }
+                    <Icon
+                      name='down'
+                      size={16}
+                      className={`transition-transform ${
+                        showRepositoryDropdown ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+                
+                {/* 레포지토리 드롭다운 */}
+                {showRepositoryDropdown && (
+                  <div className='absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[300px]'>
+                    <div className='p-3 border-b border-gray-100 bg-gray-50'>
+                      <h4 className='text-sm font-medium text-gray-700'>연결된 레포지토리</h4>
+                    </div>
+                    <div className='max-h-48 overflow-y-auto'>
+                      {project?.repositories && project.repositories.length > 0 ? (
+                        project.repositories.map((repo, index) => (
+                          <div
+                            key={index}
+                            className='p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0'
+                          >
+                            <div className='flex items-center justify-between'>
+                              <div className='flex-1'>
+                                <div className='flex items-center gap-2 mb-1'>
+                                                                  <span className='inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-base-muted-30 text-base-foreground border border-base-muted'>
+                                  {repo.type}
+                                </span>
+                                  <span className='text-sm text-gray-600'>
+                                    {repo.url.split('/').pop()?.replace('.git', '') || repo.url}
+                                  </span>
+                                </div>
+                                <div className='text-xs text-gray-500 truncate'>
+                                  {repo.url}
+                                </div>
+                              </div>
+                              <a
+                                href={repo.url}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                className='ml-3 px-3 py-1 text-xs bg-primary text-white rounded hover:bg-primary/90 transition-colors'
+                              >
+                                열기
+                              </a>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className='p-6 text-center text-gray-500'>
+                          <p className='text-sm'>연결된 레포지토리가 없습니다.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -392,16 +460,14 @@ const ProjectHome = () => {
                   <p className='text-gray-600 mb-4'>
                     오늘의 개발일지가 작성되었습니다!
                   </p>
-                  <Button
+                  {/* <Button
                     size='md'
                     width='fit'
                     color='primary'
-                    onClick={() => {
-                      /* 오늘 개발일지 보기 */
-                    }}
+                    onClick={() => {}}
                   >
                     오늘의 개발일지 보기
-                  </Button>
+                  </Button> */}
                 </div>
               ) : (
                 <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
@@ -410,7 +476,7 @@ const ProjectHome = () => {
                       오늘 개발일지를 아직 작성하지 않았어요!
                     </p>
                     <Button
-                      size='md'
+                      size='sm'
                       width='fit'
                       color='primary'
                       onClick={() => setShowCreateModal(true)}
@@ -433,7 +499,7 @@ const ProjectHome = () => {
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
               <div className='flex items-center justify-between mb-6'>
                 <h3 className='text-lg font-semibold text-gray-800'>
-                  개발 일지 기록
+                  개발일지 기록
                 </h3>
                 <Button
                   size='sm'
@@ -441,7 +507,7 @@ const ProjectHome = () => {
                   color='primary'
                   onClick={() => setShowCreateModal(true)}
                 >
-                  + 개발일지 작성
+                  + 개발일지 작성하기
                 </Button>
               </div>
 
@@ -460,12 +526,8 @@ const ProjectHome = () => {
                   </button>
                 </div>
                 <div className='relative date-picker-container'>
-                  <button
-                    className={`px-4 py-2 border rounded-lg transition-colors ${
-                      dateFilter
-                        ? 'border-primary bg-primary-10 text-primary'
-                        : 'border-gray-200 hover:bg-gray-50 text-gray-600'
-                    }`}
+                  <Button
+                    variant='icon'
                     onClick={() => {
                       if (!showDatePicker) {
                         // 드롭다운이 열릴 때 기존 필터 값을 임시 필터에 복사
@@ -475,7 +537,7 @@ const ProjectHome = () => {
                     }}
                   >
                     <Icon name='calendar' size={16} />
-                  </button>
+                  </Button>
 
                   {/* 날짜 필터 UI */}
                   {showDatePicker && (
@@ -592,7 +654,7 @@ const ProjectHome = () => {
                     <div
                       key={log.devlogId}
                       className='flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer'
-                      onClick={() => navigate(`/detail-devlog/${log.devlogId}`)}
+                      onClick={() => navigate(`/devlogs/${log.devlogId}`)}
                     >
                       <button
                         // onClick={() => handleToggleFavorite(log.devlogId)}
@@ -618,7 +680,7 @@ const ProjectHome = () => {
                           {log.tags?.map((tag) => (
                             <span
                               key={tag}
-                              className='inline-block px-2 py-1 text-xs bg-primary-10 text-primary rounded-full'
+                              className='inline-block px-2 py-1 text-xs bg-base-muted-30 text-base-foreground border border-base-muted rounded-full'
                             >
                               #{tag}
                             </span>
@@ -640,43 +702,37 @@ const ProjectHome = () => {
               {/* 페이지네이션 UI */}
               {totalPages > 1 && (
                 <div className='flex justify-center items-center gap-2 pt-4 border-t border-gray-100'>
-                  <button
+                  <Button
+                    variant="pagination"
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
-                    type='button'
                   >
-                    이전
-                  </button>
+                    <IoIosArrowBack />
+                  </Button>
 
                   <div className='flex items-center gap-1'>
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                       (num) => (
-                        <button
+                        <Button
                           key={num}
+                          variant="pagination"
                           onClick={() => setPage(num)}
-                          className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${
-                            num === page
-                              ? 'bg-primary text-white shadow-md'
-                              : 'text-gray-600 hover:bg-gray-100'
-                          }`}
-                          aria-current={num === page ? 'page' : undefined}
-                          type='button'
+                          active={num === page}
+                          className='w-8'
                         >
                           {num}
-                        </button>
+                        </Button>
                       )
                     )}
                   </div>
 
-                  <button
+                  <Button
+                    variant="pagination"
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
-                    type='button'
                   >
-                    다음
-                  </button>
+                    <IoIosArrowForward />
+                  </Button>
                 </div>
               )}
             </section>
@@ -717,4 +773,4 @@ const ProjectHome = () => {
   );
 };
 
-export default ProjectHome;
+export default ProjectDetail;

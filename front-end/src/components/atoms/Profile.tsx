@@ -1,27 +1,13 @@
 import useUserStore from '@/store/useUserStore';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
-import userService from '@/services/userService';
 
 const Profile = () => {
   const location = useLocation();
   const isMypage = location.pathname === '/my-page';
 
-  const { userInfo, setUserInfo } = useUserStore();
-
-  //사용자 정보가 zustand에 없다면 사용자 조회 api 호출
-  useEffect(() => {
-    if (!userInfo) {
-      userService.getUser().then((data) => {
-        setUserInfo(data);
-      })
-      .catch((err) => {
-        console.error('사용자 정보 조회 실패:', err);
-        // 여기선 이미 userService에서 로그인 리다이렉트 처리함
-      });
-    }
-  }, [userInfo]);
+  const { userInfo } = useUserStore();
 
   return (
     <div className='px-[1.3rem] pb-10'>
@@ -56,10 +42,14 @@ const Profile = () => {
           <span className='text-sm font-semibold'>{userInfo?.email}</span> */}
           <div>
             <span className='block text-sm font-semibold'>
-              {userInfo?.nickname}
+              {userInfo?.nickname && userInfo.nickname.length > 10
+                ? userInfo.nickname.slice(0, 10) + '...'
+                : userInfo?.nickname}
             </span>
             <span className='hidden lg:block text-xs font-semibold'>
-              {userInfo?.email}
+              {userInfo?.email && userInfo.email.length > 17
+                ? userInfo.email.slice(0, 17) + '...'
+                : userInfo?.email}
             </span>
           </div>
         </Link>
@@ -76,7 +66,7 @@ const Profile = () => {
           </span> */}
           <span className='flex justify-start px-4 mt-1 gap-x-6'>
             <a
-              href='https://www.instagram.com/eunwo.o_c/#'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >
@@ -86,7 +76,7 @@ const Profile = () => {
               />
             </a>
             <a
-              href='https://www.youtube.com/@offclCHAEUNWOO'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >
@@ -96,7 +86,7 @@ const Profile = () => {
               />
             </a>
             <a
-              href='https://x.com/chaeunwoo_offcl'
+              href='/error'
               target='_blank'
               rel='noopener noreferrer'
             >

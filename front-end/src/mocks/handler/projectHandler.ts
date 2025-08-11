@@ -12,105 +12,105 @@ import { HttpResponse, http } from 'msw';
 // 프로젝트 목록 조회용 더미 데이터
 export const exampleProjects: ProjectItem[] = [
   {
-    projectId: 1,
+    devlogProjectId: 1,
     title: 'DevLog 프로젝트',
     description: '개발일지 작성 및 관리 시스템',
     createdAt: '2024-01-15T10:00:00Z',
     updatedAt: '2024-01-20T14:30:00Z',
   },
   {
-    projectId: 2,
+    devlogProjectId: 2,
     title: '포트폴리오 웹사이트',
     description: '개인 포트폴리오 웹사이트 개발',
     createdAt: '2024-01-10T09:00:00Z',
     updatedAt: '2024-01-18T16:45:00Z',
   },
   {
-    projectId: 3,
+    devlogProjectId: 3,
     title: 'E-commerce 플랫폼',
     description: '온라인 쇼핑몰 플랫폼 개발',
     createdAt: '2024-01-05T11:20:00Z',
     updatedAt: '2024-01-15T13:15:00Z',
   },
   {
-    projectId: 4,
+    devlogProjectId: 4,
     title: '모바일 앱 개발',
     description: 'React Native를 활용한 모바일 앱',
     createdAt: '2024-01-01T08:30:00Z',
     updatedAt: '2024-01-12T10:20:00Z',
   },
   {
-    projectId: 5,
+    devlogProjectId: 5,
     title: 'AI 챗봇 서비스',
     description: '머신러닝 기반 챗봇 서비스 개발',
     createdAt: '2023-12-28T15:45:00Z',
     updatedAt: '2024-01-08T12:00:00Z',
   },
   {
-    projectId: 6,
+    devlogProjectId: 6,
     title: '블록체인 DApp',
     description: '이더리움 기반 탈중앙화 애플리케이션',
     createdAt: '2023-12-20T14:00:00Z',
     updatedAt: '2024-01-05T09:15:00Z',
   },
   {
-    projectId: 7,
+    devlogProjectId: 7,
     title: '데이터 분석 대시보드',
     description: '실시간 데이터 시각화 대시보드',
     createdAt: '2023-12-15T11:30:00Z',
     updatedAt: '2024-01-02T16:45:00Z',
   },
   {
-    projectId: 8,
+    devlogProjectId: 8,
     title: '소셜 미디어 앱',
     description: '사용자 간 소통을 위한 소셜 플랫폼',
     createdAt: '2023-12-10T13:20:00Z',
     updatedAt: '2023-12-28T10:30:00Z',
   },
   {
-    projectId: 9,
+    devlogProjectId: 9,
     title: '게임 개발 프로젝트',
     description: 'Unity를 활용한 2D 게임 개발',
     createdAt: '2023-12-05T09:45:00Z',
     updatedAt: '2023-12-25T14:20:00Z',
   },
   {
-    projectId: 10,
+    devlogProjectId: 10,
     title: 'IoT 스마트홈 시스템',
     description: '라즈베리파이 기반 스마트홈 제어 시스템',
     createdAt: '2023-11-30T16:15:00Z',
     updatedAt: '2023-12-20T11:40:00Z',
   },
   {
-    projectId: 11,
+    devlogProjectId: 11,
     title: '클라우드 인프라 구축',
     description: 'AWS를 활용한 클라우드 인프라 설계',
     createdAt: '2023-11-25T10:30:00Z',
     updatedAt: '2023-12-15T13:50:00Z',
   },
   {
-    projectId: 12,
+    devlogProjectId: 12,
     title: '보안 취약점 스캐너',
     description: '웹 애플리케이션 보안 취약점 자동 탐지',
     createdAt: '2023-11-20T12:00:00Z',
     updatedAt: '2023-12-10T15:25:00Z',
   },
   {
-    projectId: 13,
+    devlogProjectId: 13,
     title: '음성 인식 AI',
     description: '딥러닝 기반 음성 인식 및 변환 시스템',
     createdAt: '2023-11-15T08:45:00Z',
     updatedAt: '2023-12-05T12:10:00Z',
   },
   {
-    projectId: 14,
+    devlogProjectId: 14,
     title: '실시간 채팅 서비스',
     description: 'WebSocket을 활용한 실시간 채팅 애플리케이션',
     createdAt: '2023-11-10T14:20:00Z',
     updatedAt: '2023-11-30T09:35:00Z',
   },
   {
-    projectId: 15,
+    devlogProjectId: 15,
     title: 'API 게이트웨이',
     description: '마이크로서비스 아키텍처를 위한 API 게이트웨이',
     createdAt: '2023-11-05T11:10:00Z',
@@ -121,219 +121,219 @@ export const exampleProjects: ProjectItem[] = [
 // 프로젝트 상세 조회용 더미 데이터
 export const exampleProjectDetails: Record<number, ProjectDetailItem> = {
   1: {
-    devlogProjectId: '1',
-    name: 'DevLog 프로젝트',
+    devlogProjectId: 1,
+    title: 'DevLog 프로젝트',
     description: '개발일지 작성 및 관리 시스템',
     lastDevlogAt: '2024-01-20T14:30:00Z',
     lastCommitAt: '2024-01-20T16:00:00Z',
     repositories: [
       {
         url: 'https://github.com/user/devlog-project',
-        type: 'github',
+        type: 'GITHUB',
       },
       {
         url: 'https://gitlab.com/user/devlog-backend',
-        type: 'gitlab',
+        type: 'GITLAB',
       },
     ],
     isWrittenToday: true,
   },
   2: {
-    devlogProjectId: '2',
-    name: '포트폴리오 웹사이트',
+    devlogProjectId: 2,
+    title: '포트폴리오 웹사이트',
     description: '개인 포트폴리오 웹사이트 개발',
     lastDevlogAt: '2024-01-18T16:45:00Z',
     lastCommitAt: '2024-01-19T09:30:00Z',
     repositories: [
       {
         url: 'https://github.com/user/portfolio-website',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   3: {
-    devlogProjectId: '3',
-    name: 'E-commerce 플랫폼',
+    devlogProjectId: 3,
+    title: 'E-commerce 플랫폼',
     description: '온라인 쇼핑몰 플랫폼 개발',
     lastDevlogAt: '2024-01-15T13:15:00Z',
     lastCommitAt: '2024-01-16T11:20:00Z',
     repositories: [
       {
         url: 'https://github.com/user/ecommerce-frontend',
-        type: 'github',
+        type: 'GITHUB',
       },
       {
         url: 'https://github.com/user/ecommerce-backend',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   4: {
-    devlogProjectId: '4',
-    name: '모바일 앱 개발',
+    devlogProjectId: 4,
+    title: '모바일 앱 개발',
     description: 'React Native를 활용한 모바일 앱',
     lastDevlogAt: '2024-01-12T10:20:00Z',
     lastCommitAt: '2024-01-13T14:15:00Z',
     repositories: [
       {
         url: 'https://github.com/user/mobile-app',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   5: {
-    devlogProjectId: '5',
-    name: 'AI 챗봇 서비스',
+    devlogProjectId: 5,
+    title: 'AI 챗봇 서비스',
     description: '머신러닝 기반 챗봇 서비스 개발',
     lastDevlogAt: '2024-01-08T12:00:00Z',
     lastCommitAt: '2024-01-09T16:30:00Z',
     repositories: [
       {
         url: 'https://github.com/user/ai-chatbot',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   6: {
-    devlogProjectId: '6',
-    name: '블록체인 DApp',
+    devlogProjectId: 6,
+    title: '블록체인 DApp',
     description: '이더리움 기반 탈중앙화 애플리케이션',
     lastDevlogAt: '2024-01-05T09:15:00Z',
     lastCommitAt: '2024-01-06T13:45:00Z',
     repositories: [
       {
         url: 'https://github.com/user/blockchain-dapp',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   7: {
-    devlogProjectId: '7',
-    name: '데이터 분석 대시보드',
+    devlogProjectId: 7,
+    title: '데이터 분석 대시보드',
     description: '실시간 데이터 시각화 대시보드',
     lastDevlogAt: '2024-01-02T16:45:00Z',
     lastCommitAt: '2024-01-03T10:20:00Z',
     repositories: [
       {
         url: 'https://github.com/user/data-dashboard',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   8: {
-    devlogProjectId: '8',
-    name: '소셜 미디어 앱',
+    devlogProjectId: 8,
+    title: '소셜 미디어 앱',
     description: '사용자 간 소통을 위한 소셜 플랫폼',
     lastDevlogAt: '2023-12-28T10:30:00Z',
     lastCommitAt: '2023-12-29T14:15:00Z',
     repositories: [
       {
         url: 'https://github.com/user/social-media-app',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   9: {
-    devlogProjectId: '9',
-    name: '게임 개발 프로젝트',
+    devlogProjectId: 9,
+    title: '게임 개발 프로젝트',
     description: 'Unity를 활용한 2D 게임 개발',
     lastDevlogAt: '2023-12-25T14:20:00Z',
     lastCommitAt: '2023-12-26T11:30:00Z',
     repositories: [
       {
         url: 'https://github.com/user/game-project',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   10: {
-    devlogProjectId: '10',
-    name: 'IoT 스마트홈 시스템',
+    devlogProjectId: 10,
+    title: 'IoT 스마트홈 시스템',
     description: '라즈베리파이 기반 스마트홈 제어 시스템',
     lastDevlogAt: '2023-12-20T11:40:00Z',
     lastCommitAt: '2023-12-21T09:25:00Z',
     repositories: [
       {
         url: 'https://github.com/user/iot-smarthome',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   11: {
-    devlogProjectId: '11',
-    name: '클라우드 인프라 구축',
+    devlogProjectId: 11,
+    title: '클라우드 인프라 구축',
     description: 'AWS를 활용한 클라우드 인프라 설계',
     lastDevlogAt: '2023-12-15T13:50:00Z',
     lastCommitAt: '2023-12-16T16:40:00Z',
     repositories: [
       {
         url: 'https://github.com/user/cloud-infrastructure',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   12: {
-    devlogProjectId: '12',
-    name: '보안 취약점 스캐너',
+    devlogProjectId: 12,
+    title: '보안 취약점 스캐너',
     description: '웹 애플리케이션 보안 취약점 자동 탐지',
     lastDevlogAt: '2023-12-10T15:25:00Z',
     lastCommitAt: '2023-12-11T12:10:00Z',
     repositories: [
       {
         url: 'https://github.com/user/security-scanner',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   13: {
-    devlogProjectId: '13',
-    name: '음성 인식 AI',
+    devlogProjectId: 13,
+    title: '음성 인식 AI',
     description: '딥러닝 기반 음성 인식 및 변환 시스템',
     lastDevlogAt: '2023-12-05T12:10:00Z',
     lastCommitAt: '2023-12-06T15:35:00Z',
     repositories: [
       {
         url: 'https://github.com/user/speech-recognition-ai',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   14: {
-    devlogProjectId: '14',
-    name: '실시간 채팅 서비스',
+    devlogProjectId: 14,
+    title: '실시간 채팅 서비스',
     description: 'WebSocket을 활용한 실시간 채팅 애플리케이션',
     lastDevlogAt: '2023-11-30T09:35:00Z',
     lastCommitAt: '2023-12-01T13:20:00Z',
     repositories: [
       {
         url: 'https://github.com/user/realtime-chat',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
   },
   15: {
-    devlogProjectId: '15',
-    name: 'API 게이트웨이',
+    devlogProjectId: 15,
+    title: 'API 게이트웨이',
     description: '마이크로서비스 아키텍처를 위한 API 게이트웨이',
     lastDevlogAt: '2023-11-25T16:55:00Z',
     lastCommitAt: '2023-11-26T10:45:00Z',
     repositories: [
       {
         url: 'https://github.com/user/api-gateway',
-        type: 'github',
+        type: 'GITHUB',
       },
     ],
     isWrittenToday: false,
@@ -379,7 +379,7 @@ const projectHandler = [
       const body = await request.json() as ProjectPostPutRequest;
       
       // 유효성 검사
-      if (!body.name || !body.description || !body.repositories) {
+      if (!body.title || !body.description || !body.repositories) {
         return HttpResponse.json(
           {
             message: '필수 필드가 누락되었습니다.',
@@ -390,12 +390,12 @@ const projectHandler = [
       }
 
       // 새로운 프로젝트 ID 생성 (실제로는 서버에서 생성)
-      const newProjectId = Math.max(...exampleProjects.map(p => p.projectId)) + 1;
+      const newProjectId = Math.max(0, ...exampleProjects.map(p => p.devlogProjectId)) + 1;
       
       // 새로운 프로젝트 아이템 생성
       const newProject: ProjectItem = {
-        projectId: newProjectId,
-        title: body.name,
+        devlogProjectId: newProjectId,
+        title: body.title,
         description: body.description,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -406,8 +406,8 @@ const projectHandler = [
 
       // 새로운 프로젝트 상세 정보 생성
       const newProjectDetail: ProjectDetailItem = {
-        devlogProjectId: newProjectId.toString(),
-        name: body.name,
+        devlogProjectId: newProjectId,
+        title: body.title,
         description: body.description,
         lastDevlogAt: new Date().toISOString(),
         lastCommitAt: new Date().toISOString(),
@@ -442,7 +442,7 @@ const projectHandler = [
       const body = await request.json() as ProjectPostPutRequest;
 
       // 프로젝트 존재 여부 확인
-      const existingProject = exampleProjects.find(p => p.projectId === projectId);
+      const existingProject = exampleProjects.find(p => p.devlogProjectId === projectId);
       if (!existingProject) {
         return HttpResponse.json(
           {
@@ -454,7 +454,7 @@ const projectHandler = [
       }
 
       // 유효성 검사
-      if (!body.name || !body.description || !body.repositories) {
+      if (!body.title || !body.description || !body.repositories) {
         return HttpResponse.json(
           {
             message: '필수 필드가 누락되었습니다.',
@@ -465,13 +465,13 @@ const projectHandler = [
       }
 
       // 프로젝트 정보 업데이트
-      existingProject.title = body.name;
+      existingProject.title = body.title;
       existingProject.description = body.description;
       existingProject.updatedAt = new Date().toISOString();
 
       // 상세 정보도 업데이트
       if (exampleProjectDetails[projectId]) {
-        exampleProjectDetails[projectId].name = body.name;
+        exampleProjectDetails[projectId].title = body.title;
         exampleProjectDetails[projectId].description = body.description;
         exampleProjectDetails[projectId].repositories = body.repositories;
       }
@@ -498,7 +498,7 @@ const projectHandler = [
     const projectId = Number(params.projectId);
     
     // 프로젝트 존재 여부 확인
-    const projectIndex = exampleProjects.findIndex(p => p.projectId === projectId);
+    const projectIndex = exampleProjects.findIndex(p => p.devlogProjectId === projectId);
     if (projectIndex === -1) {
       return HttpResponse.json(
         {

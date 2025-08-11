@@ -1,13 +1,13 @@
 import { FcGoogle } from 'react-icons/fc';
-import { EmailInput, PasswordInput } from '../atoms/Input';
-import { Link } from 'react-router-dom';
-import { useId } from 'react';
+// import { EmailInput, PasswordInput } from '../atoms/Input';
+// import { Link } from 'react-router-dom';
+// import { useId } from 'react';
 
 const LoginForm = () => {
   const handleGoogleLogin = async () => {
     window.location.href = import.meta.env.VITE_GOOGLE_LOGIN_URL;
   };
-  const id = useId();
+  // const id = useId();
 
   return (
     <div className='bg-white rounded-[0.925rem] shadow-[0_0_0.9375rem_rgba(0,0,0,0.1)] px-[1.5em] py-[1.5rem] w-[20rem] sm:w-[22rem] sm:px-[2rem] sm:py-[2rem] lg:px-[3rem] lg:py-[3rem]'>
@@ -19,7 +19,7 @@ const LoginForm = () => {
             className='w-[40%] max-w-[17.5rem] cursor-pointer'
           />
         </div>
-        <div className='space-y-[0.375rem] sm:space-y-[0.5rem] '>
+        {/* <div className='space-y-[0.375rem] sm:space-y-[0.5rem] '>
           <EmailInput
             id={`login-email-${id}`}
             name='email'
@@ -46,15 +46,15 @@ const LoginForm = () => {
           >
             로그인
           </button>
-        </div>
+        </div> */}
         <div className='mt-[1rem] space-y-[0.75rem]'>
-          <div className='flex items-center'>
+          {/* <div className='flex items-center'>
             <div className='flex-grow h-[0.0625rem] bg-gray-200'></div>
             <span className='px-[0.75rem] text-[0.75rem] sm:text-[0.875rem] text-gray-500'>
               또는
             </span>
             <div className='flex-grow h-[0.0625rem] bg-gray-200'></div>
-          </div>
+          </div> */}
           <button
             type='button'
             className='flex w-full px-[0.75rem] py-[0.6rem] sm:py-[0.5rem] text-[0.75rem] sm:text-[0.875rem] font-medium text-[#000000] bg-[#F2F2F2] rounded-md hover:bg-[#E6E6E6] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F2F2F2] relative'
@@ -65,12 +65,12 @@ const LoginForm = () => {
           </button>
         </div>
       </form>
-      <div className='text-center mt-[1rem]'>
+      {/* <div className='text-center mt-[1rem]'>
         <span className='text-gray-600'>계정이 없으신가요? </span>
         <Link to='#' className='text-primary-dark hover:underline'>
           회원가입
         </Link>
-      </div>
+      </div> */}
     </div>
   );
 };

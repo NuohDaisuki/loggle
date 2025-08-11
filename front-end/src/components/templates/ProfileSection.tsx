@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button } from '@/components/atoms/Button';
+// import { Button } from '@/components/atoms/Button';
 import DefaultProfileImg from '@/assets/defaultProfile.png';
 
 interface ProfileSectionProps {
@@ -11,7 +11,7 @@ interface ProfileSectionProps {
 const ProfileSection: React.FC<ProfileSectionProps> = ({
   profileUrl,
   onChangeProfile,
-  onResetProfile,
+  // onResetProfile,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,7 +33,7 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({
         }}
       />
 
-      {profileUrl ? (
+      {/* {profileUrl ? (
         <div className="flex gap-2">
           <Button
             size="sm"
@@ -61,7 +61,7 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({
         >
           프로필 추가
         </Button>
-      )}
+      )} */}
     </div>
   );
 };
