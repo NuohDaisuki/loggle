@@ -5,15 +5,16 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack } from 'react-icons/io5';
+import { IoArrowBack, IoClose } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 // API 서비스 import
-import logApi from '@/mocks/logapi';
+import { devlogService } from '@/services/devlogService';
+// import type { DevlogDetailGetItem } from '@/types/devlog';
 
-const ModifyLog = () => {
+const DevlogModify  = () => {
   const navigate = useNavigate();
   const { devlogId } = useParams<{ devlogId: string }>();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -24,7 +25,8 @@ const ModifyLog = () => {
   const [createdAt, setCreatedAt] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [tags, setTags] = useState<string[]>(['', '', '']);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
 
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
@@ -40,33 +42,41 @@ const ModifyLog = () => {
   useEffect(() => {
     const fetchDevlogDetail = async () => {
       if (!devlogId) {
-        navigate('/');
+        navigate('/devlogs');
         return;
       }
 
       try {
         setLoading(true);
-        const response = await logApi.getDevlogDetail(Number(devlogId));
+        
+        // MSW를 통한 API 호출
+        devlogService.getDevlogDetail(
+          Number(devlogId),
+          (data) => {
+            console.log('개발일지 조회 성공:', data);
+            setProjectName(data.devlogProjectTitle);
+            setCreatedAt(data.createdAt);
+            setTitle(data.title);
+            setContent(data.content);
 
-        if (response.message === '개발일지 조회 성공') {
-          const devlog = response.data;
-          setProjectName(devlog.projectName);
-          setCreatedAt(devlog.createdAt);
-          setTitle(devlog.title);
-          setContent(devlog.content);
-
-          // 태그 배열을 3개 요소로 맞춤
-          const paddedTags = [...devlog.tags];
-          while (paddedTags.length < 3) {
-            paddedTags.push('');
+            // 태그는 무제한, 공백 제거 및 비어있는 값 제거
+            const normalizedTags = (data.tags || [])
+              .map((t) => (typeof t === 'string' ? t.trim() : ''))
+              .filter((t) => t);
+            setTags(normalizedTags);
+            setLoading(false);
+          },
+          (error) => {
+            console.error('개발일지 조회 실패:', error);
+            alert('개발일지를 불러오는데 실패했습니다.');
+            navigate('/');
+            setLoading(false);
           }
-          setTags(paddedTags.slice(0, 3));
-        }
+        );
       } catch (error) {
-        // console.error('개발일지 조회 실패:', error);
+        console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
-      } finally {
         setLoading(false);
       }
     };
@@ -83,29 +93,25 @@ const ModifyLog = () => {
     const updateData = {
       title: title.trim(),
       content: content.trim(),
-      tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
+      tags: tags.filter((tag) => tag.trim() !== ''),
     };
 
     try {
-      // const response = await logApi.updateDevlog(Number(devlogId), updateData);
-      const response = await fetch(`/api/v1/devlogs/${devlogId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
+      // MSW를 통한 API 호출
+      devlogService.putDevlog(
+        updateData,
+        Number(devlogId),
+        () => {
+          alert('개발일지가 성공적으로 수정되었습니다.');
+          navigate(`/devlogs/${devlogId}`);
         },
-        body: JSON.stringify(updateData),
-      });
-      const data = await response.json();
-
-      if (data.message === '개발일지 수정 성공') {
-        alert('개발일지가 성공적으로 수정되었습니다.');
-        navigate('/');
-        setTimeout(() => {
-          navigate(`/detailLog/${devlogId}`);
-        }, 100);
-      }
+        (error) => {
+          console.error('개발일지 수정 실패:', error);
+          alert('개발일지 수정에 실패했습니다.');
+        }
+      );
     } catch (error) {
-      // console.error('개발일지 수정 실패:', error);
+      console.error('개발일지 수정 실패:', error);
       alert('개발일지 수정에 실패했습니다.');
     }
   };
@@ -114,15 +120,10 @@ const ModifyLog = () => {
     if (
       window.confirm('수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.')
     ) {
-      navigate('/');
+      navigate(-1);
     }
   };
 
-  const handleTagChange = (index: number, value: string) => {
-    const newTags = [...tags];
-    newTags[index] = value;
-    setTags(newTags);
-  };
 
   // 로딩 중일 때
   if (loading) {
@@ -142,9 +143,9 @@ const ModifyLog = () => {
         title='개발일지 수정 | Loggle'
         description='작성된 개발일지를 수정하세요.'
       />
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
         {/* 데스크톱 Sidebar */}
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
         {/* 모바일 Sidebar */}
@@ -153,14 +154,15 @@ const ModifyLog = () => {
           onClose={() => setIsSidebarOpen(false)}
         />
         {/* 메인 컨텐츠 영역 */}
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
@@ -189,7 +191,7 @@ const ModifyLog = () => {
                   size='md'
                   color='primary'
                   onClick={handleSubmit}
-                  disabled={!title.trim() || !content.trim()}
+                  disabled={!title?.trim() || !content?.trim()}
                 >
                   수정 완료
                 </Button>
@@ -211,24 +213,86 @@ const ModifyLog = () => {
                 className='text-lg'
               />
 
-              {/* 태그 입력칸 (3개) */}
+              {/* 태그 입력칸 (무제한 추가/삭제) */}
               <div>
                 <label className='block text-base font-medium text-base-foreground mb-3'>
-                  태그 (최대 3개)
+                  태그
                 </label>
-                <div className='flex flex-wrap gap-3'>
-                  {tags.map((tag, index) => (
-                    <div key={index} className='flex-1 min-w-[200px]'>
-                      <input
-                        type='text'
-                        value={tag}
-                        onChange={(e) => handleTagChange(index, e.target.value)}
-                        placeholder={`태그 ${index + 1}`}
-                        maxLength={20}
-                        className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
-                      />
-                    </div>
-                  ))}
+
+                {/* 태그 칩 */}
+                <div className='flex flex-wrap gap-2 mb-3'>
+                  {tags.length === 0 ? (
+                    <span className='text-sm text-base-muted'>태그가 없습니다. 아래 입력창에 태그를 추가하세요.</span>
+                  ) : (
+                    tags.map((tag, index) => (
+                      <span
+                        key={`${tag}-${index}`}
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-base-muted-30 text-base-foreground border border-base-muted text-xs'
+                      >
+                        #{tag}
+                        <button
+                          type='button'
+                          aria-label={`${tag} 태그 삭제`}
+                          className='ml-1 hover:opacity-80'
+                          onClick={() => {
+                            setTags((prev) => prev.filter((_, i) => i !== index));
+                          }}
+                        >
+                          <IoClose className='w-3.5 h-3.5' />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {/* 태그 추가 입력 */}
+                <div className='flex items-center gap-2'>
+                  <input
+                    type='text'
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = newTag.trim();
+                        if (!value) return;
+                        if (value.length > 20) {
+                          alert('태그는 20자 이내로 입력해주세요');
+                          return;
+                        }
+                        if (tags.includes(value)) {
+                          alert('이미 추가된 태그입니다');
+                          return;
+                        }
+                        setTags((prev) => [...prev, value]);
+                        setNewTag('');
+                      }
+                    }}
+                    placeholder='태그를 입력하고 Enter를 눌러 추가'
+                    aria-label='새 태그 입력'
+                    maxLength={50}
+                    className='flex-1 px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
+                  />
+                  <Button
+                    size='sm'
+                    color='primary'
+                    onClick={() => {
+                      const value = newTag.trim();
+                      if (!value) return;
+                      if (value.length > 20) {
+                        alert('태그는 20자 이내로 입력해주세요');
+                        return;
+                      }
+                      if (tags.includes(value)) {
+                        alert('이미 추가된 태그입니다');
+                        return;
+                      }
+                      setTags((prev) => [...prev, value]);
+                      setNewTag('');
+                    }}
+                  >
+                    추가
+                  </Button>
                 </div>
               </div>
 
@@ -246,7 +310,7 @@ const ModifyLog = () => {
                         마크다운 입력
                       </span>
                       <span className='text-xs text-base-muted'>
-                        {content.length} 글자
+                        {content?.length ?? 0} 글자
                       </span>
                     </div>
                     <textarea
@@ -268,7 +332,7 @@ const ModifyLog = () => {
                       </span>
                     </div>
                     <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
-                      {content.trim() ? (
+                      {content?.trim() ? (
                         <div className='prose prose-sm max-w-none'>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
@@ -416,4 +480,4 @@ const ModifyLog = () => {
   );
 };
 
-export default ModifyLog;
+export default DevlogModify;

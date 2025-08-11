@@ -6,11 +6,15 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack, IoClose } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';
+import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
+import { projectService } from '@/services/projectService';
+import type { ProjectItem } from '@/types/project';
+import devlogService from '@/services/devlogService';
+import type { AiRequest } from '@/types/ai';
 
 // ✨ 토스트 컴포넌트
 interface ToastProps {
@@ -85,15 +89,23 @@ const NetworkStatus: React.FC = () => {
   );
 };
 
-const CreateLog = () => {
+const DevlogCreate = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // 프로젝트 관련 상태 추가
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+
   // AI로 받은 데이터 상태
-  const [tags, setTags] = useState<string[]>(['', '', '']);
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
   const [questions, setQuestions] = useState<string[]>([]);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
 
@@ -203,6 +215,49 @@ const CreateLog = () => {
     }
   }, [questions]);
 
+  // 프로젝트 목록 가져오기 및 초기 선택 적용
+  useEffect(() => {
+    const fetchProjects = () => {
+      setIsLoadingProjects(true);
+      projectService.getProjects(
+        (data) => {
+          setProjects(data);
+          // ProjectDetail에서 넘어온 사전 선택 적용
+          const state = location.state as { devlogProjectId?: number } | null;
+          const preselectId = state?.devlogProjectId;
+          if (preselectId && data.some((p) => p.devlogProjectId === preselectId)) {
+            setSelectedProjectId(preselectId);
+          }
+        },
+        (error) => {
+          console.error('프로젝트 목록 조회 실패:', error);
+          showToast('error', '프로젝트 목록을 불러오는데 실패했습니다');
+        }
+      );
+      setIsLoadingProjects(false);
+    };
+
+    fetchProjects();
+  }, [location.state]);
+
+  // 드롭다운 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.project-dropdown')) {
+        setIsProjectDropdownOpen(false);
+      }
+    };
+
+    if (isProjectDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isProjectDropdownOpen]);
+
   // 토스트 표시 함수
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
@@ -227,43 +282,64 @@ const CreateLog = () => {
 
   // 에러 처리 함수
   const handleApiError = (error: any) => {
-    // const handleApiError = (error: any, context: string) => {
-    // console.error(`${context} 실패:`, error);
+    // 우선순위: 서버 응답 상태코드 → 에러 메시지에서 추출 → 네트워크 오류 → 기본 메시지
+    let statusCode: number | null = null;
 
-    if (error.message?.includes('HTTP Error:')) {
-      const status = parseInt(error.message.split(':')[1]?.trim());
+    // ApiErrorResponse 형태 (status가 문자열)
+    if (typeof error?.status === 'string' || typeof error?.status === 'number') {
+      const parsed = parseInt(String(error.status), 10);
+      if (!Number.isNaN(parsed)) statusCode = parsed;
+    }
 
-      switch (status) {
+    // 메시지에 포함된 HTTP 코드 패턴 처리
+    if (statusCode === null && typeof error?.message === 'string') {
+      const match = error.message.match(/HTTP\s*Error:\s*(\d{3})/i);
+      if (match) statusCode = parseInt(match[1], 10);
+    }
+
+    if (statusCode !== null) {
+      switch (statusCode) {
         case 400:
           showToast('error', '입력 정보를 확인해주세요');
-          break;
+          return;
         case 401:
           showToast('error', '로그인이 필요합니다');
-          break;
+          return;
         case 403:
           showToast('error', '권한이 없습니다');
-          break;
+          return;
         case 404:
           showToast('error', '리소스를 찾을 수 없습니다');
-          break;
+          return;
         case 429:
-          showToast(
-            'warning',
-            '요청이 너무 많습니다. 잠시 후 다시 시도해주세요'
-          );
-          break;
-        case 500:
-          showToast(
-            'error',
-            '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요'
-          );
-          break;
+          showToast('warning', '요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
+          return;
+        case 500: {
+          const msg = String(error?.message ?? '');
+          const noCommitsMsgIncluded =
+            msg.includes('프리뷰 생성에 실패') &&
+            msg.includes('기간 내 사용될 커밋이 없어서');
+          if (noCommitsMsgIncluded) {
+            showToast('warning', '마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+            return;
+          }
+          showToast('error', '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
+          return;
+        }
         default:
           showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+          return;
       }
-    } else {
-      showToast('error', '네트워크 연결을 확인해주세요');
     }
+
+    // 네트워크 오류 처리
+    if (error?.code === 'ERR_NETWORK' || error?.message === '서버 연결 실패') {
+      showToast('error', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    // 기본 메시지
+    // showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
   };
 
   // ✨ AI 요약/질문 생성 API 호출
@@ -273,58 +349,62 @@ const CreateLog = () => {
       return;
     }
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     setIsLoadingAI(true);
     setLoadingType('initial');
-    try {
-      const response = await fetch('/api/v1/devlogs/ai-preview', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          projectId: 1,
-          prompt: '',
-        }),
-      });
+    const aiRequest: AiRequest = {
+      devlogProjectId: selectedProjectId,
+      prompt: '',
+    };
 
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
+    devlogService.postAiPreview(
+      aiRequest,
+      (data) => {
+        if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
+          const receivedTags = (data.data.tags || []) as string[];
+          const normalizedTags = receivedTags
+            .map((t) => (typeof t === 'string' ? t.trim() : ''))
+            .filter((t) => t);
+          if (normalizedTags.length > 0) {
+            setTags((prev) => {
+              const existing = new Set(prev.map((t) => t.toLowerCase()));
+              const merged: string[] = [...prev];
+              normalizedTags.forEach((t) => {
+                if (!existing.has(t.toLowerCase())) merged.push(t);
+              });
+              return merged;
+            });
+          }
 
-      const data = await response.json();
+          const questionsData = data.data.questions || [];
+          const questionsArray = Array.isArray(questionsData)
+            ? questionsData
+            : [questionsData].filter(Boolean);
+          setQuestions(questionsArray);
 
-      if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
-        const receivedTags = data.data.tags || [];
-        const paddedTags = [...receivedTags, '', '', ''].slice(0, 3);
-        setTags(paddedTags);
+          const summary = data.data.summary;
+          if (Array.isArray(summary)) {
+            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
+            setContent(summaryContent);
+          } else {
+            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
+            setContent(summaryContent);
+          }
 
-        // ✨ questions 처리
-        const questionsData = data.data.questions || [];
-        const questionsArray = Array.isArray(questionsData)
-          ? questionsData
-          : [questionsData].filter(Boolean);
-
-        setQuestions(questionsArray);
-
-        // ✨ summary 배열 처리
-        const summary = data.data.summary;
-        if (Array.isArray(summary)) {
-          const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
-          setContent(summaryContent);
-        } else {
-          const summaryContent = summary ? `# 요약\n\n${summary}` : '';
-          setContent(summaryContent);
+          setIsAIContentGenerated(true);
+          showToast('success', 'AI가 질문을 생성했습니다! 🎉');
         }
-
-        setIsAIContentGenerated(true);
-        showToast('success', 'AI가 질문을 생성했습니다! 🎉');
+        setIsLoadingAI(false);
+      },
+      (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
       }
-    } catch (error) {
-      // handleApiError(error, 'AI 생성');
-      handleApiError(error);
-    } finally {
-      setIsLoadingAI(false);
-    }
+    );
   };
 
   // ✨ 추가 질문 생성
@@ -334,30 +414,26 @@ const CreateLog = () => {
       return;
     }
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
-      const response = await fetch('/api/v1/devlogs/questions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          projectId: 1,
-          prompt: '',
-        }),
+      devlogService.postAiQuestion({
+        devlogProjectId: selectedProjectId,
+        prompt: '',
+      }, (data) => {
+        if (data.message === '질문 한개 생성 성공') {
+          setQuestions((prev) => [...prev, data.data.question]);
+          showToast('info', '새로운 질문이 추가되었습니다! 💡');
+        }
+      }, (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.message === '질문 생성 성공') {
-        setQuestions((prev) => [...prev, data.data.question]);
-        showToast('info', '새로운 질문이 추가되었습니다! 💡');
-      }
     } catch (error) {
       // handleApiError(error, '추가 질문 생성');
       handleApiError(error);
@@ -370,39 +446,35 @@ const CreateLog = () => {
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim() || isSubmitting) return;
 
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
     if (!isOnline) {
       showToast('warning', '네트워크 연결을 확인해주세요');
       return;
     }
 
     const devLogData = {
-      projectId: 1,
+      devlogProjectId: selectedProjectId,
       title,
+      tags: tags.filter((tag) => tag.trim() !== ''),
       content,
-      tags: tags.filter((tag) => tag.trim() !== '').slice(0, 3),
     };
 
     setIsSubmitting(true);
-    try {
-      const response = await fetch('/api/v1/devlogs', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(devLogData),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.message === '개발일지 저장 성공') {
-        // console.log('개발일지 생성 완료');
-        showToast('success', '개발일지가 저장되었습니다! 🎉');
-        navigate('/');
-      }
+      try {
+        devlogService.postDevlog(
+          devLogData,
+          () => {
+            showToast('success', '개발일지가 저장되었습니다! 🎉');
+            navigate('/devlogs');
+          },
+          (error) => {
+            handleApiError(error);
+          }
+        );
     } catch (error) {
       // handleApiError(error, '개발일지 저장');
       handleApiError(error);
@@ -420,18 +492,12 @@ const CreateLog = () => {
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           showToast('info', '작성이 취소되었습니다');
-          navigate('/');
+          navigate(-1);
         }
       );
     } else {
-      navigate('/');
+      navigate(-1);
     }
-  };
-
-  const handleTagChange = (index: number, value: string) => {
-    const newTags = [...tags];
-    newTags[index] = value;
-    setTags(newTags);
   };
 
   return (
@@ -464,9 +530,9 @@ const CreateLog = () => {
         title='개발일지 작성 | Loggle'
         description='새로운 개발일지를 작성하세요.'
       />
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
         {/* 데스크톱 Sidebar */}
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
         {/* 모바일 Sidebar */}
@@ -476,25 +542,27 @@ const CreateLog = () => {
         />
 
         {/* 메인 컨텐츠 영역 */}
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
-                <button
+                <Button
+                  variant="icon"
                   onClick={handleCancel}
-                  className='p-2 hover:bg-transparent rounded-lg transition-colors'
+                  className='p-2 hover:bg-transparent'
                 >
-                  <IoArrowBack className='w-5 h-5 text-base-muted' />
-                </button>
+                  <IoArrowBack className='w-5 h-5' />
+                </Button>
                 <div>
                   <h1 className='text-2xl font-bold text-base-foreground'>
                     개발일지 작성하기
@@ -513,7 +581,7 @@ const CreateLog = () => {
                     onClick={generateAIContent}
                     disabled={isLoadingAI}
                   >
-                    🤖 질문 생성하기
+                    AI 요약 및 질문 생성하기
                   </Button>
                 ) : (
                   <Button
@@ -550,6 +618,100 @@ const CreateLog = () => {
           {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             <div className='space-y-6'>
+              {/* 프로젝트 선택 드롭다운 */}
+              <div>
+                <label className='block text-base font-medium text-base-foreground mb-3'>
+                  프로젝트 선택
+                </label>
+                <div className='relative project-dropdown'>
+                  <button
+                    type='button'
+                    onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsProjectDropdownOpen(!isProjectDropdownOpen);
+                      }
+                    }}
+                    className='w-full flex items-center justify-between px-4 py-3 border border-base-muted rounded-lg bg-base-white hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary transition-colors'
+                    disabled={isLoadingProjects}
+                    aria-haspopup='listbox'
+                    aria-expanded={isProjectDropdownOpen}
+                    aria-label='프로젝트 선택'
+                  >
+                    <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
+                      {selectedProjectId
+                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title
+                        : '프로젝트를 선택해주세요'}
+                    </span>
+                    <IoChevronDown 
+                      className={`w-5 h-5 text-base-muted transition-transform ${
+                        isProjectDropdownOpen ? 'rotate-180' : ''
+                      }`} 
+                    />
+                  </button>
+                  
+                  {isProjectDropdownOpen && (
+                    <div 
+                      className='absolute z-10 w-full mt-1 bg-base-white border border-base-muted rounded-lg shadow-lg max-h-60 overflow-y-auto'
+                      role='listbox'
+                      aria-label='프로젝트 목록'
+                    >
+                      {isLoadingProjects ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트 목록을 불러오는 중...
+                        </div>
+                      ) : projects.length === 0 ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트가 없습니다
+                        </div>
+                      ) : (
+                        projects.map((project) => (
+                          <button
+                            key={project.devlogProjectId}
+                            type='button'
+                            onClick={() => {
+                              setSelectedProjectId(project.devlogProjectId);
+                              setIsProjectDropdownOpen(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedProjectId(project.devlogProjectId);
+                                setIsProjectDropdownOpen(false);
+                              }
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-base-muted-30 transition-colors ${
+                              selectedProjectId === project.devlogProjectId 
+                                ? 'bg-primary text-base-white' 
+                                : 'text-base-foreground'
+                            }`}
+                            role='option'
+                            aria-selected={selectedProjectId === project.devlogProjectId}
+                          >
+                            <div className='font-medium'>{project.title}</div>
+                            {project.description && (
+                              <div className={`text-sm mt-1 ${
+                                selectedProjectId === project.devlogProjectId 
+                                  ? 'text-base-white/80' 
+                                  : 'text-base-muted'
+                              }`}>
+                                {project.description}
+                              </div>
+                            )}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+                {selectedProjectId && (
+                  <p className='text-xs text-base-muted mt-2'>
+                    선택된 프로젝트: {projects.find(p => p.devlogProjectId === selectedProjectId)?.title}
+                  </p>
+                )}
+              </div>
+
               {/* 제목 입력 */}
               <Input
                 id='devlog-title'
@@ -571,29 +733,97 @@ const CreateLog = () => {
                 className='text-lg'
               />
 
-              {/* 태그 입력칸 (3개) */}
+              {/* 태그 입력칸 (무제한 추가/삭제) */}
               <div>
                 <label
                   id='tags-label'
                   className='block text-base font-medium text-base-foreground mb-3'
                 >
-                  태그 (최대 3개)
+                  태그
                 </label>
-                <div className='flex flex-wrap gap-3'>
-                  {tags.map((tag, index) => (
-                    <div key={index} className='flex-1 min-w-[200px]'>
-                      <input
-                        type='text'
-                        value={tag}
-                        onChange={(e) => handleTagChange(index, e.target.value)}
-                        placeholder={`태그 ${index + 1}`}
-                        aria-labelledby='tags-label'
-                        aria-label={`태그 ${index + 1}`}
-                        maxLength={20}
-                        className='w-full px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
-                      />
-                    </div>
-                  ))}
+
+                {/* 태그 칩 */}
+                <div className='flex flex-wrap gap-2 mb-3'>
+                  {tags.length === 0 ? (
+                    <span className='text-sm text-base-muted'>
+                      태그가 없습니다. 아래 입력창에 태그를 추가하세요.
+                    </span>
+                  ) : (
+                    tags.map((tag, index) => (
+                      <span
+                        key={`${tag}-${index}`}
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-base-muted-30 text-base-foreground border border-base-muted text-xs'
+                      >
+                        #{tag}
+                        <button
+                          type='button'
+                          aria-label={`${tag} 태그 삭제`}
+                          className='ml-1 hover:opacity-80'
+                          onClick={() => {
+                            setTags((prev) =>
+                              prev.filter((_, i) => i !== index)
+                            );
+                          }}
+                        >
+                          <IoClose className='w-3.5 h-3.5' />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {/* 태그 추가 입력 */}
+                <div className='flex items-center gap-2'>
+                  <input
+                    type='text'
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = newTag.trim();
+                        if (!value) return;
+                        if (value.length > 20) {
+                          showToast(
+                            'warning',
+                            '태그는 20자 이내로 입력해주세요'
+                          );
+                          return;
+                        }
+                        if (tags.includes(value)) {
+                          showToast('info', '이미 추가된 태그입니다');
+                          return;
+                        }
+                        setTags((prev) => [...prev, value]);
+                        setNewTag('');
+                      }
+                    }}
+                    placeholder='태그를 입력하고 Enter를 눌러 추가'
+                    aria-labelledby='tags-label'
+                    aria-label='새 태그 입력'
+                    maxLength={50}
+                    className='flex-1 px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
+                  />
+                  <Button
+                    size='sm'
+                    color='primary'
+                    onClick={() => {
+                      const value = newTag.trim();
+                      if (!value) return;
+                      if (value.length > 20) {
+                        showToast('warning', '태그는 20자 이내로 입력해주세요');
+                        return;
+                      }
+                      if (tags.includes(value)) {
+                        showToast('info', '이미 추가된 태그입니다');
+                        return;
+                      }
+                      setTags((prev) => [...prev, value]);
+                      setNewTag('');
+                    }}
+                  >
+                    추가
+                  </Button>
                 </div>
                 <p className='text-xs text-base-muted mt-2'>
                   예: React, TypeScript, 알고리즘 등 (각 태그는 20자 이내)
@@ -796,4 +1026,4 @@ const CreateLog = () => {
   );
 };
 
-export default CreateLog;
+export default DevlogCreate;

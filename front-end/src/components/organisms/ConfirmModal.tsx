@@ -164,13 +164,13 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
         {/* 버튼 영역 */}
         <div className='flex justify-center gap-3 px-6 pb-6'>
-          <Button size='sm' width='short' color='muted' onClick={onClose}>
+          <Button size='sm' width='fit' color='muted' onClick={onClose}>
             {cancelText}
           </Button>
           <Button
             ref={confirmButtonRef}
             size='sm'
-            width='short'
+            width='fit'
             color={confirmColor}
             onClick={handleConfirm}
           >

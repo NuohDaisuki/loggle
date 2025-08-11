@@ -12,7 +12,7 @@ interface NavigationItem {
 // 네비게이션
 const headNavigation: NavigationItem[] = [
   { name: '개발일지', href: '/', icon: iconComponents['file'] },
-  { name: '회고', href: '/retro', icon: iconComponents['bulb'] },
+  { name: '회고', href: '/CreateRetro', icon: iconComponents['bulb'] },
   { name: '사용가이드', href: '/help', icon: iconComponents['help'] },
   { name: '설정', href: '/setting', icon: iconComponents['setting'] },
 ];
@@ -25,11 +25,6 @@ const NavigationItem = React.memo(({ item }: { item: NavigationItem }) => {
     }
   };
 
-  const isActive =
-    item.href === location.pathname ||
-    (location.pathname.startsWith('/community/') &&
-      item.href.startsWith('/community'));
-
   return (
     <li className='flex justify-center px-[1.3rem]'>
       <Link
@@ -37,20 +32,12 @@ const NavigationItem = React.memo(({ item }: { item: NavigationItem }) => {
         className={`
 					flex items-center gap-x-3 px-4 py-2.5 w-full rounded-lg
 					font-['Pretendard Variable'] text-[0.9rem] group
-					${
-            isActive
-              ? 'text-primary-dark bg-primary-10'
-              : 'text-gray-700 hover:text-primary hover:bg-primary-10'
-          }
+					text-gray-700 hover:text-primary hover:bg-primary-10
 				`}
         onClick={handleClick}
       >
         {React.createElement(item.icon, {
-          className: `w-4 h-4 min-w-4 ${
-            isActive
-              ? 'text-primary-dark'
-              : 'text-gray-500 group-hover:text-primary'
-          }`,
+          className: `w-4 h-4 min-w-4 text-gray-500 group-hover:text-primary`,
         })}
         <span className='font-semibold'>{item.name}</span>
       </Link>

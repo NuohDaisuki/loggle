@@ -1,6 +1,6 @@
-// src/store/userUserStore.ts
+// src/store/useUserStore.ts
 import { create } from 'zustand';
-import { dummyUser } from '@/data/dummyUser';
+// import { dummyUser } from '@/data/dummyUser';
 
 //실제 로그인된 사용자의 정보를 담는 타입 정의
 interface UserInfo {
@@ -18,7 +18,7 @@ interface UserStore {
 
 //스토어 구현
 const useUserStore = create<UserStore>((set) => ({
-  userInfo: dummyUser,
+  userInfo: null,
   setUserInfo: (user) => set({ userInfo: user }),
   clearUserInfo: () => set({ userInfo: null }),
 }));

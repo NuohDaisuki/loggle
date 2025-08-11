@@ -7,6 +7,7 @@ import {
   FaCircleQuestion,
   FaGear,
   FaChevronUp,
+  FaChevronDown,
   FaArrowRightFromBracket,
   FaCat,
   FaX,
@@ -15,10 +16,10 @@ import {
   FaInstagram,
   FaYoutube,
   FaSquareXTwitter,
+  FaCalendarDays,
 } from 'react-icons/fa6';
 
 import CustomLoggleIcon from './CustomLoggleIcon';
-
 
 const iconComponents = {
   loggle: CustomLoggleIcon,
@@ -28,6 +29,7 @@ const iconComponents = {
   help: FaCircleQuestion,
   setting: FaGear,
   up: FaChevronUp,
+  down: FaChevronDown,
   logout: FaArrowRightFromBracket,
   close: FaX,
   cat: FaCat,
@@ -36,6 +38,7 @@ const iconComponents = {
   insta: FaInstagram,
   youtube: FaYoutube,
   twitter: FaSquareXTwitter,
+  calendar: FaCalendarDays,
 };
 
 export { iconComponents };
