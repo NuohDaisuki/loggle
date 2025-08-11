@@ -10,7 +10,6 @@ import type {
   DevlogDetailGetResponse,
   DevlogPutRequest,
   DevlogFavoriteGetResponse,
-  DevlogFavoritePostRequest,
 } from '@/types/devlog';
 import type {
   AiRequest,
@@ -51,7 +50,14 @@ export const devlogService = {
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
-          fail(error.response?.data);
+          const respStatus = error.response?.status;
+          const respData = error.response?.data as ApiErrorResponse | undefined;
+          const merged: ApiErrorResponse = {
+            message: respData?.message ?? '요청 실패',
+            timestamp: respData?.timestamp ?? new Date().toISOString(),
+            status: String(respStatus ?? respData?.status ?? ''),
+          };
+          fail(merged);
         }
 
         throw error;
@@ -87,7 +93,14 @@ export const devlogService = {
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
           }
 
-          fail(error.response?.data);
+          const respStatus = error.response?.status;
+          const respData = error.response?.data as ApiErrorResponse | undefined;
+          const merged: ApiErrorResponse = {
+            message: respData?.message ?? '요청 실패',
+            timestamp: respData?.timestamp ?? new Date().toISOString(),
+            status: String(respStatus ?? respData?.status ?? ''),
+          };
+          fail(merged);
         }
 
         throw error;
@@ -346,12 +359,12 @@ export const devlogService = {
    * @param fail - 실패 시 콜백 함수
    */
   postFavorite: (
-    data: DevlogFavoritePostRequest,
+    devlogId: number,
     success: () => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .post(`/favorites`, data)
+      .post(`/favorites/${devlogId}`)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);

@@ -61,7 +61,10 @@ const DevlogDetail = () => {
         //실제 API 호출
         await devlogService.getDevlogDetail(devlogId, (data) => {
           console.log('개발일지 조회 성공:', data);
-            setDevlog(data);
+          const rawFavorite: unknown = (data as any).isFavorite ?? (data as any).favorite ?? (data as any).is_favorite;
+          const normalizedIsFavorite = rawFavorite === true || rawFavorite === 'true' || rawFavorite === 1 || rawFavorite === '1';
+
+          setDevlog({ ...data, isFavorite: normalizedIsFavorite });
         }, (error) => {
           console.error('개발일지 조회 실패:', error);
         });
@@ -81,27 +84,32 @@ const DevlogDetail = () => {
   const handleToggleFavorite = async () => {
     if (!devlog) return;
     const id = devlog.devlogId;
-    if (!devlog.isFavorite) {
-      // 즐겨찾기 추가
+    const willFavorite = !devlog.isFavorite;
+
+    // Optimistic UI update
+    setDevlog((prev) => (prev ? { ...prev, isFavorite: willFavorite } : prev));
+
+    if (willFavorite) {
       devlogService.postFavorite(
-        { devlogId: id },
+        id,
         () => {
-          setDevlog((prev) => (prev ? { ...prev, isFavorite: true } : prev));
           toast.success('즐겨찾기에 추가되었습니다.');
         },
         () => {
+          // revert on fail
+          setDevlog((prev) => (prev ? { ...prev, isFavorite: !willFavorite } : prev));
           toast.error('즐겨찾기 추가에 실패했습니다.');
         }
       );
     } else {
-      // 즐겨찾기 제거
       devlogService.deleteFavorite(
         id,
         () => {
-          setDevlog((prev) => (prev ? { ...prev, isFavorite: false } : prev));
           toast.success('즐겨찾기에서 제거되었습니다.');
         },
         () => {
+          // revert on fail
+          setDevlog((prev) => (prev ? { ...prev, isFavorite: !willFavorite } : prev));
           toast.error('즐겨찾기 제거에 실패했습니다.');
         }
       );

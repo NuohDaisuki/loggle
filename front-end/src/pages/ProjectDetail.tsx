@@ -219,11 +219,7 @@ const ProjectDetail = () => {
 
   // 개발일지 생성 핸들러
   const handleCreateDevLog = () => {
-    // console.log('개발일지 생성 로직 구현 예정');
-    // 여기에 실제 개발일지 생성 로직 추가
-    if (typeof window !== 'undefined') {
-      window.location.href = '/devlogs/create';
-    }
+    navigate('/devlogs/create', { state: { devlogProjectId: projectId } });
   };
 
   // 프로젝트 수정 핸들러
@@ -464,16 +460,14 @@ const ProjectDetail = () => {
                   <p className='text-gray-600 mb-4'>
                     오늘의 개발일지가 작성되었습니다!
                   </p>
-                  <Button
+                  {/* <Button
                     size='md'
                     width='fit'
                     color='primary'
-                    onClick={() => {
-                      /* 오늘 개발일지 보기 */
-                    }}
+                    onClick={() => {}}
                   >
                     오늘의 개발일지 보기
-                  </Button>
+                  </Button> */}
                 </div>
               ) : (
                 <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
