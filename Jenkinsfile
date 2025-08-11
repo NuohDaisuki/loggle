@@ -190,7 +190,19 @@ pipeline {
                             string(credentialsId: 'staging-ai-api-report-url', variable: 'STAGING_AI_API_REPORT_URL'),
                             string(credentialsId: 'staging-ai-api-question-url', variable: 'STAGING_AI_API_QUESTION_URL'),
                             string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
-                            string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION')
+                            string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION'),
+                            // --- AI 서비스 관련 Credentials 추가 ---
+                            string(credentialsId: 'staging-openai-api-key', variable: 'STAGING_OPENAI_API_KEY'),
+                            string(credentialsId: 'staging-openai-api-base', variable: 'STAGING_OPENAI_API_BASE'),
+                            string(credentialsId: 'staging-github-api-base', variable: 'STAGING_GITHUB_API_BASE'),
+                            string(credentialsId: 'staging-gitlab-api-base', variable: 'STAGING_GITLAB_API_BASE'),
+                            string(credentialsId: 'staging-gitlab-ssafy-api-base', variable: 'STAGING_GITLAB_SSAFY_API_BASE'),
+                            string(credentialsId: 'staging-allowed-origins', variable: 'STAGING_ALLOWED_ORIGINS'),
+                            string(credentialsId: 'staging-project-name', variable: 'STAGING_PROJECT_NAME'),
+                            string(credentialsId: 'staging-max-concurrent-requests', variable: 'STAGING_MAX_CONCURRENT_REQUESTS'),
+                            string(credentialsId: 'staging-max-commits-per-task', variable: 'STAGING_MAX_COMMITS_PER_TASK'),
+                            string(credentialsId: 'staging-days-to-collect', variable: 'STAGING_DAYS_TO_COLLECT'),
+                            string(credentialsId: 'staging-api-v1-str', variable: 'STAGING_API_V1_STR')
                         ]) {
                             dir('./infra/ci-cd/apps/staging') {
                                 sh "docker compose -f docker-compose.staging.yml up -d"
