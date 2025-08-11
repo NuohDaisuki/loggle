@@ -1,47 +1,63 @@
-// 회고 관련 타입 정의
+// types/retro.ts
 export type RetroTemplate = 'KPT' | 'TIL' | 'CSS' | 'NONE';
 
-export interface Devlog {
-  id: number;
-  title: string;
-  tags: string[];
+// 컨텐츠 타입들
+export interface KPTContent {
+  keep: string;
+  problem: string;
+  try: string;
 }
 
-export interface AIRetroContent {
-  // KPT 템플릿용
-  keep?: string;
-  problem?: string;
-  try?: string;
-
-  // Q&A 템플릿용 (TIL, CSS, NONE)
-  Q1?: string;
-  A1?: string;
-  Q2?: string;
-  A2?: string;
-  Q3?: string;
-  A3?: string;
+export interface TILContent {
+  today: string;
+  insight: string;
+  learned: string;
 }
 
-export interface CreateRetroRequest {
-  retroProjectId: number;
-  retroFolderId?: number | null;
-  title: string;
-  description: string;
-  template: RetroTemplate;
-  aiRetro: AIRetroContent;
+export interface CSSContent {
+  continue: string;
+  stop: string;
+  start: string;
 }
 
+export interface NONETextContent {
+  text: string;
+}
+
+export interface NONEQAContent {
+  Q1: string;
+  A1: string;
+  Q2: string;
+  A2: string;
+  Q3: string;
+  A3: string;
+}
+
+export type AIRetroContent =
+  | KPTContent
+  | TILContent
+  | CSSContent
+  | NONETextContent
+  | NONEQAContent;
+
+// API 요청 타입들
 export interface GenerateAIRetroRequest {
-  template: RetroTemplate;
+  retroProjectId: number;
+  template?: RetroTemplate; // 개인 프로젝트에서만 필요
+  retroFolderId?: number; // 팀 프로젝트에서만 필요
   devlogIds: number[];
 }
 
-export interface APIResponse<T = any> {
-  message: string;
-  data?: T;
-  error?: string;
+export interface SaveRetroRequest {
+  retroProjectId: number;
+  title?: string; // 개인 프로젝트에서만 필요
+  description?: string; // 개인 프로젝트에서만 필요
+  template?: RetroTemplate; // 개인 프로젝트에서만 필요
+  retroFolderId?: number; // 팀 프로젝트에서만 필요
+  content: AIRetroContent;
 }
 
+// API 응답 타입들
 export interface DevlogsResponse {
   message: string;
   data: Devlog[];
@@ -50,6 +66,7 @@ export interface DevlogsResponse {
 export interface AIRetroResponse {
   message: string;
   data: {
+    template: RetroTemplate;
     aiRetro: AIRetroContent;
   };
 }
@@ -61,9 +78,21 @@ export interface CreateRetroResponse {
   };
 }
 
+export interface Devlog {
+  id: number;
+  title: string;
+  tags: string[];
+}
+
+export interface RetroTemplateOption {
+  value: RetroTemplate;
+  label: string;
+  description: string;
+}
+
 export interface ToastState {
-  message: string;
   type: 'success' | 'error' | 'warning' | 'info';
+  message: string;
 }
 
 export interface ConfirmModalState {
@@ -73,8 +102,13 @@ export interface ConfirmModalState {
   onConfirm: () => void;
 }
 
-export interface RetroTemplateOption {
-  value: RetroTemplate;
-  label: string;
-  description: string;
+export interface RetroFolder {
+  retroFolderId: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface RetroFoldersResponse {
+  message: string;
+  data: RetroFolder[];
 }

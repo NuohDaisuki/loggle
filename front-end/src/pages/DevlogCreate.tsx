@@ -745,7 +745,9 @@ const DevlogCreate = () => {
                 {/* 태그 칩 */}
                 <div className='flex flex-wrap gap-2 mb-3'>
                   {tags.length === 0 ? (
-                    <span className='text-sm text-base-muted'>태그가 없습니다. 아래 입력창에 태그를 추가하세요.</span>
+                    <span className='text-sm text-base-muted'>
+                      태그가 없습니다. 아래 입력창에 태그를 추가하세요.
+                    </span>
                   ) : (
                     tags.map((tag, index) => (
                       <span
@@ -758,7 +760,9 @@ const DevlogCreate = () => {
                           aria-label={`${tag} 태그 삭제`}
                           className='ml-1 hover:opacity-80'
                           onClick={() => {
-                            setTags((prev) => prev.filter((_, i) => i !== index));
+                            setTags((prev) =>
+                              prev.filter((_, i) => i !== index)
+                            );
                           }}
                         >
                           <IoClose className='w-3.5 h-3.5' />
@@ -780,7 +784,10 @@ const DevlogCreate = () => {
                         const value = newTag.trim();
                         if (!value) return;
                         if (value.length > 20) {
-                          showToast('warning', '태그는 20자 이내로 입력해주세요');
+                          showToast(
+                            'warning',
+                            '태그는 20자 이내로 입력해주세요'
+                          );
                           return;
                         }
                         if (tags.includes(value)) {

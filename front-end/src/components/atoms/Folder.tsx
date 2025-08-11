@@ -1,7 +1,13 @@
 import React from 'react';
 
 type FolderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'register';
-type FolderColor = 'primary' | 'muted' | 'secondary' | 'tertiary' | 'amber';
+type FolderColor =
+  | 'primary'
+  | 'muted'
+  | 'secondary'
+  | 'tertiary'
+  | 'amber'
+  | 'blue'; // 👈 blue 추가
 
 interface FolderProps {
   size?: FolderSize;
@@ -59,6 +65,15 @@ const colorStyles: Record<
     border: 'border-gray-200',
     text: 'text-gray-700',
     icon: 'text-amber-500',
+  },
+  // 👇 회고 폴더용 파란색 추가
+  blue: {
+    active:
+      'bg-gradient-to-br from-blue-50 to-blue-100 text-blue-700 border-blue-200',
+    hover:
+      'hover:from-blue-100 hover:to-blue-200 hover:text-blue-800 hover:border-blue-300',
+    pressed:
+      'active:from-blue-200 active:to-blue-300 active:text-blue-900 active:border-blue-400',
   },
 };
 
