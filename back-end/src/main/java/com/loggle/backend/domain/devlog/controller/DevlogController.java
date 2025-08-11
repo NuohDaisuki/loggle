@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.loggle.backend.domain.auth.jwt.JwtTokenProvider;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
@@ -28,6 +28,7 @@ import com.loggle.backend.global.util.ApiResult;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -38,13 +39,17 @@ import lombok.RequiredArgsConstructor;
 public class DevlogController {
 
 	private final DevlogService devlogService;
+	private final JwtTokenProvider jwtTokenProvider;
 
 	@Operation(summary = "개발일지 AI 요약/질문 생성 (휘발성)")
 	@PostMapping("/ai-preview")
 	public ResponseEntity<?> generatePreview(
-		@RequestHeader("X-User-Id") Long userId,
+		HttpServletRequest request,
 		@RequestBody @Valid DevlogAIPreviewRequestDto dto
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		DevlogAIPreviewResponseDto response = devlogService.generatePreview(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("개발일지 생성 및 AI 요약/질문 완료", response));
 	}
@@ -52,9 +57,12 @@ public class DevlogController {
 	@Operation(summary = "개발일지 질문 한 개 추가 생성")
 	@PostMapping("/questions")
 	public ResponseEntity<?> generateQuestion(
-		@RequestHeader("X-User-Id") Long userId,
+		HttpServletRequest request,
 		@RequestBody @Valid DevlogAIQuestionRequestDto dto
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		DevlogAIQuestionResponseDto response = devlogService.generateQuestion(userId, dto);
 		return ResponseEntity.ok(ApiResult.of("질문 한개 생성 성공", response));
 	}
@@ -62,9 +70,12 @@ public class DevlogController {
 	@Operation(summary = "개발일지 저장/등록")
 	@PostMapping
 	public ResponseEntity<?> createDevlog(
-		@RequestHeader("X-User-Id") Long userId,
+		HttpServletRequest request,
 		@RequestBody @Valid DevlogCreateRequestDto dto
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		devlogService.createDevlog(userId, dto);
 		return ResponseEntity.ok(ApiResult.message("개발일지 저장/등록 성공"));
 	}
@@ -73,21 +84,24 @@ public class DevlogController {
 	@Operation(summary = "개발일지 목록 조회")
 	@GetMapping
 	public ResponseEntity<?> getDevlogs(
-		@RequestHeader("X-User-Id") Long userId,
+		HttpServletRequest request,
 		@RequestParam(required = false) Long projectId,
 		@RequestParam(required = false) String keyword,
 		@RequestParam(defaultValue = "desc") String sort
 	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		List<DevlogResponseDto> response = devlogService.getAllDevlogs(userId, projectId, keyword, sort);
 		return ResponseEntity.ok(ApiResult.of("개발일지 목록 조회 성공", response));
 	}
 
 	@Operation(summary = "개발일지 상세 조회")
 	@GetMapping("/{devlogId}")
-	public ResponseEntity<?> getDevlog(
-		@PathVariable Long devlogId,
-		@RequestHeader("X-User-Id") Long userId
-	) {
+	public ResponseEntity<?> getDevlog(HttpServletRequest request, @PathVariable Long devlogId) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		DevlogDetailResponseDto response = devlogService.getDevlog(userId, devlogId);
 		return ResponseEntity.ok(ApiResult.of("개발일지 조회 성공", response));
 	}
@@ -95,11 +109,14 @@ public class DevlogController {
 	@Operation(summary = "개발일지 수정")
 	@PutMapping("/{devlogId}")
 	public ResponseEntity<?> updateDevlog(
+		HttpServletRequest request,
 		@PathVariable Long devlogId,
-		@RequestHeader("X-User-Id") Long userId,
 		@RequestBody @Valid DevlogUpdateRequestDto dto
 	) {
-		var resultDto = devlogService.updateDevlog(userId, devlogId, dto);
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
+		DevlogResponseDto resultDto = devlogService.updateDevlog(userId, devlogId, dto);
 		DevlogUpdateResponseDto response = new DevlogUpdateResponseDto(resultDto.getDevlogProjectId(),
 			resultDto.getDevlogId());
 
@@ -108,10 +125,10 @@ public class DevlogController {
 
 	@Operation(summary = "개발일지 삭제")
 	@DeleteMapping("/{devlogId}")
-	public ResponseEntity<?> deleteDevlog(
-		@PathVariable Long devlogId,
-		@RequestHeader("X-User-Id") Long userId
-	) {
+	public ResponseEntity<?> deleteDevlog(HttpServletRequest request, @PathVariable Long devlogId) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
 		devlogService.deleteDevlog(userId, devlogId);
 		return ResponseEntity.ok(ApiResult.message("개발일지 삭제 성공"));
 	}
