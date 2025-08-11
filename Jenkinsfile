@@ -131,9 +131,32 @@ pipeline {
 
                     // 2. 브랜치에 따라 다른 배포 방식 실행
                     if (env.BRANCH_RESOLVED == 'master') {
-                        echo "Starting Blue/Green Deployment to Production..."
-                        sh "chmod +x ./infra/ci-cd/deploy.sh"
-                        sh "./infra/ci-cd/deploy.sh"
+                        echo "Starting Blue/Green Deployment to Production with environment variables..."
+                        // 프로덕션 배포에 필요한 모든 Credentials를 로드합니다.
+                        withCredentials([
+                            string(credentialsId: 'production-postgres-user', variable: 'PROD_POSTGRES_USER'),
+                            string(credentialsId: 'production-postgres-password', variable: 'PROD_POSTGRES_PASSWORD'),
+                            string(credentialsId: 'production-postgres-db-name', variable: 'PROD_POSTGRES_DB_NAME'),
+                            string(credentialsId: 'production-redis-password', variable: 'PROD_REDIS_PASSWORD'),
+                            string(credentialsId: 'production-postgres-full-url', variable: 'PROD_POSTGRES_FULL_URL'),
+                            string(credentialsId: 'production-redis-host', variable: 'PROD_REDIS_HOST'),
+                            string(credentialsId: 'production-redis-port', variable: 'PROD_REDIS_PORT'),
+                            string(credentialsId: 'production-google-client-id', variable: 'PROD_GOOGLE_CLIENT_ID'),
+                            string(credentialsId: 'production-google-client-password', variable: 'PROD_GOOGLE_CLIENT_PASSWORD'),
+                            string(credentialsId: 'production-jwt-secret-key', variable: 'PROD_JWT_SECRET_KEY'),
+                            string(credentialsId: 'production-jwt-access-expiration', variable: 'PROD_JWT_ACCESS_EXPIRATION'),
+                            string(credentialsId: 'production-jwt-refresh-expiration', variable: 'PROD_JWT_REFRESH_EXPIRATION'),
+                            string(credentialsId: 'production-front-base-url', variable: 'PROD_FRONT_BASE_URL'),
+                            string(credentialsId: 'production-front-redirect-uri', variable: 'PROD_FRONT_REDIRECT_URI'),
+                            string(credentialsId: 'production-ai-api-commit-fetch-url', variable: 'PROD_AI_API_COMMIT_FETCH_URL'),
+                            string(credentialsId: 'production-ai-api-report-url', variable: 'PROD_AI_API_REPORT_URL'),
+                            string(credentialsId: 'production-ai-api-question-url', variable: 'PROD_AI_API_QUESTION_URL'),
+                            string(credentialsId: 'production-invite-secret-key', variable: 'PROD_INVITE_SECRET_KEY'),
+                            string(credentialsId: 'production-invite-expiration', variable: 'PROD_INVITE_EXPIRATION')
+                        ]) {
+                            sh "chmod +x ./infra/ci-cd/deploy.sh"
+                            sh "./infra/ci-cd/deploy.sh"
+                        }
                     } else if (env.BRANCH_RESOLVED == 'staging') {
                         echo "Deploying applications to Staging environment..."
                         // Staging 배포에 필요한 모든 Credentials를 로드
