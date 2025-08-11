@@ -1,8 +1,8 @@
 // src/components/organisms/LoadingScreen.tsx
 import React from 'react';
-import { Spinner } from '@/components/atoms/Spinner';
+import CatRunnerGame from '@/components/atoms/CatRunnerGame';
 
-type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing'; // 쉽게 확장 가능
+type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing';
 
 interface LoadingScreenProps {
   type?: LoadingType;
@@ -10,6 +10,7 @@ interface LoadingScreenProps {
   message1?: string;
   message2?: string;
   subtitle?: string;
+  gameHeight?: number;
 }
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
@@ -18,8 +19,8 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   message1,
   message2,
   subtitle = '잠시만 기다려주세요...',
+  gameHeight = 160,
 }) => {
-  // 타입에 따른 기본값 설정 - 여기서만 관리!
   const getDefaults = () => {
     switch (type) {
       case 'initial':
@@ -57,23 +58,30 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const defaults = getDefaults();
 
   return (
-    <div className='fixed inset-0 bg-base-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-50'>
-      <div className='text-center'>
-        <div className='text-4xl mb-6'>{defaults.icon}</div>
-        <p className='text-lg font-medium text-base-foreground mb-2'>
-          {defaults.message1}
-        </p>
-        {defaults.message2 && (
-          <p className='text-lg font-medium text-base-foreground mb-8'>
-            {defaults.message2}
-          </p>
-        )}
+    <div className='fixed inset-0 bg-base-white/90 backdrop-blur-sm flex items-center justify-center z-50'>
+      <div className='w-full max-w-2xl mx-4'>
+        <div className='bg-white/90 border border-gray-200 rounded-2xl shadow-sm p-6'>
+          {/* 로딩 메시지 */}
+          <div className='text-center mb-6'>
+            <div className='text-4xl mb-4'>{defaults.icon}</div>
+            <p className='text-lg font-medium text-base-foreground'>
+              {defaults.message1}
+            </p>
+            {defaults.message2 && (
+              <p className='text-lg font-medium text-base-foreground mt-1'>
+                {defaults.message2}
+              </p>
+            )}
+          </div>
 
-        <div className='flex justify-center mb-4'>
-          <Spinner size='large' color='primary' />
+          {/* 고양이 러너 게임 */}
+          <div className='rounded-xl border border-gray-100 bg-white p-3 mb-4'>
+            <CatRunnerGame height={gameHeight} />
+          </div>
+
+          {/* 하단 안내문 */}
+          <p className='text-sm text-base-muted text-center'>{subtitle}</p>
         </div>
-
-        <p className='text-sm text-base-muted'>{subtitle}</p>
       </div>
     </div>
   );

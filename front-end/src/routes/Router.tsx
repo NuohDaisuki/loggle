@@ -14,6 +14,11 @@ import ProjectHome from '@/pages/ProjectHome';
 import Projects from '@/pages/Projects';
 import CreateRetro from '@/pages/CreateRetro';
 import ModifyProject from '@/pages/ModifyProject';
+import Guide from '@/pages/Guide';
+import Setting from '@/pages/Setting';
+import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+import RetroProjects from '@/pages/RetroProjects';
+import CreateRetroProject from '@/pages/CreateRetroProject';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -43,7 +48,17 @@ const Router = () => {
         <Route path='/devlog-projects' element={<Projects />} />
         <Route path='/devlog-projects/:id' element={<ProjectHome />} />
         <Route path='/modify-project/:projectId' element={<ModifyProject />} />
+        <Route path='/retro-projects' element={<RetroProjects />} />
         <Route path='/createRetro' element={<CreateRetro />} />
+        <Route path='/guide' element={<Guide />} />
+        <Route path='/setting' element={<Setting />} />
+        {/* 로딩 테스트 페이지 */}
+        <Route
+          path='/loading-test'
+          element={<LoadingScreen type='initial' />}
+        />
+        <Route path='/retro-projects' element={<RetroProjects />} />
+        <Route path='/retro-projects/create' element={<CreateRetroProject />} />
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
