@@ -91,8 +91,8 @@ const Mypage = () => {
     gitService.getGit(
       (data) => {
         const mapped: AccessTokenItem[] = data.map((g: GitGetItem) => ({
-          id: g.gitId,
-          provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+          id: g.tokenId,
+          provider: g.type === 'GITHUB' ? 'GitHub' : 'GitLab',
           token: g.accessToken,
         }));
         setTokens(mapped);
@@ -188,7 +188,7 @@ const Mypage = () => {
       return;
     }
     const payload: GitPostRequest = {
-      type: newProvider === 'GitHub' ? 'github' : 'gitlab',
+      type: newProvider === 'GitHub' ? 'GITHUB' : 'GITLAB',
       accessToken: token,
     };
     gitService.postGit(
@@ -197,8 +197,8 @@ const Mypage = () => {
         gitService.getGit(
           (data) => {
             const mapped: AccessTokenItem[] = data.map((g) => ({
-              id: g.gitId,
-              provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+              id: g.tokenId,
+              provider: g.type === 'GITHUB' ? 'GitHub' : 'GitLab',
               token: g.accessToken,
             }));
             setTokens(mapped);
@@ -353,7 +353,7 @@ const Mypage = () => {
                           <div className='text-sm text-gray-500'>등록된 토큰이 없습니다.</div>
                         ) : (
                           tokens.map((t) => (
-                            <div key={t.id} className='flex items-center gap-2 border rounded-lg px-3 py-2'>
+                            <div key={`${t.id}-${t.provider}`} className='flex items-center gap-2 border rounded-lg px-3 py-2'>
                               <span className='px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700'>{t.provider}</span>
                               <input
                                 type='text'

@@ -92,8 +92,8 @@ const Home = () => {
     gitService.getGit(
       (data) => {
         const mapped: AccessTokenItem[] = data.map((g: GitGetItem) => ({
-          id: g.gitId,
-          provider: g.type === 'github' ? 'GitHub' : 'GitLab',
+          id: g.tokenId,
+          provider: g.type === 'GITHUB' ? 'GitHub' : 'GitLab',
           token: g.accessToken,
         }));
         setTokens(mapped);

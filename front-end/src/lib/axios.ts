@@ -50,12 +50,14 @@ const refreshAccessToken = async () => {
 axiosInstance.interceptors.response.use(
   (response) => {
     console.log('=== Axios 응답 인터셉터 (성공) ===');
+    console.log('응답 URL:', response.config.url);
     console.log('응답 상태:', response.status);
     console.log('응답 데이터:', response.data);
     return response;
   },
   async (error) => {
     console.log('=== Axios 응답 인터셉터 (에러) ===');
+    console.log('에러 URL:', error.config.url);
     console.log('에러 객체:', error);
     console.log('에러 상태:', error.response?.status);
     console.log('에러 메시지:', error.response?.data);

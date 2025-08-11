@@ -181,7 +181,7 @@ export const userService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     try {
-      await axiosInstance.get<UserStampResponse>(`/stamps`).then((response) => {
+      await axiosInstance.get<UserStampResponse>(`/stamp/my`).then((response) => {
         success(response.data.data);
       });
     } catch (error) {
