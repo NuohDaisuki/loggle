@@ -14,7 +14,6 @@ import type {
 } from '@/types/devlog';
 import type {
   AiRequest,
-  AiPreviewItem,
   AiPreviewResponse,
   AiQuestionResponse,
 } from '@/types/ai';
@@ -29,13 +28,13 @@ export const devlogService = {
    */
   postAiPreview: (
     aiRequest: AiRequest,
-    success: (data: AiPreviewItem) => void,
+    success: (data: AiPreviewResponse) => void,
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
       .post<AiPreviewResponse>('/devlogs/ai-preview', aiRequest)
       .then((response) => {
-        success(response.data.data);
+        success(response.data);
       })
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -105,7 +104,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .post('/devlogs/questions', request)
+      .post('/devlogs', request)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -176,7 +175,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .get<DevlogsGetResponse>(`/devlogs/project/${projectId}`)
+      .get<DevlogsGetResponse>(`/devlogs?projectId=${projectId}`)
       .then((response) => {
         success(response.data.data);
       })
@@ -316,7 +315,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .get<DevlogFavoriteGetResponse>(`/favorite`)
+      .get<DevlogFavoriteGetResponse>(`/favorites`)
       .then((response) => {
         success(response.data);
       })
@@ -352,7 +351,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .post(`/favorite`, data)
+      .post(`/favorites`, data)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);
@@ -386,7 +385,7 @@ export const devlogService = {
     fail: (error: ApiErrorResponse) => void
   ) => {
     axiosInstance
-      .delete(`/favorite/${devlogId}`)
+      .delete(`/favorites/${devlogId}`)
       .then(success)
       .catch((error) => {
         // console.error('Error occurred:', error);

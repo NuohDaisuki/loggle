@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
@@ -27,7 +27,11 @@ import type { DevlogDetailGetItem } from '@/types/devlog';
 
 const DevlogDetail = () => {
   const navigate = useNavigate();
-  const { devlogId } = useParams<{ devlogId: string }>();
+  const { devlogId: devlogIdParam } = useParams<{ devlogId: string }>();
+  const devlogId = useMemo(() => {
+    if (!devlogIdParam) return NaN;
+    return parseInt(devlogIdParam, 10);
+  }, [devlogIdParam]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [devlog, setDevlog] = useState<DevlogDetailGetItem | null>(null);
@@ -45,7 +49,8 @@ const DevlogDetail = () => {
   // 개발일지 상세 조회
   useEffect(() => {
     const fetchDevlogDetail = async () => {
-      if (!devlogId) {
+      
+      if (!devlogId || Number.isNaN(devlogId)) {
         navigate('/');
         return;
       }
@@ -54,7 +59,7 @@ const DevlogDetail = () => {
         setLoading(true);
 
         //실제 API 호출
-        await devlogService.getDevlogDetail(Number(devlogId), (data) => {
+        await devlogService.getDevlogDetail(devlogId, (data) => {
           console.log('개발일지 조회 성공:', data);
             setDevlog(data);
         }, (error) => {
@@ -75,21 +80,31 @@ const DevlogDetail = () => {
   // 즐겨찾기 토글
   const handleToggleFavorite = async () => {
     if (!devlog) return;
-    try {
-      // 모킹 함수 호출 주석 처리
-      // await logApi.toggleDevlogFavorite(devlog.devlogId);
-
-      // fetch로 실제 API 호출
-      await fetch(`/api/v1/devlogs/${devlog.devlogId}/favorite`, {
-        method: 'POST',
-      });
-
-      setDevlog((prev) =>
-        prev ? { ...prev, isFavorite: !prev.isFavorite } : null
+    const id = devlog.devlogId;
+    if (!devlog.isFavorite) {
+      // 즐겨찾기 추가
+      devlogService.postFavorite(
+        { devlogId: id },
+        () => {
+          setDevlog((prev) => (prev ? { ...prev, isFavorite: true } : prev));
+          toast.success('즐겨찾기에 추가되었습니다.');
+        },
+        () => {
+          toast.error('즐겨찾기 추가에 실패했습니다.');
+        }
       );
-    } catch (error) {
-      // console.error('즐겨찾기 변경 실패:', error);
-      alert('즐겨찾기 상태 변경에 실패했습니다.');
+    } else {
+      // 즐겨찾기 제거
+      devlogService.deleteFavorite(
+        id,
+        () => {
+          setDevlog((prev) => (prev ? { ...prev, isFavorite: false } : prev));
+          toast.success('즐겨찾기에서 제거되었습니다.');
+        },
+        () => {
+          toast.error('즐겨찾기 제거에 실패했습니다.');
+        }
+      );
     }
   };
 
@@ -146,7 +161,7 @@ const DevlogDetail = () => {
     <>
       <SEO
         title={`${devlog.title} | Loggle`}
-        description={devlog.content.substring(0, 150)}
+        description="로글의 개발일지 상세정보 페이지입니다."
       />
 
       <div className='w-full h-screen flex flex-row bg-base-muted-30'>
@@ -175,7 +190,7 @@ const DevlogDetail = () => {
             <div className='flex items-center justify-between mb-4'>
               <div>
                 <h1 className='text-2xl font-bold text-base-foreground mb-2'>
-                  {devlog.projectName}
+                  {devlog.devlogProjectTitle}
                 </h1>
                 <p className='text-base-muted'>
                   {formatDate(devlog.createdAt)} 개발일지

@@ -54,7 +54,7 @@ const DevlogModify  = () => {
           Number(devlogId),
           (data) => {
             console.log('개발일지 조회 성공:', data);
-            setProjectName(data.projectName);
+            setProjectName(data.devlogProjectTitle);
             setCreatedAt(data.createdAt);
             setTitle(data.title);
             setContent(data.content);
@@ -191,7 +191,7 @@ const DevlogModify  = () => {
                   size='md'
                   color='primary'
                   onClick={handleSubmit}
-                  disabled={!title.trim() || !content.trim()}
+                  disabled={!title?.trim() || !content?.trim()}
                 >
                   수정 완료
                 </Button>
@@ -310,7 +310,7 @@ const DevlogModify  = () => {
                         마크다운 입력
                       </span>
                       <span className='text-xs text-base-muted'>
-                        {content.length} 글자
+                        {content?.length ?? 0} 글자
                       </span>
                     </div>
                     <textarea
@@ -332,7 +332,7 @@ const DevlogModify  = () => {
                       </span>
                     </div>
                     <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
-                      {content.trim() ? (
+                      {content?.trim() ? (
                         <div className='prose prose-sm max-w-none'>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}

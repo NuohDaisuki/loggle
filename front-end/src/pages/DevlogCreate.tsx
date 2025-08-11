@@ -13,6 +13,8 @@ import remarkGfm from 'remark-gfm';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { projectService } from '@/services/projectService';
 import type { ProjectItem } from '@/types/project';
+import devlogService from '@/services/devlogService';
+import type { AiRequest } from '@/types/ai';
 
 // ✨ 토스트 컴포넌트
 interface ToastProps {
@@ -327,67 +329,55 @@ const DevlogCreate = () => {
 
     setIsLoadingAI(true);
     setLoadingType('initial');
-    try {
-      const response = await fetch('/api/v1/devlogs/ai-preview', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          projectId: selectedProjectId,
-          prompt: '',
-        }),
-      });
+    const aiRequest: AiRequest = {
+      devlogProjectId: selectedProjectId,
+      prompt: '',
+    };
 
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.message === 'AI 요약/질문 생성 성공') {
-        const receivedTags = (data.data.tags || []) as string[];
-        const normalizedTags = receivedTags
-          .map((t) => (typeof t === 'string' ? t.trim() : ''))
-          .filter((t) => t);
-        if (normalizedTags.length > 0) {
-          setTags((prev) => {
-            const existing = new Set(prev.map((t) => t.toLowerCase()));
-            const merged: string[] = [...prev];
-            normalizedTags.forEach((t) => {
-              if (!existing.has(t.toLowerCase())) merged.push(t);
+    devlogService.postAiPreview(
+      aiRequest,
+      (data) => {
+        if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
+          const receivedTags = (data.data.tags || []) as string[];
+          const normalizedTags = receivedTags
+            .map((t) => (typeof t === 'string' ? t.trim() : ''))
+            .filter((t) => t);
+          if (normalizedTags.length > 0) {
+            setTags((prev) => {
+              const existing = new Set(prev.map((t) => t.toLowerCase()));
+              const merged: string[] = [...prev];
+              normalizedTags.forEach((t) => {
+                if (!existing.has(t.toLowerCase())) merged.push(t);
+              });
+              return merged;
             });
-            return merged;
-          });
+          }
+
+          const questionsData = data.data.questions || [];
+          const questionsArray = Array.isArray(questionsData)
+            ? questionsData
+            : [questionsData].filter(Boolean);
+          setQuestions(questionsArray);
+
+          const summary = data.data.summary;
+          if (Array.isArray(summary)) {
+            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
+            setContent(summaryContent);
+          } else {
+            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
+            setContent(summaryContent);
+          }
+
+          setIsAIContentGenerated(true);
+          showToast('success', 'AI가 질문을 생성했습니다! 🎉');
         }
-
-        // ✨ questions 처리
-        const questionsData = data.data.questions || [];
-        const questionsArray = Array.isArray(questionsData)
-          ? questionsData
-          : [questionsData].filter(Boolean);
-
-        setQuestions(questionsArray);
-
-        // ✨ summary 배열 처리
-        const summary = data.data.summary;
-        if (Array.isArray(summary)) {
-          const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
-          setContent(summaryContent);
-        } else {
-          const summaryContent = summary ? `# 요약\n\n${summary}` : '';
-          setContent(summaryContent);
-        }
-
-        setIsAIContentGenerated(true);
-        showToast('success', 'AI가 질문을 생성했습니다! 🎉');
+        setIsLoadingAI(false);
+      },
+      (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
       }
-    } catch (error) {
-      // handleApiError(error, 'AI 생성');
-      handleApiError(error);
-    } finally {
-      setIsLoadingAI(false);
-    }
+    );
   };
 
   // ✨ 추가 질문 생성
@@ -405,27 +395,18 @@ const DevlogCreate = () => {
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
-      const response = await fetch('/api/v1/devlogs/questions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          projectId: selectedProjectId,
-          prompt: '',
-        }),
+      devlogService.postAiQuestion({
+        devlogProjectId: selectedProjectId,
+        prompt: '',
+      }, (data) => {
+        if (data.message === '질문 한개 생성 성공') {
+          setQuestions((prev) => [...prev, data.data.question]);
+          showToast('info', '새로운 질문이 추가되었습니다! 💡');
+        }
+      }, (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.message === 'AI 추가 질문 생성 성공') {
-        setQuestions((prev) => [...prev, data.data.question]);
-        showToast('info', '새로운 질문이 추가되었습니다! 💡');
-      }
     } catch (error) {
       // handleApiError(error, '추가 질문 생성');
       handleApiError(error);
@@ -449,33 +430,24 @@ const DevlogCreate = () => {
     }
 
     const devLogData = {
-      projectId: selectedProjectId,
+      devlogProjectId: selectedProjectId,
       title,
-      content,
       tags: tags.filter((tag) => tag.trim() !== ''),
+      content,
     };
 
     setIsSubmitting(true);
-    try {
-      const response = await fetch('/api/v1/devlogs', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(devLogData),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.message === '개발일지 생성 성공') {
-        // console.log('개발일지 생성 완료');
-        showToast('success', '개발일지가 저장되었습니다! 🎉');
-        navigate('/devlogs');
-      }
+      try {
+        devlogService.postDevlog(
+          devLogData,
+          () => {
+            showToast('success', '개발일지가 저장되었습니다! 🎉');
+            navigate('/devlogs');
+          },
+          (error) => {
+            handleApiError(error);
+          }
+        );
     } catch (error) {
       // handleApiError(error, '개발일지 저장');
       handleApiError(error);
@@ -642,7 +614,7 @@ const DevlogCreate = () => {
                   >
                     <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
                       {selectedProjectId 
-                        ? projects.find(p => p.projectId === selectedProjectId)?.title || '프로젝트 선택'
+                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title || '프로젝트 선택'
                         : '프로젝트를 선택해주세요'
                       }
                     </span>
@@ -670,31 +642,31 @@ const DevlogCreate = () => {
                       ) : (
                         projects.map((project) => (
                           <button
-                            key={project.projectId}
+                            key={project.devlogProjectId}
                             type='button'
                             onClick={() => {
-                              setSelectedProjectId(project.projectId);
+                              setSelectedProjectId(project.devlogProjectId);
                               setIsProjectDropdownOpen(false);
                             }}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
-                                setSelectedProjectId(project.projectId);
+                                setSelectedProjectId(project.devlogProjectId);
                                 setIsProjectDropdownOpen(false);
                               }
                             }}
                             className={`w-full text-left px-4 py-3 hover:bg-base-muted-30 transition-colors ${
-                              selectedProjectId === project.projectId 
+                              selectedProjectId === project.devlogProjectId 
                                 ? 'bg-primary text-base-white' 
                                 : 'text-base-foreground'
                             }`}
                             role='option'
-                            aria-selected={selectedProjectId === project.projectId}
+                            aria-selected={selectedProjectId === project.devlogProjectId}
                           >
                             <div className='font-medium'>{project.title}</div>
                             {project.description && (
                               <div className={`text-sm mt-1 ${
-                                selectedProjectId === project.projectId 
+                                selectedProjectId === project.devlogProjectId 
                                   ? 'text-base-white/80' 
                                   : 'text-base-muted'
                               }`}>
@@ -709,7 +681,7 @@ const DevlogCreate = () => {
                 </div>
                 {selectedProjectId && (
                   <p className='text-xs text-base-muted mt-2'>
-                    선택된 프로젝트: {projects.find(p => p.projectId === selectedProjectId)?.title}
+                    선택된 프로젝트: {projects.find(p => p.devlogProjectId === selectedProjectId)?.title}
                   </p>
                 )}
               </div>
