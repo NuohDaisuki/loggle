@@ -7,7 +7,7 @@ import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
@@ -91,6 +91,7 @@ const NetworkStatus: React.FC = () => {
 
 const DevlogCreate = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -214,14 +215,19 @@ const DevlogCreate = () => {
     }
   }, [questions]);
 
-  // 프로젝트 목록 가져오기
+  // 프로젝트 목록 가져오기 및 초기 선택 적용
   useEffect(() => {
     const fetchProjects = () => {
       setIsLoadingProjects(true);
       projectService.getProjects(
         (data) => {
           setProjects(data);
-          // 자동 선택하지 않음 - 사용자가 직접 선택하도록 함
+          // ProjectDetail에서 넘어온 사전 선택 적용
+          const state = location.state as { devlogProjectId?: number } | null;
+          const preselectId = state?.devlogProjectId;
+          if (preselectId && data.some((p) => p.devlogProjectId === preselectId)) {
+            setSelectedProjectId(preselectId);
+          }
         },
         (error) => {
           console.error('프로젝트 목록 조회 실패:', error);
@@ -232,7 +238,7 @@ const DevlogCreate = () => {
     };
 
     fetchProjects();
-  }, []);
+  }, [location.state]);
 
   // 드롭다운 외부 클릭 시 닫기
   useEffect(() => {
@@ -276,43 +282,64 @@ const DevlogCreate = () => {
 
   // 에러 처리 함수
   const handleApiError = (error: any) => {
-    // const handleApiError = (error: any, context: string) => {
-    // console.error(`${context} 실패:`, error);
+    // 우선순위: 서버 응답 상태코드 → 에러 메시지에서 추출 → 네트워크 오류 → 기본 메시지
+    let statusCode: number | null = null;
 
-    if (error.message?.includes('HTTP Error:')) {
-      const status = parseInt(error.message.split(':')[1]?.trim());
+    // ApiErrorResponse 형태 (status가 문자열)
+    if (typeof error?.status === 'string' || typeof error?.status === 'number') {
+      const parsed = parseInt(String(error.status), 10);
+      if (!Number.isNaN(parsed)) statusCode = parsed;
+    }
 
-      switch (status) {
+    // 메시지에 포함된 HTTP 코드 패턴 처리
+    if (statusCode === null && typeof error?.message === 'string') {
+      const match = error.message.match(/HTTP\s*Error:\s*(\d{3})/i);
+      if (match) statusCode = parseInt(match[1], 10);
+    }
+
+    if (statusCode !== null) {
+      switch (statusCode) {
         case 400:
           showToast('error', '입력 정보를 확인해주세요');
-          break;
+          return;
         case 401:
           showToast('error', '로그인이 필요합니다');
-          break;
+          return;
         case 403:
           showToast('error', '권한이 없습니다');
-          break;
+          return;
         case 404:
           showToast('error', '리소스를 찾을 수 없습니다');
-          break;
+          return;
         case 429:
-          showToast(
-            'warning',
-            '요청이 너무 많습니다. 잠시 후 다시 시도해주세요'
-          );
-          break;
-        case 500:
-          showToast(
-            'error',
-            '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요'
-          );
-          break;
+          showToast('warning', '요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
+          return;
+        case 500: {
+          const msg = String(error?.message ?? '');
+          const noCommitsMsgIncluded =
+            msg.includes('프리뷰 생성에 실패') &&
+            msg.includes('기간 내 사용될 커밋이 없어서');
+          if (noCommitsMsgIncluded) {
+            showToast('warning', '마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+            return;
+          }
+          showToast('error', '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
+          return;
+        }
         default:
           showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+          return;
       }
-    } else {
-      showToast('error', '네트워크 연결을 확인해주세요');
     }
+
+    // 네트워크 오류 처리
+    if (error?.code === 'ERR_NETWORK' || error?.message === '서버 연결 실패') {
+      showToast('error', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    // 기본 메시지
+    // showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
   };
 
   // ✨ AI 요약/질문 생성 API 호출
@@ -613,10 +640,9 @@ const DevlogCreate = () => {
                     aria-label='프로젝트 선택'
                   >
                     <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
-                      {selectedProjectId 
-                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title || '프로젝트 선택'
-                        : '프로젝트를 선택해주세요'
-                      }
+                      {selectedProjectId
+                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title
+                        : '프로젝트를 선택해주세요'}
                     </span>
                     <IoChevronDown 
                       className={`w-5 h-5 text-base-muted transition-transform ${
