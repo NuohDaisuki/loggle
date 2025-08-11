@@ -59,7 +59,7 @@ class RetroGenerator:
 - 구체적이고 실행 가능한 내용으로 작성해줘
 - 개발자 본인이 작성한 것처럼 자연스럽게
 - 각 항목당 2-4개의 핵심 포인트만 정리
-- 문체는 "~했다", "~이다" 형태로 통일
+- 문체는 "~했다", "~이다", "~함/음" 형태로 통일
 
 ---
 
@@ -110,7 +110,7 @@ Try:
 - 학습과 성장에 초점을 맞춰서 작성
 - 기술적 내용을 구체적으로 언급
 - 개발자 본인이 작성한 것처럼 자연스럽게
-- 문체는 "~했다", "~을 배웠다" 형태로 통일
+- 문체는 "~했다", "~이다", "~함/음" 형태로 통일
 
 ---
 
@@ -123,13 +123,22 @@ Try:
 📄 출력 형식
 
 Today:
-(이 기간 동안 수행한 주요 작업들을 시간 순서대로 자연스럽게 서술. 3-5줄 정도의 문단)
+(이 기간 동안 수행한 주요 작업들을 시간 순서대로 자연스럽게 서술)
+- (핵심 작업 1) 
+- (핵심 작업 2)
+- (핵심 작업 3)
 
 Insight:
-(작업하면서 얻은 깨달음, 인사이트, 중요한 발견들을 구체적으로 서술. 3-5줄 정도의 문단)
+(작업하면서 얻은 깨달음, 인사이트, 중요한 발견들을 구체적으로 서술)
+- (깨달음/인사이트 1)
+- (깨달음/인사이트 2)
+- (깨달음/인사이트 3)
 
 Learned:
-(새롭게 배운 기술, 개념, 방법론 등을 구체적으로 나열하고 설명. 3-5줄 정도의 문단)
+(새롭게 배운 기술, 개념, 방법론 등을 구체적으로 나열하고 설명)
+- (배운 점 1)
+- (배운 점 2)
+- (배운 점 3)
 """
 
     def _get_css_prompt(self) -> str:
@@ -195,18 +204,11 @@ Start:
 
 🎯 작성 목적
 
-개발일지들을 분석해서 **자유 형식의 회고**로 정리해줘.
-정해진 템플릿 없이 개발자가 이 기간 동안의 경험을 되돌아보는 자연스러운 회고문을 작성해줘.
+개발일지들을 분석해서 **질문 3개와 그에 대한 답변** 형식으로 회고를 작성해줘.
+질문은 content들을 보고 자유롭게 생성해
+각 답변은 개발자의 실제 경험처럼 구체적으로 작성하고, 문체는 "~했다", "~이다", "~함/음" 형태로 통일해.
 
----
-
-💬 스타일 지침
-
-- 개발자 본인이 솔직하게 작성한 것처럼 자연스럽게
-- 기술적 성장, 어려움, 깨달음, 앞으로의 계획 등을 포함
-- 너무 형식적이지 않게, 편안한 어조로
-- 문체는 "~했다", "~것 같다" 형태로 통일
-- 500-800자 정도의 자연스러운 회고문
+⚠️ 중요: 각 답변은 반드시 2-3개의 문장으로 나누어야 하며, 문장 사이에는 반드시 \n을 넣어야 함!
 
 ---
 
@@ -216,9 +218,18 @@ Start:
 
 ---
 
-📄 출력 형식
+📄 출력 형식 (반드시 이 형태로!)
+Q1: 이번 개발 기간 동안 가장 뿌듯했던 순간은?
+A1: 첫 번째 문장으로 핵심 내용을 설명함.\n두 번째 문장으로 구체적인 과정을 설명함.\n세 번째 문장으로 결과나 느낀 점을 설명함.
 
-(자유로운 형식의 회고문을 작성해줘. 문단 구분 정도만 하고, 특별한 섹션 나누기는 하지 마.)
+Q2: 예상보다 시간이 많이 걸린 작업과 그 이유는?
+A2: 첫 번째 문장으로 어려웠던 작업을 설명함.\n두 번째 문장으로 구체적인 문제점을 설명함.\n세 번째 문장으로 해결 과정을 설명함.
+
+Q3: 팀원들과의 협업에서 배운 점은?
+A3: 첫 번째 문장으로 배운 핵심 내용을 설명함.\n두 번째 문장으로 구체적인 사례를 설명함.\n세 번째 문장으로 앞으로의 다짐을 설명함.
+
+반드시 \n을 넣어서 문장을 나누어야 합니다!
+
 """
 
     async def generate_retro_draft(self, devlogs: List[DevlogForRetro], template: str) -> Dict[str, Any]:
@@ -278,7 +289,7 @@ Start:
         elif template == "CSS":
             return self._parse_css_response(ai_response)
         elif template == "NONE":
-            return {"text": ai_response}
+            return self._parse_none_response(ai_response)  # ← 이렇게 수정!
         else:
             return {"text": ai_response}
 
@@ -362,3 +373,43 @@ Start:
                     sections[current_section] = line
         
         return sections
+    
+    def _parse_none_response(self, response: str) -> Dict[str, str]:
+        """NONE 응답 파싱 - 질문답변을 각각 필드로 분리"""
+        result = {"Q1": "", "A1": "", "Q2": "", "A2": "", "Q3": "", "A3": ""}
+        
+        lines = response.split('\n')
+        current_key = None
+        
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+                
+            # Q1, Q2, Q3 패턴 매칭
+            if line.startswith('Q1:'):
+                current_key = "Q1"
+                result[current_key] = line[3:].strip()  # "Q1: " 제거
+            elif line.startswith('A1:'):
+                current_key = "A1"
+                result[current_key] = line[3:].strip()  # "A1: " 제거
+            elif line.startswith('Q2:'):
+                current_key = "Q2"
+                result[current_key] = line[3:].strip()
+            elif line.startswith('A2:'):
+                current_key = "A2"
+                result[current_key] = line[3:].strip()
+            elif line.startswith('Q3:'):
+                current_key = "Q3"
+                result[current_key] = line[3:].strip()
+            elif line.startswith('A3:'):
+                current_key = "A3"
+                result[current_key] = line[3:].strip()
+            elif current_key and line:
+                # 이어지는 내용이 있는 경우 줄바꿈으로 연결
+                if result[current_key]:
+                    result[current_key] += '\n' + line
+                else:
+                    result[current_key] = line
+        
+        return result
