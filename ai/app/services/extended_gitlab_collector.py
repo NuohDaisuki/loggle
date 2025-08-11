@@ -7,8 +7,13 @@ from datetime import datetime, timedelta
 import time
 import urllib.parse
 from typing import List, Dict, Any, Optional
+from fastapi import HTTPException
 
-class GitLabCollector:
+class NoCommitsFoundError(Exception):
+    """커밋이 없는 경우의 예외"""
+    pass
+
+class ExtendedGitLabCollector:
     def __init__(self, repositoryUrl: str, accessToken: str):
         self.repository_url = repositoryUrl
         self.access_token = accessToken
@@ -102,14 +107,18 @@ class GitLabCollector:
         branches_data = await self.make_request(session, branches_url)
         return branches_data if branches_data else []
 
-    async def get_commits_from_branch(self, session, branch_name, since_date_str):
-        """특정 브랜치에서 커밋 목록을 가져옵니다."""
+    async def get_commits_from_branch(self, session, branch_name, since_date_str, until_date_str=None):
+        """특정 브랜치에서 커밋 목록을 가져옵니다 - 시작/종료 날짜 지원"""
         all_commits = []
         page = 1
         
         try:
             while True:
+                # URL 구성 - until 파라미터 포함
                 commits_url = f"{self.api_url}/repository/commits?ref_name={branch_name}&since={since_date_str}&per_page=100&page={page}"
+                if until_date_str:
+                    commits_url += f"&until={until_date_str}"
+                
                 commits_page = await self.make_request(session, commits_url)
                 
                 if not commits_page:
@@ -145,24 +154,7 @@ class GitLabCollector:
             print(f"커밋 {commit_sha[:7]} diff 조회 실패: {e}")
             return []
 
-    async def get_file_content(self, session, file_path, ref):
-        """특정 파일의 내용을 가져옵니다."""
-        try:
-            # 파일 경로를 URL 인코딩
-            encoded_file_path = urllib.parse.quote(file_path, safe='')
-            url = f"{self.api_url}/repository/files/{encoded_file_path}/raw?ref={ref}"
-            
-            async with self.semaphore:
-                async with session.get(url, headers=self.headers) as response:
-                    if response.status == 200:
-                        return await response.text()
-                    else:
-                        return ""
-        except Exception as e:
-            print(f"파일 내용 조회 실패: {file_path}@{ref}, {e}")
-            return ""
-
-    async def process_file_diff(self, session, diff_item, commit_sha, parent_sha, 
+    async def create_file_data_from_diff(self, diff_item, commit_sha,
                                commit_date, commit_message, repo_info, status):
         """diff 항목을 처리하여 파일 정보를 생성합니다."""
         try:
@@ -175,33 +167,10 @@ class GitLabCollector:
             if new_file_path == "/dev/null":
                 new_file_path = ""
             
-            # 파일 내용 가져오기
-            old_contents = ""
-            new_contents = ""
-            
-            # 과거 버전 내용 수집 (추가된 파일이 아닌 경우만)
-            if parent_sha and status != "added" and old_file_path:
-                try:
-                    old_contents = await self.get_file_content(session, old_file_path, parent_sha) or ""
-                except Exception as e:
-                    print(f"과거 파일 내용 조회 실패 ({old_file_path}@{parent_sha[:7]}): {e}")
-            
-            # 현재 커밋 기준의 파일 내용 (추가된 파일인 경우만)
-            if status == "added" and new_file_path:
-                try:
-                    new_contents = await self.get_file_content(session, new_file_path, commit_sha) or ""
-                except Exception as e:
-                    print(f"새 파일 내용 조회 실패 ({new_file_path}@{commit_sha[:7]}): {e}")
-            # modified, renamed 파일은 old_contents + diff만 있으면 충분
-
             # diff에서 추가/삭제 라인 수 계산
             diff_content = diff_item.get("diff", "")
             additions = diff_content.count("\n+") if diff_content else 0
             deletions = diff_content.count("\n-") if diff_content else 0
-            
-            # diff 정보 처리 (added 파일은 diff 불필요)
-            if status == "added":
-                diff_content = ""
 
             # 최종 데이터 구조 생성
             return {
@@ -209,8 +178,6 @@ class GitLabCollector:
                 "commitDate": commit_date,
                 "oldFile": old_file_path,
                 "newFile": new_file_path,
-                # "old_contents": old_contents,
-                # "new_contents": new_contents,
                 "diff": diff_content,
                 "message": commit_message,
                 "lang": repo_info.get("lang"),
@@ -225,13 +192,11 @@ class GitLabCollector:
             print(f"파일 처리 중 오류 발생 ({diff_item.get('new_path', 'unknown')}@{commit_sha[:7]}): {e}")
             raise
 
-    async def process_single_commit(self, session, commit_summary, repo_info, repo_name):
+    async def process_single_commit(self, session, commit_summary, repo_info):
         """단일 커밋을 처리합니다."""
         commit_sha = commit_summary["id"]
 
         try:
-            parent_sha = commit_summary["parent_ids"][0] if commit_summary["parent_ids"] else None
-
             # 커밋 상세 정보와 diff를 병렬로 가져오기
             commit_details_task = self.get_commit_details(session, commit_sha)
             commit_diff_task = self.get_commit_diff(session, commit_sha)
@@ -252,30 +217,33 @@ class GitLabCollector:
                 # 바이너리 파일이나 특정 상태는 제외
                 if diff_item.get("binary", False):
                     continue
-                    
+                
+                # diff 확인 - diff가 없으면 DB에도 저장하지 않음
+                diff_content = diff_item.get("diff", "")
+                if not diff_content:
+                    continue
+
                 # GitLab에서 파일 상태 결정
                 old_path = diff_item.get("old_path", "")
                 new_path = diff_item.get("new_path", "")
+
+                # GitLab API 응답과 경로 정보를 조합하여 정확한 상태 결정
+                new_file_flag = diff_item.get("new_file", False)
+                deleted_file_flag = diff_item.get("deleted_file", False) 
+                renamed_file_flag = diff_item.get("renamed_file", False)
                 
-                # GitLab에서는 새 파일의 경우 old_path가 "/dev/null"이고,
-                # 삭제된 파일의 경우 new_path가 "/dev/null"입니다.
-                if old_path == "/dev/null":
+                # GitLab API 플래그 확인
+                if deleted_file_flag or new_path == "/dev/null":
+                    status = "removed"
+                elif new_file_flag or old_path == "/dev/null":
                     status = "added"
-                elif new_path == "/dev/null":
-                    status = "removed"  # 삭제된 파일은 제외
-                    continue
-                elif old_path != new_path:
+                elif renamed_file_flag or (old_path != new_path and old_path != "/dev/null" and new_path != "/dev/null"):
                     status = "renamed"
                 else:
                     status = "modified"
-                
-                # GitHub와 동일하게 modified, added, renamed만 처리
-                if status not in ["modified", "added", "renamed"]:
-                    continue
 
-                task = self.process_file_diff(
-                    session, diff_item, commit_sha, parent_sha,
-                    commit_date, commit_message, repo_info, status
+                task = self.create_file_data_from_diff(
+                    diff_item, commit_sha, commit_date, commit_message, repo_info, status
                 )
                 
                 file_tasks.append(task)
@@ -291,8 +259,8 @@ class GitLabCollector:
             print(f"커밋 {commit_sha[:7]} 처리 중 오류 발생: {e}")
             raise
 
-    async def collect_commits(self, since_date_str: str) -> List[Dict[str, Any]]:
-        """GitLab 커밋 수집 메인 로직"""
+    async def collect_commits_with_range(self, since_date_str: str, until_date_str: str = None) -> List[Dict[str, Any]]:
+        """GitLab 커밋 수집 메인 로직 - 날짜 범위 지원"""
         gitlab_email = await self.get_authenticated_user()
         if not gitlab_email:
             raise Exception("GitLab 사용자 인증 실패")
@@ -314,11 +282,17 @@ class GitLabCollector:
                 
                 print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
                 
-                print(f"{since_date_str} 이후의 커밋을 수집합니다.")
+                # 수집 날짜 범위 로그
+                date_range_msg = f"{since_date_str}"
+                if until_date_str:
+                    date_range_msg += f" ~ {until_date_str}"
+                else:
+                    date_range_msg += " ~ 현재"
+                print(f"수집 범위: {date_range_msg}")
                 
                 # 모든 브랜치에서 커밋 목록을 병렬로 가져오기
                 branch_tasks = [
-                    self.get_commits_from_branch(session, branch["name"], since_date_str) 
+                    self.get_commits_from_branch(session, branch["name"], since_date_str, until_date_str) 
                     for branch in branches
                 ]
                 
@@ -334,14 +308,8 @@ class GitLabCollector:
                         if commit["id"] not in seen_shas:
                             # 커밋 작성자가 인증된 사용자인지 확인
                             commit_author_email = commit.get("author_email", "")
-                            commit_committer_email = commit.get("committer_email", "")
-                 
-                            # 사용자명 또는 이메일이 일치하는 경우만 포함
-                            # GitLab에서는 보통 이메일로 확인하는 것이 더 정확합니다
-                            user_check = (commit_author_email == gitlab_email or 
-                                        commit_committer_email == gitlab_email)
                             
-                            if user_check:
+                            if commit_author_email == gitlab_email:
                                 # merge 커밋인지 체크 (parent가 2개 이상 + message에 merge 포함)
                                 parent_ids = commit.get("parent_ids", [])
                                 message = commit.get("message", "").lower()
@@ -351,16 +319,13 @@ class GitLabCollector:
                                     ("merge branch" in message or "merge " in message)
                                 )
 
-                                if is_merge:
-                                    continue  # merge 커밋이면 무시
-
-                                seen_shas.add(commit["id"])
-                                all_commits.append(commit)
+                                if not is_merge:
+                                    seen_shas.add(commit["id"])
+                                    all_commits.append(commit)
                 
                 if not all_commits:
-                    print(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
-                    return []
-                
+                    raise NoCommitsFoundError(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
+
                 print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
                 print("커밋 상세 정보 수집을 시작합니다...")
                 
@@ -374,7 +339,7 @@ class GitLabCollector:
                     
                     # 배치 내의 커밋들을 병렬로 처리
                     commit_tasks = [
-                        self.process_single_commit(session, commit, repo_info, self.repo_name) 
+                        self.process_single_commit(session, commit, repo_info) 
                         for commit in batch
                     ]
                     
@@ -390,7 +355,6 @@ class GitLabCollector:
                 print(f"실행 시간: {elapsed_time:.2f}초")
                 
                 return all_commit_data
-                
         except Exception as e:
             print(f"프로그램 실행 중 오류 발생: {e}")
             print("전체 작업이 중단되었습니다.")
