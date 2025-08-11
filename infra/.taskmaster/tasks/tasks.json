@@ -810,7 +810,7 @@
         "testStrategy": "Successfully build the Docker image locally using `docker build -t ai-service:latest ai/` and run it to verify the application starts and responds correctly to basic requests.",
         "priority": "high",
         "dependencies": [],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": []
       },
       {
@@ -823,7 +823,7 @@
         "dependencies": [
           13
         ],
-        "status": "todo",
+        "status": "in-progress",
         "subtasks": []
       },
       {
@@ -993,7 +993,7 @@
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-11T01:54:14.280Z",
+      "updated": "2025-08-11T03:16:21.727Z",
       "description": "Tasks for master context"
     }
   }
