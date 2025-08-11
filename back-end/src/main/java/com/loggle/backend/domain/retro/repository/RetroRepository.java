@@ -18,4 +18,7 @@ public interface RetroRepository extends JpaRepository<Retro, Long> {
 
 	List<Retro> findByUser(User user);
 
+	// 특정 회고 프로젝트의 모든 회고 삭제
+	void deleteByRetroProject(RetroProject retroProject);
+
 }

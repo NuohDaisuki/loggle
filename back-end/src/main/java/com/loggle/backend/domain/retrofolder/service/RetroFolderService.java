@@ -7,6 +7,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.retro.entity.Retro;
+import com.loggle.backend.domain.retro.repository.RetroRepository;
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderCreateRequestDto;
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderDetailDto;
 import com.loggle.backend.domain.retrofolder.dto.RetroFolderResponseDto;
@@ -27,6 +29,7 @@ public class RetroFolderService {
 
 	private final EntityValidator entityValidator;
 	private final RetroFolderRepository retroFolderRepository;
+	private final RetroRepository retroRepository;
 
 	// 팀 회고 폴더 생성
 	public void create(Long userId, RetroFolderCreateRequestDto request) {
@@ -98,6 +101,10 @@ public class RetroFolderService {
 		User user = entityValidator.validateUser(userId);
 		RetroFolder folder = entityValidator.validateRetroFolder(retroFolderId);
 		entityValidator.validateRetroFolderManageAccess(folder, user);
+
+		// 해당 폴더의 모든 회고 삭제
+		List<Retro> retros = retroRepository.findByRetroFolder(folder);
+		retroRepository.deleteAll(retros);
 
 		retroFolderRepository.delete(folder);
 	}

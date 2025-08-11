@@ -10,6 +10,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.retro.repository.RetroRepository;
+import com.loggle.backend.domain.retrofolder.repository.RetroFolderRepository;
+import com.loggle.backend.domain.retromember.repository.RetroMemberRepository;
 import com.loggle.backend.domain.retromember.service.RetroMemberService;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectRequestDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectResponseDto;
@@ -34,7 +37,10 @@ public class RetroProjectService {
 
 	private final EntityValidator entityValidator;
 	private final RetroProjectMapper retroProjectMapper;
+	private final RetroRepository retroRepository;
+	private final RetroFolderRepository retroFolderRepository;
 	private final RetroProjectRepository retroProjectRepository;
+	private final RetroMemberRepository retroMemberRepository;
 	private final InviteTokenProvider inviteTokenProvider;
 	private final RetroMemberService retroMemberService;
 
@@ -117,7 +123,23 @@ public class RetroProjectService {
 		User user = entityValidator.validateUser(userId);
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
 		entityValidator.validateRetroProjectOwnership(retroProject, user);
+
+		// 연관 데이터 순서대로 삭제
+		deleteRelatedData(retroProject);
+
 		retroProjectRepository.delete(retroProject);
+	}
+
+	// 연관 데이터 삭제 헬퍼 메서드
+	private void deleteRelatedData(RetroProject retroProject) {
+		// 1. 모든 회고 삭제 (회고가 폴더를 참조하므로 먼저 삭제)
+		retroRepository.deleteByRetroProject(retroProject);
+
+		// 2. 모든 회고 폴더 삭제
+		retroFolderRepository.deleteByRetroProject(retroProject);
+
+		// 3. 모든 회고 멤버 삭제
+		retroMemberRepository.deleteByRetroProject(retroProject);
 	}
 
 	public String generateInviteLink(Long retroProjectId, Long ownerId) {
