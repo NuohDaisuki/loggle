@@ -41,12 +41,8 @@ public class MarkdownService {
 	public MarkdownResponseDto generateMarkdown(MarkdownRequestDto request, Long userId) {
 		// 1. 사용자 소유 devlog 검증 및 데이터 준비
 		User user = validator.validateUser(userId);
-		List<Devlog> devlogs = devlogRepository.findByDevlogIdInAndUser(request.getDevlogIds(), user);
-
-		if (devlogs.size() != request.getDevlogIds().size()) {
-			throw new IllegalArgumentException("요청한 개발일지 중 일부가 존재하지 않거나 권한이 없습니다.");
-		}
-
+		List<Devlog> devlogs = validator.validateAndGetDevlogs(request.getDevlogIds(), user);
+		
 		// 2. FastAPI 요청용 JSON 생성
 		List<Map<String, Object>> devlogEntries = devlogs.stream()
 			.map(devlog -> {
