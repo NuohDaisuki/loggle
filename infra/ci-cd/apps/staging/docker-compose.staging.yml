@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
       POSTGRES_DB: ${STAGING_POSTGRES_DB_NAME}
     volumes:
-      - ../../db/init_postgre:/docker-entrypoint-initdb.d
+      - ../../../db/init_postgre:/docker-entrypoint-initdb.d
       - postgres_staging_data:/var/lib/postgresql/data
     networks:
       - staging-network
