@@ -6,8 +6,7 @@ services:
     networks:
       - production-green-network
       - nginx-proxy-manager_default
-    ports:
-      - "8082:80"
+    
 
   backend-green:
     image: registry.loggle.ideasidus.dev/backend:master
@@ -28,16 +27,15 @@ services:
       JWT_REFRESH_EXPIRATION: ${PROD_JWT_REFRESH_EXPIRATION}
       FRONT_BASE_URL: ${PROD_FRONT_BASE_URL}
       FRONT_REDIRECT_URI: ${PROD_FRONT_REDIRECT_URI}
-      AI_API_COMMIT_FETCH_URL: ${PROD_AI_API_COMMIT_FETCH_URL}
-      AI_API_REPORT_URL: ${PROD_AI_API_REPORT_URL}
-      AI_API_QUESTION_URL: ${PROD_AI_API_QUESTION_URL}
+      AI_API_COMMIT_FETCH_URL: http://ai-green:8000/v1/commits
+      AI_API_REPORT_URL: http://ai-green:8000/v1/reports
+      AI_API_QUESTION_URL: http://ai-green:8000/v1/questions
       INVITE_SECRET_KEY: ${PROD_INVITE_SECRET_KEY}
       INVITE_EXPIRATION: ${PROD_INVITE_EXPIRATION}
     networks:
       - production-green-network
       - nginx-proxy-manager_default
-    ports:
-      - "8083:8080"
+    
 
   ai-green:
     image: registry.loggle.ideasidus.dev/ai:master
@@ -60,8 +58,7 @@ services:
     networks:
       - production-green-network
       - nginx-proxy-manager_default
-    ports:
-      - "8085:8000"
+    
 
 networks:
   production-green-network:
