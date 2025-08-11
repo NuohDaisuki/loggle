@@ -16,7 +16,7 @@ public interface RetroProjectRepository extends JpaRepository<RetroProject, Long
 			SELECT rp FROM RetroProject rp
 			LEFT JOIN rp.retrospectiveMembers rm
 			WHERE (rp.owner.userId = :userId OR rm.user.userId = :userId)
-			  AND LOWER(rp.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+			  AND LOWER(rp.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
 		""")
 	List<RetroProject> findByUserAndNameContainingIgnoreCase(
 		@Param("userId") long userId,

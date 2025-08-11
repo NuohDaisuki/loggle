@@ -2,6 +2,8 @@ package com.loggle.backend.domain.retromember.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import com.loggle.backend.domain.retroproject.entity.RetroProject;
 import com.loggle.backend.domain.user.entity.User;
 
@@ -41,8 +43,9 @@ public class RetroMembers {
 	@Column(name = "is_leader", nullable = false)
 	private boolean isLeader;
 
-	@Column(name = "joined_at", nullable = false)
-	private LocalDateTime joinedAt = LocalDateTime.now();
+	@CreationTimestamp
+	@Column(name = "joined_at", nullable = false, updatable = false)
+	private LocalDateTime joinedAt;
 
 	// 정적 팩토리 메서드
 	public static RetroMembers create(User user, RetroProject retroProject, boolean isLeader) {

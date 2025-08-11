@@ -15,7 +15,7 @@ public class RetroProjectMapper {
 		return RetroProjectResponseDto.builder()
 			.retroProjectId(retroProject.getRetroProjectId())
 			.ownerId(retroProject.getOwner().getUserId())
-			.name(retroProject.getName())
+			.title(retroProject.getTitle())
 			.description(retroProject.getDescription())
 			.isTeam(retroProject.getIsTeam())
 			.build();

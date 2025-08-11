@@ -18,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 
 import com.loggle.backend.domain.devlog.entity.Devlog;
 import com.loggle.backend.domain.devlog.repository.DevlogTagRepository;
+import com.loggle.backend.domain.retro.dto.RetroAIDraftResponseDto;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +30,8 @@ public class RetroAIClient {
 	private final RestTemplate restTemplate;
 	private final DevlogTagRepository devlogTagRepository;
 
-	@Value("${ai.fastapi.base-url}")
-	private String fastApiBaseUrl;
+	@Value("${ai.api.retro-url}")
+	private String fastApiRetroUrl;
 
 	public Object generateRetro(List<Devlog> devlogs, String template) {
 		try {
@@ -44,22 +45,17 @@ public class RetroAIClient {
 			HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
 			// 3. FastAPI 호출
-			String url = fastApiBaseUrl + "/generate-retro";
-			log.info("회고 생성 API 호출: {}, 템플릿: {}, 개발일지 수: {}", url, template, devlogs.size());
-
-			ResponseEntity<Map> response = restTemplate.exchange(
-				url,
+			ResponseEntity<RetroAIDraftResponseDto> response = restTemplate.exchange(
+				fastApiRetroUrl,
 				HttpMethod.POST,
 				entity,
-				Map.class
+				RetroAIDraftResponseDto.class
 			);
 
 			if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-				Map<String, Object> responseBody = response.getBody();
-				Object content = responseBody.get("content");
-
+				RetroAIDraftResponseDto responseBody = response.getBody();
 				log.info("회고 생성 성공: 템플릿={}", template);
-				return content;
+				return responseBody.getAiRetro();
 			} else {
 				throw new RuntimeException("AI 서버에서 올바른 응답을 받지 못했습니다.");
 			}
