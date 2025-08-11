@@ -12,7 +12,7 @@ interface NavigationItem {
 // 네비게이션
 const headNavigation: NavigationItem[] = [
   { name: '개발일지', href: '/', icon: iconComponents['file'] },
-  { name: '회고', href: '/retro', icon: iconComponents['bulb'] },
+  { name: '회고', href: '/CreateRetro', icon: iconComponents['bulb'] },
   { name: '사용가이드', href: '/help', icon: iconComponents['help'] },
   { name: '설정', href: '/setting', icon: iconComponents['setting'] },
 ];
