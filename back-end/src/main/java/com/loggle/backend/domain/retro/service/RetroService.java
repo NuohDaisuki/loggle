@@ -12,6 +12,7 @@ import com.loggle.backend.domain.retro.dto.RetroAIDraftResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroCreateRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroDetailResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroListResponseDto;
+import com.loggle.backend.domain.retro.dto.RetroTemplateResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateResponseDto;
 import com.loggle.backend.domain.retro.entity.Retro;
@@ -37,6 +38,25 @@ public class RetroService {
 	private final RetroRepository retroRepository;
 	private final RetroFolderRepository retroFolderRepository;
 	private final RetroAIClient retroAIClient;
+
+	@Transactional(readOnly = true)
+	public RetroTemplateResponseDto getTemplate(Long userId, Long retroProjectId, Long retroFolderId) {
+		// 사용자 및 회고 프로젝트 검증
+		User user = validator.validateUser(userId);
+		RetroProject project = validator.validateRetroProject(retroProjectId);
+		validator.validateRetroProjectOwnership(project, user);
+
+		// 개인 프로젝트인 경우 에러
+		if (!project.getIsTeam()) {
+			throw new IllegalArgumentException("개인 프로젝트에서는 템플릿 조회를 할 수 없습니다.");
+		}
+
+		// 회고 폴더 검증 및 템플릿 조회
+		RetroFolder folder = validator.validateRetroFolder(retroFolderId);
+		validator.validateFolderOwnership(folder, project);
+
+		return new RetroTemplateResponseDto(folder.getTemplate());
+	}
 
 	public RetroAIDraftResponseDto generateDraft(Long userId, RetroAIDraftRequestDto dto) {
 		User user = validator.validateUser(userId);
