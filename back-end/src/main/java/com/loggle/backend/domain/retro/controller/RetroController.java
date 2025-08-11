@@ -19,6 +19,7 @@ import com.loggle.backend.domain.retro.dto.RetroAIDraftResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroCreateRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroDetailResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroListResponseDto;
+import com.loggle.backend.domain.retro.dto.RetroTemplateResponseDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateRequestDto;
 import com.loggle.backend.domain.retro.dto.RetroUpdateResponseDto;
 import com.loggle.backend.domain.retro.service.RetroService;
@@ -36,6 +37,17 @@ import lombok.RequiredArgsConstructor;
 public class RetroController {
 
 	private final RetroService retroService;
+
+	@Operation(summary = "회고 템플릿 조회")
+	@GetMapping("/templates")
+	public ResponseEntity<?> getTemplate(
+		@RequestHeader("X-User-Id") Long userId,
+		@RequestParam Long retroProjectId,
+		@RequestParam Long retroFolderId
+	) {
+		RetroTemplateResponseDto response = retroService.getTemplate(userId, retroProjectId, retroFolderId);
+		return ResponseEntity.ok(ApiResult.of("회고 템플릿 조회 성공", response));
+	}
 
 	@Operation(summary = "AI 회고 초안 생성 (휘발성)")
 	@PostMapping("/drafts")

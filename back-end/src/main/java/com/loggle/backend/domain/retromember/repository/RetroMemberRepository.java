@@ -21,4 +21,6 @@ public interface RetroMemberRepository extends JpaRepository<RetroMembers, Retro
 	// 사용자가 특정 회고 프로젝트의 팀장인지 확인
 	boolean existsByUserAndRetroProjectAndIsLeaderTrue(User user, RetroProject retroProject);
 
+	// 특정 회고 프로젝트의 모든 멤버 삭제
+	void deleteByRetroProject(RetroProject retroProject);
 }

@@ -39,4 +39,5 @@ public interface RetroProjectRepository extends JpaRepository<RetroProject, Long
 	List<RetroProject> findTeamProjects(@Param("userId") long userId);
 
 	List<RetroProject> findByOwnerUserIdAndIsTeamFalse(Long userId); // 개인
+
 }
