@@ -33,6 +33,7 @@ services:
       AI_API_REPORT_URL: http://ai-blue:8000/api/v1/generate-reports
       AI_API_QUESTION_URL: http://ai-blue:8000/api/v1/generate-question
       AI_API_MARKDOWN_URL: http://ai-blue:8000/api/v1/generate-blog
+      AI_API_RETRO_URL: http://ai-blue:8000/api/v1/generate-retro
       INVITE_SECRET_KEY: ${PROD_INVITE_SECRET_KEY}
       INVITE_EXPIRATION: ${PROD_INVITE_EXPIRATION}
     depends_on:
