@@ -34,6 +34,9 @@ import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
+import RetroList from '@/pages/RetroList';
+import RetroDetails from '@/pages/RetroDetails';
+import RetroEdit from '@/pages/RetroEdit';
 
 //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
@@ -130,11 +133,20 @@ const Router = () => {
         {/* <RetroProjects/> */}
         <Route
           path='/projects/:projectId/retro-folders'
-          element={<RetroFolderList />}
+          element={<ProtectedRoute children={<RetroFolderList />} />}
         />
+        <Route path='/projects/:projectId/retros' element={<RetroList />} />
         <Route
           path='/projects/:projectId/retro-folders/create'
-          element={<RetroTeamFolderCreate />}
+          element={<ProtectedRoute children={<RetroTeamFolderCreate />} />}
+        />
+        <Route
+          path='/projects/:projectId/retros/:retroId'
+          element={<RetroDetails />}
+        />
+        <Route
+          path='/projects/:projectId/retros/:retroId/edit'
+          element={<RetroEdit />}
         />
         <Route path='/retro-projects' element={<RetroProjects />} />
         <Route path='/guide' element={<Guide />} />
