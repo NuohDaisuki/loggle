@@ -130,11 +130,11 @@ const Router = () => {
         {/* <RetroProjects/> */}
         <Route
           path='/projects/:projectId/retro-folders'
-          element={<RetroFolderList />}
+          element={<ProtectedRoute children={<RetroFolderList />} />}
         />
         <Route
           path='/projects/:projectId/retro-folders/create'
-          element={<RetroTeamFolderCreate />}
+          element={<ProtectedRoute children={<RetroTeamFolderCreate />} />}
         />
         <Route path='/retro-projects' element={<RetroProjects />} />
         <Route path='/guide' element={<Guide />} />

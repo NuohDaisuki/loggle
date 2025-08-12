@@ -263,7 +263,7 @@ const RetroFolders = ({
               </div>
               <div className='text-center space-y-0.5 py-1 overflow-hidden'>
                 {' '}
-                {/* ✅ 최소 설정 */}
+                {/* 최소 설정 */}
                 <div className='text-[11px] font-medium leading-tight line-clamp-1 truncate'>
                   {folder.title}
                 </div>
