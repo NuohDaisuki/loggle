@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '../components/SEO';
-import { IoMdMenu } from 'react-icons/io';
+import { IoIosArrowBack, IoIosArrowForward, IoMdMenu } from 'react-icons/io';
 import ProjectTable from '@/components/organisms/ProjectTable';
 import { SmallSearchInput } from '@/components/atoms/Input'; // 작은 검색 인풋
 import { Button } from '@/components/atoms/Button';
@@ -10,7 +10,7 @@ import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { projectService } from '@/services/projectService';
 import type { ProjectItem } from '@/types/project';
 
-const Projects = () => {
+const ProjectList = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // ✅ 프로젝트 데이터
@@ -32,13 +32,18 @@ const Projects = () => {
     projectService.getProjects(
       (data) => {
         console.log('프로젝트 목록 로드 성공:', data);
+        if (!data || !Array.isArray(data)) {
+          console.warn('프로젝트 데이터가 올바르지 않습니다:', data);
+          setProjects([]);
+          setIsLoading(false);
+          return;
+        }
         const convertedData: ProjectItem[] = data.map((item) => ({
-          projectId: item.projectId,
+          devlogProjectId: item.devlogProjectId,
           title: item.title,
           description: item.description,
           createdAt: item.createdAt,
-          updatedAt: item.createdAt,
-          repositoryUrl: '', // API에서 제공하지 않는 필드
+          updatedAt: item.updatedAt, // 오타 수정: updatedAt에 item.updatedAt 할당
         }));
         setProjects(convertedData);
         setIsLoading(false);
@@ -53,6 +58,7 @@ const Projects = () => {
 
   // ✅ 검색 + 정렬 필터 적용
   const filteredProjects = useMemo(() => {
+    if (!projects || !Array.isArray(projects)) return [];
     let result = projects;
 
     // 검색 필터
@@ -89,7 +95,7 @@ const Projects = () => {
   const handleCreateProject = () => {
     // console.log('프로젝트 생성 로직 구현 예정');
     if (typeof window !== 'undefined') {
-      window.location.href = '/generate-project';
+      window.location.href = '/projects/create';
     }
   };
 
@@ -117,12 +123,14 @@ const Projects = () => {
           <div className='sticky top-0 z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200/50 px-4 lg:px-8 py-4'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-3'>
-                <button
+                {/* 모바일 메뉴 버튼 */}
+                <Button
+                  variant="icon"
                   onClick={() => setIsSidebarOpen(true)}
-                  className='lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200'
+                  className='lg:hidden'
                 >
-                  <IoMdMenu className='w-6 h-6 text-gray-600' />
-                </button>
+                  <IoMdMenu className='w-6 h-6' />
+                </Button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 프로젝트
                 </h1>
@@ -142,32 +150,26 @@ const Projects = () => {
                 <div className='flex items-center gap-2'>
                   {/* ✅ 정렬 토글 */}
                   <div className='flex rounded-full bg-gray-100 p-1 text-sm font-medium'>
-                    <button
+                    <Button
+                      variant="toggle"
                       onClick={() => {
                         setSortOrder('latest');
                         setPage(1);
                       }}
-                      className={`px-3 py-1 rounded-full transition-colors duration-200 ${
-                        sortOrder === 'latest'
-                          ? 'bg-primary text-white shadow'
-                          : 'text-gray-600 hover:bg-gray-200'
-                      }`}
+                      active={sortOrder === 'latest'}
                     >
                       최신순
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="toggle"
                       onClick={() => {
                         setSortOrder('oldest');
                         setPage(1);
                       }}
-                      className={`px-3 py-1 rounded-full transition-colors duration-200 ${
-                        sortOrder === 'oldest'
-                          ? 'bg-primary text-white shadow'
-                          : 'text-gray-600 hover:bg-gray-200'
-                      }`}
+                      active={sortOrder === 'oldest'}
                     >
                       오래된 순
-                    </button>
+                    </Button>
                   </div>
 
                   {/* ✅ 검색창 */}
@@ -204,39 +206,37 @@ const Projects = () => {
                 {/* 페이지네이션 */}
                 {totalPages > 1 && (
                   <div className='flex justify-center items-center gap-2'>
-                    <button
+                    <Button
+                      variant="pagination"
                       onClick={() => setPage(Math.max(1, page - 1))}
                       disabled={page === 1}
-                      className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
                     >
-                      이전
-                    </button>
+                      <IoIosArrowBack />
+                    </Button>
 
                     <div className='flex items-center gap-1'>
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                         (num) => (
-                          <button
+                          <Button
                             key={num}
+                            variant="pagination"
                             onClick={() => setPage(num)}
-                            className={`w-8 h-8 text-sm font-medium rounded-lg transition-all duration-200 ${
-                              num === page
-                                ? 'bg-primary text-white shadow-md'
-                                : 'text-gray-600 hover:bg-gray-100'
-                            }`}
+                            active={num === page}
+                            className='w-8'
                           >
                             {num}
-                          </button>
+                          </Button>
                         )
                       )}
                     </div>
 
-                    <button
+                    <Button
+                      variant="pagination"
                       onClick={() => setPage(Math.min(totalPages, page + 1))}
                       disabled={page === totalPages}
-                      className='px-3 py-2 text-sm font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200'
                     >
-                      다음
-                    </button>
+                      <IoIosArrowForward />
+                    </Button>
                   </div>
                 )}
 
@@ -272,4 +272,4 @@ const Projects = () => {
   );
 };
 
-export default Projects;
+export default ProjectList;

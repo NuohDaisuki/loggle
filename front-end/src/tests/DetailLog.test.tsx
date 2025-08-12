@@ -2,7 +2,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import DetailLog from '@/pages/DetailLog';
+import DetailLog from '@/pages/DevlogDetail';
 import { renderWithProviders } from '@/tests/testUtils';
 
 // react-router-dom 모킹 수정

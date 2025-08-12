@@ -245,7 +245,7 @@ export const exampleDevlogDetails: Record<number, DevlogDetailGetItem> = {
   1: {
     devlogProjectId: 1,
     devlogId: 1,
-    projectName: exampleProjectDetails[1].name,
+    devlogProjectTitle: exampleProjectDetails[1].title,
     title: 'React 상태관리 알아보기',
     tags: ['React', '상태관리', 'Zustand'],
     content: `# React 상태관리 알아보기
@@ -276,7 +276,7 @@ React에서 상태관리를 위한 다양한 방법들을 살펴보았습니다.
   2: {
     devlogProjectId: 1,
     devlogId: 2,
-    projectName: exampleProjectDetails[1].name,
+    devlogProjectTitle: exampleProjectDetails[1].title,
     title: 'Tailwind CSS 커스텀 변수 사용법',
     tags: ['Tailwind', 'CSS', '디자인시스템'],
     content: `# Tailwind CSS 커스텀 변수 사용법
@@ -317,7 +317,7 @@ module.exports = {
   3: {
     devlogProjectId: 2,
     devlogId: 3,
-    projectName: exampleProjectDetails[2].name,
+    devlogProjectTitle: exampleProjectDetails[2].title,
     title: 'TypeScript 기초 문법 정리',
     tags: ['TypeScript', '타입', '기초'],
     content: `# TypeScript 기초 문법 정리
@@ -356,7 +356,7 @@ TypeScript를 사용하면 런타임 에러를 컴파일 타임에 잡을 수 �
   4: {
     devlogProjectId: 2,
     devlogId: 4,
-    projectName: exampleProjectDetails[2].name,
+    devlogProjectTitle: exampleProjectDetails[2].title,
     title: 'React Query를 활용한 서버 상태 관리',
     tags: ['React Query', '서버상태', 'API'],
     content: `# React Query를 활용한 서버 상태 관리
@@ -393,7 +393,7 @@ React Query를 사용하면 서버 상태 관리를 훨씬 효율적으로 할 �
   5: {
     devlogProjectId: 3,
     devlogId: 5,
-    projectName: exampleProjectDetails[3].name,
+    devlogProjectTitle: exampleProjectDetails[3].title,
     title: 'Vite와 ESLint 환경 구축',
     tags: ['Vite', 'ESLint', '환경설정'],
     content: `# Vite와 ESLint 환경 구축
@@ -516,7 +516,7 @@ const devlogsHandler = [
       const body = await request.json() as DevlogPostRequest;
       
       // 유효성 검사
-      if (!body.projectId || !body.title || !body.content) {
+      if (!body.devlogProjectId || !body.title || !body.content) {
         return HttpResponse.json(
           {
             message: '필수 필드가 누락되었습니다.',
@@ -531,7 +531,7 @@ const devlogsHandler = [
       
       // 새로운 개발일지 아이템 생성
       const newDevlog: DevlogsGetItem = {
-        devlogProjectId: body.projectId,
+        devlogProjectId: body.devlogProjectId,
         devlogId: newDevlogId,
         title: body.title,
         tags: body.tags,
@@ -545,9 +545,9 @@ const devlogsHandler = [
 
              // 상세 정보도 생성
        const newDevlogDetail: DevlogDetailGetItem = {
-         devlogProjectId: body.projectId,
+         devlogProjectId: body.devlogProjectId,
          devlogId: newDevlogId,
-         projectName: exampleProjectDetails[body.projectId]?.name || `Project ${body.projectId}`,
+         devlogProjectTitle: exampleProjectDetails[body.devlogProjectId]?.title || `Project ${body.devlogProjectId}`,
          title: body.title,
          tags: body.tags,
          content: body.content,
@@ -669,7 +669,7 @@ const devlogsHandler = [
       const body = await request.json() as AiRequest;
 
       // 유효성 검사
-      if (!body.projectId) {
+      if (!body.devlogProjectId) {
         return HttpResponse.json(
           {
             message: '프로젝트 ID가 필요합니다.',
@@ -705,7 +705,7 @@ const devlogsHandler = [
       const body = await request.json() as AiRequest;
 
       // 유효성 검사
-      if (!body.projectId) {
+      if (!body.devlogProjectId) {
         return HttpResponse.json(
           {
             message: '프로젝트 ID가 필요합니다.',

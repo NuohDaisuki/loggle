@@ -13,7 +13,7 @@ const Error = () => {
 
       {/* 메시지 */}
       <h1 className='text-3xl lg:text-4xl font-bold text-gray-800 mb-2'>
-        아직 안만들었어요오...😭
+        준비 중인 페이지입니다 🖤
       </h1>
     </div>
   );

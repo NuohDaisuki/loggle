@@ -94,7 +94,7 @@ const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
   // 스크롤 위치에 따른 페이드 표시
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || !projects || projects.length === 0) return;
     const updateFade = () => {
       const atStart = track.scrollLeft <= 0;
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
@@ -156,9 +156,11 @@ const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
   };
 
   useEffect(() => {
-    startAutoScroll();
-    return stopAutoScroll;
-  }, [projects.length]);
+    if (projects && projects.length > 0) {
+      startAutoScroll();
+      return stopAutoScroll;
+    }
+  }, [projects]);
 
   // 로딩 상태
   if (isLoading) {
@@ -179,7 +181,7 @@ const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
   }
 
   // 프로젝트가 없는 경우
-  if (projects.length === 0) {
+  if (!projects || projects.length === 0) {
     return (
       <div className='flex justify-center items-center h-32'>
         <div className='text-gray-500'>프로젝트가 없습니다.</div>
@@ -202,27 +204,15 @@ const ProjectFolders = ({ projects: propProjects }: ProjectFoldersProps) => {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {projects.map((project, index) => (
+        {projects?.map((project, index) => (
           <Folder
-            key={project.projectId || `project-${index}`}
+            key={project.devlogProjectId || `project-${index}`}
             color='amber'
             size='xl'
-            onClick={() => navigate(`/devlog-projects/${project.projectId}`)}
+            onClick={() => navigate(`/projects/${project.devlogProjectId}`)}
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg w-[clamp(9rem,22vw,14rem)] snap-start'
           >
             <div className='flex flex-col w-full h-full'>
-              <div className='flex-1 flex items-center justify-center mb-2'>
-                <div className='relative'>
-                  <img
-                    src='cats/cat1.png'
-                    width={32}
-                    height={32}
-                    alt={project.title}
-                    className='rounded-full'
-                  />
-                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-white'></div>
-                </div>
-              </div>
               <div className='text-center'>
                 <span className='text-xs font-medium text-gray-700 leading-tight line-clamp-1'>
                   {project.title}

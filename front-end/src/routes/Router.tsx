@@ -1,34 +1,71 @@
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  useNavigate,
+  Outlet,
+} from 'react-router-dom';
 import Error from '../pages/Error';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
-import { GenerateProject } from '@/pages/GenerateProject';
-import ExtraInfoPage from '@/pages/ExtraInfoPage';
-import GoogleRedirect from '@/pages/GoogleRedirect';
-import CreateLog from '@/pages/CreateLog';
-import ModifyLog from '@/pages/ModifyLog';
-import DetailLog from '@/pages/DetailLog';
-import ProjectHome from '@/pages/ProjectHome';
-import Projects from '@/pages/Projects';
-import CreateRetro from '@/pages/CreateRetro';
-import ModifyProject from '@/pages/ModifyProject';
+import ProjectCreate from '@/pages/ProjectCreate';
+import ExtraInfoPage from '@/pages/LoginExtraInfoPage';
+import GoogleRedirect from '@/pages/LoginGoogleRedirect';
+import DevlogCreate from '@/pages/DevlogCreate';
+import DevlogModify from '@/pages/DevlogModify';
+import DevlogDetail from '@/pages/DevlogDetail';
+import ProjectDetail from '@/pages/ProjectDetail';
+import Projects from '@/pages/ProjectList';
+import ModifyProject from '@/pages/ProjectModify';
+import DevlogList from '@/pages/DevlogList';
+import useUserStore from '@/store/useUserStore';
+import type { ReactNode } from 'react';
+import userService from '@/services/userService';
+import { useEffect } from 'react';
+import PersonalCreateRetro from '@/pages/PersonalCreateRetro';
+import TeamCreateRetro from '@/pages/TeamCreateRetro';
+import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
+import RetroFolderList from '@/pages/RetroFolderList';
 import Guide from '@/pages/Guide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
-// import useUserStore from '@/store/useUserStore';
-// import type { ReactNode } from 'react';
 
-// //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
-// const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-//   const user = useUserStore((state) => state.userInfo);
-//   if (!user) return <Navigate to='/login' />;
-//   return children;
-// };
+//로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+  const userInfo = useUserStore((state) => state.userInfo);
+  const setUserInfo = useUserStore((state) => state.setUserInfo);
+  const navigate = useNavigate();
+
+  // 사용자 정보 조회 : zustand에 없다면 사용자 정보 조회 api 호출
+  useEffect(() => {
+    if (!userInfo) {
+      userService
+        .getUser()
+        .then((response) => {
+          if (response && response.data) {
+            setUserInfo(response.data);
+          } else {
+            console.error(
+              '사용자 정보 응답 구조가 올바르지 않습니다:',
+              response
+            );
+          }
+        })
+        .catch((err) => {
+          console.error('사용자 정보 조회 실패:', err);
+          // 로그인이 필요한 경우 로그인 페이지로 이동
+          navigate('/login');
+        });
+    }
+  }, [userInfo, setUserInfo, navigate]);
+
+  return children;
+};
 
 // 레이아웃(필요하면 공통 헤더/가드 등 넣을 자리)
 function RetroProjectsLayout() {
@@ -43,19 +80,63 @@ const Router = () => {
         <Route path='/login' element={<Login />} />
         <Route path='/extra-info' element={<ExtraInfoPage />} />
         <Route path='/google-redirect' element={<GoogleRedirect />} />
-
+        <Route path='/' element={<ProtectedRoute children={<Home />} />} />
+        {/* 사용자 관련 */}
+        <Route
+          path='/my-page'
+          element={<ProtectedRoute children={<Mypage />} />}
+        />
+        {/* 개발일지 관련 */}
+        <Route
+          path='/devlogs'
+          element={<ProtectedRoute children={<DevlogList />} />}
+        />
+        <Route
+          path='/devlogs/create'
+          element={<ProtectedRoute children={<DevlogCreate />} />}
+        />
+        <Route
+          path='/devlogs/:devlogId'
+          element={<ProtectedRoute children={<DevlogDetail />} />}
+        />
+        <Route
+          path='/devlogs/:devlogId/modify'
+          element={<ProtectedRoute children={<DevlogModify />} />}
+        />
+        {/* 프로젝트 관련 */}
+        <Route
+          path='/projects'
+          element={<ProtectedRoute children={<Projects />} />}
+        />
+        <Route
+          path='/projects/create'
+          element={<ProtectedRoute children={<ProjectCreate />} />}
+        />
+        <Route
+          path='/projects/:id'
+          element={<ProtectedRoute children={<ProjectDetail />} />}
+        />
+        <Route
+          path='/projects/:id/modify'
+          element={<ProtectedRoute children={<ModifyProject />} />}
+        />
         {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
-        <Route path='/' element={<Home />} />
-        <Route path='/my-page' element={<Mypage />} />
-        <Route path='/generate-project' element={<GenerateProject />} />
-        <Route path='/create-devlog' element={<CreateLog />} />
-        <Route path='/modify-devlog/:devlogId' element={<ModifyLog />} />
-        <Route path='/detail-devlog/:devlogId' element={<DetailLog />} />
-        <Route path='/devlog-projects' element={<Projects />} />
-        <Route path='/devlog-projects/:id' element={<ProjectHome />} />
-        <Route path='/modify-project/:projectId' element={<ModifyProject />} />
+        <Route path='/personalretro' element={<PersonalCreateRetro />} />
+        <Route path='/teamretro' element={<TeamCreateRetro />} />
+        <Route
+          path='/retro'
+          element={<div>회고 프로젝트 목록 페이지</div>}
+        />{' '}
+        {/* <RetroProjects/> */}
+        <Route
+          path='/projects/:projectId/retro-folders'
+          element={<RetroFolderList />}
+        />
+        <Route
+          path='/projects/:projectId/retro-folders/create'
+          element={<RetroTeamFolderCreate />}
+        />
         <Route path='/retro-projects' element={<RetroProjects />} />
-        <Route path='/createRetro' element={<CreateRetro />} />
         <Route path='/guide' element={<Guide />} />
         <Route path='/setting' element={<Setting />} />
         {/* 로딩 테스트 페이지 */}
@@ -72,19 +153,6 @@ const Router = () => {
           {/* /retro-projects/:id */}
           <Route path=':id' element={<RetroProjectHome />} />
         </Route>
-        {/* <-- 반드시 닫아주세요! */}
-
-        {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
-        {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />
-        <Route
-          path='/my-page'
-          element={<ProtectedRoute children={<Mypage />} />}
-        />
-        <Route
-          path='/generate-project'
-          element={<ProtectedRoute children={<GenerateProject />} />}
-        /> */}
-
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />

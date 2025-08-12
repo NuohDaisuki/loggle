@@ -14,7 +14,7 @@ import remarkGfm from 'remark-gfm';
 import { devlogService } from '@/services/devlogService';
 // import type { DevlogDetailGetItem } from '@/types/devlog';
 
-const ModifyLog = () => {
+const DevlogModify  = () => {
   const navigate = useNavigate();
   const { devlogId } = useParams<{ devlogId: string }>();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -42,7 +42,7 @@ const ModifyLog = () => {
   useEffect(() => {
     const fetchDevlogDetail = async () => {
       if (!devlogId) {
-        navigate('/');
+        navigate('/devlogs');
         return;
       }
 
@@ -54,7 +54,7 @@ const ModifyLog = () => {
           Number(devlogId),
           (data) => {
             console.log('개발일지 조회 성공:', data);
-            setProjectName(data.projectName);
+            setProjectName(data.devlogProjectTitle);
             setCreatedAt(data.createdAt);
             setTitle(data.title);
             setContent(data.content);
@@ -103,7 +103,7 @@ const ModifyLog = () => {
         Number(devlogId),
         () => {
           alert('개발일지가 성공적으로 수정되었습니다.');
-          navigate(`/detail-devlog/${devlogId}`);
+          navigate(`/devlogs/${devlogId}`);
         },
         (error) => {
           console.error('개발일지 수정 실패:', error);
@@ -120,7 +120,7 @@ const ModifyLog = () => {
     if (
       window.confirm('수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.')
     ) {
-      navigate('/');
+      navigate(-1);
     }
   };
 
@@ -143,9 +143,9 @@ const ModifyLog = () => {
         title='개발일지 수정 | Loggle'
         description='작성된 개발일지를 수정하세요.'
       />
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
         {/* 데스크톱 Sidebar */}
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
         {/* 모바일 Sidebar */}
@@ -154,14 +154,15 @@ const ModifyLog = () => {
           onClose={() => setIsSidebarOpen(false)}
         />
         {/* 메인 컨텐츠 영역 */}
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
-          <button
+          <Button
+            variant="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            className='lg:hidden mb-2'
           >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
@@ -190,7 +191,7 @@ const ModifyLog = () => {
                   size='md'
                   color='primary'
                   onClick={handleSubmit}
-                  disabled={!title.trim() || !content.trim()}
+                  disabled={!title?.trim() || !content?.trim()}
                 >
                   수정 완료
                 </Button>
@@ -226,7 +227,7 @@ const ModifyLog = () => {
                     tags.map((tag, index) => (
                       <span
                         key={`${tag}-${index}`}
-                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-10 text-primary text-xs'
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-base-muted-30 text-base-foreground border border-base-muted text-xs'
                       >
                         #{tag}
                         <button
@@ -309,7 +310,7 @@ const ModifyLog = () => {
                         마크다운 입력
                       </span>
                       <span className='text-xs text-base-muted'>
-                        {content.length} 글자
+                        {content?.length ?? 0} 글자
                       </span>
                     </div>
                     <textarea
@@ -331,7 +332,7 @@ const ModifyLog = () => {
                       </span>
                     </div>
                     <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
-                      {content.trim() ? (
+                      {content?.trim() ? (
                         <div className='prose prose-sm max-w-none'>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
@@ -479,4 +480,4 @@ const ModifyLog = () => {
   );
 };
 
-export default ModifyLog;
+export default DevlogModify;

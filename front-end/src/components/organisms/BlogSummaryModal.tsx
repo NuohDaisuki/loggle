@@ -61,12 +61,14 @@ const BlogSummaryModal = ({
       (response: ProjectMarkdownResponse) => {
         setMarkdown(response.data.content); // 마크다운 본문
         setStep('summary');
+        console.log(isGenerating);
         setIsGenerating(false);
       },
       (error) => {
         alert('요약 생성에 실패했습니다.');
         console.error(error);
         setStep('confirm');
+        console.log(isGenerating);
         setIsGenerating(false);
       }
     );
