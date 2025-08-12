@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import Error from '../pages/Error';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -18,7 +18,8 @@ import Guide from '@/pages/Guide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
-import CreateRetroProject from '@/pages/CreateRetroProject';
+import RetroProjectHome from '@/pages/RetroProjectHome';
+import RetroProjectCreate from '@/pages/CreateRetroProject';
 // import useUserStore from '@/store/useUserStore';
 // import type { ReactNode } from 'react';
 
@@ -28,6 +29,11 @@ import CreateRetroProject from '@/pages/CreateRetroProject';
 //   if (!user) return <Navigate to='/login' />;
 //   return children;
 // };
+
+// 레이아웃(필요하면 공통 헤더/가드 등 넣을 자리)
+function RetroProjectsLayout() {
+  return <Outlet />;
+}
 
 const Router = () => {
   return (
@@ -57,8 +63,16 @@ const Router = () => {
           path='/loading-test'
           element={<LoadingScreen type='initial' />}
         />
-        <Route path='/retro-projects' element={<RetroProjects />} />
-        <Route path='/retro-projects/create' element={<CreateRetroProject />} />
+        {/*Retro Projects: 중첩 라우트로 정리*/}
+        <Route path='/retro-projects' element={<RetroProjectsLayout />}>
+          {/* /retro-projects */}
+          <Route index element={<RetroProjects />} />
+          {/* /retro-projects/create */}
+          <Route path='create' element={<RetroProjectCreate />} />
+          {/* /retro-projects/:id */}
+          <Route path=':id' element={<RetroProjectHome />} />
+        </Route>
+        {/* <-- 반드시 닫아주세요! */}
 
         {/* 로그인이 필요한 페이지 -> 로그인 설정 후 주석 풀어주기 */}
         {/* <Route path='/' element={<ProtectedRoute children={<Home />} />} />

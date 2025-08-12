@@ -205,7 +205,7 @@ const Calendar = ({
             ))}
 
             {/* 현재 달 날짜 */}
-            {currentMonthDays.map((day, idx) => {
+            {currentMonthDays.map((day) => {
               const cellDate = new Date(
                 currentDate.getFullYear(),
                 currentDate.getMonth(),

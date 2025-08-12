@@ -1,55 +1,36 @@
 // src/pages/RetroProjects.tsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { RetroProjectsGallery } from '@/components/organisms/RetroProjectsGallery';
-import type { RetroProject } from '@/components/organisms/RetroProjectCard';
+import type { RetroProjectListItem } from '@/types/retroProject';
+import { retroProjectService } from '@/services/retroProjectService';
 import { useNavigate } from 'react-router-dom';
-
-const DUMMY: RetroProject[] = [
-  {
-    id: 1,
-    title: '프로젝트 1',
-    type: 'personal',
-    createdAt: '2025-07-03T09:00:00Z',
-  },
-  {
-    id: 2,
-    title: '프로젝트 2',
-    type: 'team',
-    createdAt: '2025-07-03T09:00:00Z',
-  },
-  {
-    id: 3,
-    title: '프로젝트 3',
-    type: 'personal',
-    createdAt: '2025-07-02T09:00:00Z',
-  },
-  {
-    id: 4,
-    title: '프로젝트 4',
-    type: 'personal',
-    createdAt: '2025-07-02T09:00:00Z',
-  },
-  {
-    id: 5,
-    title: '프로젝트 5',
-    type: 'team',
-    createdAt: '2025-07-01T09:00:00Z',
-  },
-  {
-    id: 6,
-    title: '프로젝트 6',
-    type: 'team',
-    createdAt: '2025-07-01T09:00:00Z',
-  },
-];
 
 export default function RetroProjects() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [projects, setProjects] = useState<RetroProjectListItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const run = async () => {
+      try {
+        setLoading(true);
+        setErr(null);
+        const data = await retroProjectService.list();
+        setProjects(data);
+      } catch (e) {
+        setErr('프로젝트 목록을 불러오지 못했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    run();
+  }, []);
 
   return (
     <>
@@ -84,11 +65,21 @@ export default function RetroProjects() {
           </div>
 
           <div className='flex-1 overflow-y-auto px-4 lg:px-8 py-6 space-y-6'>
-            <RetroProjectsGallery
-              projects={DUMMY}
-              onCreate={() => navigate('/retro-projects/create')}
-              onOpen={(id) => navigate(`/retro-projects/${id}`)}
-            />
+            {loading ? (
+              <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center text-gray-500'>
+                불러오는 중...
+              </section>
+            ) : err ? (
+              <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center text-red-500'>
+                {err}
+              </section>
+            ) : (
+              <RetroProjectsGallery
+                projects={projects ?? []}
+                onCreate={() => navigate('/retro-projects/create')}
+                onOpen={(id) => navigate(`/retro-projects/${id}`)}
+              />
+            )}
           </div>
         </div>
       </div>

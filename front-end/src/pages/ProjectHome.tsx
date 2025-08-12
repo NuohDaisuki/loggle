@@ -230,11 +230,6 @@ const ProjectHome = () => {
     setShowDeleteModal(false);
   };
 
-  // 블로그 요약 생성 핸들러
-  const handleGenerateBlogSummary = () => {
-    // console.log('블로그 요약 생성 로직 구현 예정');
-  };
-
   // 오늘 날짜 포맷
   const getTodayString = () => {
     const today = new Date();

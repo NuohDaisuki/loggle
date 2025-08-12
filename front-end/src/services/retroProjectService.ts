@@ -7,7 +7,7 @@ import type {
   InviteCreateResponse,
 } from '@/types/retroProject';
 
-const BASE = '/api/v1/retro-projects';
+const BASE = '/retro-projects';
 
 export const retroProjectService = {
   // 목록

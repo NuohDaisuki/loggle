@@ -8,20 +8,9 @@ import { Button } from '@/components/atoms/Button';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import { IoMdMenu, IoMdArrowBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { retroProjectService } from '@/services/retroProjectService';
 
 type RetroType = 'personal' | 'team';
-
-// 실제 연동 전까지는 여기서 대기/성공만 흉내
-async function createRetroProjectApi(_data: {
-  title: string;
-  type: RetroType;
-}) {
-  // 필요하면 여기서 { success:true, retroProjectId: 123 } 형태도 흉내낼 수 있어
-  return new Promise<{ success: boolean; retroProjectId?: number }>((resolve) =>
-    setTimeout(() => resolve({ success: true, retroProjectId: 101 }), 800)
-  );
-}
 
 const SegmentedToggle: React.FC<{
   value: RetroType;
@@ -96,20 +85,21 @@ export default function RetroProjectCreate() {
 
     setIsSubmitting(true);
     setFormErrors({});
-
     try {
-      const res = await createRetroProjectApi({ title: title.trim(), type });
+      const created = await retroProjectService.create({
+        title: title.trim(),
+        description: '', // 필요시 채우기
+        isTeam: type === 'team',
+      });
 
-      if (res.success) {
-        toast.success('회고 프로젝트가 생성되었습니다.');
-        // mock에 retroProjectId가 있으면 상세로 바로 이동, 없으면 목록으로
-        if (res.retroProjectId) {
-          navigate(`/retro-projects/${res.retroProjectId}`);
-        } else {
-          navigate('/retro-projects');
-        }
+      // ✅ id 응답이 있으면 상세로 이동
+      if (created?.retroProjectId) {
+        navigate(`/retro-projects/${created.retroProjectId}`, {
+          replace: true,
+        });
       } else {
-        setFormErrors({ general: '프로젝트 생성에 실패했습니다.' });
+        // (만약 백엔드가 null을 준다면) 목록으로 이동하거나, detail 재호출 전략
+        navigate('/retro-projects');
       }
     } catch (err: any) {
       setFormErrors({

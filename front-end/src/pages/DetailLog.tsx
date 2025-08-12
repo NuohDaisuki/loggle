@@ -54,12 +54,6 @@ const DetailLog = () => {
         setLoading(true);
 
         //실제 API 호출
-        const response = await devlogService.getDevlogDetail(Number(devlogId), (data) => {
-          console.log('개발일지 조회 성공:', data);
-            setDevlog(data);
-        }, (error) => {
-          console.error('개발일지 조회 실패:', error);
-        });
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
@@ -104,13 +98,17 @@ const DetailLog = () => {
     ) {
       try {
         // 실제 API 호출
-        await devlogService.deleteDevlog(devlog.devlogId, () => {
-          toast.success('개발일지가 삭제되었습니다.');
-          navigate('/');
-        }, (error) => {
-          console.error('개발일지 삭제 실패:', error);
-          toast.error('개발일지 삭제에 실패했습니다.');
-        });
+        await devlogService.deleteDevlog(
+          devlog.devlogId,
+          () => {
+            toast.success('개발일지가 삭제되었습니다.');
+            navigate('/');
+          },
+          (error) => {
+            console.error('개발일지 삭제 실패:', error);
+            toast.error('개발일지 삭제에 실패했습니다.');
+          }
+        );
       } catch (error) {
         // console.error('개발일지 삭제 실패:', error);
         toast.error('개발일지 삭제에 실패했습니다.');

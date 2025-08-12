@@ -23,7 +23,6 @@ export default function CatRunnerGame({
   jumpVel = -10.2, // 체공감 늘림
   baseSpeed = 3.6, // 기본 속도 낮춤
   spriteUrl, // '/cats/cat-runner.png' (가로 2프레임)
-  muted = true,
   onGameOver,
 }: CatRunnerGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -34,7 +33,7 @@ export default function CatRunnerGame({
   const [gameState, setGameState] = useState<GameState>('idle');
 
   // 점수
-  const [score, setScore] = useState(0);
+  const [, setScore] = useState(0);
   const [best, setBest] = useState<number>(() =>
     Number(localStorage.getItem('cat-runner-best') || 0)
   );

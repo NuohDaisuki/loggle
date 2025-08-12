@@ -1,15 +1,13 @@
 // src/components/organisms/RetroProjectsGallery.tsx
 import React, { useMemo, useState } from 'react';
-import {
-  type RetroProject,
-  RetroProjectCard,
-} from '@/components/organisms/RetroProjectCard';
+import { RetroProjectCard } from '@/components/organisms/RetroProjectCard';
+import type { RetroProjectListItem } from '@/types/retroProject';
 
 type Tab = 'all' | 'personal' | 'team';
 type Sort = 'latest' | 'oldest';
 
 export const RetroProjectsGallery: React.FC<{
-  projects: RetroProject[];
+  projects: RetroProjectListItem[];
   onCreate?: () => void;
   onOpen?: (id: number) => void;
 }> = ({ projects, onCreate, onOpen }) => {
@@ -20,9 +18,7 @@ export const RetroProjectsGallery: React.FC<{
     const filtered =
       tab === 'all'
         ? projects
-        : projects.filter(
-            (p) => p.type === (tab === 'personal' ? 'personal' : 'team')
-          );
+        : projects.filter((p) => (tab === 'personal' ? !p.isTeam : p.isTeam));
 
     const sorted = [...filtered].sort((a, b) => {
       const A = new Date(a.createdAt).getTime();
@@ -46,6 +42,7 @@ export const RetroProjectsGallery: React.FC<{
               <button
                 key={t}
                 onClick={() => setTab(t)}
+                type='button'
                 className={`px-4 py-2 rounded-full text-sm transition ${
                   active
                     ? 'bg-white shadow text-gray-900'
@@ -71,6 +68,7 @@ export const RetroProjectsGallery: React.FC<{
         {/* 생성 버튼 */}
         <button
           onClick={onCreate}
+          type='button'
           className='px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-900 text-sm font-medium shadow-sm'
         >
           + 새 프로젝트 생성하기
@@ -85,7 +83,11 @@ export const RetroProjectsGallery: React.FC<{
       ) : (
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'>
           {view.map((p) => (
-            <RetroProjectCard key={p.id} project={p} onClick={onOpen} />
+            <RetroProjectCard
+              key={p.repoProjectId}
+              project={p}
+              onClick={onOpen}
+            />
           ))}
         </div>
       )}

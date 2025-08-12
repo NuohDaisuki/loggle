@@ -1,14 +1,7 @@
 // src/components/molecules/RetroProjectCard.tsx
 import React from 'react';
-
-export type RetroProjectType = 'personal' | 'team';
-
-export interface RetroProject {
-  id: number;
-  title: string;
-  type: RetroProjectType; // 'personal' | 'team'
-  createdAt: string; // ISO string
-}
+import { Link } from 'react-router-dom';
+import type { RetroProjectListItem } from '@/types/retroProject';
 
 const formatDate = (iso: string) => {
   const d = new Date(iso);
@@ -19,18 +12,20 @@ const formatDate = (iso: string) => {
 };
 
 export const RetroProjectCard: React.FC<{
-  project: RetroProject;
+  project: RetroProjectListItem;
   onClick?: (id: number) => void;
 }> = ({ project, onClick }) => {
-  const badge =
-    project.type === 'personal'
-      ? { text: '개인', cls: 'bg-gray-700 text-white' }
-      : { text: '팀', cls: 'bg-gray-700 text-white' };
+  const badge = project.isTeam
+    ? { text: '팀', cls: 'bg-gray-700 text-white' }
+    : { text: '개인', cls: 'bg-gray-700 text-white' };
+
+  const href = `/retro-projects/${project.repoProjectId}`;
 
   return (
-    <button
-      onClick={() => onClick?.(project.id)}
-      className='w-full text-left rounded-2xl bg-white shadow-sm border border-gray-100 p-5 transition hover:shadow-md'
+    <Link
+      to={href}
+      onClick={() => onClick?.(project.repoProjectId)}
+      className='block w-full text-left rounded-2xl bg-white shadow-sm border border-gray-100 p-5 transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary'
     >
       <div className='flex items-start justify-between'>
         <h3 className='text-lg font-semibold text-gray-900 truncate'>
@@ -43,6 +38,6 @@ export const RetroProjectCard: React.FC<{
       <div className='mt-10 text-right text-sm text-gray-500'>
         {formatDate(project.createdAt)}
       </div>
-    </button>
+    </Link>
   );
 };
