@@ -1,0 +1,19 @@
+{
+    "mcpServers": {
+        "taskmaster-ai": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "--package=task-master-ai",
+                "task-master-ai"
+            ],
+            "env": {
+                "PERPLEXITY_API_KEY": "${PERPLEXITY_API_KEY}",
+                "GOOGLE_API_KEY": "${GOOGLE_API_KEY}"
+            }
+        },
+        "context7": {
+            "httpUrl": "https://mcp.context7.com/mcp"
+        }
+    }
+}

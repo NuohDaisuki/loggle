@@ -160,3 +160,6 @@ CREATE TABLE git_commit
     lang              VARCHAR(50),                                                        -- 주요 프로그래밍 언어 (예: Python)
     license           VARCHAR(50)                                                         -- 저장소 라이선스 (예: MIT, Apache)
 );
+
+INSERT INTO users (email, nickname, profile)
+VALUES ('testuser@example.com', '테스트유저', 'https://example.com/profile.png');

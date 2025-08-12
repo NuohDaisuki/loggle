@@ -1,0 +1,6 @@
+# Environment variables
+.env
+
+# Nginx Proxy Manager data and certificates
+data/
+letsencrypt/
