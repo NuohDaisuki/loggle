@@ -133,8 +133,7 @@ const Calendar = ({
   return (
     <div className='bg-white rounded-[0.92375rem] shadow-[0_0_15px_rgba(0,0,0,0.08)] p-4 sm:p-6 h-full'>
       {/* 헤더 */}
-      <div className='flex flex-col sm:flex-row items-center justify-between gap-3 mb-4'>
-        <div className='w-[11.25rem] hidden sm:block' />
+      <div className='flex flex-col sm:flex-row items-center justify-center gap-3 mb-4'>
         <div className='flex items-center gap-3 sm:gap-6'>
           <button
             onClick={handlePrevMonth}
@@ -155,9 +154,6 @@ const Calendar = ({
           >
             <IoIosArrowForward className='w-5 h-5' />
           </button>
-        </div>
-        <div className='flex gap-2 w-full sm:w-[11.25rem] justify-end shrink-0'>
-          {/* 오른쪽 여백 공간을 위한 div */}
         </div>
       </div>
 
