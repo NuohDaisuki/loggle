@@ -13,6 +13,13 @@ export const axiosInstance = axios.create({
   withCredentials: true,
 });
 
+// 1) 인터셉터 없는 리프레시 전용 클라이언트
+const refreshClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 30000,
+  withCredentials: true,
+  });
+
 /**
  * 요청 인터셉터
  * HttpOnly 쿠키에 JWT가 자동 포함됨
@@ -36,7 +43,7 @@ axiosInstance.interceptors.request.use(
  */
 const refreshAccessToken = async () => {
   try {
-    await axiosInstance.post('/auth/refresh');
+    await refreshClient.post('/auth/reissue');
     return true;
   } catch (err) {
     return false;
@@ -68,8 +75,8 @@ axiosInstance.interceptors.response.use(
 
     // accessToken 만료: 재발급 시도  => 백이랑 얘기해서 코드 수정해야함
     if (
-      status === 401 &&
-      message === 'ACCESS_TOKEN_EXPIRED' &&
+      status === 500 &&
+      message === '토큰이 만료되었습니다.' &&
       !originalRequest._retry
     ) {
       console.log('AccessToken 만료 - 재발급 시도');
@@ -82,7 +89,7 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } else {
         console.log('Token 재발급 실패 - 로그인 페이지로 이동');
-        window.location.href = '/login';
+        // window.location.href = '/login';
         return Promise.reject(error);
       }
     }

@@ -63,3 +63,21 @@ export interface DevlogFavoriteGetResponse {
 export interface DevlogFavoritePostRequest {
   devlogId: number;
 }
+
+//커밋목록 조회 (선택용) 아이템
+export interface devlogCommitGetItem {
+  commitHash: string;
+  message: string;
+  commitDate: string;
+  repositoryName: string;
+  changedFilesCount: number;
+}
+
+//커밋목록 조회 (선택용)
+export interface devlogCommitGetResponse {
+  message: string;
+  data: {
+    totalCommitGroups: number;
+    commits: devlogCommitGetItem[];
+  };
+}
