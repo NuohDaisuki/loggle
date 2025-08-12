@@ -44,11 +44,11 @@ src/
 ├── pages/                     # 실제 라우팅 단위
 │
 ├── stores/                    # Zustand 등 전역 상태관리 (기존 sample.store.ts 등 통합)
-├── mocks/                     # msw를 활용한 API 모킹 및 테스트용 핸들러
+├── apis/                      # API 호출 함수 정리
+│   └── user.api.ts            # getUserById, updateUser 등
 ├── services/                  # API 호출을 포함한 비즈니스 흐름을 구성
 │   └── user.service.ts        # getUserProfile, isUserLoggedIn 등
 ├── types/                     # 전역 타입 정의
-├── tests/                     # 컴포넌트/페이지 단위 테스트 및 msw 기반 API 테스트
 ├── lib/                       # axios 인스턴스 등 유틸
 ├── styles/                    # global.css, tailwind.css 등
 ├── routes/                    # App.tsx에서 분리된 라우팅 정의
@@ -74,4 +74,34 @@ const Component = () => {};
 
 // ❌ 함수 선언문
 function Component() {}
+```
+
+# Loggle 프론트엔드 애플리케이션
+
+이 디렉토리에는 Loggle의 React/Vite 프론트엔드 애플리케이션이 포함되어 있습니다.
+
+## Docker 사용법 (Docker Compose를 통한 통합 관리)
+
+이 애플리케이션은 프로젝트 루트 디렉토리의 `docker-compose.dev.yml` 파일을 통해 백엔드 애플리케이션과 함께 관리됩니다.
+
+**1. Docker 이미지 빌드:**
+
+프로젝트 루트 디렉토리에서 다음 명령을 실행하여 백엔드 및 프론트엔드 Docker 이미지를 빌드합니다:
+
+```bash
+docker compose -f docker-compose.dev.yml build
+```
+
+**2. Docker 컨테이너 실행:**
+
+프로젝트 루트 디렉토리에서 다음 명령을 실행하여 백엔드 및 프론트엔드 컨테이너를 시작합니다:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+```
+
+**3. 컨테이너 중지 및 제거:**
+
+```bash
+docker compose -f docker-compose.dev.yml down
 ```

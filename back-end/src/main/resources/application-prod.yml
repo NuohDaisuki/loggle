@@ -1,0 +1,14 @@
+spring:
+  jpa:
+    hibernate:
+      ddi-auto: validate
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: OFF
+    org.hibernate.type.descriptor.sql.BasicBinder: OFF
+
+springdoc:
+  swagger-ui:
+    enabled: false
