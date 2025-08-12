@@ -161,15 +161,6 @@ public class DevlogService {
 				throw e;
 			}
 
-			// lastDevlogAt 업데이트 (커밋 중 가장 최신 시간으로)
-			OffsetDateTime latestCommitTime = commits.stream()
-				.map(Commit::getCommitDate)
-				.max(OffsetDateTime::compareTo)
-				.orElse(OffsetDateTime.now());
-
-			project.updateLastDevlogAt(latestCommitTime);
-			devlogProjectRepository.save(project);
-
 			// 매퍼를 통해 응답 생성
 			return DevlogMapper.toPreviewDto(aiResponse);
 		} catch (Exception e) {
