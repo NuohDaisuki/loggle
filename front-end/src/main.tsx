@@ -36,10 +36,10 @@ async function initializeApp() {
 
   root.render(
     // <React.StrictMode>
-      <HelmetProvider>
-        {/* BrowserRouter 제거 - App.tsx에서 처리 */}
-        <App />
-      </HelmetProvider>
+    <HelmetProvider>
+      {/* BrowserRouter 제거 - App.tsx에서 처리 */}
+      <App />
+    </HelmetProvider>
     // </React.StrictMode>
   );
 }

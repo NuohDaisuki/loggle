@@ -250,27 +250,26 @@ const RetroFolders = ({
         {retroFolders.map((folder, index) => (
           <Folder
             key={folder.retroFolderId || `retro-folder-${index}`}
-            color='primary' // blue 대신 primary 사용 (또는 Folder에 blue 색상 추가)
+            color='primary'
             size='xl'
             onClick={() => handleRetroFolderClick(folder.retroFolderId)}
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg w-[clamp(9rem,22vw,14rem)] snap-start'
           >
             <div className='flex flex-col w-full h-full'>
-              <div className='flex-1 flex items-center justify-center mb-2'>
-                <div className='relative'>
-                  <div className='w-8 h-8 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm'>
-                    <span className='text-lg'>📝</span>
-                  </div>
-                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full border-2 border-white'></div>
-                </div>
+              <div className='flex-1 flex items-center justify-center mb-1'>
+                {' '}
+                {/* mb-2 → mb-1 */}
+                <div className='relative'></div>
               </div>
-              <div className='text-center space-y-1'>
-                <span className='text-xs font-medium leading-tight line-clamp-1 block'>
+              <div className='text-center space-y-0.5 py-1 overflow-hidden'>
+                {' '}
+                {/* ✅ 최소 설정 */}
+                <div className='text-[11px] font-medium leading-tight line-clamp-1 truncate'>
                   {folder.title}
-                </span>
-                <span className='text-xs opacity-75 block'>
+                </div>
+                <div className='text-[10px] opacity-75 truncate'>
                   {formatDate(folder.createdAt)}
-                </span>
+                </div>
               </div>
             </div>
           </Folder>

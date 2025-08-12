@@ -33,6 +33,109 @@ export const retroHandler = [
     return HttpResponse.json(response, { status: 200 });
   }),
 
+  // 🆕 누락된 핸들러 1: 프로젝트 정보 조회
+  http.get('/api/v1/projects/:projectId', ({ params }) => {
+    const { projectId } = params;
+    const id = parseInt(projectId as string);
+
+    console.log('📁 [MSW] 프로젝트 정보 조회:', { projectId: id });
+
+    const mockProjects: Record<number, any> = {
+      1: {
+        projectId: 1,
+        title: '로그글 프로젝트',
+        description: '개발자 회고 플랫폼',
+      },
+      101: {
+        projectId: 101,
+        title: '개인 포트폴리오',
+        description: '개인 개발 프로젝트',
+      },
+      102: {
+        projectId: 102,
+        title: '팀 프로젝트 Alpha',
+        description: '팀 협업 프로젝트',
+      },
+    };
+
+    const project = mockProjects[id];
+
+    if (!project) {
+      return HttpResponse.json(
+        { message: '프로젝트를 찾을 수 없습니다' },
+        { status: 404 }
+      );
+    }
+
+    return HttpResponse.json(
+      {
+        message: '프로젝트 정보 조회 성공',
+        data: project,
+      },
+      { status: 200 }
+    );
+  }),
+
+  // 🆕 누락된 핸들러 2: 권한 확인
+  http.get('/api/v1/projects/:projectId/permissions', ({ params }) => {
+    const { projectId } = params;
+
+    console.log('🔐 [MSW] 권한 확인:', { projectId });
+
+    // 프로젝트별 권한 설정 (개발용)
+    const isAdmin = parseInt(projectId as string) !== 101; // 101번은 일반 사용자
+
+    return HttpResponse.json(
+      {
+        message: '권한 조회 성공',
+        data: {
+          isAdmin: isAdmin,
+          role: isAdmin ? 'ADMIN' : 'MEMBER',
+        },
+      },
+      { status: 200 }
+    );
+  }),
+
+  // 🆕 추가 핸들러 3: 회고 폴더 목록 조회
+  http.get('/api/v1/retro-folders', ({ request }) => {
+    const url = new URL(request.url);
+    const retroProjectId = parseInt(
+      url.searchParams.get('retroProjectId') || '0'
+    );
+
+    console.log('📂 [MSW] 회고 폴더 목록 조회:', { retroProjectId });
+
+    const mockRetroFolders = [
+      {
+        id: 1,
+        title: '1주차 스프린트 회고',
+        description: '첫 번째 스프린트 회고입니다',
+        template: 'kpt',
+        createdAt: '2024-01-15T09:00:00+09:00',
+        retroCount: 3,
+        isCompleted: false,
+      },
+      {
+        id: 2,
+        title: '2주차 스프린트 회고',
+        description: '두 번째 스프린트 회고입니다',
+        template: 'til',
+        createdAt: '2024-01-22T09:00:00+09:00',
+        retroCount: 5,
+        isCompleted: true,
+      },
+    ];
+
+    return HttpResponse.json(
+      {
+        message: '회고 폴더 리스트 조회 성공',
+        data: mockRetroFolders,
+      },
+      { status: 200 }
+    );
+  }),
+
   // AI 회고 초안 생성 (중복 제거 및 타입 수정)
   http.post('/api/v1/retro/write', async ({ request }) => {
     const body = (await request.json()) as GenerateAIRetroRequest;
