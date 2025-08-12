@@ -64,7 +64,7 @@ const Calendar = ({
     try {
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
-    } catch {}
+    } catch { }
   };
 
   const handleNextMonth = async () => {
@@ -75,16 +75,16 @@ const Calendar = ({
     try {
       await onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
       setCurrentDate(newDate);
-    } catch {}
+    } catch { }
   };
 
-  const goToday = async () => {
-    const now = new Date();
-    try {
-      await onMonthChange?.(now.getFullYear(), now.getMonth() + 1);
-      setCurrentDate(now);
-    } catch {}
-  };
+  // const goToday = async () => {
+  //   const now = new Date();
+  //   try {
+  //     await onMonthChange?.(now.getFullYear(), now.getMonth() + 1);
+  //     setCurrentDate(now);
+  //   } catch {}
+  // };
 
   useEffect(() => {
     if (data) {
@@ -168,13 +168,12 @@ const Calendar = ({
             {weekDays.map((day, index) => (
               <div
                 key={day}
-                className={`text-center text-[0.85rem] font-medium py-2 ${
-                  index === 0
+                className={`text-center text-[0.85rem] font-medium py-2 ${index === 0
                     ? 'text-rose-500'
                     : index === 6
                       ? 'text-sky-600'
                       : 'text-gray-700'
-                }`}
+                  }`}
               >
                 {day}
               </div>
@@ -207,7 +206,7 @@ const Calendar = ({
                 externalSelectedDate.getDate() === day &&
                 externalSelectedDate.getMonth() === currentDate.getMonth() &&
                 externalSelectedDate.getFullYear() ===
-                  currentDate.getFullYear();
+                currentDate.getFullYear();
               const isToday = isSameYMD(cellDate, today);
 
               // 날짜 기반 결정적 난수 생성기
@@ -242,9 +241,8 @@ const Calendar = ({
                   `}
                 >
                   <span
-                    className={`absolute top-1 lg:top-2 left-1 lg:left-2 text-xs lg:text-sm ${
-                      isToday ? 'text-primary font-semibold' : 'text-gray-800'
-                    }`}
+                    className={`absolute top-1 lg:top-2 left-1 lg:left-2 text-xs lg:text-sm ${isToday ? 'text-primary font-semibold' : 'text-gray-800'
+                      }`}
                   >
                     {day}
                   </span>

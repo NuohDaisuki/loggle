@@ -23,16 +23,16 @@ export const retroHandler = [
     });
   }),
 
-  http.get('/api/v1/devlogs', ({ request }) => {
-    console.log('📝 [MSW] 개발일지 목록 조회');
-    const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get('page') || '1');
+  // http.get('/api/v1/devlogs', ({ request }) => {
+  //   console.log('📝 [MSW] 개발일지 목록 조회');
+  //   const url = new URL(request.url);
+  //   const page = parseInt(url.searchParams.get('page') || '1');
 
-    return HttpResponse.json({
-      message: '개발일지 목록 조회 성공',
-      data: mockDevlogs.slice(0, 10), // 첫 10개만
-    });
-  }),
+  //   return HttpResponse.json({
+  //     message: '개발일지 목록 조회 성공',
+  //     data: mockDevlogs.slice(0, 10), // 첫 10개만
+  //   });
+  // }),
 
   // 개발일지 목록 조회
   http.get('/api/v1/retro/devlogs', ({ request }) => {
