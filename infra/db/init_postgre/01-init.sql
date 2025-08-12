@@ -45,7 +45,7 @@ CREATE TABLE retrospect
 );
 
 -- 5. 팀 멤버
-CREATE TABLE retrospective_members
+CREATE TABLE retrospective_member
 (
     user_id          BIGINT    NOT NULL REFERENCES users (user_id),
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
