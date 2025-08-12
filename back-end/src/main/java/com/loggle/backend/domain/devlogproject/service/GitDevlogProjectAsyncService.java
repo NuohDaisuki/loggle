@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.loggle.backend.domain.devlogproject.dto.RepoInfoDto;
@@ -38,12 +39,21 @@ public class GitDevlogProjectAsyncService {
 	@Async
 	@Transactional
 	public void relinkGitTokensToProject(Long projectId, List<RepoInfoDto> repoInfoDtos, Long userId) {
+		// 1. 기존 연결 삭제 (별도 트랜잭션)
+		deleteGitDevlogProjectsSync(projectId);
+
+		// 2. 새로운 연결 생성
 		User user = entityValidator.validateUser(userId);
 		DevlogProject project = entityValidator.validateDevlogProject(projectId);
 		List<GitToken> tokens = gitTokenRepository.findAllByUser(user);
 
 		deleteGitDevlogProjects(projectId);
 		saveGitDevlogProjects(project, repoInfoDtos, tokens);
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void deleteGitDevlogProjectsSync(Long projectId) {
+		gitDevlogProjectRepository.deleteByDevlogProject_DevlogProjectId(projectId);
 	}
 
 	private void saveGitDevlogProjects(DevlogProject project, List<RepoInfoDto> repoInfoDtos, List<GitToken> tokens) {
