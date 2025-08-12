@@ -1,0 +1,1029 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/atoms/Button';
+import { Input } from '@/components/atoms/Input';
+import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+import Sidebar from '@/components/organisms/WSidebar';
+import MSidebar from '@/components/organisms/MSidebar';
+import { SEO } from '@/components/SEO';
+import { IoMdMenu } from 'react-icons/io';
+import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
+import { useLocation, useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
+import { projectService } from '@/services/projectService';
+import type { ProjectItem } from '@/types/project';
+import devlogService from '@/services/devlogService';
+import type { AiRequest } from '@/types/ai';
+
+// ✨ 토스트 컴포넌트
+interface ToastProps {
+  message: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+  onClose: () => void;
+}
+
+const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
+  const colors = {
+    success: 'bg-green-50 border-green-200 text-green-700',
+    error: 'bg-red-50 border-red-200 text-red-700',
+    warning: 'bg-yellow-50 border-yellow-200 text-yellow-700',
+    info: 'bg-blue-50 border-blue-200 text-blue-700',
+  };
+
+  const icons = {
+    success: '✅',
+    error: '❌',
+    warning: '⚠️',
+    info: 'ℹ️',
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => onClose(), 4000);
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  return (
+    <div
+      className={`fixed top-4 right-4 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm`}
+    >
+      <div className='flex items-center'>
+        <span className='mr-3'>{icons[type]}</span>
+        <div className='flex-1'>
+          <p className='text-sm'>{message}</p>
+        </div>
+        <button onClick={onClose} className='ml-4 hover:opacity-70'>
+          <IoClose className='w-4 h-4' />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+//네트워크 상태 컴포넌트
+const NetworkStatus: React.FC = () => {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  if (isOnline) return null;
+
+  return (
+    <div className='fixed top-16 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-lg shadow-lg z-50'>
+      <div className='flex items-center'>
+        <span className='mr-2'>📶</span>
+        <span className='text-sm'>네트워크 연결이 끊어졌습니다</span>
+      </div>
+    </div>
+  );
+};
+
+const DevlogCreate = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // 프로젝트 관련 상태 추가
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+
+  // AI로 받은 데이터 상태
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTag, setNewTag] = useState('');
+  const [questions, setQuestions] = useState<string[]>([]);
+  const [isLoadingAI, setIsLoadingAI] = useState(false);
+
+  // 로딩 타입 상태 추가
+  const [loadingType, setLoadingType] = useState<'initial' | 'additional'>(
+    'initial'
+  );
+  const [isAIContentGenerated, setIsAIContentGenerated] = useState(false);
+
+  //새로운 상태들
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  // 에러 처리 상태
+  const [toast, setToast] = useState<{
+    message: string;
+    type: 'success' | 'error' | 'warning' | 'info';
+  } | null>(null);
+
+  // 확인 모달 상태
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  // 상수 정의
+  const MAX_TITLE_LENGTH = 100;
+
+  // 네트워크 상태 감지
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      showToast('success', '네트워크가 다시 연결되었습니다');
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      showToast('warning', '네트워크 연결이 끊어졌습니다');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // 페이지 이탈 시 경고
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (title.trim() || content.trim()) {
+        e.preventDefault();
+        e.returnValue = '작성 중인 내용이 있습니다. 정말 나가시겠습니까?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [title, content]);
+
+  // 키보드 단축키 지원: ctrl+enter 누르면 요약, 질문 생성!
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case 'Enter':
+            e.preventDefault();
+            if (!isLoadingAI) {
+              if (!isAIContentGenerated) {
+                generateAIContent();
+              } else {
+                generateAdditionalQuestion();
+              }
+            }
+            break;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [title, content, isAIContentGenerated, isSubmitting, isLoadingAI]);
+
+  // ✨ 질문들을 마크다운 끝에 자동 추가
+  useEffect(() => {
+    if (questions.length > 0 && questions.some((q) => q.trim() !== '')) {
+      const questionsMarkdown =
+        `\n\n## 🤔 생각해볼 질문들\n\n` +
+        questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
+
+      setContent((prevContent) => {
+        const contentWithoutQuestions = prevContent.replace(
+          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
+          ''
+        );
+        return contentWithoutQuestions + questionsMarkdown;
+      });
+    }
+  }, [questions]);
+
+  // 프로젝트 목록 가져오기 및 초기 선택 적용
+  useEffect(() => {
+    const fetchProjects = () => {
+      setIsLoadingProjects(true);
+      projectService.getProjects(
+        (data) => {
+          setProjects(data);
+          // ProjectDetail에서 넘어온 사전 선택 적용
+          const state = location.state as { devlogProjectId?: number } | null;
+          const preselectId = state?.devlogProjectId;
+          if (preselectId && data.some((p) => p.devlogProjectId === preselectId)) {
+            setSelectedProjectId(preselectId);
+          }
+        },
+        (error) => {
+          console.error('프로젝트 목록 조회 실패:', error);
+          showToast('error', '프로젝트 목록을 불러오는데 실패했습니다');
+        }
+      );
+      setIsLoadingProjects(false);
+    };
+
+    fetchProjects();
+  }, [location.state]);
+
+  // 드롭다운 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.project-dropdown')) {
+        setIsProjectDropdownOpen(false);
+      }
+    };
+
+    if (isProjectDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isProjectDropdownOpen]);
+
+  // 토스트 표시 함수
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 확인 모달 표시 함수
+  const showConfirmModal = (
+    title: string,
+    message: string,
+    onConfirm: () => void
+  ) => {
+    setConfirmModal({
+      isOpen: true,
+      title,
+      message,
+      onConfirm,
+    });
+  };
+
+  // 에러 처리 함수
+  const handleApiError = (error: any) => {
+    // 우선순위: 서버 응답 상태코드 → 에러 메시지에서 추출 → 네트워크 오류 → 기본 메시지
+    let statusCode: number | null = null;
+
+    // ApiErrorResponse 형태 (status가 문자열)
+    if (typeof error?.status === 'string' || typeof error?.status === 'number') {
+      const parsed = parseInt(String(error.status), 10);
+      if (!Number.isNaN(parsed)) statusCode = parsed;
+    }
+
+    // 메시지에 포함된 HTTP 코드 패턴 처리
+    if (statusCode === null && typeof error?.message === 'string') {
+      const match = error.message.match(/HTTP\s*Error:\s*(\d{3})/i);
+      if (match) statusCode = parseInt(match[1], 10);
+    }
+
+    if (statusCode !== null) {
+      switch (statusCode) {
+        case 400:
+          showToast('error', '입력 정보를 확인해주세요');
+          return;
+        case 401:
+          showToast('error', '로그인이 필요합니다');
+          return;
+        case 403:
+          showToast('error', '권한이 없습니다');
+          return;
+        case 404:
+          showToast('error', '리소스를 찾을 수 없습니다');
+          return;
+        case 429:
+          showToast('warning', '요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
+          return;
+        case 500: {
+          const msg = String(error?.message ?? '');
+          const noCommitsMsgIncluded =
+            msg.includes('프리뷰 생성에 실패') &&
+            msg.includes('기간 내 사용될 커밋이 없어서');
+          if (noCommitsMsgIncluded) {
+            showToast('warning', '마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+            return;
+          }
+          showToast('error', '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
+          return;
+        }
+        default:
+          showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+          return;
+      }
+    }
+
+    // 네트워크 오류 처리
+    if (error?.code === 'ERR_NETWORK' || error?.message === '서버 연결 실패') {
+      showToast('error', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    // 기본 메시지
+    // showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+  };
+
+  // ✨ AI 요약/질문 생성 API 호출
+  const generateAIContent = async () => {
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
+    setIsLoadingAI(true);
+    setLoadingType('initial');
+    const aiRequest: AiRequest = {
+      devlogProjectId: selectedProjectId,
+      prompt: '',
+    };
+
+    devlogService.postAiPreview(
+      aiRequest,
+      (data) => {
+        if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
+          const receivedTags = (data.data.tags || []) as string[];
+          const normalizedTags = receivedTags
+            .map((t) => (typeof t === 'string' ? t.trim() : ''))
+            .filter((t) => t);
+          if (normalizedTags.length > 0) {
+            setTags((prev) => {
+              const existing = new Set(prev.map((t) => t.toLowerCase()));
+              const merged: string[] = [...prev];
+              normalizedTags.forEach((t) => {
+                if (!existing.has(t.toLowerCase())) merged.push(t);
+              });
+              return merged;
+            });
+          }
+
+          const questionsData = data.data.questions || [];
+          const questionsArray = Array.isArray(questionsData)
+            ? questionsData
+            : [questionsData].filter(Boolean);
+          setQuestions(questionsArray);
+
+          const summary = data.data.summary;
+          if (Array.isArray(summary)) {
+            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
+            setContent(summaryContent);
+          } else {
+            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
+            setContent(summaryContent);
+          }
+
+          setIsAIContentGenerated(true);
+          showToast('success', 'AI가 질문을 생성했습니다! 🎉');
+        }
+        setIsLoadingAI(false);
+      },
+      (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
+      }
+    );
+  };
+
+  // ✨ 추가 질문 생성
+  const generateAdditionalQuestion = async () => {
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
+    setLoadingType('additional');
+    setIsLoadingAI(true);
+    try {
+      devlogService.postAiQuestion({
+        devlogProjectId: selectedProjectId,
+        prompt: '',
+      }, (data) => {
+        if (data.message === '질문 한개 생성 성공') {
+          setQuestions((prev) => [...prev, data.data.question]);
+          showToast('info', '새로운 질문이 추가되었습니다! 💡');
+        }
+      }, (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
+      });
+    } catch (error) {
+      // handleApiError(error, '추가 질문 생성');
+      handleApiError(error);
+    } finally {
+      setIsLoadingAI(false);
+    }
+  };
+
+  // ✨ 개발일지 저장
+  const handleSubmit = async () => {
+    if (!title.trim() || !content.trim() || isSubmitting) return;
+
+    if (!selectedProjectId) {
+      showToast('warning', '프로젝트를 선택해주세요');
+      return;
+    }
+
+    if (!isOnline) {
+      showToast('warning', '네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    const devLogData = {
+      devlogProjectId: selectedProjectId,
+      title,
+      tags: tags.filter((tag) => tag.trim() !== ''),
+      content,
+    };
+
+    setIsSubmitting(true);
+      try {
+        devlogService.postDevlog(
+          devLogData,
+          () => {
+            showToast('success', '개발일지가 저장되었습니다! 🎉');
+            navigate('/devlogs');
+          },
+          (error) => {
+            handleApiError(error);
+          }
+        );
+    } catch (error) {
+      // handleApiError(error, '개발일지 저장');
+      handleApiError(error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // ✨ 취소 처리 함수
+  const handleCancel = () => {
+    if (title.trim() || content.trim()) {
+      showConfirmModal(
+        '작성 취소',
+        '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
+        () => {
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          showToast('info', '작성이 취소되었습니다');
+          navigate(-1);
+        }
+      );
+    } else {
+      navigate(-1);
+    }
+  };
+
+  return (
+    <>
+      {isLoadingAI && <LoadingScreen type={loadingType} />}
+
+      <NetworkStatus />
+
+      {/* 토스트 알림 */}
+      {toast && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      )}
+
+      {/* organisms/ConfirmModal 사용 (포커스 트랩 포함) */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title='작성 취소'
+        message={confirmModal.message}
+        confirmText='나가기'
+        cancelText='계속 작성'
+        confirmColor='primary'
+      />
+      <SEO
+        title='개발일지 작성 | Loggle'
+        description='새로운 개발일지를 작성하세요.'
+      />
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
+        {/* 데스크톱 Sidebar */}
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
+          <Sidebar />
+        </div>
+        {/* 모바일 Sidebar */}
+        <MSidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+        />
+
+        {/* 메인 컨텐츠 영역 */}
+        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
+          {/* 모바일 메뉴 버튼 */}
+          <Button
+            variant="icon"
+            onClick={() => setIsSidebarOpen(true)}
+            className='lg:hidden mb-2'
+          >
+            <IoMdMenu className='w-6 h-6' />
+          </Button>
+
+          {/* 헤더 */}
+          <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center gap-4'>
+                <Button
+                  variant="icon"
+                  onClick={handleCancel}
+                  className='p-2 hover:bg-transparent'
+                >
+                  <IoArrowBack className='w-5 h-5' />
+                </Button>
+                <div>
+                  <h1 className='text-2xl font-bold text-base-foreground'>
+                    개발일지 작성하기
+                  </h1>
+                  <p className='text-base-muted mt-1'>
+                    오늘 학습한 내용과 개발 경험을 기록해보세요.
+                  </p>
+                </div>
+              </div>
+
+              <div className='flex items-center gap-3'>
+                {!isAIContentGenerated ? (
+                  <Button
+                    size='md'
+                    color='primary'
+                    onClick={generateAIContent}
+                    disabled={isLoadingAI}
+                  >
+                    AI 요약 및 질문 생성하기
+                  </Button>
+                ) : (
+                  <Button
+                    size='md'
+                    color='primary'
+                    onClick={generateAdditionalQuestion}
+                    disabled={isLoadingAI}
+                  >
+                    💡 질문 추가하기
+                  </Button>
+                )}
+
+                <Button size='md' color='muted' onClick={handleCancel}>
+                  취소
+                </Button>
+
+                <Button
+                  size='md'
+                  color='primary'
+                  onClick={handleSubmit}
+                  disabled={
+                    !title.trim() ||
+                    !content.trim() ||
+                    isLoadingAI ||
+                    isSubmitting
+                  }
+                >
+                  {isSubmitting ? '저장 중...' : '작성 완료'}
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* 메인 폼 */}
+          <div className='bg-base-white rounded-xl p-6 shadow-sm'>
+            <div className='space-y-6'>
+              {/* 프로젝트 선택 드롭다운 */}
+              <div>
+                <label className='block text-base font-medium text-base-foreground mb-3'>
+                  프로젝트 선택
+                </label>
+                <div className='relative project-dropdown'>
+                  <button
+                    type='button'
+                    onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsProjectDropdownOpen(!isProjectDropdownOpen);
+                      }
+                    }}
+                    className='w-full flex items-center justify-between px-4 py-3 border border-base-muted rounded-lg bg-base-white hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary transition-colors'
+                    disabled={isLoadingProjects}
+                    aria-haspopup='listbox'
+                    aria-expanded={isProjectDropdownOpen}
+                    aria-label='프로젝트 선택'
+                  >
+                    <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
+                      {selectedProjectId
+                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title
+                        : '프로젝트를 선택해주세요'}
+                    </span>
+                    <IoChevronDown 
+                      className={`w-5 h-5 text-base-muted transition-transform ${
+                        isProjectDropdownOpen ? 'rotate-180' : ''
+                      }`} 
+                    />
+                  </button>
+                  
+                  {isProjectDropdownOpen && (
+                    <div 
+                      className='absolute z-10 w-full mt-1 bg-base-white border border-base-muted rounded-lg shadow-lg max-h-60 overflow-y-auto'
+                      role='listbox'
+                      aria-label='프로젝트 목록'
+                    >
+                      {isLoadingProjects ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트 목록을 불러오는 중...
+                        </div>
+                      ) : projects.length === 0 ? (
+                        <div className='px-4 py-3 text-center text-base-muted'>
+                          프로젝트가 없습니다
+                        </div>
+                      ) : (
+                        projects.map((project) => (
+                          <button
+                            key={project.devlogProjectId}
+                            type='button'
+                            onClick={() => {
+                              setSelectedProjectId(project.devlogProjectId);
+                              setIsProjectDropdownOpen(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedProjectId(project.devlogProjectId);
+                                setIsProjectDropdownOpen(false);
+                              }
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-base-muted-30 transition-colors ${
+                              selectedProjectId === project.devlogProjectId 
+                                ? 'bg-primary text-base-white' 
+                                : 'text-base-foreground'
+                            }`}
+                            role='option'
+                            aria-selected={selectedProjectId === project.devlogProjectId}
+                          >
+                            <div className='font-medium'>{project.title}</div>
+                            {project.description && (
+                              <div className={`text-sm mt-1 ${
+                                selectedProjectId === project.devlogProjectId 
+                                  ? 'text-base-white/80' 
+                                  : 'text-base-muted'
+                              }`}>
+                                {project.description}
+                              </div>
+                            )}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+                {selectedProjectId && (
+                  <p className='text-xs text-base-muted mt-2'>
+                    선택된 프로젝트: {projects.find(p => p.devlogProjectId === selectedProjectId)?.title}
+                  </p>
+                )}
+              </div>
+
+              {/* 제목 입력 */}
+              <Input
+                id='devlog-title'
+                name='title'
+                label='제목'
+                value={title}
+                onChange={(e) => {
+                  const newTitle = e.target.value;
+                  if (newTitle.length <= MAX_TITLE_LENGTH) {
+                    setTitle(newTitle);
+                  } else {
+                    showToast(
+                      'warning',
+                      `제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`
+                    );
+                  }
+                }}
+                placeholder='개발일지 제목을 입력하세요'
+                className='text-lg'
+              />
+
+              {/* 태그 입력칸 (무제한 추가/삭제) */}
+              <div>
+                <label
+                  id='tags-label'
+                  className='block text-base font-medium text-base-foreground mb-3'
+                >
+                  태그
+                </label>
+
+                {/* 태그 칩 */}
+                <div className='flex flex-wrap gap-2 mb-3'>
+                  {tags.length === 0 ? (
+                    <span className='text-sm text-base-muted'>
+                      태그가 없습니다. 아래 입력창에 태그를 추가하세요.
+                    </span>
+                  ) : (
+                    tags.map((tag, index) => (
+                      <span
+                        key={`${tag}-${index}`}
+                        className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-base-muted-30 text-base-foreground border border-base-muted text-xs'
+                      >
+                        #{tag}
+                        <button
+                          type='button'
+                          aria-label={`${tag} 태그 삭제`}
+                          className='ml-1 hover:opacity-80'
+                          onClick={() => {
+                            setTags((prev) =>
+                              prev.filter((_, i) => i !== index)
+                            );
+                          }}
+                        >
+                          <IoClose className='w-3.5 h-3.5' />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
+
+                {/* 태그 추가 입력 */}
+                <div className='flex items-center gap-2'>
+                  <input
+                    type='text'
+                    value={newTag}
+                    onChange={(e) => setNewTag(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = newTag.trim();
+                        if (!value) return;
+                        if (value.length > 20) {
+                          showToast(
+                            'warning',
+                            '태그는 20자 이내로 입력해주세요'
+                          );
+                          return;
+                        }
+                        if (tags.includes(value)) {
+                          showToast('info', '이미 추가된 태그입니다');
+                          return;
+                        }
+                        setTags((prev) => [...prev, value]);
+                        setNewTag('');
+                      }
+                    }}
+                    placeholder='태그를 입력하고 Enter를 눌러 추가'
+                    aria-labelledby='tags-label'
+                    aria-label='새 태그 입력'
+                    maxLength={50}
+                    className='flex-1 px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm'
+                  />
+                  <Button
+                    size='sm'
+                    color='primary'
+                    onClick={() => {
+                      const value = newTag.trim();
+                      if (!value) return;
+                      if (value.length > 20) {
+                        showToast('warning', '태그는 20자 이내로 입력해주세요');
+                        return;
+                      }
+                      if (tags.includes(value)) {
+                        showToast('info', '이미 추가된 태그입니다');
+                        return;
+                      }
+                      setTags((prev) => [...prev, value]);
+                      setNewTag('');
+                    }}
+                  >
+                    추가
+                  </Button>
+                </div>
+                <p className='text-xs text-base-muted mt-2'>
+                  예: React, TypeScript, 알고리즘 등 (각 태그는 20자 이내)
+                </p>
+              </div>
+
+              {/* AI 질문 생성 안내 */}
+              {questions.length > 0 && (
+                <div className='flex justify-between items-center p-3 bg-primary-bg rounded-lg'>
+                  <span className='text-sm text-primary-dark'>
+                    💡 AI가 생성한 질문이 마크다운에 추가되었습니다.
+                  </span>
+                </div>
+              )}
+
+              {/* 마크다운 에디터 + 프리뷰 */}
+              <div>
+                <label
+                  htmlFor='content-textarea'
+                  className='block text-base font-medium text-base-foreground mb-4'
+                >
+                  내용
+                </label>
+
+                <div className='grid grid-cols-1 xl:grid-cols-2 gap-6 min-h-[600px]'>
+                  <div className='flex flex-col'>
+                    <div className='flex items-center justify-between mb-3'>
+                      <span className='text-sm font-medium text-base-foreground'>
+                        마크다운 입력
+                      </span>
+                      <span className='text-xs text-base-muted'>
+                        {content.length} 글자
+                      </span>
+                    </div>
+                    <textarea
+                      id='content-textarea'
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      placeholder='마크다운으로 내용을 작성하세요...'
+                      className='flex-1 w-full p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
+                    />
+                  </div>
+
+                  {/* 프리뷰 */}
+                  <div className='flex flex-col'>
+                    <div className='flex items-center justify-between mb-3'>
+                      <span className='text-sm font-medium text-base-foreground'>
+                        미리보기
+                      </span>
+                      <span className='text-xs text-base-muted'>
+                        실시간 렌더링
+                      </span>
+                    </div>
+                    <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
+                      {content.trim() ? (
+                        <div className='prose prose-sm max-w-none'>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              h1: ({ children }) => (
+                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>
+                                  {children}
+                                </h1>
+                              ),
+                              h2: ({ children }) => (
+                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>
+                                  {children}
+                                </h2>
+                              ),
+                              h3: ({ children }) => (
+                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>
+                                  {children}
+                                </h3>
+                              ),
+                              p: ({ children }) => (
+                                <p className='text-base-foreground mb-4 leading-relaxed'>
+                                  {children}
+                                </p>
+                              ),
+                              code: ({ inline, children }: any) =>
+                                inline ? (
+                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>
+                                    {children}
+                                  </code>
+                                ) : (
+                                  <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
+                                    <code className='font-mono text-sm'>
+                                      {children}
+                                    </code>
+                                  </pre>
+                                ),
+                              ul: ({ children }) => (
+                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>
+                                  {children}
+                                </ul>
+                              ),
+                              ol: ({ children }) => (
+                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>
+                                  {children}
+                                </ol>
+                              ),
+                              blockquote: ({ children }) => (
+                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>
+                                  {children}
+                                </blockquote>
+                              ),
+                              strong: ({ children }) => (
+                                <strong className='font-semibold text-base-foreground'>
+                                  {children}
+                                </strong>
+                              ),
+                            }}
+                          >
+                            {content}
+                          </ReactMarkdown>
+                        </div>
+                      ) : (
+                        <div className='flex items-center justify-center h-full text-base-muted'>
+                          <div className='text-center'>
+                            <div className='text-4xl mb-2'>📝</div>
+                            <p className='text-sm'>마크다운을 입력하면</p>
+                            <p className='text-sm'>
+                              실시간으로 미리보기가 표시됩니다
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 마크다운 도움말 */}
+                <details className='mt-6'>
+                  <summary className='cursor-pointer text-sm text-base-muted hover:text-base-foreground select-none'>
+                    💡 마크다운 사용법 보기
+                  </summary>
+                  <div className='mt-3 p-4 bg-base-muted-30 rounded-lg text-xs text-base-foreground space-y-2'>
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                      <div>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            # 제목
+                          </code>{' '}
+                          → 큰 제목
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            ## 부제목
+                          </code>{' '}
+                          → 중간 제목
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            **굵은글씨**
+                          </code>{' '}
+                          → <strong>굵은 텍스트</strong>
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            *기울임*
+                          </code>{' '}
+                          → <em>기울임 텍스트</em>
+                        </p>
+                      </div>
+                      <div>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            `코드`
+                          </code>{' '}
+                          → 인라인 코드
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            - 목록
+                          </code>{' '}
+                          → 불순서 목록
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            1. 번호
+                          </code>{' '}
+                          → 순서 목록
+                        </p>
+                        <p>
+                          <code className='bg-base-white px-2 py-1 rounded'>
+                            &gt; 인용
+                          </code>{' '}
+                          → 인용구
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default DevlogCreate;

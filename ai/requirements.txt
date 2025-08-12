@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+gunicorn
+pydantic
+pydantic-settings
+requests
+aiohttp
+python-dotenv
+python-dateutil
+langchain-openai
