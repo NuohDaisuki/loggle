@@ -8,15 +8,15 @@ import { SmallSearchInput } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { devlogService } from '@/services/devlogService';
-import type { DevlogsGetItem } from '@/types/devlog';
 import { useNavigate } from 'react-router-dom';
+import useDevlogStore from '@/store/useDevlogStore';
 
 const DevlogList = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // ✅ 개발일지 데이터
-  const [devlogs, setDevlogs] = useState<DevlogsGetItem[]>([]);
+  const { devlogs, setDevlogs } = useDevlogStore();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,38 +29,32 @@ const DevlogList = () => {
   // ✅ 필터 상태
   const [, setAvailableTags] = useState<string[]>([]);
 
-  // 개발일지 목록 API 호출
-  useEffect(() => {
-    setIsLoading(true);
-    setError(null);
+  //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
+    useEffect(() => {
+      if (!devlogs || devlogs.length === 0) {
+        setIsLoading(true);
+        setError(null);
 
-    devlogService.getDevlogs(
-      (data) => {
-        console.log('개발일지 목록 로드 성공:', data);
-        if (!data || !Array.isArray(data)) {
-          console.warn('개발일지 데이터가 올바르지 않습니다:', data);
-          setDevlogs([]);
-          setIsLoading(false);
-          return;
-        }
-        setDevlogs(data);
-        
-        // 사용 가능한 태그 추출
-        const tags = new Set<string>();
-        data.forEach(devlog => {
-          devlog.tags.forEach(tag => tags.add(tag));
-        });
-        setAvailableTags(Array.from(tags).sort());
-        
-        setIsLoading(false);
-      },
-      (error) => {
-        console.error('개발일지 목록 로드 실패:', error);
-        setError('개발일지 목록을 불러오는데 실패했습니다.');
-        setIsLoading(false);
+        devlogService.getDevlogs(
+          (data) => {
+            console.log('개발일지 목록 로드 성공:', data);
+            setDevlogs(data);
+            // 사용 가능한 태그 추출
+            const tags = new Set<string>();
+            data.forEach(devlog => {
+              devlog.tags.forEach(tag => tags.add(tag));
+            });
+            setAvailableTags(Array.from(tags).sort());
+            setIsLoading(false);
+          },
+          (error) => {
+            console.error('개발일지 목록 조회 실패:', error);
+            setError('개발일지 목록을 불러오는데 실패했습니다.');
+            setIsLoading(false);
+          }
+        );
       }
-    );
-  }, []);
+    }, []); // 의존성 배열을 빈 배열로 변경: 빈 배열로 변경하면 컴포넌트가 마운트될 때만 실행되도록 함
 
   // ✅ 검색 + 정렬 필터 적용
   const filteredDevlogs = useMemo(() => {
@@ -111,7 +105,25 @@ const DevlogList = () => {
 
   // 즐겨찾기 토글 핸들러
   const handleToggleFavorite = (devlogId: number) => {
-    // TODO: 즐겨찾기 API 호출 구현
+    if(devlogs.find(devlog => devlog.devlogId === devlogId)?.isFavorite) {
+      devlogService.deleteFavorite(devlogId,
+        () => {
+          console.log('즐겨찾기 토글 성공');
+        },
+        (error) => {
+          console.error('즐겨찾기 토글 실패:', error);
+        }
+      );
+    } else {
+      devlogService.postFavorite(devlogId,
+        () => {
+          console.log('즐겨찾기 토글 성공');
+        },
+        (error) => {
+          console.error('즐겨찾기 토글 실패:', error);
+        }
+      );
+    }
     console.log('즐겨찾기 토글:', devlogId);
   };
 

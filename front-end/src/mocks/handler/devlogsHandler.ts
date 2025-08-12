@@ -7,7 +7,6 @@ import type {
   DevlogDetailGetResponse,
   DevlogPutRequest,
   DevlogFavoriteGetResponse,
-  DevlogFavoritePostRequest,
 } from '@/types/devlog';
 import type {
   // AiRequest,
@@ -735,17 +734,17 @@ const devlogsHandler = [
   }),
 
   // 즐겨찾기 목록 조회
-  http.get('/api/v1/favorite', () => {
+  http.get('/api/v1/favorites', () => {
     return HttpResponse.json(exampleFavorites);
   }),
 
   // 즐겨찾기 추가
-  http.post('/api/v1/favorite', async ({ request }) => {
+  http.post('/api/v1/favorites/:devlogId', ({ params }) => {
     try {
-      const body = await request.json() as DevlogFavoritePostRequest;
+      const devlogId = Number(params.devlogId); // 개발일지 ID
 
       // 유효성 검사
-      if (!body.devlogId) {
+      if (!devlogId) {
         return HttpResponse.json(
           {
             message: '개발일지 ID가 필요합니다.',
@@ -756,7 +755,7 @@ const devlogsHandler = [
       }
 
       // 개발일지 존재 여부 확인
-      const devlog = exampleDevlogs.find(d => d.devlogId === body.devlogId);
+      const devlog = exampleDevlogs.find(d => d.devlogId === devlogId);
       if (!devlog) {
         return HttpResponse.json(
           {
@@ -769,8 +768,8 @@ const devlogsHandler = [
 
       // 즐겨찾기 상태 변경
       devlog.isFavorite = true;
-      if (exampleDevlogDetails[body.devlogId]) {
-        exampleDevlogDetails[body.devlogId].isFavorite = true;
+      if (exampleDevlogDetails[devlogId]) {
+        exampleDevlogDetails[devlogId].isFavorite = true;
       }
 
       return HttpResponse.json(
@@ -791,7 +790,7 @@ const devlogsHandler = [
   }),
 
   // 즐겨찾기 제거
-  http.delete('/api/v1/favorite/:devlogId', ({ params }) => {
+  http.delete('/api/v1/favorites/:devlogId', ({ params }) => {
     const devlogId = Number(params.devlogId);
     
     // 개발일지 존재 여부 확인

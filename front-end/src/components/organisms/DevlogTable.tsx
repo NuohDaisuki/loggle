@@ -8,6 +8,8 @@ interface DevlogTableProps {
 }
 
 const DevlogTable = ({ logs, onSelect, onToggleFavorite }: DevlogTableProps) => {
+  console.log('logs prop:', logs);
+  console.log('logs with isFavorite:', logs.map(log => ({ id: log.devlogId, title: log.title, isFavorite: log.isFavorite })));
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
