@@ -107,7 +107,7 @@ export const retroService: RetroService = {
     );
 
     if (response.message === 'AI 회고 초안 생성 완료') {
-      return response.data.aiRetro;
+      return response.data.content;
     }
 
     throw new Error('AI 회고 초안 생성에 실패했습니다');
@@ -150,7 +150,7 @@ export const retroService: RetroService = {
     throw new Error('템플릿 조회에 실패했습니다');
   },
 
-  // 👇 회고 폴더 목록 조회
+  // 회고 폴더 목록 조회
   async getRetroFolders(retroProjectId: number): Promise<RetroFolder[]> {
     const response = await apiRequest<RetroFoldersResponse>(
       `${API_BASE_URL}/retro-folders?retroProjectId=${retroProjectId}`
@@ -163,7 +163,7 @@ export const retroService: RetroService = {
     throw new Error('회고 폴더 목록을 불러올 수 없습니다');
   },
 
-  // 👇 회고 폴더 생성
+  // 회고 폴더 생성
   async createRetroFolder(request: RetroFolderRequest): Promise<void> {
     const response = await apiRequest<RetroFolderResponse>(
       `${API_BASE_URL}/retro-folders`,
@@ -208,7 +208,7 @@ export const getErrorMessage = (error: unknown): string => {
   return '네트워크 연결을 확인해주세요';
 };
 
-// 👇 편의를 위한 콜백 방식 래퍼 함수들 (기존 RetroFolders 컴포넌트 호환용)
+// 편의를 위한 콜백 방식 래퍼 함수들 (기존 RetroFolders 컴포넌트 호환용)
 export const retroServiceCallbacks = {
   getRetroFolders: (
     retroProjectId: number,

@@ -45,7 +45,7 @@ const RetroFolders = ({
     }
   };
 
-  // API에서 회고 폴더 데이터 가져오기 (중복 제거)
+  // API에서 회고 폴더 데이터 가져오기
   useEffect(() => {
     // props로 받은 회고 폴더가 있으면 사용, 없으면 API 호출
     if (propRetroFolders && propRetroFolders.length > 0) {
@@ -78,7 +78,7 @@ const RetroFolders = ({
     fetchRetroFolders();
   }, [propRetroFolders, currentRetroProjectId]);
 
-  // 드래그 스크롤 핸들러들... (기존과 동일)
+  // 드래그 스크롤 핸들러들
   const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     const track = trackRef.current;
     if (!track) return;
@@ -199,10 +199,10 @@ const RetroFolders = ({
     return stopAutoScroll;
   }, [retroFolders.length]);
 
-  // 회고 폴더 클릭 핸들러
+  // 회고 폴더 클릭 핸들러 - RetroList 페이지로 이동
   const handleRetroFolderClick = (retroFolderId: number) => {
     navigate(
-      `/projects/${currentRetroProjectId}/retro-folders/${retroFolderId}`
+      `/projects/${currentRetroProjectId}/retros?folderId=${retroFolderId}`
     );
   };
 
@@ -250,27 +250,22 @@ const RetroFolders = ({
         {retroFolders.map((folder, index) => (
           <Folder
             key={folder.retroFolderId || `retro-folder-${index}`}
-            color='primary' // blue 대신 primary 사용 (또는 Folder에 blue 색상 추가)
+            color='primary'
             size='xl'
             onClick={() => handleRetroFolderClick(folder.retroFolderId)}
             className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg w-[clamp(9rem,22vw,14rem)] snap-start'
           >
             <div className='flex flex-col w-full h-full'>
-              <div className='flex-1 flex items-center justify-center mb-2'>
-                <div className='relative'>
-                  <div className='w-8 h-8 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm'>
-                    <span className='text-lg'>📝</span>
-                  </div>
-                  <div className='absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full border-2 border-white'></div>
-                </div>
+              <div className='flex-1 flex items-center justify-center mb-1'>
+                <div className='relative'></div>
               </div>
-              <div className='text-center space-y-1'>
-                <span className='text-xs font-medium leading-tight line-clamp-1 block'>
+              <div className='text-center space-y-0.5 py-1 overflow-hidden'>
+                <div className='text-[11px] font-medium leading-tight line-clamp-1 truncate'>
                   {folder.title}
-                </span>
-                <span className='text-xs opacity-75 block'>
+                </div>
+                <div className='text-[10px] opacity-75 truncate'>
                   {formatDate(folder.createdAt)}
-                </span>
+                </div>
               </div>
             </div>
           </Folder>

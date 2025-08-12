@@ -36,7 +36,6 @@ const DevlogDetail = () => {
   // 개발일지 상세 조회
   useEffect(() => {
     const fetchDevlogDetail = async () => {
-      
       if (!devlogId || Number.isNaN(devlogId)) {
         navigate('/');
         return;
@@ -46,10 +45,19 @@ const DevlogDetail = () => {
         setLoading(true);
 
         //실제 API 호출
-        await devlogService.getDevlogDetail(devlogId, (data) => {
-          console.log('개발일지 조회 성공:', data);
-          const rawFavorite: unknown = (data as any).isFavorite ?? (data as any).favorite ?? (data as any).is_favorite;
-          const normalizedIsFavorite = rawFavorite === true || rawFavorite === 'true' || rawFavorite === 1 || rawFavorite === '1';
+        await devlogService.getDevlogDetail(
+          devlogId,
+          (data) => {
+            console.log('개발일지 조회 성공:', data);
+            const rawFavorite: unknown =
+              (data as any).isFavorite ??
+              (data as any).favorite ??
+              (data as any).is_favorite;
+            const normalizedIsFavorite =
+              rawFavorite === true ||
+              rawFavorite === 'true' ||
+              rawFavorite === 1 ||
+              rawFavorite === '1';
 
           setDevlogDetail({ ...data, isFavorite: normalizedIsFavorite });
         }, (error) => {
@@ -184,7 +192,7 @@ const DevlogDetail = () => {
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
           <Button
-            variant="icon"
+            variant='icon'
             onClick={() => setIsSidebarOpen(true)}
             className='lg:hidden mb-2'
           >

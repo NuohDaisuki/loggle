@@ -1,0 +1,15 @@
+# 모든 텍스트 파일은 LF로 강제
+* text eol=lf
+
+# 윈도우에서 사용하는 배치 파일은 CRLF로 (예외)
+*.bat text eol=crlf
+
+# 바이너리 파일은 줄바꿈 처리 안 함
+*.jar binary
+*.png binary
+*.jpg binary
+*.gif binary
+
+# 명시적으로 텍스트인 주요 소스코드 파일들 (옵션이지만 좋음)
+*.java text eol=lf
+*.yml text eol=lf

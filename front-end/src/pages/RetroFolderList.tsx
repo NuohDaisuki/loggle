@@ -18,6 +18,7 @@ interface ProjectInfo {
   projectId: number;
   title: string;
   description?: string;
+  isTeam?: boolean;
 }
 
 interface ProjectResponse {
@@ -34,7 +35,7 @@ const RetroFolderList: React.FC = () => {
   const [projectInfo, setProjectInfo] = useState<ProjectInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isAdmin, setIsAdmin] = useState(false); // 관리자 권한 상태
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -70,7 +71,7 @@ const RetroFolderList: React.FC = () => {
 
     fetchProjectInfo();
     checkAdminPermission();
-  }, [projectId]);
+  }, [projectId, navigate]);
 
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
@@ -102,7 +103,6 @@ const RetroFolderList: React.FC = () => {
   // 관리자 권한 확인
   const checkAdminPermission = async () => {
     try {
-      // TODO: 실제 권한 확인 API 호출
       const response = await fetch(`/api/v1/projects/${projectId}/permissions`);
 
       if (response.ok) {
@@ -111,7 +111,6 @@ const RetroFolderList: React.FC = () => {
       }
     } catch (error) {
       console.error('권한 확인 실패:', error);
-      // 권한 확인 실패 시 기본적으로 관리자 권한 없음으로 설정
       setIsAdmin(false);
     }
   };
@@ -124,6 +123,11 @@ const RetroFolderList: React.FC = () => {
   // 회고 폴더 생성 페이지로 이동
   const handleCreateRetroFolder = () => {
     navigate(`/projects/${projectId}/retro-folders/create`);
+  };
+
+  // 전체 회고 보기 (팀 프로젝트인 경우)
+  const handleViewAllRetros = () => {
+    navigate(`/projects/${projectId}/retros`);
   };
 
   if (isLoading) {
@@ -191,21 +195,35 @@ const RetroFolderList: React.FC = () => {
                 </div>
               </div>
 
-              {/* 관리자만 회고 폴더 생성 버튼 표시 */}
-              {isAdmin && (
-                <div className='flex items-center gap-3'>
+              {/* 관리자 버튼들 */}
+              <div className='flex items-center gap-3'>
+                {/* 팀 프로젝트인 경우 전체 회고 보기 버튼 */}
+                {projectInfo?.isTeam && (
+                  <Button
+                    size='md'
+                    color='secondary'
+                    onClick={handleViewAllRetros}
+                    disabled={!isOnline}
+                    className='flex items-center gap-2'
+                  >
+                    📝 전체 회고 보기
+                  </Button>
+                )}
+
+                {/* 관리자만 회고 폴더 생성 버튼 표시 */}
+                {isAdmin && (
                   <Button
                     size='md'
                     color='primary'
                     onClick={handleCreateRetroFolder}
-                    disabled={!isOnline} //오프라인일 때 버튼 비활성화
+                    disabled={!isOnline}
                     className='flex items-center gap-2'
                   >
                     <IoAdd className='w-4 h-4' />
                     회고 폴더 생성
                   </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 

@@ -298,17 +298,17 @@ export const RetroContentEditor: React.FC<RetroContentEditorProps> = ({
 
   // 템플릿과 타입 가드를 사용한 렌더링
   switch (template) {
-    case 'KPT':
+    case 'kpt':
       if (isKPTContent(content)) {
         return renderKPTContent(content);
       }
       break;
-    case 'TIL':
+    case 'til':
       if (isTILContent(content)) {
         return renderTILContent(content);
       }
       break;
-    case 'CSS':
+    case 'css':
       if (isCSSContent(content)) {
         return renderCSSContent(content);
       }

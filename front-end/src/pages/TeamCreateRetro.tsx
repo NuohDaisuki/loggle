@@ -73,7 +73,7 @@ const TeamCreateRetro: React.FC = () => {
 
   // 기본 정보
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
-  const [folderTemplate, setFolderTemplate] = useState<RetroTemplate>('KPT');
+  const [folderTemplate, setFolderTemplate] = useState<RetroTemplate>('kpt');
   const retroProjectId = parseInt(projectId || '1');
   const retroFolderId = parseInt(folderId || '1');
 
@@ -178,7 +178,7 @@ const TeamCreateRetro: React.FC = () => {
       const errorMessage = getErrorMessage(error);
       showToast('error', errorMessage);
       // 기본값으로 폴백
-      setFolderTemplate('KPT');
+      setFolderTemplate('kpt');
     } finally {
       setIsLoadingTemplate(false);
     }
@@ -277,9 +277,9 @@ const TeamCreateRetro: React.FC = () => {
   // 템플릿 표시를 위한 라벨
   const getTemplateLabel = (template: RetroTemplate) => {
     const templates = {
-      KPT: 'KPT (Keep, Problem, Try)',
-      TIL: 'TIL (Today I Learned)',
-      CSS: 'CSS (Continue, Stop, Start)',
+      kpt: 'kpt (keep, problem, try)',
+      til: 'til (today i learned)',
+      css: 'css (continue, stop, start)',
       NONE: '자유형',
     };
     return templates[template] || template;
