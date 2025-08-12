@@ -63,9 +63,9 @@ export const mockDevlogs: Devlog[] = [
   },
 ];
 
-// 🔥 수정: bullet point 제거
+// bullet point 제거
 export const mockAIRetroContent: Record<string, AIRetroContent> = {
-  KPT: {
+  kpt: {
     keep: 'React Hook을 활용한 컴포넌트 설계가 매우 효과적이었습니다.\nTypeScript 타입 정의를 통해 런타임 에러를 사전에 방지할 수 있었습니다.\n코드 리뷰를 통한 지식 공유가 팀 전체의 역량 향상에 도움이 되었습니다.\n체계적인 테스트 작성으로 코드 품질이 향상되었습니다.',
 
     problem:
@@ -74,7 +74,7 @@ export const mockAIRetroContent: Record<string, AIRetroContent> = {
     try: '메모이제이션과 지연 로딩을 활용한 성능 최적화를 시도해보겠습니다.\n통일된 에러 처리 시스템을 구축하겠습니다.\nWCAG 가이드라인을 학습하여 접근성을 개선하겠습니다.\n개발과 동시에 문서를 작성하는 습관을 기르겠습니다.',
   },
 
-  TIL: {
+  til: {
     today:
       'React의 useCallback과 useMemo 훅을 활용한 성능 최적화 기법을 학습했습니다.\n의존성 배열 관리와 메모이제이션의 적절한 사용 시점을 파악했습니다.\n실제 프로젝트에 적용하면서 렌더링 성능이 30% 향상되는 것을 확인했습니다.',
 
@@ -85,7 +85,7 @@ export const mockAIRetroContent: Record<string, AIRetroContent> = {
       'React DevTools Profiler를 활용한 성능 분석 방법을 배웠습니다.\nReact Query를 통한 효율적인 서버 상태 관리 패턴을 학습했습니다.\nWeb Vitals 지표를 통한 객관적 성능 측정 방법을 익혔습니다.\nLighthouse를 활용한 종합적인 웹 성능 진단 기법을 습득했습니다.',
   },
 
-  CSS: {
+  css: {
     continue:
       '컴포넌트별로 작은 단위의 테스트를 작성하는 습관을 계속 유지하겠습니다.\n코드 작성 전 충분한 설계를 고민하는 접근 방식을 지속하겠습니다.\n팀원들과의 적극적인 소통과 지식 공유 문화를 이어가겠습니다.\n사용자 피드백을 적극 수렴하여 개선하는 자세를 유지하겠습니다.',
 
@@ -111,19 +111,19 @@ export const mockGenerateAIRetroRequests: Record<
   string,
   GenerateAIRetroRequest
 > = {
-  KPT: {
+  kpt: {
     retroProjectId: 1,
-    template: 'KPT',
+    template: 'kpt',
     devlogIds: [1, 2, 3, 4, 5],
   },
-  TIL: {
+  til: {
     retroProjectId: 1,
-    template: 'TIL',
+    template: 'til',
     devlogIds: [6, 7, 8],
   },
-  CSS: {
+  css: {
     retroProjectId: 1,
-    template: 'CSS',
+    template: 'css',
     devlogIds: [2, 4, 9],
   },
   NONE: {
@@ -135,26 +135,26 @@ export const mockGenerateAIRetroRequests: Record<
 
 // 저장 요청 데이터 (aiRetro → content)
 export const mockCreateRetroRequests: Record<string, SaveRetroRequest> = {
-  KPT: {
+  kpt: {
     retroProjectId: 1,
     title: '1주차 KPT 회고',
     description: '첫 번째 주차 개발 경험을 KPT 형식으로 정리한 회고입니다.',
-    template: 'KPT',
+    template: 'kpt',
     content: mockAIRetroContent.KPT,
   },
-  TIL: {
+  til: {
     retroProjectId: 1,
     title: '2주차 TIL 회고',
     description: '두 번째 주차 학습 내용을 TIL 형식으로 정리한 회고입니다.',
-    template: 'TIL',
+    template: 'til',
     content: mockAIRetroContent.TIL,
   },
-  CSS: {
+  css: {
     retroProjectId: 1,
     title: '3주차 CSS 회고',
     description:
       '세 번째 주차를 Continue-Stop-Start 형식으로 분석한 회고입니다.',
-    template: 'CSS',
+    template: 'css',
     content: mockAIRetroContent.CSS,
   },
   NONE: {
@@ -176,24 +176,24 @@ export const mockResponses = {
   aiRetroKPT: {
     message: 'AI 회고 초안 생성 완료',
     data: {
-      template: 'KPT',
-      aiRetro: mockAIRetroContent.KPT,
+      template: 'kpt',
+      content: mockAIRetroContent.kpt,
     },
   } as AIRetroResponse,
 
   aiRetroTIL: {
     message: 'AI 회고 초안 생성 완료',
     data: {
-      template: 'TIL',
-      aiRetro: mockAIRetroContent.TIL,
+      template: 'til',
+      content: mockAIRetroContent.TIL,
     },
   } as AIRetroResponse,
 
   aiRetroCSS: {
     message: 'AI 회고 초안 생성 완료',
     data: {
-      template: 'CSS',
-      aiRetro: mockAIRetroContent.CSS,
+      template: 'css',
+      content: mockAIRetroContent.CSS,
     },
   } as AIRetroResponse,
 
@@ -201,7 +201,7 @@ export const mockResponses = {
     message: 'AI 회고 초안 생성 완료',
     data: {
       template: 'NONE',
-      aiRetro: mockAIRetroContent.NONE,
+      content: mockAIRetroContent.NONE,
     },
   } as AIRetroResponse,
 

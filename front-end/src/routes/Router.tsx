@@ -18,7 +18,7 @@ import useUserStore from '@/store/useUserStore';
 import type { ReactNode } from 'react';
 import userService from '@/services/userService';
 import { useEffect } from 'react';
-import PersonalCreateRetro from '@/pages/PersonalCreateReto';
+import PersonalCreateRetro from '@/pages/PersonalCreateRetro';
 import TeamCreateRetro from '@/pages/TeamCreateRetro';
 import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
 import RetroFolderList from '@/pages/RetroFolderList';
@@ -107,14 +107,17 @@ const Router = () => {
         <Route path='/personalretro' element={<PersonalCreateRetro />} />
         <Route path='/teamretro' element={<TeamCreateRetro />} />
         <Route
-          path='/retro-team-folder-create'
-          element={<RetroTeamFolderCreate />}
-        />
-        <Route path='/retro' element={<div>회고 프로젝트 목록 페이지</div>} />{' '}
-        {/* 임시 페이지 */}
+          path='/retro'
+          element={<div>회고 프로젝트 목록 페이지</div>}
+        />{' '}
+        {/* <RetroProjects/> */}
         <Route
           path='/projects/:projectId/retro-folders'
           element={<RetroFolderList />}
+        />
+        <Route
+          path='/projects/:projectId/retro-folders/create'
+          element={<RetroTeamFolderCreate />}
         />
         {/* 기타 */}
         <Route path='/error' element={<Error />} />
