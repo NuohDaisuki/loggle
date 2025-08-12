@@ -1,5 +1,5 @@
 // types/retro.ts
-export type RetroTemplate = 'KPT' | 'TIL' | 'CSS' | 'NONE';
+export type RetroTemplate = 'kpt' | 'til' | 'css' | 'NONE';
 
 // 컨텐츠 타입들
 export interface KPTContent {
@@ -67,7 +67,7 @@ export interface AIRetroResponse {
   message: string;
   data: {
     template: RetroTemplate;
-    aiRetro: AIRetroContent;
+    content: AIRetroContent;
   };
 }
 
