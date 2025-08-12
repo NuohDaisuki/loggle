@@ -245,11 +245,6 @@ const ProjectDetail = () => {
     setShowDeleteModal(false);
   };
 
-  // 블로그 요약 생성 핸들러
-  // const handleGenerateBlogSummary = () => {
-  //   // console.log('블로그 요약 생성 로직 구현 예정');
-  // };
-
   // 오늘 날짜 포맷
   const getTodayString = () => {
     const today = new Date();
@@ -325,7 +320,7 @@ const ProjectDetail = () => {
               <div className='flex items-center gap-3'>
                 {/* 모바일 메뉴 버튼 */}
                 <Button
-                  variant="icon"
+                  variant='icon'
                   onClick={() => setIsSidebarOpen(true)}
                   className='lg:hidden'
                 >
@@ -384,13 +379,14 @@ const ProjectDetail = () => {
               <div className='text-sm text-gray-600 relative repository-dropdown'>
                 <div className='flex items-center gap-2'>
                   <button
-                    onClick={() => setShowRepositoryDropdown(!showRepositoryDropdown)}
+                    onClick={() =>
+                      setShowRepositoryDropdown(!showRepositoryDropdown)
+                    }
                     className='text-primary hover:underline flex items-center gap-1'
                   >
-                    {project?.repositories && project.repositories.length > 0 
+                    {project?.repositories && project.repositories.length > 0
                       ? `${project.repositories.length}개 레포지토리 보기`
-                      : '레포지토리 보기'
-                    }
+                      : '레포지토리 보기'}
                     <Icon
                       name='down'
                       size={16}
@@ -400,15 +396,18 @@ const ProjectDetail = () => {
                     />
                   </button>
                 </div>
-                
+
                 {/* 레포지토리 드롭다운 */}
                 {showRepositoryDropdown && (
                   <div className='absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[300px]'>
                     <div className='p-3 border-b border-gray-100 bg-gray-50'>
-                      <h4 className='text-sm font-medium text-gray-700'>연결된 레포지토리</h4>
+                      <h4 className='text-sm font-medium text-gray-700'>
+                        연결된 레포지토리
+                      </h4>
                     </div>
                     <div className='max-h-48 overflow-y-auto'>
-                      {project?.repositories && project.repositories.length > 0 ? (
+                      {project?.repositories &&
+                      project.repositories.length > 0 ? (
                         project.repositories.map((repo, index) => (
                           <div
                             key={index}
@@ -417,11 +416,14 @@ const ProjectDetail = () => {
                             <div className='flex items-center justify-between'>
                               <div className='flex-1'>
                                 <div className='flex items-center gap-2 mb-1'>
-                                                                  <span className='inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-base-muted-30 text-base-foreground border border-base-muted'>
-                                  {repo.type}
-                                </span>
+                                  <span className='inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-base-muted-30 text-base-foreground border border-base-muted'>
+                                    {repo.type}
+                                  </span>
                                   <span className='text-sm text-gray-600'>
-                                    {repo.url.split('/').pop()?.replace('.git', '') || repo.url}
+                                    {repo.url
+                                      .split('/')
+                                      .pop()
+                                      ?.replace('.git', '') || repo.url}
                                   </span>
                                 </div>
                                 <div className='text-xs text-gray-500 truncate'>
@@ -441,7 +443,9 @@ const ProjectDetail = () => {
                         ))
                       ) : (
                         <div className='p-6 text-center text-gray-500'>
-                          <p className='text-sm'>연결된 레포지토리가 없습니다.</p>
+                          <p className='text-sm'>
+                            연결된 레포지토리가 없습니다.
+                          </p>
                         </div>
                       )}
                     </div>
@@ -703,7 +707,7 @@ const ProjectDetail = () => {
               {totalPages > 1 && (
                 <div className='flex justify-center items-center gap-2 pt-4 border-t border-gray-100'>
                   <Button
-                    variant="pagination"
+                    variant='pagination'
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
                   >
@@ -715,7 +719,7 @@ const ProjectDetail = () => {
                       (num) => (
                         <Button
                           key={num}
-                          variant="pagination"
+                          variant='pagination'
                           onClick={() => setPage(num)}
                           active={num === page}
                           className='w-8'
@@ -727,7 +731,7 @@ const ProjectDetail = () => {
                   </div>
 
                   <Button
-                    variant="pagination"
+                    variant='pagination'
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
                   >

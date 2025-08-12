@@ -49,7 +49,6 @@ const DevlogDetail = () => {
   // 개발일지 상세 조회
   useEffect(() => {
     const fetchDevlogDetail = async () => {
-      
       if (!devlogId || Number.isNaN(devlogId)) {
         navigate('/');
         return;
@@ -59,15 +58,26 @@ const DevlogDetail = () => {
         setLoading(true);
 
         //실제 API 호출
-        await devlogService.getDevlogDetail(devlogId, (data) => {
-          console.log('개발일지 조회 성공:', data);
-          const rawFavorite: unknown = (data as any).isFavorite ?? (data as any).favorite ?? (data as any).is_favorite;
-          const normalizedIsFavorite = rawFavorite === true || rawFavorite === 'true' || rawFavorite === 1 || rawFavorite === '1';
+        await devlogService.getDevlogDetail(
+          devlogId,
+          (data) => {
+            console.log('개발일지 조회 성공:', data);
+            const rawFavorite: unknown =
+              (data as any).isFavorite ??
+              (data as any).favorite ??
+              (data as any).is_favorite;
+            const normalizedIsFavorite =
+              rawFavorite === true ||
+              rawFavorite === 'true' ||
+              rawFavorite === 1 ||
+              rawFavorite === '1';
 
-          setDevlog({ ...data, isFavorite: normalizedIsFavorite });
-        }, (error) => {
-          console.error('개발일지 조회 실패:', error);
-        });
+            setDevlog({ ...data, isFavorite: normalizedIsFavorite });
+          },
+          (error) => {
+            console.error('개발일지 조회 실패:', error);
+          }
+        );
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
@@ -97,7 +107,9 @@ const DevlogDetail = () => {
         },
         () => {
           // revert on fail
-          setDevlog((prev) => (prev ? { ...prev, isFavorite: !willFavorite } : prev));
+          setDevlog((prev) =>
+            prev ? { ...prev, isFavorite: !willFavorite } : prev
+          );
           toast.error('즐겨찾기 추가에 실패했습니다.');
         }
       );
@@ -109,7 +121,9 @@ const DevlogDetail = () => {
         },
         () => {
           // revert on fail
-          setDevlog((prev) => (prev ? { ...prev, isFavorite: !willFavorite } : prev));
+          setDevlog((prev) =>
+            prev ? { ...prev, isFavorite: !willFavorite } : prev
+          );
           toast.error('즐겨찾기 제거에 실패했습니다.');
         }
       );
@@ -127,13 +141,17 @@ const DevlogDetail = () => {
     ) {
       try {
         // 실제 API 호출
-        await devlogService.deleteDevlog(devlog.devlogId, () => {
-          toast.success('개발일지가 삭제되었습니다.');
-          navigate('/');
-        }, (error) => {
-          console.error('개발일지 삭제 실패:', error);
-          toast.error('개발일지 삭제에 실패했습니다.');
-        });
+        await devlogService.deleteDevlog(
+          devlog.devlogId,
+          () => {
+            toast.success('개발일지가 삭제되었습니다.');
+            navigate('/');
+          },
+          (error) => {
+            console.error('개발일지 삭제 실패:', error);
+            toast.error('개발일지 삭제에 실패했습니다.');
+          }
+        );
       } catch (error) {
         // console.error('개발일지 삭제 실패:', error);
         toast.error('개발일지 삭제에 실패했습니다.');
@@ -169,7 +187,7 @@ const DevlogDetail = () => {
     <>
       <SEO
         title={`${devlog.title} | Loggle`}
-        description="로글의 개발일지 상세정보 페이지입니다."
+        description='로글의 개발일지 상세정보 페이지입니다.'
       />
 
       <div className='w-full h-screen flex flex-row bg-base-muted-30'>
@@ -186,7 +204,7 @@ const DevlogDetail = () => {
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
           <Button
-            variant="icon"
+            variant='icon'
             onClick={() => setIsSidebarOpen(true)}
             className='lg:hidden mb-2'
           >

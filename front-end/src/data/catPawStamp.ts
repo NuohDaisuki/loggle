@@ -26,6 +26,10 @@ export const exampleCatPawStamps: CatPawStamp[] = [
   { devlogId: 14, createdAt: '2025-07-27T11:55:00.128965' },
   { devlogId: 15, createdAt: '2025-07-29T16:30:00.128965' },
   { devlogId: 16, createdAt: '2025-07-31T13:45:00.128965' },
+  { devlogId: 17, createdAt: '2025-08-02T09:40:00.128965' },
+  { devlogId: 18, createdAt: '2025-08-04T14:15:00.128965' },
+  { devlogId: 19, createdAt: '2025-08-06T11:30:00.128965' },
+  { devlogId: 20, createdAt: '2025-08-08T16:55:00.128965' },
 ];
 
 // 날짜별로 도장 데이터를 그룹화하는 유틸리티 함수
