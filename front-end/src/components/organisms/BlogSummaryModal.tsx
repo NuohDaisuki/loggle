@@ -22,7 +22,7 @@ const BlogSummaryModal = ({
   >('select');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [markdown, setMarkdown] = useState<string>('');
-  const [, setIsGenerating] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {

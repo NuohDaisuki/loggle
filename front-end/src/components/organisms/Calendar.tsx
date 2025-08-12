@@ -156,16 +156,8 @@ const Calendar = ({
             <IoIosArrowForward className='w-5 h-5' />
           </button>
         </div>
-        <div className='flex gap-2 w-full sm:w-[11.25rem] justify-end sm:justify-end shrink-0'>
-          <Button
-            color='primary'
-            size='xs'
-            width='fit'
-            className='whitespace-nowrap'
-            //onClick={() => goToday(true)}
-          >
-            Today
-          </Button>
+        <div className='flex gap-2 w-full sm:w-[11.25rem] justify-end shrink-0'>
+          {/* 오른쪽 여백 공간을 위한 div */}
         </div>
       </div>
 
@@ -292,15 +284,6 @@ const Calendar = ({
           </div>
         </div>
       </div>
-
-      {/* 나중에 해당 일에 대한 개발일지 목록 확인용 모달로 가능 */}
-      {/* {isReqModalOpen && (
-        <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
-          <div onClick={(e) => e.stopPropagation()}>
-            <ReqShiftModal onClose={() => setIsReqModalOpen(false)} />
-          </div>
-        </div>
-      )} */}
     </div>
   );
 };
