@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.devlogproject.repository.GitDevlogProjectRepository;
 import com.loggle.backend.domain.git.dto.GitTokenRequestDto;
 import com.loggle.backend.domain.git.dto.GitTokenResponseDto;
 import com.loggle.backend.domain.git.entity.GitToken;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class GitTokenService {
 
 	private final GitTokenRepository gitTokenRepository;
+	private final GitDevlogProjectRepository gitDevlogProjectRepository;
 	private final EntityValidator entityValidator;
 
 	// 깃 토큰 Create 메서드
@@ -72,6 +74,10 @@ public class GitTokenService {
 		User user = entityValidator.validateUser(userId);
 		GitToken token = entityValidator.validateTokenIdAndUser(tokenId, user);
 
+		// 1. 해당 토큰을 참조하는 모든 GitDevlogProject 연결 삭제
+		gitDevlogProjectRepository.deleteByGitToken_TokenId(tokenId);
+
+		// 2. GitToken 삭제
 		gitTokenRepository.delete(token);
 	}
 }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.auth.jwt.JwtTokenProvider;
+import com.loggle.backend.domain.devlog.dto.CommitListForSelectionResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
@@ -40,6 +41,19 @@ public class DevlogController {
 
 	private final DevlogService devlogService;
 	private final JwtTokenProvider jwtTokenProvider;
+
+	@Operation(summary = "개발일지 생성용 커밋 목록 조회")
+	@GetMapping("/commits/selection")
+	public ResponseEntity<?> getCommitsForSelection(
+		HttpServletRequest request,
+		@RequestParam Long devlogProjectId
+	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
+		CommitListForSelectionResponseDto response = devlogService.getCommitsForSelection(userId, devlogProjectId);
+		return ResponseEntity.ok(ApiResult.of("커밋 목록 조회 성공", response));
+	}
 
 	@Operation(summary = "개발일지 AI 요약/질문 생성 (휘발성)")
 	@PostMapping("/ai-preview")

@@ -1,5 +1,7 @@
 package com.loggle.backend.domain.devlog.dto;
 
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -18,4 +20,7 @@ public class DevlogAIPreviewRequestDto {
 	private Long devlogProjectId;
 
 	private String prompt;
+
+	@Schema(description = "선택된 커밋 해시 목록 (없으면 전체 커밋 사용)")
+	private List<String> selectedCommitHashes; // optional
 }
