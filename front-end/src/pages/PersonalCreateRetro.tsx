@@ -10,24 +10,24 @@ import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroService } from '@/services/retroService';
-import { devlogSelectionService, type DevlogProject, type DevlogItem } from '@/services/devlogSelectionService';
+// import { devlogSelectionService, type DevlogProject } from '@/services/devlogSelectionService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
-import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
-import type { RetroProjectDetail } from '@/types/retroProject';
+
 // 공통 컴포넌트 import
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { RetroProgress } from '@/components/retro/common/RetroProgress';
-import { DevlogSelectModal } from '@/components/retro/common/DevlogSelectModal';
+// import { DevlogSelectModal } from '@/components/retro/common/DevlogSelectModal';
 import { RetroContentEditor } from '@/components/retro/common/RetroContentEditor';
 import type {
   RetroTemplate,
-  Devlog,
   RetroTemplateOption,
   ToastState,
   ConfirmModalState,
   AIRetroContent,
+  // DevlogForSelection
 } from '@/types/retro';
+
 // 타입 정의는 types/retro에서 import
 const PersonalCreateRetro: React.FC = () => {
   const navigate = useNavigate();
@@ -37,14 +37,15 @@ const PersonalCreateRetro: React.FC = () => {
   const [description, setDescription] = useState('');
   const [selectedTemplate, setSelectedTemplate] =
     useState<RetroTemplate>('kpt');
-  const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
+  // const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
+  const [selectedDevlogIds] = useState<number[]>([]);
   const retroProjectId = parseInt(projectId || '1'); // AI 생성된 회고 내용
   const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(null); // 상태 관리
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
-  const [devlogs, setDevlogs] = useState<DevlogItem[]>([]);
-  const [devlogProjects, setDevlogProjects] = useState<DevlogProject[]>([]);
+  // const [devlogs, setDevlogs] = useState<DevlogForSelection[]>([]);
+  // const [devlogProjects, setDevlogProjects] = useState<DevlogProject[]>([]);
   const [selectedDevlogProjectId, setSelectedDevlogProjectId] = useState<number | null>(null);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup'); // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null); // 확인 모달
@@ -139,13 +140,13 @@ const PersonalCreateRetro: React.FC = () => {
   // 개발일지 프로젝트 목록 불러오기
   const fetchDevlogProjects = async () => {
     try {
-      const response = await devlogSelectionService.getProjects();
+      // const response = await devlogSelectionService.getProjects();
       // 사용할 것만 매핑
-      const mappedProjects = response.data.map(project => ({
-        projectId: project.devlogProjectId,
-        title: project.title,
-      }));
-      setDevlogProjects(mappedProjects);
+      // const mappedProjects = response.data.map(project => ({
+      //   projectId: project.devlogProjectId,
+      //   title: project.title,
+      // }));
+      // setDevlogProjects(mappedProjects);
     } catch (error) {
       showToast('error', '개발일지 프로젝트를 불러올 수 없습니다');
     }
@@ -154,15 +155,15 @@ const PersonalCreateRetro: React.FC = () => {
   // 특정 프로젝트의 개발일지 목록 불러오기
   const fetchDevlogs = async (projectId: number) => {
     try {
-      const response = await devlogSelectionService.getDevlogsByProject(projectId);
-      // 개 매핑
-      const mappedDevlogs = response.data.map(devlog => ({
-        id: devlog.devlogId,
-        title: devlog.title,
-        tags: devlog.tags,
-        createdAt: devlog.createdAt,
-      }));
-      setDevlogs(mappedDevlogs);
+      // const response = await devlogSelectionService.getDevlogsByProject(projectId);
+      // 개발일지 매핑
+      // const mappedDevlogs = response.data.map(devlog => ({
+      //   id: devlog.devlogId,
+      //   title: devlog.title,
+      //   tags: devlog.tags,
+      //   createdAt: devlog.createdAt
+      // }));
+      // setDevlogs(mappedDevlogs);
       setSelectedDevlogProjectId(projectId);
     } catch (error) {
       showToast('error', '개발일지를 불러올 수 없습니다');
@@ -258,12 +259,12 @@ const PersonalCreateRetro: React.FC = () => {
         cancelText='계속 작성'
         confirmColor='primary'
       />
-      <DevlogSelectModal
+      {/* <DevlogSelectModal
         isOpen={isDevlogModalOpen}
         onClose={() => setIsDevlogModalOpen(false)}
         onConfirm={(ids) => setSelectedDevlogIds(ids)}
         devlogs={devlogs}
-      />
+      /> */}
       <SEO
         title='개인 회고 작성 | Loggle'
         description='개인 회고를 작성하세요.'

@@ -12,7 +12,7 @@ import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroFolderService } from '@/services/retroFolderService';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
-import type { ToastState, ConfirmModalState } from '@/types/retro';
+// import type { ToastState, ConfirmModalState } from '@/types/retro';
 
 // 타입 정의
 type TemplateType = 'kpt' | 'til' | 'css' | 'none';
@@ -33,7 +33,8 @@ const RetroTeamFolderCreate: React.FC = () => {
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('kpt');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  // const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // 새로운 상태들
@@ -258,13 +259,6 @@ const RetroTeamFolderCreate: React.FC = () => {
     
     } catch (error) {
       console.error('Error creating retro folder:', error);
-      
-      // Axios 에러인 경우 응답 데이터 확인
-      if (error.response) {
-        console.error('Error response:', error.response.data);
-        console.error('Error status:', error.response.status);
-      }
-      
       handleApiError(error);
     } finally {
       setIsSubmitting(false);

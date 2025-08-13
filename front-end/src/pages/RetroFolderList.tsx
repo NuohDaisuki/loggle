@@ -11,7 +11,7 @@ import { IoArrowBack } from 'react-icons/io5';
 import RetroFolders from '@/components/retro/common/RetroFolders';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
-import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
+import { retroProjectService } from '@/services/retroProjectService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
 import type { ToastState } from '@/types/retro';
