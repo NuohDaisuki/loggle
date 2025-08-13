@@ -62,9 +62,11 @@ check_frontend_health() {
 check_backend_health() {
     local container_name=$1
     echo "백엔드 헬스 체크를 시작합니다 (컨테이너: ${container_name})..."
-    # 24번의 재시도 (총 4분) 동안 Spring Boot Actuator의 상태가 'UP'이 되는지 확인합니다.
+    # 24번의 재시도 (총 4분) 동안 백엔드 서비스의 /api/v1/health 엔드포인트가 200 OK 응답을 주는지 확인합니다.
     for i in $(seq 1 24); do
-        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8080/actuator/health" | grep -q '"status":"UP"'; then
+        # curl -f 옵션은 HTTP 상태 코드가 200번대가 아닐 경우 non-zero exit code를 반환하여 실패로 처리합니다.
+        # > /dev/null 을 추가하여 성공 시의 응답 내용은 출력하지 않도록 합니다.
+        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8080/api/v1/health" > /dev/null; then
             echo "백엔드 헬스 체크 통과."
             return 0
         fi
@@ -84,7 +86,7 @@ check_ai_health() {
     # 참고: AI 서비스의 /health 엔드포인트가 존재해야 합니다.
     for i in $(seq 1 18); do
         # TODO: AI 서비스에 /health 엔드포인트가 없다면 실제 동작하는 경로로 수정해야 합니다.
-        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8000/health"; then
+        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8000/health" > /dev/null; then
             echo "AI 서비스 헬스 체크 통과."
             return 0
         fi
