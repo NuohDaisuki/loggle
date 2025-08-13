@@ -79,10 +79,10 @@ pipeline {
                             set -eu
                             docker build -t ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER} \
                             --build-arg VITE_GOOGLE_CLIENT_ID=\"${VITE_GOOGLE_CLIENT_ID}\" \
-                            --build-arg VITE_GOOGLE_REDIRECT_URI=\" ${VITE_GOOGLE_REDIRECT_URI}\" \
-                            --build-arg VITE_GOOGLE_LOGIN_URL=\" ${VITE_GOOGLE_LOGIN_URL}\" \
-                            --build-arg VITE_API_URL=\" ${VITE_API_URL}\" \
-                            --build-arg VITE_USE_MSW=\" ${VITE_USE_MSW}\" \
+                            --build-arg VITE_GOOGLE_REDIRECT_URI=\"${VITE_GOOGLE_REDIRECT_URI}\" \
+                            --build-arg VITE_GOOGLE_LOGIN_URL=\"${VITE_GOOGLE_LOGIN_URL}\" \
+                            --build-arg VITE_API_URL=\"${VITE_API_URL}\" \
+                            --build-arg VITE_USE_MSW=\"${VITE_USE_MSW}\" \
                             -f ./front-end/Dockerfile ./front-end
                         """
                     }

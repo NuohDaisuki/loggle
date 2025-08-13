@@ -44,7 +44,7 @@ services:
     
 
   ai-green:
-    image: registry.loggle.ideasidus.dev/ai:master
+    image: registry.loggle.ideasidus.dev/ai:latest
     container_name: loggle-ai-green
     restart: unless-stopped
     environment:
