@@ -42,7 +42,7 @@ deploy_inactive_group() {
     echo "배포가 완료되었습니다."
 }
 
-# === 신규 헬스 체크 함수들 ===
+# === 헬스 체크 함수들 ===
 # 각 서비스(frontend, backend, ai)의 상태를 개별적으로 확인하기 위해
 # 기존 check_health 함수를 세분화하고 실제 curl 요청으로 개선합니다.
 
@@ -153,8 +153,8 @@ apply_upstream_conf_safely() {
     local target_env=$1   # "blue" | "green"
     local fe="frontend-${target_env}"
     local be="backend-${target_env}"
-    local conf="/data/nginx/custom/http_top.conf"
-    local backup="/data/nginx/custom/http_top.conf.bak.$(date +%s)"
+    local conf="${NPM_HTTP_TOP_CONF_HOST}"
+    local backup="${conf}.bak.$(date +%s)"
 
     echo "NPM 내부 구성 업데이트(백업 → 신규 → 테스트 → 리로드): target=${target_env}"
 
