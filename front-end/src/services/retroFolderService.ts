@@ -3,7 +3,7 @@ import type { ApiEnvelope } from '@/types/retro';
 
 // 타입 정의
 export interface RetroFolder {
-  folderId: number;
+  retroFolderId: number;
   title: string; // folderName에서 title로 변경
   description?: string;
   createdAt: string;
