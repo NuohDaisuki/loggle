@@ -89,15 +89,15 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } else {
         console.log('Token 재발급 실패 - 로그인 페이지로 이동');
-        // window.location.href = '/login';
+        // window.location.href = '/landing';
         return Promise.reject(error);
       }
     }
 
     // 기타 인증 실패 시 로그인 페이지로 이동
     if (status === 401) {
-      console.log('401 에러 - 로그인 페이지로 이동');
-      window.location.href = '/login';
+      console.log('401 에러 - 랜딩 페이지로 이동');
+      window.location.href = '/landing';
     }
 
     // 기타 에러
