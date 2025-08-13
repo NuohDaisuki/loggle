@@ -35,6 +35,7 @@ const RetroList: React.FC = () => {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [isTeamProject, setIsTeamProject] = useState<boolean | null>(null);
   const [isProjectMenuOpen, setIsProjectMenuOpen] = useState(false);
+  const [isFolderMenuOpen, setIsFolderMenuOpen] = useState(false);
 
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
@@ -76,6 +77,7 @@ const RetroList: React.FC = () => {
   useEffect(() => {
     const handleClickOutside = () => {
       setIsProjectMenuOpen(false);
+      setIsFolderMenuOpen(false);
     };
 
     document.addEventListener('click', handleClickOutside);
@@ -215,6 +217,42 @@ const RetroList: React.FC = () => {
     }
   };
 
+  // 폴더 수정 페이지로 이동
+  const handleEditFolder = () => {
+    console.log('폴더 수정 버튼 클릭됨');
+    console.log('projectId:', projectId);
+    console.log('folderId:', folderId);
+    
+    if (!projectId || !folderId) {
+      console.error('projectId 또는 folderId가 없습니다');
+      showToast('error', '폴더 정보를 찾을 수 없습니다');
+      return;
+    }
+    
+    const editUrl = `/retro-projects/${projectId}/folders/${folderId}/edit`;
+    console.log('이동할 URL:', editUrl);
+    
+    navigate(editUrl, {
+      state: { from: 'retroList' }
+    });
+  };
+
+  // 폴더 삭제 처리
+  const handleDeleteFolder = async () => {
+    if (!confirm('정말로 이 폴더를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+      return;
+    }
+
+    try {
+      await retroFolderService.delete(Number(folderId));
+      showToast('success', '폴더가 삭제되었습니다');
+      navigate(`/retro-projects/${projectId}/folders`);
+    } catch (error) {
+      console.error('폴더 삭제 실패:', error);
+      showToast('error', '폴더 삭제에 실패했습니다');
+    }
+  };
+
   // 회고 상세 페이지로 이동
   const handleRetroClick = (retroId: number) => {
     if (isTeamProject) {
@@ -326,50 +364,95 @@ const RetroList: React.FC = () => {
                    </Button>
                  )}
                 
-                 {/* 개인 프로젝트일 때만 프로젝트 관리 메뉴 표시 */}
-                 {!isTeamProject && projectPermissions?.canManageProject && (
-                   <div className='relative'>
-                     <Button
-                       variant='icon'
-                       size='lg'
-                       onClick={(e) => {
-                         e.stopPropagation();
-                         setIsProjectMenuOpen(!isProjectMenuOpen);
-                       }}
-                       className='flex items-center gap-1'
-                       title='프로젝트 관리 (수정, 삭제)'
-                     >
-                       <IoSettings className='w-7 h-7' />
-                     </Button>
-                     
-                     {/* 드롭다운 메뉴 */}
-                     {isProjectMenuOpen && (
-                       <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
-                         <button
-                           onClick={() => {
-                             setIsProjectMenuOpen(false);
-                             handleEditProject();
-                           }}
-                           className='w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2'
-                         >
-                           <IoPencil className='w-4 h-4' />
-                           프로젝트 수정
-                         </button>
-                         <div className='border-t border-gray-200 my-1'></div>
-                         <button
-                           onClick={() => {
-                             setIsProjectMenuOpen(false);
-                             handleDeleteProject();
-                           }}
-                           className='w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2'
-                         >
-                           <IoTrash className='w-4 h-4' />
-                           프로젝트 삭제
-                         </button>
-                       </div>
-                     )}
-                   </div>
-                 )}
+                                   {/* 개인 프로젝트일 때만 프로젝트 관리 메뉴 표시 */}
+                  {!isTeamProject && projectPermissions?.canManageProject && (
+                    <div className='relative'>
+                      <Button
+                        variant='icon'
+                        size='lg'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsProjectMenuOpen(!isProjectMenuOpen);
+                        }}
+                        className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
+                        title='프로젝트 관리 (수정, 삭제)'
+                      >
+                        <IoSettings className='w-7 h-7' />
+                      </Button>
+                      
+                      {/* 드롭다운 메뉴 */}
+                      {isProjectMenuOpen && (
+                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                          <button
+                            onClick={() => {
+                              setIsProjectMenuOpen(false);
+                              handleEditProject();
+                            }}
+                            className='w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2'
+                          >
+                            <IoPencil className='w-4 h-4' />
+                            프로젝트 수정
+                          </button>
+                          <div className='border-t border-gray-200 my-1'></div>
+                          <button
+                            onClick={() => {
+                              setIsProjectMenuOpen(false);
+                              handleDeleteProject();
+                            }}
+                            className='w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2'
+                          >
+                            <IoTrash className='w-4 h-4' />
+                            프로젝트 삭제
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 팀 프로젝트의 폴더 내에서만 폴더 관리 메뉴 표시 */}
+                  {isTeamProject && folderId && projectPermissions?.canManageFolders && (
+                    <div className='relative'>
+                      <Button
+                        variant='icon'
+                        size='lg'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsFolderMenuOpen(!isFolderMenuOpen);
+                        }}
+                        className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
+                        title='폴더 관리 (수정, 삭제)'
+                      >
+                        <IoSettings className='w-7 h-7' />
+                      </Button>
+                      
+                      {/* 드롭다운 메뉴 */}
+                      {isFolderMenuOpen && (
+                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                          <button
+                            onClick={() => {
+                              setIsFolderMenuOpen(false);
+                              handleEditFolder();
+                            }}
+                            className='w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2'
+                          >
+                            <IoPencil className='w-4 h-4' />
+                            폴더 수정
+                          </button>
+                          <div className='border-t border-gray-200 my-1'></div>
+                          <button
+                            onClick={() => {
+                              setIsFolderMenuOpen(false);
+                              handleDeleteFolder();
+                            }}
+                            className='w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2'
+                          >
+                            <IoTrash className='w-4 h-4' />
+                            폴더 삭제
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             </div>
           </div>

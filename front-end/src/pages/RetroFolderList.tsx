@@ -139,7 +139,22 @@ const RetroFolderList: React.FC = () => {
 
   // 폴더 수정 핸들러
   const handleEditFolder = (folder: RetroFolder) => {
-    navigate(`/retro-projects/${projectId}/folders/${folder.retroFolderId}/edit`);
+    console.log('폴더 수정 버튼 클릭됨 (폴더 목록에서)');
+    console.log('projectId:', projectId);
+    console.log('folder.retroFolderId:', folder.retroFolderId);
+    
+    if (!projectId || !folder.retroFolderId) {
+      console.error('projectId 또는 folder.retroFolderId가 없습니다');
+      showToast('error', '폴더 정보를 찾을 수 없습니다');
+      return;
+    }
+    
+    const editUrl = `/retro-projects/${projectId}/folders/${folder.retroFolderId}/edit`;
+    console.log('이동할 URL:', editUrl);
+    
+    navigate(editUrl, {
+      state: { from: 'folderList' }
+    });
   };
 
   // 폴더 삭제 핸들러

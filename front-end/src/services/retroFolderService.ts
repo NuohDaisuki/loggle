@@ -6,6 +6,7 @@ export interface RetroFolder {
   retroFolderId: number;
   title: string; // folderName에서 title로 변경
   description?: string;
+  template?: string;
   createdAt: string;
 }
 

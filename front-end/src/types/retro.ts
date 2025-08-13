@@ -111,6 +111,8 @@ export interface ConfirmModalState {
 export interface RetroFolder {
   retroFolderId: number;
   title: string;
+  description?: string;
+  template?: string;
   createdAt: string;
 }
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import { Select } from '@/components/atoms/Select';
@@ -17,6 +17,7 @@ import type { RetroProjectDetail } from '@/types/retroProject';
 const RetroFolderEdit: React.FC = () => {
   const { projectId, folderId } = useParams<{ projectId: string; folderId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
   const [folder, setFolder] = useState<RetroFolder | null>(null);
@@ -30,7 +31,13 @@ const RetroFolderEdit: React.FC = () => {
   const [template, setTemplate] = useState<string>('');
 
   useEffect(() => {
+    console.log('RetroFolderEdit 컴포넌트 마운트됨');
+    console.log('projectId:', projectId);
+    console.log('folderId:', folderId);
+    console.log('location.state:', location.state);
+    
     if (!projectId || !folderId) {
+      console.error('프로젝트 ID 또는 폴더 ID가 없습니다.');
       setError('프로젝트 ID 또는 폴더 ID가 없습니다.');
       return;
     }
@@ -42,17 +49,25 @@ const RetroFolderEdit: React.FC = () => {
     try {
       setLoading(true);
       
+      console.log('데이터 로드 시작 - projectId:', projectId, 'folderId:', folderId);
+      
       // 프로젝트 정보와 폴더 정보를 병렬로 로드
       const [projectData, folderData] = await Promise.all([
         retroProjectService.detail(parseInt(projectId!)),
         retroFolderService.detail(parseInt(folderId!))
       ]);
       
+      console.log('로드된 프로젝트 데이터:', projectData);
+      console.log('로드된 폴더 데이터:', folderData);
+      
       setProject(projectData);
       setFolder(folderData);
       setTitle(folderData.title);
       setDescription(folderData.description || '');
-      // template은 RetroFolder 타입에 없으므로 필요시 추가
+      
+      // 템플릿 값을 소문자로 변환하여 드롭다운 옵션과 매칭
+      const templateValue = folderData.template ? folderData.template.toLowerCase() : '';
+      setTemplate(templateValue);
     } catch (error) {
       console.error('데이터 로드 실패:', error);
       setError('폴더 정보를 불러올 수 없습니다.');
@@ -68,6 +83,13 @@ const RetroFolderEdit: React.FC = () => {
     try {
       setSaving(true);
       
+      console.log('폴더 객체:', folder);
+      console.log('URL의 folderId:', folderId);
+      
+      if (!folderId) {
+        throw new Error('폴더 ID를 찾을 수 없습니다.');
+      }
+      
       const data: { title: string; description?: string; template?: string } = { 
         title: title.trim() 
       };
@@ -80,10 +102,17 @@ const RetroFolderEdit: React.FC = () => {
         data.template = template;
       }
 
-      await retroFolderService.update(folder.retroFolderId, data);
+      await retroFolderService.update(parseInt(folderId), data);
       
-      // 성공 시 폴더 목록 페이지로 이동
-      navigate(`/retro-projects/${projectId}/folders`);
+      // 어디서 왔는지에 따라 적절한 페이지로 이동
+      const from = location.state?.from;
+      if (from === 'retroList') {
+        // 회고 리스트에서 왔다면 회고 리스트로 돌아가기
+        navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
+      } else {
+        // 폴더 목록에서 왔다면 폴더 목록으로 돌아가기
+        navigate(`/retro-projects/${projectId}/folders`);
+      }
     } catch (error) {
       console.error('폴더 수정 실패:', error);
       setError('폴더 수정에 실패했습니다.');
@@ -93,7 +122,15 @@ const RetroFolderEdit: React.FC = () => {
   };
 
   const handleCancel = () => {
-    navigate(`/retro-projects/${projectId}/folders`);
+    // 어디서 왔는지에 따라 적절한 페이지로 이동
+    const from = location.state?.from;
+    if (from === 'retroList') {
+      // 회고 리스트에서 왔다면 회고 리스트로 돌아가기
+      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
+    } else {
+      // 폴더 목록에서 왔다면 폴더 목록으로 돌아가기
+      navigate(`/retro-projects/${projectId}/folders`);
+    }
   };
 
   if (loading) {
@@ -105,7 +142,7 @@ const RetroFolderEdit: React.FC = () => {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <p className="text-red-500 mb-4">{error || '폴더를 찾을 수 없습니다.'}</p>
-          <Button onClick={() => navigate(`/retro-projects/${projectId}/folders`)}>
+          <Button onClick={handleCancel}>
             목록으로 돌아가기
           </Button>
         </div>
@@ -144,7 +181,7 @@ const RetroFolderEdit: React.FC = () => {
 
           {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
-            <div className='flex items-center gap-4 mb-4'>
+            <div className='flex items-center gap-4 '>
               <button
                 onClick={handleCancel}
                 className='p-2 hover:bg-transparent rounded-lg transition-colors'
@@ -195,35 +232,65 @@ const RetroFolderEdit: React.FC = () => {
                 />
               </div>
 
-              <div>
-                <label htmlFor="template" className="block text-sm font-medium text-gray-700 mb-2">
-                  템플릿 (선택사항)
-                </label>
-                <Select
-                  id="template"
-                  value={template}
-                  onChange={(e) => setTemplate(e.target.value)}
-                  disabled={saving}
-                >
-                  <option value="">템플릿 선택</option>
-                  <option value="kpt">KPT (Keep, Problem, Try)</option>
-                  <option value="til">TIL (Today I Learned)</option>
-                  <option value="css">CSS (Continue, Stop, Start)</option>
-                  <option value="none">없음</option>
-                </Select>
-                <p className="text-sm text-gray-500 mt-1">
-                  이 폴더에서 사용할 기본 회고 템플릿을 선택하세요.
-                </p>
-              </div>
+               <div>
+                 <Select
+                   id="template"
+                   name="template"
+                   label="템플릿"
+                   placeholder="템플릿 선택"
+                   options={[
+                     { value: "kpt", label: "KPT (Keep, Problem, Try)" },
+                     { value: "til", label: "TIL (Today I Learned)" },
+                     { value: "css", label: "CSS (Continue, Stop, Start)" },
+                     { value: "none", label: "자유형식" }
+                   ]}
+                   value={template}
+                   onChange={(e) => setTemplate(e.target.value)}
+                   disabled={saving}
+                   optional={true}
+                 />
+                 <p className="text-sm text-gray-500 mt-1">
+                   이 폴더에서 사용할 기본 회고 템플릿을 선택하세요.
+                 </p>
+               </div>
 
-              {/* 폴더 정보 표시 */}
-              <div className='bg-gray-50 rounded-lg p-4'>
-                <h3 className='text-sm font-medium text-gray-700 mb-2'>폴더 정보</h3>
-                <div className='space-y-1 text-sm text-gray-600'>
-                  <p>프로젝트: {project.title}</p>
-                  <p>생성일: {new Date(folder.createdAt).toLocaleDateString('ko-KR')}</p>
+                {/* 폴더 정보 표시 */}
+                <div className='bg-gray-50 rounded-lg p-4'>
+                  <h3 className='text-sm font-medium text-gray-700 mb-2'>폴더 정보</h3>
+                  <div className='space-y-2 text-sm text-gray-600'>
+                    <div className='flex justify-between'>
+                      <span className='font-medium'>프로젝트:</span>
+                      <span>{project.title}</span>
+                    </div>
+                    {folder.createdAt && (
+                      <div className='flex justify-between'>
+                        <span className='font-medium'>생성일:</span>
+                        <span>{new Date(folder.createdAt).toLocaleDateString('ko-KR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}</span>
+                      </div>
+                    )}
+                    {folder.template && (
+                      <div className='flex justify-between'>
+                        <span className='font-medium'>현재 템플릿:</span>
+                        <span >
+                          {folder.template === 'KPT' && 'KPT (Keep, Problem, Try)'}
+                          {folder.template === 'TIL' && 'TIL (Today I Learned)'}
+                          {folder.template === 'CSS' && 'CSS (Continue, Stop, Start)'}
+                          {folder.template === 'NONE' && '자유형식'}
+                          {folder.template === 'kpt' && 'KPT (Keep, Problem, Try)'}
+                          {folder.template === 'til' && 'TIL (Today I Learned)'}
+                          {folder.template === 'css' && 'CSS (Continue, Stop, Start)'}
+                          {folder.template === 'none' && '자유형식'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
 
               {/* 에러 메시지 */}
               {error && (
