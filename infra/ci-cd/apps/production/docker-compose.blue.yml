@@ -1,0 +1,74 @@
+services:
+  frontend-blue:
+    image: registry.loggle.ideasidus.dev/frontend:master
+    container_name: loggle-frontend-blue
+    restart: unless-stopped
+    depends_on:
+      - backend-blue
+    networks:
+      - production-blue-network
+      - nginx-proxy-manager_default
+    
+
+  backend-blue:
+    image: registry.loggle.ideasidus.dev/backend:master
+    container_name: loggle-backend-blue
+    restart: unless-stopped
+    environment:
+      ACTIVE: prod
+      DB_URL: ${PROD_POSTGRES_FULL_URL}
+      DB_USERNAME: ${PROD_POSTGRES_USER}
+      DB_PASSWORD: ${PROD_POSTGRES_PASSWORD}
+      REDIS_HOST: ${PROD_REDIS_HOST}
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
+      GOOGLE_CLIENT_ID: ${PROD_GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_PASSWORD: ${PROD_GOOGLE_CLIENT_PASSWORD}
+      JWT_SECRET_KEY: ${PROD_JWT_SECRET_KEY}
+      JWT_ACCESS_EXPIRATION: ${PROD_JWT_ACCESS_EXPIRATION}
+      JWT_REFRESH_EXPIRATION: ${PROD_JWT_REFRESH_EXPIRATION}
+      FRONT_BASE_URL: ${PROD_FRONT_BASE_URL}
+      FRONT_REDIRECT_URI: ${PROD_FRONT_REDIRECT_URI}
+      AI_API_COMMIT_FETCH_URL: http://ai-blue:8000/api/v1/commits
+      AI_API_REPORT_URL: http://ai-blue:8000/api/v1/generate-reports
+      AI_API_QUESTION_URL: http://ai-blue:8000/api/v1/generate-question
+      AI_API_MARKDOWN_URL: http://ai-blue:8000/api/v1/generate-blog
+      AI_API_RETRO_URL: http://ai-blue:8000/api/v1/generate-retro
+      INVITE_SECRET_KEY: ${PROD_INVITE_SECRET_KEY}
+      INVITE_EXPIRATION: ${PROD_INVITE_EXPIRATION}
+    depends_on:
+      - ai-blue
+    networks:
+      - production-blue-network
+      - nginx-proxy-manager_default
+
+
+  ai-blue:
+    image: registry.loggle.ideasidus.dev/ai:latest
+    container_name: loggle-ai-blue
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${PROD_OPENAI_API_KEY}
+      OPENAI_API_BASE: ${PROD_OPENAI_API_BASE}
+      GITHUB_API_BASE: ${PROD_GITHUB_API_BASE}
+      GITLAB_API_BASE: ${PROD_GITLAB_API_BASE}
+      GITLAB_SSAFY_API_BASE: ${PROD_GITLAB_SSAFY_API_BASE}
+      ALLOWED_ORIGINS: ${PROD_ALLOWED_ORIGINS}
+      PROJECT_NAME: ${PROD_PROJECT_NAME}
+      MAX_CONCURRENT_REQUESTS: ${PROD_MAX_CONCURRENT_REQUESTS}
+      MAX_COMMITS_PER_TASK: ${PROD_MAX_COMMITS_PER_TASK}
+      DAYS_TO_COLLECT: ${PROD_DAYS_TO_COLLECT}
+      API_V1_STR: ${PROD_API_V1_STR}
+    networks:
+      - production-blue-network
+      - nginx-proxy-manager_default
+    
+
+networks:
+  production-blue-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  nginx-proxy-manager_default:
+    external: true
