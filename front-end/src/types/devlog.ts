@@ -12,7 +12,7 @@ export interface DevlogsGetItem {
   devlogId: number;
   title: string;
   tags: string[];
-  isFavorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,7 +31,7 @@ export interface DevlogDetailGetItem {
   title: string;
   tags: string[];
   content: string;
-  isFavorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }

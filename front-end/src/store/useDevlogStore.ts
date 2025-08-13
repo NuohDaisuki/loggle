@@ -24,7 +24,7 @@ const useDevlogStore = create<DevlogStore>((set) => ({
     title: '',
     tags: [],
     content: '',
-    isFavorite: false,
+    favorite: false,
     createdAt: '',
     updatedAt: '',
   },
