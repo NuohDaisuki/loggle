@@ -18,8 +18,15 @@ CREATE TABLE retrospective_project
     owner_id         BIGINT    NOT NULL REFERENCES users (user_id),
     title            VARCHAR(255),
     is_team          BOOLEAN   NOT NULL DEFAULT FALSE,
-    created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    devlog_project_id  BIGINT REFERENCES devlog_project (devlog_project_id) ON DELETE SET NULL,
+    created_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT ck_retro_project_team_vs_devlog
+        CHECK (
+            (is_team = TRUE  AND devlog_project_id IS NULL) OR
+            (is_team = FALSE AND devlog_project_id IS NOT NULL)
+        )
 );
 
 -- 3. 회고 폴더
