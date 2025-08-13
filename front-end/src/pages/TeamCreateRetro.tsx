@@ -9,6 +9,9 @@ import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroService } from '@/services/retroService';
+import { retroProjectService } from '@/services/retroProjectService';
+import { retroFolderService } from '@/services/retroFolderService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트 import
 import { Toast } from '@/components/retro/common/Toast';
@@ -24,6 +27,8 @@ import type {
   ConfirmModalState,
   AIRetroContent,
 } from '@/types/retro';
+import type { RetroProjectDetail } from '@/types/retroProject';
+import type { RetroFolder } from '@/services/retroFolderService';
 
 const TeamCreateRetro: React.FC = () => {
   const navigate = useNavigate();
@@ -51,9 +56,28 @@ const TeamCreateRetro: React.FC = () => {
   const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
   const [devlogs, setDevlogs] = useState<Devlog[]>([]);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup');
+  
+  // 프로젝트 및 폴더 정보
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
+  const [folderInfo, setFolderInfo] = useState<RetroFolder | null>(null);
 
   // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 권한 체크 훅 사용 (회고 생성 권한 필요)
+  const { isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId,
+    requiredPermissions: { canManageRetros: true },
+    redirectTo: `/retro-projects/${projectId}/folders/${folderId}/retros`,
+    showToast,
+  });
 
   // 확인 모달
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
@@ -100,10 +124,39 @@ const TeamCreateRetro: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [selectedDevlogIds]);
 
-  // 폴더 템플릿 조회
+  // 초기 데이터 로드
   useEffect(() => {
-    fetchFolderTemplate();
+    loadInitialData();
   }, [retroProjectId, retroFolderId]);
+
+  // 초기 데이터 로드 (프로젝트, 폴더, 템플릿 정보)
+  const loadInitialData = async () => {
+    setIsLoadingTemplate(true);
+    try {
+      // 1. 프로젝트 정보 조회
+      const projectData = await retroProjectService.detail(retroProjectId);
+      setProjectInfo(projectData);
+      
+      // 2. 폴더 정보 조회
+      const folderData = await retroFolderService.detail(retroFolderId);
+      setFolderInfo(folderData);
+      
+      // 3. 폴더 템플릿 조회
+      const templateResponse = await retroService.getTemplates(
+        retroProjectId,
+        retroFolderId
+      );
+      setFolderTemplate(templateResponse.template as RetroTemplate);
+      
+    } catch (error) {
+      console.error('초기 데이터 로드 실패:', error);
+      showToast('error', '프로젝트 또는 폴더 정보를 불러올 수 없습니다');
+      // 기본값으로 폴백
+      setFolderTemplate('kpt');
+    } finally {
+      setIsLoadingTemplate(false);
+    }
+  };
 
   // 개발일지 목록 불러오기
   useEffect(() => {
@@ -111,13 +164,6 @@ const TeamCreateRetro: React.FC = () => {
       fetchDevlogs();
     }
   }, [isDevlogModalOpen]);
-
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
 
   const showConfirmModal = (
     title: string,
@@ -127,23 +173,6 @@ const TeamCreateRetro: React.FC = () => {
     setConfirmModal({ isOpen: true, title, message, onConfirm });
   };
 
-  // 폴더 템플릿 조회
-  const fetchFolderTemplate = async () => {
-    setIsLoadingTemplate(true);
-    try {
-      const response = await retroService.getFolderTemplate(
-        retroProjectId,
-        retroFolderId
-      );
-      setFolderTemplate(response.data.template);
-    } catch (error) {
-      showToast('error', '폴더 템플릿을 불러올 수 없습니다');
-      // 기본값으로 폴백
-      setFolderTemplate('kpt');
-    } finally {
-      setIsLoadingTemplate(false);
-    }
-  };
 
   // 개발일지 목록 불러오기
   const fetchDevlogs = async () => {
@@ -243,7 +272,7 @@ const TeamCreateRetro: React.FC = () => {
     return templates[template] || template;
   };
 
-  if (isLoadingTemplate) {
+  if (isLoadingTemplate || isPermissionLoading) {
     return <LoadingScreen type='initial' />;
   }
 
@@ -358,45 +387,79 @@ const TeamCreateRetro: React.FC = () => {
 
           {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
-            {step === 'setup' && (
-              <div className='space-y-6'>
-                {/* 관리자가 설정한 템플릿 표시 */}
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-4'>
-                    회고 템플릿
-                  </label>
-                  <div className='p-4 border border-base-muted rounded-lg bg-blue-50'>
-                    <div className='flex items-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-primary bg-primary mr-3'>
-                        <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
-                      </div>
-                      <div>
-                        <h3 className='font-medium text-base-foreground'>
-                          {getTemplateLabel(folderTemplate)}
-                        </h3>
-                        <p className='text-sm text-base-muted'>
-                          관리자가 설정한 템플릿입니다 (수정 불가)
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                         {step === 'setup' && (
+               <div className='space-y-6'>
+                 {/* 폴더 정보 */}
+                 <div>
+                   <label className='block text-base font-medium text-base-foreground mb-4'>
+                     위치 정보
+                   </label>
+                   <div className='p-4 border border-base-muted rounded-lg bg-base-muted-30'>
+                     <div className='space-y-3'>
+                       <div className='flex items-center justify-between'>
+                         <div className='flex-1'>
+                           <div className='text-sm text-base-muted mb-1'>
+                             회고 프로젝트
+                           </div>
+                           <div className='font-medium text-base-foreground'>
+                             {projectInfo?.title || `프로젝트 ${retroProjectId}`}
+                           </div>
+                         </div>
+                         
+                         <div className='flex items-center gap-2 text-base-muted mx-4'>
+                           <span>→</span>
+                         </div>
+                         
+                         <div className='flex-1'>
+                           <div className='text-sm text-base-muted mb-1'>
+                             회고 폴더
+                           </div>
+                           <div className='font-medium text-base-foreground'>
+                             {folderInfo?.title || `폴더 ${retroFolderId}`}
+                           </div>
+                         </div>
+                       </div>
+                       
+                       {folderInfo?.description && (
+                         <div className='pt-2 border-t border-base-muted'>
+                           <p className='text-sm text-base-muted'>
+                             💡 {folderInfo.description}
+                           </p>
+                         </div>
+                       )}
+                       
+                       <div className='pt-3 border-t border-base-muted'>
+                         <div className='flex items-start gap-2'>
+                            <p className='text-sm text-base-muted mt-1'>
+                              회고 제목은 "{'{'}닉네임{'}'}의 회고" 형태로 자동 생성됩니다
+                            </p>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
 
-                {/* 폴더 정보 */}
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-2'>
-                    폴더 정보
-                  </label>
-                  <div className='p-4 border border-base-muted rounded-lg bg-base-muted-30'>
-                    <p className='text-sm text-base-muted'>
-                      프로젝트 ID: {retroProjectId} | 폴더 ID: {retroFolderId}
-                    </p>
-                    <p className='text-sm text-base-muted mt-1'>
-                      회고 제목은 "{'{'}닉네임{'}'}의 회고" 형태로 자동
-                      생성됩니다
-                    </p>
-                  </div>
-                </div>
+                 {/* 관리자가 설정한 템플릿 표시 */}
+                 <div>
+                   <label className='block text-base font-medium text-base-foreground mb-4'>
+                     회고 템플릿
+                   </label>
+                   <div className='p-4 border border-base-muted rounded-lg bg-blue-50'>
+                     <div className='flex items-center'>
+                       <div className='w-5 h-5 rounded-full border-2 border-primary bg-primary mr-3'>
+                         <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
+                       </div>
+                       <div>
+                         <h3 className='font-medium text-base-foreground'>
+                           {getTemplateLabel(folderTemplate)}
+                         </h3>
+                         <p className='text-sm text-base-muted'>
+                           관리자가 설정한 템플릿입니다 (수정 불가)
+                         </p>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
 
                 {/* 개발일지 선택 */}
                 <div>
@@ -443,28 +506,28 @@ const TeamCreateRetro: React.FC = () => {
                   <h3 className='font-medium text-base-foreground mb-2'>
                     회고 요약
                   </h3>
-                  <div className='space-y-2 text-sm'>
-                    <p>
-                      <span className='font-medium'>프로젝트 타입:</span> 팀
-                      프로젝트
-                    </p>
-                    <p>
-                      <span className='font-medium'>폴더 ID:</span>{' '}
-                      {retroFolderId}
-                    </p>
-                    <p>
-                      <span className='font-medium'>템플릿:</span>{' '}
-                      {getTemplateLabel(folderTemplate)}
-                    </p>
-                    <p>
-                      <span className='font-medium'>선택된 개발일지:</span>{' '}
-                      {selectedDevlogIds.length}개
-                    </p>
-                    <p>
-                      <span className='font-medium'>제목:</span> 자동 생성 ("
-                      {'{'}닉네임{'}'}의 회고")
-                    </p>
-                  </div>
+                                     <div className='space-y-2 text-sm'>
+                     <p>
+                       <span className='font-medium'>프로젝트:</span>{' '}
+                       {projectInfo?.title || `프로젝트 ${retroProjectId}`}
+                     </p>
+                     <p>
+                       <span className='font-medium'>폴더:</span>{' '}
+                       {folderInfo?.title || `폴더 ${retroFolderId}`}
+                     </p>
+                     <p>
+                       <span className='font-medium'>템플릿:</span>{' '}
+                       {getTemplateLabel(folderTemplate)}
+                     </p>
+                     <p>
+                       <span className='font-medium'>선택된 개발일지:</span>{' '}
+                       {selectedDevlogIds.length}개
+                     </p>
+                     <p>
+                       <span className='font-medium'>제목:</span> 자동 생성 ("
+                       {'{'}닉네임{'}'}의 회고")
+                     </p>
+                   </div>
                 </div>
               </div>
             )}

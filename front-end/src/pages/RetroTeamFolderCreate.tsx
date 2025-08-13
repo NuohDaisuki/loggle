@@ -15,7 +15,7 @@ import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import type { ToastState, ConfirmModalState } from '@/types/retro';
 
 // 타입 정의
-type TemplateType = 'kpt' | 'til' | 'css' | 'free';
+type TemplateType = 'kpt' | 'til' | 'css' | 'none';
 
 interface TemplateOption {
   id: TemplateType;
@@ -33,7 +33,7 @@ const RetroTeamFolderCreate: React.FC = () => {
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('kpt');
-  const isLoading = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // 새로운 상태들
@@ -95,12 +95,12 @@ const RetroTeamFolderCreate: React.FC = () => {
       ],
     },
     {
-      id: 'free',
-      name: '자유 형식 회고',
-      description: '자유로운 형식으로 작성하는 회고',
-      details: ['자유로운 형식으로 팀 회고를 진행합니다'],
+      id: 'none',
+      name: '자유형',
+      description: '자유로운 형식으로 회고',
+      details: ['자유로운 (질문 3개와 답 3개) 형식으로 팀 회고를 진행합니다'],
     },
-  ];
+   ];
 
   // 네트워크 상태 감지
   useEffect(() => {
@@ -244,20 +244,27 @@ const RetroTeamFolderCreate: React.FC = () => {
     try {
       const requestData = {
         retroProjectId: parseInt(projectId),
-        folderName: title.trim(),
+        title: title.trim(),
         description: description.trim(),
+        template: selectedTemplate,
       };
+
+      console.log('폴더 생성 요청 데이터:', requestData);
+      console.log('projectId:', projectId, 'type:', typeof projectId);
 
       await retroFolderService.create(requestData);
 
-      showToast('success', '회고 폴더가 성공적으로 생성되었습니다! 🎉');
-
-      // 잠시 후 페이지 이동 (성공 메시지를 보여주기 위해)
-      setTimeout(() => {
-        navigate(`/retro-projects/${projectId}/folders`);
-      }, 1500);
+      navigate(`/retro-projects/${projectId}/folders`);
+    
     } catch (error) {
       console.error('Error creating retro folder:', error);
+      
+      // Axios 에러인 경우 응답 데이터 확인
+      if (error.response) {
+        console.error('Error response:', error.response.data);
+        console.error('Error status:', error.response.status);
+      }
+      
       handleApiError(error);
     } finally {
       setIsSubmitting(false);

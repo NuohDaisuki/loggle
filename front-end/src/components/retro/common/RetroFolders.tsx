@@ -202,7 +202,7 @@ const RetroFolders = ({
   // 회고 폴더 클릭 핸들러 - RetroList 페이지로 이동
   const handleRetroFolderClick = (retroFolderId: number) => {
     navigate(
-      `/retro-projects/${currentRetroProjectId}/retros?folderId=${retroFolderId}`
+      `/retro-projects/${currentRetroProjectId}/folders/${retroFolderId}/retros`
     );
   };
 

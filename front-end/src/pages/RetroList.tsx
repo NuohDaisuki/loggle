@@ -16,12 +16,12 @@ import type { ToastState } from '@/types/retro';
 import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
 import { retroService, type RetroListResponse, type RetroItem } from '@/services/retroService';
 import { retroFolderService, type RetroFolder } from '@/services/retroFolderService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
 
 const RetroList: React.FC = () => {
-  const { projectId } = useParams<{ projectId: string }>();
   const [searchParams] = useSearchParams();
-  const folderId = searchParams.get('folderId');
+  const { projectId, folderId } = useParams<{ projectId: string; folderId?: string }>();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -32,8 +32,22 @@ const RetroList: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState<ToastState | null>(null);
-  const [projectPermissions, setProjectPermissions] = useState<ProjectPermissions | null>(null);
   const [isTeamProject, setIsTeamProject] = useState<boolean | null>(null);
+
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 권한 체크 훅 사용
+  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId: parseInt(projectId || '0'),
+    requiredPermissions: { canRead: true },
+    redirectTo: '/retro-projects',
+    showToast,
+  });
 
   // 네트워크 상태 감지
   useEffect(() => {
@@ -72,11 +86,9 @@ const RetroList: React.FC = () => {
       setIsLoading(true);
       // 1. 프로젝트 정보 로드
       await fetchProjectInfo();
-      // 2. 프로젝트 권한 조회 (개인/팀 구별용)
-      await fetchProjectPermissions();
-      // 3. 회고 목록 로드
+      // 2. 회고 목록 로드
       await fetchRetroList();
-      // 4. 폴더 정보 로드 (팀 프로젝트에서 folderId가 있는 경우만)
+      // 3. 폴더 정보 로드 (팀 프로젝트에서 folderId가 있는 경우만)
       if (folderId) {
         await fetchFolderInfo();
       }
@@ -86,15 +98,6 @@ const RetroList: React.FC = () => {
       setIsLoading(false);
     }
   };
-
-
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
-
 
   // 프로젝트 정보 가져오기
   const fetchProjectInfo = async () => {
@@ -107,24 +110,14 @@ const RetroList: React.FC = () => {
     }
   };
 
-  // 프로젝트 권한 조회 (개인/팀 프로젝트 구별용)
-  const fetchProjectPermissions = async () => {
-    try {
-      const permissions = await retroProjectService.permissions(Number(projectId));
-      setProjectPermissions(permissions);
-      
+  // 권한 정보로 팀/개인 프로젝트 구별
+  useEffect(() => {
+    if (projectPermissions) {
       // canManageFolders가 true면 팀 프로젝트, false면 개인 프로젝트
-      // 개인 프로젝트는 폴더 관리 권한이 없음
-      const isTeam = permissions.canManageFolders;
+      const isTeam = projectPermissions.canManageFolders;
       setIsTeamProject(isTeam);
-      
-    } catch (error) {
-      console.error('프로젝트 권한 조회 실패:', error);
-      showToast('error', '프로젝트 권한을 불러올 수 없습니다');
-      // 기본값으로 개인 프로젝트로 설정
-      setIsTeamProject(false);
     }
-  };
+  }, [projectPermissions]);
 
   // 폴더 목록 가져오기
   const fetchFolderInfo = async () => {
@@ -210,13 +203,13 @@ const RetroList: React.FC = () => {
     });
   };
 
-  if (isLoading) {
+  if (isLoading || isPermissionLoading) {
     return <LoadingScreen type='initial' />;
   }
 
   const pageTitle = (() => {
     if (isTeamProject) {
-      return `${folderInfo?.folderName || '폴더'} 회고 목록`;
+      return `${folderInfo?.title || '폴더'} 회고 목록`;
     } else {
       return `${projectInfo?.title || '프로젝트'} 회고 목록`;
     }
@@ -275,11 +268,11 @@ const RetroList: React.FC = () => {
                   <h1 className='text-2xl font-bold text-base-foreground'>
                     {pageTitle}
                   </h1>
-                  <p className='text-base-muted mt-1'>
-                    {folderId
-                      ? `${folderInfo?.folderName} 폴더의 회고를 확인하세요.`
-                      : `${projectInfo?.title} 프로젝트의 모든 회고를 확인하세요.`}
-                  </p>
+                    <p className='text-base-muted mt-1'>
+                     {folderId
+                       ? `${folderInfo?.title} 폴더의 회고를 확인하세요.`
+                       : `${projectInfo?.title} 프로젝트의 모든 회고를 확인하세요.`}
+                   </p>
                 </div>
               </div>
 

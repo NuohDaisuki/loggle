@@ -87,4 +87,30 @@ export const retroService = {
     }>>(`${BASE}/drafts`, payload);
     return res.data.data;
   },
+
+  // 개발일지 목록 조회 (팀 프로젝트용)
+  async fetchDevlogs(retroProjectId: number) {
+    const res = await axiosInstance.get<ApiEnvelope<Devlog[]>>(`${BASE}/devlogs?retroProjectId=${retroProjectId}`);
+    return res.data.data;
+  },
+
+  // AI 회고 초안 생성 (팀 프로젝트용)
+  async generateAIRetro(payload: {
+    retroProjectId: number;
+    retroFolderId: number;
+    devlogIds: number[];
+  }) {
+    const res = await axiosInstance.post<ApiEnvelope<AIRetroContent>>(`${BASE}/ai-retro`, payload);
+    return res.data.data;
+  },
+
+  // 팀 회고 저장
+  async saveRetro(payload: {
+    retroProjectId: number;
+    retroFolderId: number;
+    content: AIRetroContent;
+  }) {
+    const res = await axiosInstance.post<ApiEnvelope<{ retroId: number }>>(`${BASE}/team-retro`, payload);
+    return res.data.data;
+  },
 };

@@ -12,6 +12,7 @@ import RetroFolders from '@/components/retro/common/RetroFolders';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
 import type { ToastState } from '@/types/retro';
 
@@ -24,12 +25,26 @@ const RetroFolderList: React.FC = () => {
 
   // 상태 관리
   const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
-  const [projectPermissions, setProjectPermissions] = useState<ProjectPermissions | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 권한 체크 훅 사용 (폴더 관리 권한 필요)
+  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId: parseInt(projectId || '0'),
+    requiredPermissions: { canManageFolders: true },
+    redirectTo: '/retro-projects',
+    showToast,
+  });
 
   // 네트워크 상태 감지
   useEffect(() => {
@@ -67,19 +82,11 @@ const RetroFolderList: React.FC = () => {
     try {
       setIsLoading(true);
       await fetchProjectInfo();
-      await fetchProjectPermissions();
     } catch (error) {
       console.error('프로젝트 데이터 로드 실패:', error);
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
   };
 
   // 프로젝트 정보 가져오기
@@ -94,16 +101,6 @@ const RetroFolderList: React.FC = () => {
     }
   };
 
-  // 프로젝트 권한 조회
-  const fetchProjectPermissions = async () => {
-    try {
-      const permissions = await retroProjectService.permissions(Number(projectId));
-      setProjectPermissions(permissions);
-    } catch (error) {
-      console.error('프로젝트 권한 조회 실패:', error);
-    }
-  };
-
   // 뒤로가기
   const handleGoBack = () => {
     navigate('/retro-projects');
@@ -114,7 +111,7 @@ const RetroFolderList: React.FC = () => {
     navigate(`/retro-projects/${projectId}/folders/create`);
   };
 
-  if (isLoading) {
+  if (isLoading || isPermissionLoading) {
     return <LoadingScreen type='initial' />;
   }
 
@@ -132,8 +129,8 @@ const RetroFolderList: React.FC = () => {
       )}
 
       <SEO
-        title={`${projectInfo?.title || '프로젝트'} 회고 폴더 | Loggle`}
-        description={`${projectInfo?.title || '프로젝트'}의 회고 폴더 목록을 확인하세요.`}
+        title={`${projectInfo?.title || '프로젝트'} 회고 프로젝트 | Loggle`}
+        description={`${projectInfo?.title || '프로젝트'} 회고 프로젝트의 폴더 목록을 확인하세요.`}
       />
 
       <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
@@ -170,11 +167,10 @@ const RetroFolderList: React.FC = () => {
                 </button>
                 <div>
                   <h1 className='text-2xl font-bold text-base-foreground'>
-                    {projectInfo?.title || '프로젝트'} 회고 폴더
+                    {projectInfo?.title || '프로젝트'} 회고 프로젝트
                   </h1>
                   <p className='text-base-muted mt-1'>
-                    {projectInfo?.description ||
-                      '팀의 회고 폴더를 확인하고 관리하세요.'}
+                    {projectInfo?.title || '프로젝트'} 회고 프로젝트의 폴더 목록을 확인하세요.
                   </p>
                 </div>
               </div>
@@ -245,7 +241,7 @@ const RetroFolderList: React.FC = () => {
             )}
           </div>
 
-          {/* 추가 정보 섹션 */}
+          {/* 추가 정보 섹션
           <div className='mt-6 grid grid-cols-1 md:grid-cols-3 gap-4'>
             <div className='bg-base-white rounded-xl p-4 shadow-sm'>
               <div className='flex items-center gap-3'>
@@ -291,8 +287,8 @@ const RetroFolderList: React.FC = () => {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
+            </div> 
+          </div>*/}
         </div>
       </div>
     </>

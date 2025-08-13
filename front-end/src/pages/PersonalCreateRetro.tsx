@@ -11,6 +11,7 @@ import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroService } from '@/services/retroService';
 import { devlogSelectionService, type DevlogProject, type DevlogItem } from '@/services/devlogSelectionService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
 import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
 import type { RetroProjectDetail } from '@/types/retroProject';
 // 공통 컴포넌트 import
@@ -53,7 +54,24 @@ const PersonalCreateRetro: React.FC = () => {
     message: '',
     onConfirm: () => {},
   });
-  const [isOnline, setIsOnline] = useState(navigator.onLine); // 템플릿 옵션
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 권한 체크 훅 사용 (회고 생성 권한 필요)
+  const { isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId,
+    requiredPermissions: { canManageRetros: true },
+    redirectTo: `/retro-projects/${projectId}/retros`,
+    showToast,
+  });
+
+  // 템플릿 옵션
   const templates: RetroTemplateOption[] = [
     {
       value: 'kpt',
@@ -70,7 +88,7 @@ const PersonalCreateRetro: React.FC = () => {
       label: 'css',
       description: 'Continue, Stop, Start 형식으로 회고',
     },
-    { value: 'NONE', label: '자유형', description: '자유로운 형식으로 회고' },
+    { value: 'NONE', label: '자유형', description: '자유로운 (질문 3개와 답 3개) 형식으로 회고' },
   ]; // 네트워크 상태 감지
   useEffect(() => {
     const handleOnline = () => {
@@ -109,12 +127,7 @@ const PersonalCreateRetro: React.FC = () => {
       fetchDevlogs(selectedDevlogProjectId);
     }
   }, [isDevlogModalOpen, selectedDevlogProjectId]);
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
+  
   const showConfirmModal = (
     title: string,
     message: string,
@@ -226,8 +239,8 @@ const PersonalCreateRetro: React.FC = () => {
   };
   return (
     <>
-            {isLoadingAI && <LoadingScreen type='initial' />}
-            <NetworkStatus />     {' '}
+      {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />}
+      <NetworkStatus />
       {toast && (
         <Toast
           type={toast.type}
@@ -235,7 +248,6 @@ const PersonalCreateRetro: React.FC = () => {
           onClose={() => setToast(null)}
         />
       )}
-           {' '}
       <ConfirmModal
         isOpen={confirmModal.isOpen}
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
@@ -246,116 +258,89 @@ const PersonalCreateRetro: React.FC = () => {
         cancelText='계속 작성'
         confirmColor='primary'
       />
-           {' '}
       <DevlogSelectModal
         isOpen={isDevlogModalOpen}
         onClose={() => setIsDevlogModalOpen(false)}
         onConfirm={(ids) => setSelectedDevlogIds(ids)}
         devlogs={devlogs}
       />
-           {' '}
       <SEO
         title='개인 회고 작성 | Loggle'
         description='개인 회고를 작성하세요.'
       />
-           {' '}
       <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
-                {/* 데스크톱 Sidebar */}       {' '}
+        {/* 데스크톱 Sidebar */}
         <div className='hidden lg:block w-[14.875rem] shrink-0'>
-                    <Sidebar />       {' '}
+          <Sidebar />
         </div>
-                {/* 모바일 Sidebar */}       {' '}
+        {/* 모바일 Sidebar */}
         <MSidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-                {/* 메인 컨텐츠 영역 */}       {' '}
+        {/* 메인 컨텐츠 영역 */}
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
-                    {/* 모바일 메뉴 버튼 */}         {' '}
+          {/* 모바일 메뉴 버튼 */}
           <button
             onClick={() => setIsSidebarOpen(true)}
             className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
           >
-                        <IoMdMenu className='w-6 h-6 text-base-muted' />       
-             {' '}
+            <IoMdMenu className='w-6 h-6 text-base-muted' />
           </button>
-                    {/* 헤더 */}         {' '}
+          {/* 헤더 */}
           <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
-                       {' '}
             <div className='flex items-center justify-between'>
-                           {' '}
               <div className='flex items-center gap-4'>
-                               {' '}
                 <button
                   onClick={handleCancel}
                   className='p-2 hover:bg-transparent rounded-lg transition-colors'
                 >
-                                   {' '}
-                  <IoArrowBack className='w-5 h-5 text-base-muted' />           
-                     {' '}
+                  <IoArrowBack className='w-5 h-5 text-base-muted' />
                 </button>
-                               {' '}
                 <div>
-                                   {' '}
                   <h1 className='text-2xl font-bold text-base-foreground'>
-                                        개인 회고 작성하기                
-                     {' '}
+                    개인 회고 작성하기
                   </h1>
-                                   {' '}
                   <p className='text-base-muted mt-1'>
-                                        나만의 성장 포인트를 찾아보세요.        
-                             {' '}
+                    나만의 성장 포인트를 찾아보세요.
                   </p>
-                                 {' '}
                 </div>
-                             {' '}
               </div>
-                           {' '}
               <div className='flex items-center gap-3'>
-                               {' '}
                 {step === 'setup' && (
-                  <Button
-                    size='md'
-                    color='primary'
-                    onClick={generateAIRetro}
-                    disabled={isLoadingAI || selectedDevlogIds.length === 0}
-                  >
-                                        🤖 AI 회고 생성                  {' '}
-                  </Button>
-                )}
-                               {' '}
-                {step === 'generated' && (
-                  <Button
-                    size='md'
-                    color='primary'
-                    onClick={handleSaveRetro}
-                    disabled={!title.trim() || isSubmitting}
-                  >
-                                       {' '}
-                    {isSubmitting ? '저장 중...' : '회고 저장'}               
-                     {' '}
-                  </Button>
-                )}
-                               {' '}
-                <Button size='md' color='muted' onClick={handleCancel}>
-                                    취소                {' '}
-                </Button>
-                             {' '}
+                   <Button
+                     size='md'
+                     color='primary'
+                     onClick={generateAIRetro}
+                     disabled={isLoadingAI || selectedDevlogIds.length === 0}
+                   >
+                     🤖 AI 회고 생성
+                   </Button>
+                 )}
+                 {step === 'generated' && (
+                   <Button
+                     size='md'
+                     color='primary'
+                     onClick={handleSaveRetro}
+                     disabled={!title.trim() || isSubmitting}
+                   >
+                     {isSubmitting ? '저장 중...' : '회고 저장'}
+                   </Button>
+                 )}
+                 <Button size='md' color='muted' onClick={handleCancel}>
+                   취소
+                 </Button>
               </div>
-                         {' '}
             </div>
-                     {' '}
           </div>
-                    {/* 진행 단계 표시 */}
-                    <RetroProgress currentStep={step} />         {' '}
-          {/* 메인 폼 */}         {' '}
+          {/* 진행 단계 표시 */}
+          <RetroProgress currentStep={step} />
+          {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
-                       {' '}
             {step === 'setup' && (
               <div className='space-y-6'>
-                                {/* 기본 정보 */}               {' '}
+                {/* 기본 정보 */}
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                                   {' '}
                   <Input
                     label='회고 제목'
                     value={title}
@@ -364,15 +349,12 @@ const PersonalCreateRetro: React.FC = () => {
                     id='retro-title'
                     name='retro-title'
                   />
-                                 {' '}
                 </div>
-                                {/* 설명 */}               {' '}
+               {/* 설명 */}
                 <div>
-                                   {' '}
                   <label className='block text-base font-medium text-base-foreground mb-2'>
-                                        회고 설명                  {' '}
+                    회고 설명
                   </label>
-                                   {' '}
                   <textarea
                     value={description}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
@@ -381,17 +363,13 @@ const PersonalCreateRetro: React.FC = () => {
                     placeholder='이번 회고의 목적이나 배경을 간단히 설명해주세요'
                     className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary'
                   />
-                                 {' '}
                 </div>
-                                {/* 템플릿 선택 */}               {' '}
+                {/* 템플릿 선택 */}
                 <div>
-                                   {' '}
                   <label className='block text-base font-medium text-base-foreground mb-4'>
-                                        회고 템플릿 선택                  {' '}
+                    회고 템플릿 선택
                   </label>
-                                   {' '}
                   <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                                       {' '}
                     {templates.map((template) => (
                       <div
                         key={template.value}
@@ -402,156 +380,99 @@ const PersonalCreateRetro: React.FC = () => {
                         }`}
                         onClick={() => setSelectedTemplate(template.value)}
                       >
-                                               {' '}
-                        <div className='flex items-start'>
-                                                   {' '}
-                          <div
-                            className={`w-5 h-5 rounded-full border-2 mt-1 mr-3 ${
-                              selectedTemplate === template.value
-                                ? 'border-primary bg-primary'
-                                : 'border-base-muted'
-                            }`}
-                          >
-                                                       {' '}
-                            {selectedTemplate === template.value && (
-                              <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
-                            )}
-                                                     {' '}
-                          </div>
-                                                   {' '}
-                          <div>
-                                                       {' '}
-                            <h3 className='font-medium text-base-foreground'>
-                                                            {template.label}   
-                                                     {' '}
-                            </h3>
-                                                       {' '}
-                            <p className='text-sm text-base-muted mt-1'>
-                                                           {' '}
-                              {template.description}                         
-                               {' '}
-                            </p>
-                                                     {' '}
-                          </div>
-                                                 {' '}
+                      <div className='flex items-start'>
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 mt-1 mr-3 ${
+                            selectedTemplate === template.value
+                              ? 'border-primary bg-primary'
+                              : 'border-base-muted'
+                          }`}
+                        >
+                          {selectedTemplate === template.value && (
+                            <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
+                          )}
                         </div>
-                                             {' '}
+                        <div>
+                          <h3 className='font-medium text-base-foreground'>
+                            {template.label}
+                          </h3>
+                          <p className='text-sm text-base-muted mt-1'>
+                            {template.description}
+                          </p>
+                        </div>
                       </div>
-                    ))}
-                                     {' '}
-                  </div>
-                                 {' '}
-                </div>
-                                {/* 개발일지 선택 */}               {' '}
-                <div>
-                                   {' '}
-                  <label className='block text-base font-medium text-base-foreground mb-4'>
-                                        개발일지 선택                  {' '}
-                  </label>
-                                   {' '}
-                  <div className='flex items-center justify-between p-4 border border-base-muted rounded-lg'>
-                                       {' '}
-                    <div>
-                                           {' '}
-                      <p className='text-base-foreground'>
-                                                {selectedDevlogIds.length === 0}
-                                                  ? '선택된 개발일지가 없습니다'
-                                                  : ${selectedDevlogIds.length}
-                        개의 개발일지가 선택되었습니다                    
-                         {' '}
-                      </p>
-                                           {' '}
-                      <p className='text-sm text-base-muted mt-1'>
-                                                회고에 포함할 개발일지를
-                        선택하세요                      {' '}
-                      </p>
-                                         {' '}
                     </div>
-                                       {' '}
+                    ))}
+                  </div>
+                </div>{/* 개발일지 선택 */}
+                <div>
+                  <label className='block text-base font-medium text-base-foreground mb-4'>
+                    개발일지 선택
+                  </label>
+                  <div className='flex items-center justify-between p-4 border border-base-muted rounded-lg'>
+                    <div>
+                      <p className='text-base-foreground'>
+                        {selectedDevlogIds.length === 0
+                          ? '선택된 개발일지가 없습니다'
+                          : `${selectedDevlogIds.length}개의 개발일지가 선택되었습니다`}
+                      </p>
+                      <p className='text-sm text-base-muted mt-1'>
+                        회고에 포함할 개발일지를 선택하세요
+                      </p>
+                    </div>
                     <Button
                       color='primary'
                       onClick={() => setIsDevlogModalOpen(true)}
                     >
-                                            개발일지 선택                  
-                       {' '}
+                      개발일지 선택
                     </Button>
-                                     {' '}
                   </div>
-                                 {' '}
                 </div>
-                             {' '}
               </div>
             )}
-                       {' '}
             {step === 'generated' && aiRetroContent && (
               <div className='space-y-6'>
-                               {' '}
                 <div>
-                                   {' '}
                   <h2 className='text-lg font-semibold text-base-foreground mb-4'>
-                                        AI가 생성한 회고 내용을 확인하고
-                    수정하세요                  {' '}
+                    AI가 생성한 회고 내용을 확인하고 수정하세요
                   </h2>
-                                   {' '}
                   <RetroContentEditor
                     template={selectedTemplate}
                     content={aiRetroContent}
                     onContentChange={handleContentChange}
                   />
-                                 {' '}
                 </div>
-                                {/* 최종 확인을 위한 요약 */}               {' '}
+                {/* 최종 확인을 위한 요약 */}
                 <div className='bg-base-muted-30 p-4 rounded-lg'>
-                                   {' '}
                   <h3 className='font-medium text-base-foreground mb-2'>
-                                        회고 요약                  {' '}
+                    회고 요약
                   </h3>
-                                   {' '}
                   <div className='space-y-2 text-sm'>
-                                       {' '}
                     <p>
-                                           {' '}
-                      <span className='font-medium'>제목:</span> {title}       
-                                 {' '}
+                      <span className='font-medium'>제목:</span> {title}
                     </p>
-                                       {' '}
                     <p>
-                                           {' '}
-                      <span className='font-medium'>설명:</span>                
-                            {description || '없음'}                   {' '}
+                      <span className='font-medium'>설명:</span>
+                      {description || '없음'}
                     </p>
-                                       {' '}
                     <p>
-                                           {' '}
-                      <span className='font-medium'>템플릿:</span>              
-                             {' '}
+                      <span className='font-medium'>템플릿:</span>
                       {
                         templates.find((t) => t.value === selectedTemplate)
                           ?.label
                       }
-                                         {' '}
                     </p>
-                                       {' '}
                     <p>
-                                           {' '}
-                      <span className='font-medium'>선택된 개발일지:</span>    
-                                        {selectedDevlogIds.length}개            
-                             {' '}
+                      <span className='font-medium'>선택된 개발일지:</span>
+                      {selectedDevlogIds.length}개
                     </p>
-                                     {' '}
                   </div>
-                                 {' '}
                 </div>
-                             {' '}
               </div>
             )}
-                     {' '}
           </div>
-                 {' '}
         </div>
-             {' '}
       </div>
-         {' '}
     </>
   );
 };

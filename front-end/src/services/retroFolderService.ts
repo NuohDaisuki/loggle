@@ -4,7 +4,7 @@ import type { ApiEnvelope } from '@/types/retro';
 // 타입 정의
 export interface RetroFolder {
   folderId: number;
-  folderName: string;
+  title: string; // folderName에서 title로 변경
   description?: string;
   createdAt: string;
 }
@@ -39,11 +39,12 @@ export const retroFolderService = {
   // 폴더 생성
   async create(payload: { 
     retroProjectId: number; 
-    folderName: string; 
+    title: string; 
     description?: string; 
+    template: 'kpt' | 'til' | 'css' | 'none';
   }) {
-    const res = await axiosInstance.post<ApiEnvelope<{ folderId: number }>>(BASE, payload);
-    return res.data.data;
+    const res = await axiosInstance.post<ApiEnvelope<null>>(BASE, payload);
+    return res.data;
   },
 
   // 폴더 수정
