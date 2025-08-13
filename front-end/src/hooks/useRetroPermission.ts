@@ -1,16 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
 import type { ProjectPermissions } from '@/types/retroProject';
 
 interface UseRetroPermissionProps {
   retroProjectId: number;
-  requiredPermissions?: {
-    canRead?: boolean;
-    canManageProject?: boolean;
-    canManageFolders?: boolean;
-    canManageRetros?: boolean;
-  };
+  requiredPermissions?: Partial<ProjectPermissions>;
   redirectTo?: string;
   showToast?: (type: 'error' | 'warning', message: string) => void;
 }
@@ -26,44 +21,59 @@ export const useRetroPermission = ({
   const [isLoading, setIsLoading] = useState(true);
   const [hasPermission, setHasPermission] = useState(false);
 
-  useEffect(() => {
-    const checkPermission = async () => {
-      if (!retroProjectId) {
-        setIsLoading(false);
-        return;
-      }
+  // requiredPermissions를 JSON.stringify로 안정화
+  const stableRequiredPermissions = useMemo(() => 
+    JSON.stringify(requiredPermissions), [requiredPermissions]
+  );
 
-      try {
-        const projectPermissions = await retroProjectService.permissions(retroProjectId);
-        setPermissions(projectPermissions);
+  // showToast를 useCallback으로 안정화
+  const stableShowToast = useCallback((type: 'error' | 'warning', message: string) => {
+    showToast?.(type, message);
+  }, [showToast]);
+  
+  
+  const checkPermission = useCallback(async () => {
+    if (!retroProjectId) {
+      setIsLoading(false);
+      return;
+    }
 
-        // 권한 체크
-        const hasRequiredPermissions = Object.entries(requiredPermissions).every(
-          ([permission, required]) => {
-            if (!required) return true;
-            return projectPermissions[permission as keyof ProjectPermissions] === true;
-          }
-        );
+    try {
+      const projectPermissions = await retroProjectService.permissions(retroProjectId);
+      setPermissions(projectPermissions);
 
-        setHasPermission(hasRequiredPermissions);
-
-        if (!hasRequiredPermissions) {
-          console.warn('권한이 없습니다:', { requiredPermissions, actualPermissions: projectPermissions });
-          showToast?.('error', '해당 페이지에 접근할 권한이 없습니다');
-          navigate(redirectTo, { replace: true });
+      // 권한 체크
+      const parsedRequiredPermissions = JSON.parse(stableRequiredPermissions);
+      const hasRequiredPermissions = Object.entries(parsedRequiredPermissions).every(
+        ([permission, required]) => {
+          if (!required) return true;
+          return projectPermissions[permission as keyof ProjectPermissions] === true;
         }
-      } catch (error) {
-        console.error('권한 조회 실패:', error);
-        setHasPermission(false);
-        showToast?.('error', '권한 정보를 불러올 수 없습니다');
-        navigate(redirectTo, { replace: true });
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      );
 
+      setHasPermission(hasRequiredPermissions);
+
+      if (!hasRequiredPermissions) {
+        console.warn('권한이 없습니다:', { 
+          requiredPermissions: parsedRequiredPermissions, 
+          actualPermissions: projectPermissions 
+        });
+        stableShowToast('error', '해당 페이지에 접근할 권한이 없습니다');
+        navigate(redirectTo, { replace: true });
+      }
+    } catch (error) {
+      console.error('권한 조회 실패:', error);
+      setHasPermission(false);
+      stableShowToast('error', '권한 정보를 불러올 수 없습니다');
+      navigate(redirectTo, { replace: true });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [retroProjectId, stableRequiredPermissions, redirectTo, navigate, stableShowToast]);
+
+  useEffect(() => {
     checkPermission();
-  }, [retroProjectId, requiredPermissions, redirectTo, navigate, showToast]);
+  }, [checkPermission]);
 
   return {
     permissions,

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+// import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
@@ -13,14 +14,14 @@ import { IoPerson } from 'react-icons/io5';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import type { ToastState } from '@/types/retro';
-import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
-import { retroService, type RetroListResponse, type RetroItem } from '@/services/retroService';
+import { retroProjectService } from '@/services/retroProjectService';
+import { retroService, type RetroItem } from '@/services/retroService';
 import { retroFolderService, type RetroFolder } from '@/services/retroFolderService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
 
 const RetroList: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  // const [searchParams] = useSearchParams();
   const { projectId, folderId } = useParams<{ projectId: string; folderId?: string }>();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

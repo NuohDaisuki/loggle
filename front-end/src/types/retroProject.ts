@@ -29,3 +29,11 @@ export type CreateRetroProjectDto = {
 export type InviteCreateResponse = {
   inviteUrl: string;
 };
+
+export interface ProjectPermissions {
+  isOwner: boolean;
+  canRead: boolean;
+  canManageProject: boolean;
+  canManageFolders: boolean;
+  canManageRetros: boolean;
+}
