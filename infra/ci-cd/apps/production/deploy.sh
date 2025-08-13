@@ -10,6 +10,13 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PRODUCTION_APP_DIR="$SCRIPT_DIR"
 
+# Nginx Proxy Manager 컨테이너 이름과 http_top.conf(호스트 경로)
+NPM_CONTAINER="npm-app"
+# 예) infra/nginx-proxy-manager/data/nginx/custom/http_top.conf
+NPM_HTTP_TOP_CONF_HOST="/data/nginx/custom/http_top.conf"
+# 컨테이너 내부 nginx.conf 위치(일반적으로 그대로 사용)
+NPM_NGINX_CONF_IN_CONTAINER="/etc/nginx/nginx.conf"
+
 # ==============================================================================
 # 함수 정의
 # ==============================================================================
@@ -35,7 +42,7 @@ deploy_inactive_group() {
     echo "배포가 완료되었습니다."
 }
 
-# === 신규 헬스 체크 함수들 ===
+# === 헬스 체크 함수들 ===
 # 각 서비스(frontend, backend, ai)의 상태를 개별적으로 확인하기 위해
 # 기존 check_health 함수를 세분화하고 실제 curl 요청으로 개선합니다.
 
@@ -133,6 +140,53 @@ shutdown_environment() {
     echo "환경 종료가 완료되었습니다."
 }
 
+verify_npm_can_resolve() {
+    local target_env=$1   # blue | green
+    local fe="frontend-${target_env}"
+    local be="backend-${target_env}"
+    echo "NPM에서 DNS 확인: ${fe}, ${be}"
+    docker exec "${NPM_CONTAINER}" getent hosts "${fe}" >/dev/null
+    docker exec "${NPM_CONTAINER}" getent hosts "${be}" >/dev/null
+}
+
+apply_upstream_conf_safely() {
+    local target_env=$1   # "blue" | "green"
+    local fe="frontend-${target_env}"
+    local be="backend-${target_env}"
+    local conf="${NPM_HTTP_TOP_CONF_HOST}"
+    local backup="${conf}.bak.$(date +%s)"
+
+    echo "NPM 내부 구성 업데이트(백업 → 신규 → 테스트 → 리로드): target=${target_env}"
+
+    # 1) 백업
+    docker exec "${NPM_CONTAINER}" sh -lc "[ -f ${conf} ] && cp -f ${conf} ${backup} || true"
+
+    # 2) 신규 파일 쓰기 (실제 경로에 덮어씀)
+    docker exec -i "${NPM_CONTAINER}" sh -lc "cat > ${conf}" <<EOF
+# Auto-generated: route ONLY to ${target_env}
+upstream loggle-frontend-upstream { server ${fe}:80; }
+upstream loggle-backend-upstream  { server ${be}:8080; }
+EOF
+
+    # 3) 문법/참조 테스트
+    if ! docker exec "${NPM_CONTAINER}" nginx -t -c "${NPM_NGINX_CONF_IN_CONTAINER}"; then
+        echo "경고: nginx -t 실패. 백업으로 롤백합니다."
+        # 복구
+        docker exec "${NPM_CONTAINER}" sh -lc "[ -f ${backup} ] && cp -f ${backup} ${conf} || true"
+        # 테스트 재시도(원복 확인용, 실패해도 여기서 중단)
+        docker exec "${NPM_CONTAINER}" nginx -t -c "${NPM_NGINX_CONF_IN_CONTAINER}" || true
+        # 전체 스크립트 종료 (set -e와 상관없이 의도적으로 실패)
+        exit 1
+    fi
+
+    # 4) 무중단 리로드
+    docker exec "${NPM_CONTAINER}" nginx -s reload
+    echo "NPM 리로드 완료."
+
+    # 백업 유지 기간이 부담되면 삭제 가능
+    docker exec "${NPM_CONTAINER}" rm -f "${backup}" || true
+}
+
 # ==============================================================================
 # 메인 배포 로직 시작
 # ==============================================================================
@@ -180,6 +234,12 @@ check_backend_health "loggle-backend-${CURRENT_INACTIVE_ENV}"
 check_ai_health "loggle-ai-${CURRENT_INACTIVE_ENV}"
 
 echo "비활성 환경에 대한 모든 헬스 체크가 통과되었습니다."
+
+# NPM이 새 타깃 이름을 해석 가능한지 사전 확인(실패 시 즉시 중단)
+verify_npm_can_resolve "${CURRENT_INACTIVE_ENV}"
+# http_top.conf 안전 적용(백업/롤백 포함) + 리로드
+apply_upstream_conf_safely "${CURRENT_INACTIVE_ENV}"
+
 
 # ==============================================================================
 # 롤백 및 정리 로직

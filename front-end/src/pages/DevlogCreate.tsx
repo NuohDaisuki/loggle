@@ -60,7 +60,9 @@ const DevlogCreate = () => {
 
   // 프로젝트 관련 상태 추가
   const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
+    null
+  );
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
   const [isLoadingProjects, setIsLoadingProjects] = useState(false);
 
@@ -82,7 +84,13 @@ const DevlogCreate = () => {
   // 커밋 선택 모달 상태 및 저장소 연동
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
   const [isLoadingCommitList, setIsLoadingCommitList] = useState(false);
-  const { commitList, setCommitList, selectedCommitHashes, setSelectedCommitHashes, setDevlogs } = useDevlogStore();
+  const {
+    commitList,
+    setCommitList,
+    selectedCommitHashes,
+    setSelectedCommitHashes,
+    setDevlogs,
+  } = useDevlogStore();
 
   const clearCommitSelection = () => {
     setCommitList([]);
@@ -205,7 +213,10 @@ const DevlogCreate = () => {
           // ProjectDetail에서 넘어온 사전 선택 적용
           const state = location.state as { devlogProjectId?: number } | null;
           const preselectId = state?.devlogProjectId;
-          if (preselectId && data.some((p) => p.devlogProjectId === preselectId)) {
+          if (
+            preselectId &&
+            data.some((p) => p.devlogProjectId === preselectId)
+          ) {
             setSelectedProjectId(preselectId);
           }
         },
@@ -261,7 +272,10 @@ const DevlogCreate = () => {
     let statusCode: number | null = null;
 
     // ApiErrorResponse 형태 (status가 문자열)
-    if (typeof error?.status === 'string' || typeof error?.status === 'number') {
+    if (
+      typeof error?.status === 'string' ||
+      typeof error?.status === 'number'
+    ) {
       const parsed = parseInt(String(error.status), 10);
       if (!Number.isNaN(parsed)) statusCode = parsed;
     }
@@ -301,14 +315,16 @@ const DevlogCreate = () => {
             msg.includes('프리뷰 생성에 실패') &&
             msg.includes('커밋 데이터가 너무 많습니다');
           if (noCommitsMsgIncluded) {
-          toast.error('마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+            toast.error('48시간 추가한 커밋이 없습니다.');
             return;
           }
           if (tooLargeCommitMsgIncluded) {
             // 커밋 선택 모달 열고 커밋 목록 조회
-            toast.error('커밋 내용이 너무 많습니다. 커밋을 직접 선택해 주세요.');
+            toast.error(
+              '커밋 내용이 너무 많습니다. 커밋을 직접 선택해 주세요.'
+            );
             if (!selectedProjectId) {
-            toast.error('프로젝트를 선택해주세요');
+              toast.error('프로젝트를 선택해주세요');
               return;
             }
             setIsCommitModalOpen(true);
@@ -349,7 +365,7 @@ const DevlogCreate = () => {
       },
       (error) => {
         setIsLoadingCommitList(false);
-          toast.error('커밋 목록을 불러오지 못했습니다');
+        toast.error('커밋 목록을 불러오지 못했습니다');
         handleApiError(error);
       }
     );
@@ -377,7 +393,8 @@ const DevlogCreate = () => {
     const aiRequest: AiRequest = {
       devlogProjectId: selectedProjectId,
       prompt: '',
-      selectedCommitHashes,
+      selectedCommitHashes:
+        selectedCommitHashes.length === 0 ? undefined : selectedCommitHashes,
     };
 
     devlogService.postAiPreview(
@@ -447,7 +464,8 @@ const DevlogCreate = () => {
     const aiRequest: AiRequest = {
       devlogProjectId: selectedProjectId,
       prompt: '',
-      selectedCommitHashes,
+      selectedCommitHashes:
+        selectedCommitHashes.length === 0 ? undefined : selectedCommitHashes,
     };
 
     devlogService.postAiPreview(
@@ -563,27 +581,27 @@ const DevlogCreate = () => {
     };
 
     setIsSubmitting(true);
-      try {
-        devlogService.postDevlog(
-          devLogData,
-          () => {
+    try {
+      devlogService.postDevlog(
+        devLogData,
+        () => {
           toast.success('개발일지가 저장되었습니다! 🎉');
-            clearCommitSelection();
-            // 저장 직후 최신 목록 재조회 후 이동하여 즉시 반영
-            devlogService.getDevlogs(
-              (data) => {
-                setDevlogs(data);
-                navigate('/devlogs');
-              },
-              () => {
-                navigate('/devlogs');
-              }
-            );
-          },
-          (error) => {
-            handleApiError(error);
-          }
-        );
+          clearCommitSelection();
+          // 저장 직후 최신 목록 재조회 후 이동하여 즉시 반영
+          devlogService.getDevlogs(
+            (data) => {
+              setDevlogs(data);
+              navigate('/devlogs');
+            },
+            () => {
+              navigate('/devlogs');
+            }
+          );
+        },
+        (error) => {
+          handleApiError(error);
+        }
+      );
     } catch (error) {
       // handleApiError(error, '개발일지 저장');
       handleApiError(error);
@@ -658,7 +676,7 @@ const DevlogCreate = () => {
         <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼 */}
           <Button
-            variant="icon"
+            variant='icon'
             onClick={() => setIsSidebarOpen(true)}
             className='lg:hidden mb-2'
           >
@@ -670,7 +688,7 @@ const DevlogCreate = () => {
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
                 <Button
-                  variant="icon"
+                  variant='icon'
                   onClick={handleCancel}
                   className='p-2 hover:bg-transparent'
                 >
@@ -739,7 +757,9 @@ const DevlogCreate = () => {
                 <div className='relative project-dropdown'>
                   <button
                     type='button'
-                    onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
+                    onClick={() =>
+                      setIsProjectDropdownOpen(!isProjectDropdownOpen)
+                    }
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -752,20 +772,28 @@ const DevlogCreate = () => {
                     aria-expanded={isProjectDropdownOpen}
                     aria-label='프로젝트 선택'
                   >
-                    <span className={selectedProjectId ? 'text-base-foreground' : 'text-base-muted'}>
+                    <span
+                      className={
+                        selectedProjectId
+                          ? 'text-base-foreground'
+                          : 'text-base-muted'
+                      }
+                    >
                       {selectedProjectId
-                        ? projects.find(p => p.devlogProjectId === selectedProjectId)?.title
+                        ? projects.find(
+                            (p) => p.devlogProjectId === selectedProjectId
+                          )?.title
                         : '프로젝트를 선택해주세요'}
                     </span>
-                    <IoChevronDown 
+                    <IoChevronDown
                       className={`w-5 h-5 text-base-muted transition-transform ${
                         isProjectDropdownOpen ? 'rotate-180' : ''
-                      }`} 
+                      }`}
                     />
                   </button>
-                  
+
                   {isProjectDropdownOpen && (
-                    <div 
+                    <div
                       className='absolute z-10 w-full mt-1 bg-base-white border border-base-muted rounded-lg shadow-lg max-h-60 overflow-y-auto'
                       role='listbox'
                       aria-label='프로젝트 목록'
@@ -795,20 +823,24 @@ const DevlogCreate = () => {
                               }
                             }}
                             className={`w-full text-left px-4 py-3 hover:bg-base-muted-30 transition-colors ${
-                              selectedProjectId === project.devlogProjectId 
-                                ? 'bg-primary text-base-white' 
+                              selectedProjectId === project.devlogProjectId
+                                ? 'bg-primary text-base-white'
                                 : 'text-base-foreground'
                             }`}
                             role='option'
-                            aria-selected={selectedProjectId === project.devlogProjectId}
+                            aria-selected={
+                              selectedProjectId === project.devlogProjectId
+                            }
                           >
                             <div className='font-medium'>{project.title}</div>
                             {project.description && (
-                              <div className={`text-sm mt-1 ${
-                                selectedProjectId === project.devlogProjectId 
-                                  ? 'text-base-white/80' 
-                                  : 'text-base-muted'
-                              }`}>
+                              <div
+                                className={`text-sm mt-1 ${
+                                  selectedProjectId === project.devlogProjectId
+                                    ? 'text-base-white/80'
+                                    : 'text-base-muted'
+                                }`}
+                              >
                                 {project.description}
                               </div>
                             )}
@@ -820,7 +852,12 @@ const DevlogCreate = () => {
                 </div>
                 {selectedProjectId && (
                   <p className='text-xs text-base-muted mt-2'>
-                    선택된 프로젝트: {projects.find(p => p.devlogProjectId === selectedProjectId)?.title}
+                    선택된 프로젝트:{' '}
+                    {
+                      projects.find(
+                        (p) => p.devlogProjectId === selectedProjectId
+                      )?.title
+                    }
                   </p>
                 )}
               </div>
@@ -835,8 +872,10 @@ const DevlogCreate = () => {
                   const newTitle = e.target.value;
                   if (newTitle.length <= MAX_TITLE_LENGTH) {
                     setTitle(newTitle);
-                    } else {
-                      toast.error(`제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`);
+                  } else {
+                    toast.error(
+                      `제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`
+                    );
                   }
                 }}
                 placeholder='개발일지 제목을 입력하세요'
@@ -898,7 +937,7 @@ const DevlogCreate = () => {
                           return;
                         }
                         if (tags.includes(value)) {
-                         toast.success('이미 추가된 태그입니다');
+                          toast.success('이미 추가된 태그입니다');
                           return;
                         }
                         setTags((prev) => [...prev, value]);
@@ -918,11 +957,11 @@ const DevlogCreate = () => {
                       const value = newTag.trim();
                       if (!value) return;
                       if (value.length > 20) {
-                       toast.error('태그는 20자 이내로 입력해주세요');
+                        toast.error('태그는 20자 이내로 입력해주세요');
                         return;
                       }
                       if (tags.includes(value)) {
-                       toast.success('이미 추가된 태그입니다');
+                        toast.success('이미 추가된 태그입니다');
                         return;
                       }
                       setTags((prev) => [...prev, value]);

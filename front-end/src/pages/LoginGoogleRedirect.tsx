@@ -30,7 +30,7 @@ const LoginGoogleRedirect = () => {
       } catch (err) {
         toast.error('구글 로그인 처리에 실패했습니다.');
         console.error('Google redirect error:', err);
-        navigate('/login');
+        navigate('/landing');
       }
     };
 
