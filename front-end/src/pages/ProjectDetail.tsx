@@ -669,10 +669,10 @@ const ProjectDetail = () => {
                         }}
                       >
                         <Icon
-                          name={log.isFavorite ? 'starFilled' : 'star'}
+                          name={log.favorite ? 'starFilled' : 'star'}
                           size={20}
                           className={
-                            log.isFavorite ? 'text-yellow-400' : 'text-gray-300'
+                            log.favorite ? 'text-yellow-400' : 'text-gray-300'
                           }
                         />
                       </button>

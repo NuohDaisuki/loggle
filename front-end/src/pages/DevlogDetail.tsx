@@ -50,16 +50,14 @@ const DevlogDetail = () => {
           (data) => {
             console.log('개발일지 조회 성공:', data);
             const rawFavorite: unknown =
-              (data as any).isFavorite ??
-              (data as any).favorite ??
-              (data as any).is_favorite;
-            const normalizedIsFavorite =
+              (data as any).favorite ;
+            const normalizedFavorite =
               rawFavorite === true ||
               rawFavorite === 'true' ||
               rawFavorite === 1 ||
               rawFavorite === '1';
 
-          setDevlogDetail({ ...data, isFavorite: normalizedIsFavorite });
+          setDevlogDetail({ ...data, favorite: normalizedFavorite });
         }, (error) => {
           console.error('개발일지 조회 실패:', error);
         });
@@ -83,13 +81,13 @@ const DevlogDetail = () => {
 
     toggling = true;
     const id = devlogDetail.devlogId;
-    const willFavorite = !devlogDetail.isFavorite;
+    const willFavorite = !devlogDetail.favorite;
 
     // 이전 스냅샷 저장 (실패 시 롤백 용)
     const prev = useDevlogStore.getState().devlogDetail;
 
     // 낙관적 업데이트
-    setDevlogDetail({ ...devlogDetail, isFavorite: willFavorite });
+    setDevlogDetail({ ...devlogDetail, favorite: willFavorite });
 
     if (willFavorite) {
       devlogService.postFavorite(
@@ -213,18 +211,18 @@ const DevlogDetail = () => {
               <button
                 onClick={handleToggleFavorite}
                 className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors group relative'
-                title={devlogDetail.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                title={devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
               >
                 <Icon
-                  name={devlogDetail.isFavorite ? 'starFilled' : 'star'}
+                  name={devlogDetail.favorite ? 'starFilled' : 'star'}
                   size={24}
                   className={
-                    devlogDetail.isFavorite ? 'text-primary' : 'text-base-muted'
+                    devlogDetail.favorite ? 'text-primary' : 'text-base-muted'
                   }
                 />
                 {/* 커스텀 툴팁 */}
                 <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10'>
-                  {devlogDetail.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                  {devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
                 </div>
               </button>
             </div>
@@ -311,7 +309,7 @@ const DevlogDetail = () => {
 
           {/* 버튼 영역 */}
           <div className='flex justify-center gap-3'>
-            <Button size='md' color='muted' onClick={() => navigate('/')}>
+            <Button size='md' color='muted' onClick={() => window.location.href = '/devlogs'}>
               목록
             </Button>
             <Button

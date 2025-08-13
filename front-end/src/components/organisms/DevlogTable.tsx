@@ -9,7 +9,7 @@ interface DevlogTableProps {
 
 const DevlogTable = ({ logs, onSelect, onToggleFavorite }: DevlogTableProps) => {
   console.log('logs prop:', logs);
-  console.log('logs with isFavorite:', logs.map(log => ({ id: log.devlogId, title: log.title, isFavorite: log.isFavorite })));
+  console.log('logs with favorite:', logs.map(log => ({ id: log.devlogId, title: log.title, favorite: log.favorite })));
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -62,13 +62,13 @@ const DevlogTable = ({ logs, onSelect, onToggleFavorite }: DevlogTableProps) => 
                     onToggleFavorite && onToggleFavorite(log.devlogId);
                   }}
                   className='focus:outline-none'
-                  aria-label={log.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 등록'}
+                  aria-label={log.favorite ? '즐겨찾기 해제' : '즐겨찾기 등록'}
                 >
                   <Icon
-                    name={log.isFavorite ? 'starFilled' : 'star'}
+                    name={log.favorite ? 'starFilled' : 'star'}
                     size={20}
                     className={
-                      log.isFavorite ? 'text-primary' : 'text-gray-400'
+                      log.favorite ? 'text-primary' : 'text-gray-400'
                     }
                   />
                 </button>
