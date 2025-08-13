@@ -19,10 +19,10 @@ const LandingCarousel: React.FC = () => {
             className='w-[8rem] mb-4 cursor-pointer'
           />
           <div className='text-left'>
-            <h1 className='text-4xl lg:text-5xl font-semibold tracking-tight text-gray-900 mb-3 lg:mb-4 leading-tight'>
+            <h1 className='text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 mb-3 lg:mb-4 leading-tight'>
               <span className='block'>개발한 만큼,</span>
               <span className='block'>
-                <span className='font-bold bg-yellow-400 px-1 rounded'>
+                <span className='font-extrabold bg-yellow-400 px-1 rounded'>
                   로글
                 </span>
                 로 남기세요.
@@ -38,11 +38,11 @@ const LandingCarousel: React.FC = () => {
             <Button
               color='tertiary'
               size='md'
-              width='fit'
+              width='full'
               onClick={() => setIsLogin(true)}
-              className='bg-primary hover:bg-primary-dark text-white'
+              className='bg-primary hover:bg-primary-dark text-white py-[0.5rem]'
             >
-              <span className='text-[1rem] lg:text-[0.95rem]'>시작하기</span>
+              <span className='text-[0.875rem]'>시작하기</span>
             </Button>
           </div>
         </section>
@@ -54,11 +54,27 @@ const LandingCarousel: React.FC = () => {
             onClick={() => setIsLogin(false)}
           >
             <span className='text-lg'>←</span>
-            <span>뒤로</span>
+            <span>뒤로 가기</span>
           </div>
-          <div className='mt-2 lg:mt-4 flex-1 flex items-center justify-start'>
-            <div className='w-full'>
-              <LoginForm />
+          <div className='flex-1 flex flex-col'>
+            <div className='text-left'>
+              <h1 className='text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 mb-3 lg:mb-4 leading-tight'>
+                <span className='block'>환영해요!</span>
+                <span className='block'>
+                  <span className='font-extrabold bg-yellow-400 px-1 rounded'>
+                    로글
+                  </span>
+                  과 함께 하실 준비가 되었나요?
+                </span>
+              </h1>
+              <p className='text-sm lg:text-base text-gray-600 leading-relaxed'>
+                기록 습관을 만드는 가장 가벼운 방법,
+                <br />
+                개발자의 일일 회고 메이트.
+              </p>
+            </div>
+            <div className='mt-auto pt-4'>
+              <LoginForm embedded={true} />
             </div>
           </div>
         </section>

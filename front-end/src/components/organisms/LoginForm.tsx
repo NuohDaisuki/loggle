@@ -15,17 +15,10 @@ const LoginForm = ({ embedded = false }: LoginFormProps) => {
 
   const content = (
     <form className='lg:block w-full'>
-      <div className='flex justify-center mb-[2rem]'>
-        <img
-          src='/textlogo.svg'
-          alt='Loggle Logo'
-          className='w-[40%] max-w-[17.5rem] cursor-pointer'
-        />
-      </div>
       <div className='mt-[1rem] space-y-[0.75rem]'>
         <button
           type='button'
-          className='flex w-full px-[0.75rem] py-[0.6rem] sm:py-[0.5rem] text-[0.75rem] sm:text-[0.875rem] font-medium text-[#000000] bg-[#F2F2F2] rounded-md hover:bg-[#E6E6E6] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F2F2F2] relative'
+          className='flex w-full px-[0.75rem] py-[0.5rem] text-[0.875rem] font-medium text-white bg-gray-800 hover:bg-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800 relative'
           onClick={handleGoogleLogin}
         >
           <FcGoogle size={20} />

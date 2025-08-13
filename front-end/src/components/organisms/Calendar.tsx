@@ -78,14 +78,6 @@ const Calendar = ({
     } catch {}
   };
 
-  const goToday = async () => {
-    const now = new Date();
-    try {
-      await onMonthChange?.(now.getFullYear(), now.getMonth() + 1);
-      setCurrentDate(now);
-    } catch {}
-  };
-
   useEffect(() => {
     if (data) {
       setCurrentDate(new Date(data.year, data.month - 1));
