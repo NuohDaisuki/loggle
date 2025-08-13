@@ -18,6 +18,11 @@ public class RetroProjectMapper {
 			.ownerId(retroProject.getOwner().getUserId())
 			.title(retroProject.getTitle())
 			.isTeam(retroProject.getIsTeam())
+			.devlogProjectId(
+				retroProject.getDevlogProject() != null
+					? retroProject.getDevlogProject().getDevlogProjectId()
+					: null
+			)
 			.createdAt(retroProject.getCreatedAt())
 			.build();
 	}
