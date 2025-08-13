@@ -34,6 +34,8 @@ import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
+import RetroProjectEdit from '@/pages/RetroProjectEdit';
+import RetroFolderEdit from '@/pages/RetroFolderEdit';
 import RetroList from '@/pages/RetroList';
 import RetroDetails from '@/pages/RetroDetails';
 import RetroEdit from '@/pages/RetroEdit';
@@ -128,10 +130,12 @@ const Router = () => {
         <Route path='/retro-projects' element={<RetroProjectsLayout />}>
           <Route index element={<RetroProjects />} />
           <Route path='create' element={<RetroProjectCreate />} />
+          <Route path=':projectId/edit' element={<RetroProjectEdit />} />
 
           {/* 팀 회고 관련 */}
           <Route path=':projectId/folders' element={<RetroFolderList />} />
           <Route path=':projectId/folders/create' element={<RetroTeamFolderCreate />} />
+          <Route path=':projectId/folders/:folderId/edit' element={<RetroFolderEdit />} />
           
           <Route path=':projectId/folders/:folderId/retros' element={<RetroList />} />
           <Route path=':projectId/folders/:folderId/retros/create' element={<TeamCreateRetro />} />

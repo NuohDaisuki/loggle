@@ -1,22 +1,33 @@
 // components/organisms/RetroFolders.tsx
 import { Folder } from '@/components/atoms/Folder';
+import { Button } from '@/components/atoms/Button';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { IoEllipsisVertical, IoPencil, IoTrash, IoFolder } from 'react-icons/io5';
 import type { RetroFolder } from '@/types/retro';
 import { retroFolderService } from '@/services/retroFolderService';
 
 interface RetroFoldersProps {
   retroFolders?: RetroFolder[];
   retroProjectId?: number;
+  onEdit?: (folder: RetroFolder) => void;
+  onDelete?: (folder: RetroFolder) => void;
+  canManage?: boolean;
+  sortOrder?: 'latest' | 'oldest';
 }
 
 const RetroFolders = ({
   retroFolders: propRetroFolders,
   retroProjectId: propRetroProjectId,
+  onEdit,
+  onDelete,
+  canManage = false,
+  sortOrder = 'latest',
 }: RetroFoldersProps) => {
   const [retroFolders, setRetroFolders] = useState<RetroFolder[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const navigate = useNavigate();
   const { projectId } = useParams<{ projectId: string }>();
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -35,11 +46,7 @@ const RetroFolders = ({
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('ko-KR', {
-        year: '2-digit',
-        month: '2-digit',
-        day: '2-digit',
-      });
+      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
     } catch {
       return dateString;
     }
@@ -206,6 +213,38 @@ const RetroFolders = ({
     );
   };
 
+  // 폴더 수정 핸들러
+  const handleEditFolder = (e: React.MouseEvent, folder: RetroFolder) => {
+    e.stopPropagation();
+    setOpenMenuId(null);
+    onEdit?.(folder);
+  };
+
+  // 폴더 삭제 핸들러
+  const handleDeleteFolder = (e: React.MouseEvent, folder: RetroFolder) => {
+    e.stopPropagation();
+    setOpenMenuId(null);
+    onDelete?.(folder);
+  };
+
+  // 메뉴 토글 핸들러
+  const handleMenuToggle = (e: React.MouseEvent, folderId: number) => {
+    e.stopPropagation();
+    setOpenMenuId(openMenuId === folderId ? null : folderId);
+  };
+
+  // 외부 클릭 시 메뉴 닫기
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setOpenMenuId(null);
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, []);
+
   // 로딩 상태
   if (isLoading) {
     return (
@@ -233,56 +272,69 @@ const RetroFolders = ({
     );
   }
 
+  // 정렬된 폴더 목록 생성
+  const sortedFolders = [...retroFolders].sort((a, b) => {
+    const dateA = new Date(a.createAt).getTime();
+    const dateB = new Date(b.createAt).getTime();
+    return sortOrder === 'latest' ? dateB - dateA : dateA - dateB;
+  });
+
   return (
-    <div className='relative'>
-      <div
-        ref={trackRef}
-        className='pretty-scroll scrollbar-none flex items-stretch gap-4 overflow-x-auto px-1 md:px-2 cursor-grab active:cursor-grabbing select-none snap-x snap-mandatory scroll-smooth'
-        onMouseDown={onMouseDown}
-        onMouseLeave={onMouseLeaveOrUp}
-        onMouseUp={onMouseLeaveOrUp}
-        onMouseMove={onMouseMove}
-        onMouseEnter={stopAutoScroll}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        {retroFolders.map((folder, index) => (
-          <Folder
-            key={folder.retroFolderId || `retro-folder-${index}`}
-            color='primary'
-            size='xl'
-            onClick={() => handleRetroFolderClick(folder.retroFolderId)}
-            className='m-1 flex-shrink-0 cursor-pointer transform hover:scale-105 transition-all duration-200 hover:shadow-lg w-[clamp(9rem,22vw,14rem)] snap-start'
-          >
-            <div className='flex flex-col w-full h-full'>
-              <div className='flex-1 flex items-center justify-center mb-1'>
-                <div className='relative'></div>
-              </div>
-              <div className='text-center space-y-0.5 py-1 overflow-hidden'>
-                <div className='text-[11px] font-medium leading-tight line-clamp-1 truncate'>
-                  {folder.title}
-                </div>
-                <div className='text-[10px] opacity-75 truncate'>
-                  {formatDate(folder.createdAt)}
-                </div>
+    <div className='space-y-3'>
+      {sortedFolders.map((folder, index) => (
+        <div key={folder.retroFolderId || `retro-folder-${index}`} className='relative'>
+                     <div
+             onClick={() => handleRetroFolderClick(folder.retroFolderId)}
+             className='flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors group'
+           >
+            <div className='flex items-center gap-3'>
+               <div className='w-12 h-12 bg-primary/85 rounded-lg flex items-center justify-center'>
+                 <IoFolder className='w-6 h-6 text-white' />
+               </div>
+               <div>
+                <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
+                <p className='text-xs text-gray-400'>{formatDate(folder.createAt)}</p>
               </div>
             </div>
-          </Folder>
-        ))}
-      </div>
-
-      {/* 페이드 오버레이 */}
-      <div
-        className={`pointer-events-none absolute left-0 top-0 h-full w-6 bg-gradient-to-r from-white to-transparent transition-opacity duration-200 ${
-          showLeftFade ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-      <div
-        className={`pointer-events-none absolute right-0 top-0 h-full w-6 bg-gradient-to-l from-white to-transparent transition-opacity duration-200 ${
-          showRightFade ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+            
+             {/* 관리자 메뉴 버튼 */}
+             {canManage && (
+               <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity'>
+                 <Button
+                   variant='icon'
+                   size='sm'
+                   onClick={(e) => handleMenuToggle(e, folder.retroFolderId)}
+                   className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'
+                 >
+                   <IoEllipsisVertical className='w-4 h-4' />
+                 </Button>
+                 
+                 {/* 드롭다운 메뉴 */}
+                 <div
+                   className={`absolute right-0 top- bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 min-w-[100px] ${
+                     openMenuId === folder.retroFolderId ? 'block' : 'hidden'
+                   }`}
+                 >
+                   <button
+                     onClick={(e) => handleEditFolder(e, folder)}
+                     className='w-full px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2'
+                   >
+                     <IoPencil className='w-3 h-3' />
+                     수정
+                   </button>
+                   <button
+                     onClick={(e) => handleDeleteFolder(e, folder)}
+                     className='w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 flex items-center gap-2'
+                   >
+                     <IoTrash className='w-3 h-3' />
+                     삭제
+                   </button>
+                 </div>
+               </div>
+             )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

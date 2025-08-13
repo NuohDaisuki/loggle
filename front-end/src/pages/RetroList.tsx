@@ -7,7 +7,7 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoAdd } from 'react-icons/io5';
+import { IoAdd, IoPencil, IoTrash, IoSettings } from 'react-icons/io5';
 import { IoArrowBack } from 'react-icons/io5';
 import { IoTimeOutline } from 'react-icons/io5';
 import { IoPerson } from 'react-icons/io5';
@@ -34,6 +34,7 @@ const RetroList: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [isTeamProject, setIsTeamProject] = useState<boolean | null>(null);
+  const [isProjectMenuOpen, setIsProjectMenuOpen] = useState(false);
 
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
@@ -68,6 +69,18 @@ const RetroList: React.FC = () => {
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // 프로젝트 메뉴 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setIsProjectMenuOpen(false);
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
     };
   }, []);
 
@@ -181,6 +194,27 @@ const RetroList: React.FC = () => {
     }
   };
 
+  // 프로젝트 수정 페이지로 이동
+  const handleEditProject = () => {
+    navigate(`/retro-projects/${projectId}/edit`);
+  };
+
+  // 프로젝트 삭제 처리
+  const handleDeleteProject = async () => {
+    if (!confirm('정말로 이 프로젝트를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+      return;
+    }
+
+    try {
+      await retroProjectService.delete(Number(projectId));
+      showToast('success', '프로젝트가 삭제되었습니다');
+      navigate('/retro-projects');
+    } catch (error) {
+      console.error('프로젝트 삭제 실패:', error);
+      showToast('error', '프로젝트 삭제에 실패했습니다');
+    }
+  };
+
   // 회고 상세 페이지로 이동
   const handleRetroClick = (retroId: number) => {
     if (isTeamProject) {
@@ -277,19 +311,66 @@ const RetroList: React.FC = () => {
                 </div>
               </div>
 
-              {/* 회고 생성 버튼 */}
-              {projectPermissions?.canManageRetros && (
-                 <Button
-                   size='md'
-                   color='primary'
-                   onClick={handleCreateRetro}
-                   disabled={!isOnline}
-                   className='flex items-center gap-2'
-                 >
-                   <IoAdd className='w-4 h-4' />
-                   회고 작성
-                 </Button>
-               )}
+              {/* 회고 생성 버튼과 프로젝트 관리 메뉴 */}
+              <div className='flex items-center gap-3'>
+                {projectPermissions?.canManageRetros && (
+                   <Button
+                     size='md'
+                     color='primary'
+                     onClick={handleCreateRetro}
+                     disabled={!isOnline}
+                     className='flex items-center gap-2'
+                   >
+                     <IoAdd className='w-4 h-4' />
+                     회고 작성
+                   </Button>
+                 )}
+                
+                 {/* 개인 프로젝트일 때만 프로젝트 관리 메뉴 표시 */}
+                 {!isTeamProject && projectPermissions?.canManageProject && (
+                   <div className='relative'>
+                     <Button
+                       variant='icon'
+                       size='lg'
+                       onClick={(e) => {
+                         e.stopPropagation();
+                         setIsProjectMenuOpen(!isProjectMenuOpen);
+                       }}
+                       className='flex items-center gap-1'
+                       title='프로젝트 관리 (수정, 삭제)'
+                     >
+                       <IoSettings className='w-7 h-7' />
+                     </Button>
+                     
+                     {/* 드롭다운 메뉴 */}
+                     {isProjectMenuOpen && (
+                       <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                         <button
+                           onClick={() => {
+                             setIsProjectMenuOpen(false);
+                             handleEditProject();
+                           }}
+                           className='w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2'
+                         >
+                           <IoPencil className='w-4 h-4' />
+                           프로젝트 수정
+                         </button>
+                         <div className='border-t border-gray-200 my-1'></div>
+                         <button
+                           onClick={() => {
+                             setIsProjectMenuOpen(false);
+                             handleDeleteProject();
+                           }}
+                           className='w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2'
+                         >
+                           <IoTrash className='w-4 h-4' />
+                           프로젝트 삭제
+                         </button>
+                       </div>
+                     )}
+                   </div>
+                 )}
+              </div>
             </div>
           </div>
 
