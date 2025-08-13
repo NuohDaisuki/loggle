@@ -84,10 +84,18 @@ const DevlogDetail = () => {
     const willFavorite = !devlogDetail.favorite;
 
     // 이전 스냅샷 저장 (실패 시 롤백 용)
-    const prev = useDevlogStore.getState().devlogDetail;
+    const prevDetail = useDevlogStore.getState().devlogDetail;
+    const prevList = useDevlogStore.getState().devlogs;
 
     // 낙관적 업데이트
     setDevlogDetail({ ...devlogDetail, favorite: willFavorite });
+    {
+      const state = useDevlogStore.getState();
+      const nextList = state.devlogs.map((d) =>
+        d.devlogId === id ? { ...d, favorite: willFavorite } : d
+      );
+      state.setDevlogs(nextList);
+    }
 
     if (willFavorite) {
       devlogService.postFavorite(
@@ -98,7 +106,8 @@ const DevlogDetail = () => {
         },
         () => {
           // 실패 시 롤백
-          if (prev) setDevlogDetail(prev);
+          if (prevDetail) setDevlogDetail(prevDetail);
+          useDevlogStore.getState().setDevlogs(prevList);
           toast.error('즐겨찾기 추가에 실패했습니다.');
           toggling = false;
         }
@@ -112,7 +121,8 @@ const DevlogDetail = () => {
         },
         () => {
           // 실패 시 롤백
-          if (prev) setDevlogDetail(prev);
+          if (prevDetail) setDevlogDetail(prevDetail);
+          useDevlogStore.getState().setDevlogs(prevList);
           toast.error('즐겨찾기 제거에 실패했습니다.');
           toggling = false;
         }

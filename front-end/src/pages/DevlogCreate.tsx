@@ -123,7 +123,7 @@ const DevlogCreate = () => {
   // 커밋 선택 모달 상태 및 저장소 연동
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
   const [isLoadingCommitList, setIsLoadingCommitList] = useState(false);
-  const { commitList, setCommitList, selectedCommitHashes, setSelectedCommitHashes } = useDevlogStore();
+  const { commitList, setCommitList, selectedCommitHashes, setSelectedCommitHashes, setDevlogs } = useDevlogStore();
 
   const clearCommitSelection = () => {
     setCommitList([]);
@@ -618,7 +618,16 @@ const DevlogCreate = () => {
           () => {
             showToast('success', '개발일지가 저장되었습니다! 🎉');
             clearCommitSelection();
-            navigate('/devlogs');
+            // 저장 직후 최신 목록 재조회 후 이동하여 즉시 반영
+            devlogService.getDevlogs(
+              (data) => {
+                setDevlogs(data);
+                navigate('/devlogs');
+              },
+              () => {
+                navigate('/devlogs');
+              }
+            );
           },
           (error) => {
             handleApiError(error);

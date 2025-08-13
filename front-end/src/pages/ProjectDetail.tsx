@@ -120,11 +120,12 @@ const ProjectDetail = () => {
 
   // 정렬 및 필터링된 로그
   const filteredAndSortedLogs = useMemo(() => {
-    let filtered = devlogs;
+    // 프로젝트 ID로 1차 필터링 (API에서 필터되지 않았을 경우 대비)
+    let filtered = devlogs.filter((log) => log.devlogProjectId === projectId);
 
     // 검색 필터링
     if (searchTerm) {
-      filtered = devlogs.filter(
+      filtered = filtered.filter(
         (log) =>
           log.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
           log.tags.some((tag) =>
@@ -151,7 +152,7 @@ const ProjectDetail = () => {
     });
 
     return sorted;
-  }, [devlogs, searchTerm, sortBy, dateFilter]);
+  }, [devlogs, projectId, searchTerm, sortBy, dateFilter]);
 
   // 페이지네이션된 로그
   const pagedLogs = useMemo(() => {
