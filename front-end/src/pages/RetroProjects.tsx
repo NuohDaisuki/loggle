@@ -58,7 +58,7 @@ export default function RetroProjects() {
                   <IoMdMenu className='w-6 h-6 text-gray-600' />
                 </button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
-                  프로젝트
+                  회고 대시보드
                 </h1>
               </div>
             </div>
