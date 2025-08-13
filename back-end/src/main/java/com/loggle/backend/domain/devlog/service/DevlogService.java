@@ -433,7 +433,7 @@ public class DevlogService {
 			.toList();
 
 		// 3. devlog_tags 테이블에 연결 관계 저장
-		tags.forEach(tag -> devlogTagRepository.save(DevlogTag.of(devlog, tag)));
+		tags.forEach(tag -> devlogTagRepository.save(DevlogTag.create(devlog, tag)));
 
 		return tags;
 	}

@@ -14,7 +14,6 @@ public class RetroMembersMapper {
 	public RetroMemberDto toDto(RetroMembers member) {
 		return RetroMemberDto.builder()
 			.user(member.getUser())
-			.isLeader(member.isLeader())
 			.build();
 	}
 
