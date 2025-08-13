@@ -11,19 +11,12 @@ import { IoArrowBack } from 'react-icons/io5';
 import RetroFolders from '@/components/retro/common/RetroFolders';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
+import { retroProjectService } from '@/services/retroProjectService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
+import type { RetroProjectDetail } from '@/types/retroProject';
 import type { ToastState } from '@/types/retro';
 
-// 타입 정의
-interface ProjectInfo {
-  projectId: number;
-  title: string;
-  description?: string;
-}
-
-interface ProjectResponse {
-  message: string;
-  data: ProjectInfo;
-}
+// 타입 정의는 서비스에서 import
 
 const RetroFolderList: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -31,13 +24,27 @@ const RetroFolderList: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // 상태 관리
-  const [projectInfo, setProjectInfo] = useState<ProjectInfo | null>(null);
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isAdmin, setIsAdmin] = useState(false); // 관리자 권한 상태
 
   // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const showToast = (
+    type: 'success' | 'error' | 'warning' | 'info',
+    message: string
+  ) => {
+    setToast({ type, message });
+  };
+
+  // 권한 체크 훅 사용 (폴더 관리 권한 필요)
+  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId: parseInt(projectId || '0'),
+    requiredPermissions: { canManageFolders: true },
+    redirectTo: '/retro-projects',
+    showToast,
+  });
 
   // 네트워크 상태 감지
   useEffect(() => {
@@ -64,69 +71,47 @@ const RetroFolderList: React.FC = () => {
   useEffect(() => {
     if (!projectId) {
       showToast('error', '프로젝트 ID가 없습니다');
-      navigate('/retro');
+      navigate('/retro-projects');
       return;
     }
 
-    fetchProjectInfo();
-    checkAdminPermission();
-  }, [projectId]);
+    loadProjectData();
+  }, [projectId, navigate]);
 
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
-
-  // 프로젝트 정보 가져오기
-  const fetchProjectInfo = async () => {
+  const loadProjectData = async () => {
     try {
-      const response = await fetch(`/api/v1/projects/${projectId}`);
-
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
-      }
-
-      const result: ProjectResponse = await response.json();
-      setProjectInfo(result.data);
+      setIsLoading(true);
+      await fetchProjectInfo();
     } catch (error) {
-      console.error('프로젝트 정보 조회 실패:', error);
-      showToast('error', '프로젝트 정보를 불러올 수 없습니다');
-      navigate('/retro');
+      console.error('프로젝트 데이터 로드 실패:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // 관리자 권한 확인
-  const checkAdminPermission = async () => {
+  // 프로젝트 정보 가져오기
+  const fetchProjectInfo = async () => {
     try {
-      // TODO: 실제 권한 확인 API 호출
-      const response = await fetch(`/api/v1/projects/${projectId}/permissions`);
-
-      if (response.ok) {
-        const result = await response.json();
-        setIsAdmin(result.data?.isAdmin || false);
-      }
+      const projectData = await retroProjectService.detail(Number(projectId));
+      setProjectInfo(projectData);
     } catch (error) {
-      console.error('권한 확인 실패:', error);
-      // 권한 확인 실패 시 기본적으로 관리자 권한 없음으로 설정
-      setIsAdmin(false);
+      console.error('프로젝트 정보 조회 실패:', error);
+      showToast('error', '프로젝트 정보를 불러올 수 없습니다');
+      navigate('/retro-projects');
     }
   };
 
   // 뒤로가기
   const handleGoBack = () => {
-    navigate('/retro');
+    navigate('/retro-projects');
   };
 
   // 회고 폴더 생성 페이지로 이동
   const handleCreateRetroFolder = () => {
-    navigate(`/projects/${projectId}/retro-folders/create`);
+    navigate(`/retro-projects/${projectId}/folders/create`);
   };
 
-  if (isLoading) {
+  if (isLoading || isPermissionLoading) {
     return <LoadingScreen type='initial' />;
   }
 
@@ -144,8 +129,8 @@ const RetroFolderList: React.FC = () => {
       )}
 
       <SEO
-        title={`${projectInfo?.title || '프로젝트'} 회고 폴더 | Loggle`}
-        description={`${projectInfo?.title || '프로젝트'}의 회고 폴더 목록을 확인하세요.`}
+        title={`${projectInfo?.title || '프로젝트'} 회고 프로젝트 | Loggle`}
+        description={`${projectInfo?.title || '프로젝트'} 회고 프로젝트의 폴더 목록을 확인하세요.`}
       />
 
       <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
@@ -182,30 +167,44 @@ const RetroFolderList: React.FC = () => {
                 </button>
                 <div>
                   <h1 className='text-2xl font-bold text-base-foreground'>
-                    {projectInfo?.title || '프로젝트'} 회고 폴더
+                    {projectInfo?.title || '프로젝트'} 회고 프로젝트
                   </h1>
                   <p className='text-base-muted mt-1'>
-                    {projectInfo?.description ||
-                      '팀의 회고 폴더를 확인하고 관리하세요.'}
+                    {projectInfo?.title || '프로젝트'} 회고 프로젝트의 폴더 목록을 확인하세요.
                   </p>
                 </div>
               </div>
 
-              {/* 관리자만 회고 폴더 생성 버튼 표시 */}
-              {isAdmin && (
-                <div className='flex items-center gap-3'>
+              {/* 관리자 버튼들 */}
+              <div className='flex items-center gap-3'>
+                {/* 팀 프로젝트인 경우 전체 회고 보기 버튼
+                {projectInfo?.isTeam && (
+                  <Button
+                    size='md'
+                    color='secondary'
+                    onClick={handleViewAllRetros}
+                    disabled={!isOnline}
+                    className='flex items-center gap-2'
+                  >
+                    📝 전체 회고 보기
+                  </Button>
+                )} */}
+
+                {/* 관리자만 회고 폴더 생성 버튼 표시 */}
+                {projectPermissions?.canManageFolders && (
                   <Button
                     size='md'
                     color='primary'
                     onClick={handleCreateRetroFolder}
-                    disabled={!isOnline} //오프라인일 때 버튼 비활성화
+                    disabled={!isOnline}
                     className='flex items-center gap-2'
                   >
                     <IoAdd className='w-4 h-4' />
                     회고 폴더 생성
                   </Button>
-                </div>
-              )}
+                )}
+               
+              </div>
             </div>
           </div>
 
@@ -224,7 +223,7 @@ const RetroFolderList: React.FC = () => {
             <RetroFolders retroProjectId={parseInt(projectId || '0')} />
 
             {/* 관리자 안내 (권한이 없는 경우) */}
-            {!isAdmin && (
+            {!projectPermissions?.canManageFolders && (
               <div className='mt-6 bg-base-muted-30 p-4 rounded-lg'>
                 <div className='flex items-start gap-3'>
                   <span className='text-base-muted'>ℹ️</span>
@@ -242,7 +241,7 @@ const RetroFolderList: React.FC = () => {
             )}
           </div>
 
-          {/* 추가 정보 섹션 */}
+          {/* 추가 정보 섹션
           <div className='mt-6 grid grid-cols-1 md:grid-cols-3 gap-4'>
             <div className='bg-base-white rounded-xl p-4 shadow-sm'>
               <div className='flex items-center gap-3'>
@@ -288,8 +287,8 @@ const RetroFolderList: React.FC = () => {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
+            </div> 
+          </div>*/}
         </div>
       </div>
     </>

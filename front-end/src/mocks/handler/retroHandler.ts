@@ -11,6 +11,29 @@ import type {
 import { mockDevlogs, mockAIRetroContent } from '@/data/retrocreate';
 
 export const retroHandler = [
+  http.get('/api/v1/devlog-projects', () => {
+    console.log('📋 [MSW] 개발일지 프로젝트 목록 조회');
+    return HttpResponse.json({
+      message: '개발일지 프로젝트 목록 조회 성공',
+      data: [
+        { projectId: 1, title: '로그글 프로젝트', devlogCount: 10 },
+        { projectId: 101, title: '개인 포트폴리오', devlogCount: 5 },
+        { projectId: 102, title: '팀 프로젝트 Alpha', devlogCount: 8 },
+      ],
+    });
+  }),
+
+  // http.get('/api/v1/devlogs', ({ request }) => {
+  //   console.log('📝 [MSW] 개발일지 목록 조회');
+  //   const url = new URL(request.url);
+  //   const page = parseInt(url.searchParams.get('page') || '1');
+
+  //   return HttpResponse.json({
+  //     message: '개발일지 목록 조회 성공',
+  //     data: mockDevlogs.slice(0, 10), // 첫 10개만
+  //   });
+  // }),
+
   // 개발일지 목록 조회
   http.get('/api/v1/retro/devlogs', ({ request }) => {
     const url = new URL(request.url);

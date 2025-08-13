@@ -1,0 +1,120 @@
+services:
+  postgres:
+    image: postgres:17.5
+    container_name: postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${LOCAL_POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${LOCAL_POSTGRES_DB_NAME:-loggledb}
+    volumes:
+      - ./infra/db/init_postgre:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - local-network
+
+  redis:
+    image: redis:7.4.5-alpine
+    container_name: redis-local
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
+    volumes:
+      - redis_data:/data
+    command: redis-server --requirepass ${LOCAL_REDIS_PASSWORD:-password}
+    ports:
+      - "6379:6379"
+    networks:
+      - local-network
+
+  backend:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    container_name: loggle-backend-local
+    restart: unless-stopped
+    environment:
+      ACTIVE: ${ACTIVE}
+      DB_URL: jdbc:postgresql://postgres:5432/${LOCAL_POSTGRES_DB_NAME:-loggledb}
+      DB_USERNAME: ${LOCAL_POSTGRES_USER:-user}
+      DB_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-password}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${LOCAL_REDIS_PASSWORD:-password}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_PASSWORD: ${GOOGLE_CLIENT_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION}
+      FRONT_BASE_URL: ${FRONT_BASE_URL}
+      FRONT_REDIRECT_URI: ${FRONT_REDIRECT_URI}
+      AI_API_COMMIT_FETCH_URL: ${AI_API_COMMIT_FETCH_URL}
+      AI_API_REPORT_URL: ${AI_API_REPORT_URL}
+      AI_API_QUESTION_URL: ${AI_API_QUESTION_URL}
+      AI_API_MARKDOWN_URL: ${AI_API_MARKDOWN_URL}
+      AI_API_RETRO_URL: ${AI_API_RETRO_URL}
+      INVITE_SECRET_KEY: ${INVITE_SECRET_KEY}
+      INVITE_EXPIRATION: ${INVITE_EXPIRATION}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - local-network
+
+  frontend:
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+      args: # Pass build arguments to Dockerfile
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
+        VITE_GOOGLE_REDIRECT_URI: ${VITE_GOOGLE_REDIRECT_URI}
+        VITE_GOOGLE_LOGIN_URL: ${VITE_GOOGLE_LOGIN_URL}
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_USE_MSW: ${VITE_USE_MSW}
+    container_name: loggle-frontend-local
+    restart: unless-stopped
+    ports:
+      - "80:80" # Frontend serves on port 80
+    # depends_on:
+    #   - backend # Frontend depends on backend for API calls
+    networks:
+      - local-network
+
+  ai:
+    build:
+      context: ./ai
+      dockerfile: Dockerfile
+    container_name: loggle-ai-local
+    restart: unless-stopped
+    environment:
+      # ai/.env 파일에서 로드되므로 여기서는 최소한의 설정만
+      # 필요한 경우 여기에 추가 환경 변수 정의
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_API_BASE: ${OPENAI_API_BASE}
+      GITHUB_API_BASE: ${GITHUB_API_BASE}
+      GITLAB_API_BASE: ${GITLAB_API_BASE}
+      GITLAB_SSAFY_API_BASE: ${GITLAB_SSAFY_API_BASE}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      PROJECT_NAME: ${PROJECT_NAME}
+      MAX_CONCURRENT_REQUESTS: ${MAX_CONCURRENT_REQUESTS}
+      MAX_COMMITS_PER_TASK: ${MAX_COMMITS_PER_TASK}
+      DAYS_TO_COLLECT: ${DAYS_TO_COLLECT}
+      API_V1_STR: ${API_V1_STR}
+    ports:
+      - "8000:8000" # AI 서비스는 8000번 포트 사용
+    depends_on:
+      - backend # AI 서비스가 백엔드 API에 의존할 경우
+    networks:
+      - local-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  local-network:
+    driver: bridge

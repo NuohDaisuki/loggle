@@ -3,7 +3,7 @@ import { Folder } from '@/components/atoms/Folder';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { RetroFolder } from '@/types/retro';
-import { retroService, getErrorMessage } from '@/services/retroService';
+import { retroFolderService } from '@/services/retroFolderService';
 
 interface RetroFoldersProps {
   retroFolders?: RetroFolder[];
@@ -45,7 +45,7 @@ const RetroFolders = ({
     }
   };
 
-  // API에서 회고 폴더 데이터 가져오기 (중복 제거)
+  // API에서 회고 폴더 데이터 가져오기
   useEffect(() => {
     // props로 받은 회고 폴더가 있으면 사용, 없으면 API 호출
     if (propRetroFolders && propRetroFolders.length > 0) {
@@ -64,12 +64,12 @@ const RetroFolders = ({
       setError(null);
 
       try {
-        const data = await retroService.getRetroFolders(currentRetroProjectId);
-        console.log('회고 폴더 목록 로드 성공:', data);
-        setRetroFolders(data);
+        const response = await retroFolderService.list(currentRetroProjectId);
+        console.log('회고 폴더 목록 로드 성공:', response);
+        setRetroFolders(response.data);
       } catch (error) {
         console.error('회고 폴더 목록 로드 실패:', error);
-        setError(getErrorMessage(error));
+        setError('회고 폴더 목록을 불러올 수 없습니다');
       } finally {
         setIsLoading(false);
       }
@@ -78,7 +78,7 @@ const RetroFolders = ({
     fetchRetroFolders();
   }, [propRetroFolders, currentRetroProjectId]);
 
-  // 드래그 스크롤 핸들러들... (기존과 동일)
+  // 드래그 스크롤 핸들러들
   const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     const track = trackRef.current;
     if (!track) return;
@@ -199,10 +199,10 @@ const RetroFolders = ({
     return stopAutoScroll;
   }, [retroFolders.length]);
 
-  // 회고 폴더 클릭 핸들러
+  // 회고 폴더 클릭 핸들러 - RetroList 페이지로 이동
   const handleRetroFolderClick = (retroFolderId: number) => {
     navigate(
-      `/projects/${currentRetroProjectId}/retro-folders/${retroFolderId}`
+      `/retro-projects/${currentRetroProjectId}/folders/${retroFolderId}/retros`
     );
   };
 
@@ -257,13 +257,9 @@ const RetroFolders = ({
           >
             <div className='flex flex-col w-full h-full'>
               <div className='flex-1 flex items-center justify-center mb-1'>
-                {' '}
-                {/* mb-2 → mb-1 */}
                 <div className='relative'></div>
               </div>
               <div className='text-center space-y-0.5 py-1 overflow-hidden'>
-                {' '}
-                {/* ✅ 최소 설정 */}
                 <div className='text-[11px] font-medium leading-tight line-clamp-1 truncate'>
                   {folder.title}
                 </div>
