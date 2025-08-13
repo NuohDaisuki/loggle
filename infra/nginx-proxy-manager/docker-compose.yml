@@ -1,23 +1,33 @@
 services:
   app:
     image: 'jc21/nginx-proxy-manager:latest'
+    container_name: npm-app
     restart: unless-stopped
     ports:
-      # These ports are in format <host-port>:<container-port>
-      - '80:80' # Public HTTP Port
-      - '443:443' # Public HTTPS Port
-      - '81:81' # Admin Web Port
-      # Add any other Stream port you want to expose
-      # - '21:21' # FTP
+      - '80:80'
+      - '443:443'
+      - '81:81'
     env_file:
       - .env
-    # environment:
-      # Uncomment this if you want to change the location of
-      # the SQLite DB file within the container
-      # DB_SQLITE_FILE: "/data/database.sqlite"
-
-      # Uncomment this if IPv6 is not enabled on your host
-      # DISABLE_IPV6: 'true'
     volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - default
+      - production-blue
+      - production-green
+      - staging
+
+networks:
+  default:
+    name: nginx-network
+    driver: bridge
+  production-blue:
+    name: production-blue-network
+    external: true
+  production-green:
+    name: production-green-network
+    external: true
+  staging:
+    name: staging-network
+    external: true

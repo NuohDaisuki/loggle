@@ -7,7 +7,6 @@ services:
       - backend-blue
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
     
 
   backend-blue:
@@ -40,7 +39,6 @@ services:
       - ai-blue
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
 
 
   ai-blue:
@@ -61,14 +59,13 @@ services:
       API_V1_STR: ${PROD_API_V1_STR}
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
     
 
 networks:
   production-blue-network:
+    name: production-blue-network
     driver: bridge
     ipam:
       config:
         - subnet: 172.20.0.0/24
-  nginx-proxy-manager_default:
-    external: true
+  
