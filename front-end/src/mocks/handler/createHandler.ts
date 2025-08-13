@@ -36,7 +36,7 @@ describe('API 테스트', () => {
 1. **프론트엔드**: 컴포넌트 단위 테스트
 2. **백엔드**: API 엔드포인트 테스트  
 3. **데이터베이스**: 쿼리 성능 테스트`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-07-22',
     updatedAt: '2024-07-22',
   },
@@ -80,7 +80,7 @@ const Button: React.FC<ButtonProps> = ({ children, variant, onClick }) => (
 - 코드 재사용성 30% 향상
 - 개발 시간 20% 단축
 - 버그 발생률 15% 감소`,
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-07-21',
     updatedAt: '2024-07-21',
   },
@@ -120,7 +120,7 @@ public class JwtTokenProvider {
 - CORS 정책 설정
 - XSS 방지 헤더 추가
 - 토큰 만료 시간 관리`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-07-20',
     updatedAt: '2024-07-20',
   },
@@ -158,7 +158,7 @@ export default [
   //       title: item.title,
   //       contents: item.content.substring(0, 100),
   //       tags: item.tags,
-  //       is_favorite: item.isFavorite,
+  //       favorite: item.favorite,
   //       createdAt: item.createdAt,
   //       updatedAt: item.updatedAt,
   //     })),
@@ -253,8 +253,8 @@ export default [
       });
     }
 
-    mockDevlogDetails[devlogIndex].isFavorite =
-      !mockDevlogDetails[devlogIndex].isFavorite;
+    mockDevlogDetails[devlogIndex].favorite =
+      !mockDevlogDetails[devlogIndex].favorite;
 
     return HttpResponse.json({
       message: '즐겨찾기 상태가 변경되었습니다.',

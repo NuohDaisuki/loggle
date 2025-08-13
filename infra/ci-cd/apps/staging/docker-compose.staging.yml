@@ -33,7 +33,6 @@ services:
       - backend-staging
     networks:
       - staging-network
-      - nginx-proxy-manager_default
 
   backend-staging:
     image: registry.loggle.ideasidus.dev/backend:staging
@@ -67,7 +66,6 @@ services:
       - ai-staging
     networks:
       - staging-network
-      - nginx-proxy-manager_default
 
   ai-staging:
     image: registry.loggle.ideasidus.dev/ai:staging
@@ -87,7 +85,6 @@ services:
       API_V1_STR: ${STAGING_API_V1_STR}
     networks:
       - staging-network
-      - nginx-proxy-manager_default
 
 volumes:
   postgres_staging_data:
@@ -95,6 +92,6 @@ volumes:
 
 networks:
   staging-network:
+    name: staging-network
     driver: bridge
-  nginx-proxy-manager_default:
-    external: true
+  

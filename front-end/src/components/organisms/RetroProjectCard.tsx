@@ -1,6 +1,5 @@
 // src/components/molecules/RetroProjectCard.tsx
 import React from 'react';
-import { Link } from 'react-router-dom';
 import type { RetroProjectListItem } from '@/types/retroProject';
 
 const formatDate = (iso: string) => {
@@ -19,13 +18,10 @@ export const RetroProjectCard: React.FC<{
     ? { text: '팀', cls: 'bg-gray-700 text-white' }
     : { text: '개인', cls: 'bg-gray-700 text-white' };
 
-  const href = `/retro-projects/${project.repoProjectId}`;
-
   return (
-    <Link
-      to={href}
-      onClick={() => onClick?.(project.repoProjectId)}
-      className='block w-full text-left rounded-2xl bg-white shadow-sm border border-gray-100 p-5 transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary'
+    <button
+      onClick={() => onClick?.(project.retroProjectId)}
+      className='block w-full text-left rounded-2xl bg-white shadow-sm border border-gray-100 p-5 transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer'
     >
       <div className='flex items-start justify-between'>
         <h3 className='text-lg font-semibold text-gray-900 truncate'>
@@ -38,6 +34,6 @@ export const RetroProjectCard: React.FC<{
       <div className='mt-10 text-right text-sm text-gray-500'>
         {formatDate(project.createdAt)}
       </div>
-    </Link>
+    </button>
   );
 };

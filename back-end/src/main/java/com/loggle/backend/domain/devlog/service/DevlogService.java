@@ -6,13 +6,13 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,6 +26,8 @@ import com.loggle.backend.domain.commit.dto.ReportResponseDto;
 import com.loggle.backend.domain.commit.entity.Commit;
 import com.loggle.backend.domain.commit.mapper.CommitMapper;
 import com.loggle.backend.domain.commit.repository.CommitRepository;
+import com.loggle.backend.domain.devlog.dto.CommitListForSelectionResponseDto;
+import com.loggle.backend.domain.devlog.dto.CommitSelectionDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewRequestDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIPreviewResponseDto;
 import com.loggle.backend.domain.devlog.dto.DevlogAIQuestionRequestDto;
@@ -76,11 +78,99 @@ public class DevlogService {
 	private final FavoriteRepository favoriteRepository;
 	private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
+	// ============= 커밋 조회 : db에 있는것만 들고옵니다 =============
+	// 개발일지 생성용 커밋 목록 조회 (중복 제거)
+	@Transactional(readOnly = true)
+	public CommitListForSelectionResponseDto getCommitsForSelection(Long userId, Long devlogProjectId) {
+		// 프로젝트 및 사용자 검증
+		DevlogProject project = validator.validateDevlogProject(devlogProjectId);
+		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
+
+		// lastDevlogAt 이후의 커밋들 조회
+		OffsetDateTime lastDevlogAt = project.getLastDevlogAt();
+		OffsetDateTime since = lastDevlogAt != null ? lastDevlogAt : OffsetDateTime.now().minusDays(2);
+
+		List<Commit> commits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, since);
+
+		if (commits.isEmpty()) {
+			return CommitListForSelectionResponseDto.builder()
+				.totalCommitGroups(0)
+				.commits(List.of())
+				.build();
+		}
+
+		// commit, message, commitDate가 동일한 것들끼리 그룹화 (중복 제거)
+		Map<String, List<Commit>> groupedCommits = commits.stream()
+			.collect(Collectors.groupingBy(commit ->
+				commit.getCommit() + "|" + commit.getMessage() + "|" + commit.getCommitDate().toString()
+			));
+
+		// 각 그룹에서 대표 커밋을 선택하고 CommitSelectionDto로 변환
+		List<CommitSelectionDto> commitSelections = groupedCommits.values().stream()
+			.map(DevlogMapper::toCommitSelectionDto)
+			.sorted((a, b) -> b.getCommitDate().compareTo(a.getCommitDate())) // 최신순 정렬
+			.toList();
+
+		return CommitListForSelectionResponseDto.builder()
+			.totalCommitGroups(commitSelections.size())
+			.commits(commitSelections)
+			.build();
+	}
+
+	// ============= 커밋 fetch와 report llm 요청 ============
+	// AI 프리뷰 생성 (통합 API) - 선택된 커밋 또는 전체 커밋 사용
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
 		// 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
+		try {
+			List<Commit> commits;
+
+			// selectedCommitHashes가 있으면 선택된 커밋 사용, 없으면 기존 방식
+			if (dto.getSelectedCommitHashes() != null && !dto.getSelectedCommitHashes().isEmpty()) {
+				// 선택된 커밋 사용 (이미 이것들은 db에 있다)
+				commits = commitRepository.findAllByDevlogProjectAndCommitIn(
+					project, dto.getSelectedCommitHashes()
+				);
+
+				if (commits.isEmpty()) {
+					throw new IllegalArgumentException("선택된 커밋을 찾을 수 없습니다.");
+				}
+
+			} else {
+				// 기존 방식: 자동 커밋 수집
+				commits = collectAndMergeAllCommits(project);
+			}
+
+			// ReportRequestDto로 변환
+			List<ReportRequestDto> commitDtos = commits.stream()
+				.map(commitMapper::toRequestDto)
+				.toList();
+
+			// AI 프리뷰 요청 (토큰 제한 에러는 여기서 처리)
+			ReportResponseDto aiResponse;
+			try {
+				aiResponse = aiGenerationClient.requestPreview(commitDtos);
+			} catch (Exception e) {
+				// 토큰 제한 에러인 경우 사용자에게 더 적은 커밋 선택 요청
+				if (e.getMessage().contains("token") || e.getMessage().contains("large") || e.getMessage()
+					.contains("too")) {
+					throw new RuntimeException("커밋 데이터가 너무 많습니다. 커밋 선택 기능을 사용해주세요.");
+				}
+				throw e;
+			}
+
+			// 매퍼를 통해 응답 생성
+			return DevlogMapper.toPreviewDto(aiResponse);
+		} catch (Exception e) {
+			log.error("AI 프리뷰 생성 중 오류: {}", e.getMessage(), e);
+			throw new RuntimeException("AI 프리뷰 생성에 실패했습니다: " + e.getMessage());
+		}
+	}
+
+	// 전체 커밋 수집 및 병합 (로컬 + 외부) - 기존 방식 그대로 사용
+	private List<Commit> collectAndMergeAllCommits(DevlogProject project) {
 		// 1. 기준 시간 계산: 2일 전 또는 최근 사용 기록 중 더 최신 시간
 		OffsetDateTime[] timeRange = calculateTimeRange(project);
 		OffsetDateTime localSince = timeRange[0];
@@ -93,9 +183,18 @@ public class DevlogService {
 		// 3. 외부 커밋 수집 (트랜잭션 1)
 		List<CommitFetchResponseDto> fetchedCommits = fetchAndSaveCommitsTransaction(project, fetchSince);
 
-		// 4. AI 요청 및 응답 (트랜잭션 2)
-		return requestAIPreview(localCommits, fetchedCommits, dto.getPrompt());
-		// return null;
+		// 4. AI 요청용 데이터 준비
+		List<Commit> allCommits = new ArrayList<>(localCommits);
+		List<Commit> newCommits = fetchedCommits.stream()
+			.map(fetchDto -> commitMapper.toEntity(fetchDto, project))
+			.toList();
+		allCommits.addAll(newCommits);
+
+		if (allCommits.isEmpty()) {
+			throw new RuntimeException("기간 내 사용될 커밋이 없어서 개발일지 초안 생성에 실패했습니다");
+		}
+
+		return allCommits;
 	}
 
 	// 커밋 시간 범위 계산
@@ -119,15 +218,11 @@ public class DevlogService {
 	public List<CommitFetchResponseDto> fetchAndSaveCommitsTransaction(DevlogProject project,
 		OffsetDateTime fetchSince) {
 		try {
-			log.info("=== 외부 커밋 fetch 디버깅 ===");
-			log.info("fetchSince: " + fetchSince);
 			// 레포지토리와 토큰 매칭
 			List<RepoTokenPair> repoTokenPairs = matchRepositoriesWithTokens(project);
-			log.info("매칭된 레포-토큰 페어 수: " + repoTokenPairs.size());
 
 			// 비동기로 커밋 수집
 			List<CommitFetchResponseDto> allFetchedCommits = fetchCommitsAsync(repoTokenPairs, fetchSince);
-			log.info("fetch 완료된 커밋 수: " + allFetchedCommits.size());
 
 			// 커밋이 있을 경우에만 DB 저장 및 lastCommitAt 업데이트
 			if (!allFetchedCommits.isEmpty()) {
@@ -233,34 +328,6 @@ public class DevlogService {
 		devlogProjectRepository.save(project);
 	}
 
-	// AI 프리뷰 요청 (별도 트랜잭션)
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public DevlogAIPreviewResponseDto requestAIPreview(List<Commit> localCommits,
-		List<CommitFetchResponseDto> fetchedCommits,
-		String prompt) {
-		try {
-			// 모든 커밋 데이터 합치기
-			List<ReportRequestDto> allDtos = Stream.concat(
-				localCommits.stream().map(commitMapper::toRequestDto),
-				fetchedCommits.stream().map(commitMapper::toRequestDto)
-			).toList();
-
-			// 커밋이 없으면 커밋 없음 에러
-			if (allDtos.isEmpty()) {
-				throw new RuntimeException("기간 내 사용될 커밋이 없어서 개발일지 초안 생성에 실패했습니다");
-			}
-
-			// AI 프리뷰 요청
-			ReportResponseDto aiResponse = aiGenerationClient.requestPreview(allDtos);
-
-			return DevlogMapper.toPreviewDto(aiResponse);
-
-		} catch (Exception e) {
-			log.error("AI 프리뷰 생성 중 오류: {}", e.getMessage(), e);
-			throw new RuntimeException("AI 프리뷰 생성에 실패했습니다: " + e.getMessage());
-		}
-	}
-
 	/**
 	 * 레포지토리-토큰 매칭을 위한 내부 클래스
 	 */
@@ -275,6 +342,7 @@ public class DevlogService {
 		}
 	}
 
+	// ============= 질문 하나 생성 ============
 	@Transactional
 	public DevlogAIQuestionResponseDto generateQuestion(Long userId, DevlogAIQuestionRequestDto dto) {
 		// 프로젝트 및 사용자 검증
@@ -282,25 +350,38 @@ public class DevlogService {
 		validator.validateDevlogProjectOwnership(project, validator.validateUser(userId));
 
 		try {
-			// 1. 기준 시간 계산 (generatePreview와 동일한 로직)
-			OffsetDateTime[] timeRange = calculateTimeRange(project);
-			OffsetDateTime localSince = timeRange[0];
+			List<Commit> commits;
 
-			// 2. 로컬 커밋 조회 (DB에서)
-			List<Commit> localCommits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
+			// selectedCommitHashes가 있으면 선택된 커밋 사용, 없으면 기존 방식
+			if (dto.getSelectedCommitHashes() != null && !dto.getSelectedCommitHashes().isEmpty()) {
+				// 선택된 커밋 사용
+				commits = commitRepository.findAllByDevlogProjectAndCommitIn(
+					project, dto.getSelectedCommitHashes()
+				);
 
-			// 3. 커밋을 ReportRequestDto로 변환
-			List<ReportRequestDto> commitList = localCommits.stream()
+				if (commits.isEmpty()) {
+					throw new IllegalArgumentException("선택된 커밋을 DB에서 찾을 수 없습니다.");
+				}
+			} else {
+				// 기존 방식: lastDevlogAt 이후 모든 커밋 사용
+				// 기준 시간 계산 (generatePreview와 동일한 로직)
+				OffsetDateTime[] timeRange = calculateTimeRange(project);
+				OffsetDateTime localSince = timeRange[0];
+
+				commits = commitRepository.findAllByDevlogProjectAndCommitDateAfter(project, localSince);
+
+				if (commits.isEmpty()) {
+					throw new IllegalArgumentException("분석할 커밋 데이터가 없습니다. 개발일지 프리뷰를 먼저 생성해주세요.");
+				}
+			}
+
+			// 커밋을 ReportRequestDto로 변환
+			List<ReportRequestDto> commitDtos = commits.stream()
 				.map(commitMapper::toRequestDto)
 				.toList();
 
-			// 4. 커밋이 없으면 예외 (이론적으로 발생하면 안 되는 상황), 만약의 경우를 대비한 체크
-			if (commitList.isEmpty()) {
-				throw new IllegalArgumentException("분석할 커밋 데이터가 없습니다. 개발일지 프리뷰를 먼저 생성해주세요.");
-			}
-
-			// 5. AI 질문 생성 요청
-			QuestionDto questionDto = aiGenerationClient.requestQuestion(commitList);
+			// AI 질문 생성 요청
+			QuestionDto questionDto = aiGenerationClient.requestQuestion(commitDtos);
 
 			return new DevlogAIQuestionResponseDto(questionDto.getQuestion());
 
@@ -310,6 +391,7 @@ public class DevlogService {
 		}
 	}
 
+	// ============= 개발일지 저장부터 그 외 CRUD============
 	@Transactional
 	public DevlogResponseDto createDevlog(Long userId, DevlogCreateRequestDto dto) {
 		User user = validator.validateUser(userId);
@@ -351,7 +433,7 @@ public class DevlogService {
 			.toList();
 
 		// 3. devlog_tags 테이블에 연결 관계 저장
-		tags.forEach(tag -> devlogTagRepository.save(DevlogTag.of(devlog, tag)));
+		tags.forEach(tag -> devlogTagRepository.save(DevlogTag.create(devlog, tag)));
 
 		return tags;
 	}

@@ -7,7 +7,6 @@ import type {
   DevlogDetailGetResponse,
   DevlogPutRequest,
   DevlogFavoriteGetResponse,
-  DevlogFavoritePostRequest,
 } from '@/types/devlog';
 import type {
   // AiRequest,
@@ -27,7 +26,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 1,
     title: 'React 상태관리 알아보기',
     tags: ['React', '상태관리', 'Zustand'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-15T10:00:00Z',
     updatedAt: '2024-01-15T10:00:00Z',
   },
@@ -36,7 +35,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 2,
     title: 'Tailwind CSS 커스텀 변수 사용법',
     tags: ['Tailwind', 'CSS', '디자인시스템'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-14T14:30:00Z',
     updatedAt: '2024-01-14T14:30:00Z',
   },
@@ -45,7 +44,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 3,
     title: 'TypeScript 기초 문법 정리',
     tags: ['TypeScript', '타입', '기초'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-13T09:15:00Z',
     updatedAt: '2024-01-13T09:15:00Z',
   },
@@ -54,7 +53,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 4,
     title: 'React Query를 활용한 서버 상태 관리',
     tags: ['React Query', '서버상태', 'API'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-12T16:45:00Z',
     updatedAt: '2024-01-12T16:45:00Z',
   },
@@ -63,7 +62,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 5,
     title: 'Vite와 ESLint 환경 구축',
     tags: ['Vite', 'ESLint', '환경설정'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-11T11:20:00Z',
     updatedAt: '2024-01-11T11:20:00Z',
   },
@@ -72,7 +71,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 6,
     title: 'Next.js Dynamic Routing',
     tags: ['Next.js', '라우팅', '동적라우팅'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-10T09:15:00Z',
     updatedAt: '2024-01-10T09:15:00Z',
   },
@@ -81,7 +80,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 7,
     title: 'JavaScript 비동기 처리 이해하기',
     tags: ['JavaScript', '비동기', 'Promise'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-09T14:30:00Z',
     updatedAt: '2024-01-09T14:30:00Z',
   },
@@ -90,7 +89,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 8,
     title: 'React 컴포넌트 최적화 전략',
     tags: ['React', '최적화', '성능'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-08T16:45:00Z',
     updatedAt: '2024-01-08T16:45:00Z',
   },
@@ -99,7 +98,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 9,
     title: 'Docker 컨테이너 기초',
     tags: ['Docker', '컨테이너', 'DevOps'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-07T13:20:00Z',
     updatedAt: '2024-01-07T13:20:00Z',
   },
@@ -108,7 +107,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 10,
     title: 'React Native 네비게이션 설정',
     tags: ['React Native', '네비게이션', '모바일'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-06T10:30:00Z',
     updatedAt: '2024-01-06T10:30:00Z',
   },
@@ -117,7 +116,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 11,
     title: '머신러닝 모델 학습 과정',
     tags: ['머신러닝', 'AI', '모델학습'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-05T15:45:00Z',
     updatedAt: '2024-01-05T15:45:00Z',
   },
@@ -126,7 +125,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 12,
     title: '이더리움 스마트 컨트랙트 개발',
     tags: ['블록체인', '이더리움', '스마트컨트랙트'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-04T12:15:00Z',
     updatedAt: '2024-01-04T12:15:00Z',
   },
@@ -135,7 +134,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 13,
     title: '데이터 시각화 차트 라이브러리 비교',
     tags: ['데이터시각화', 'Chart.js', 'D3.js'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-03T09:40:00Z',
     updatedAt: '2024-01-03T09:40:00Z',
   },
@@ -144,7 +143,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 14,
     title: '소셜 로그인 구현하기',
     tags: ['OAuth', '소셜로그인', '인증'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-02T14:25:00Z',
     updatedAt: '2024-01-02T14:25:00Z',
   },
@@ -153,7 +152,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 15,
     title: 'Unity 게임 개발 기초',
     tags: ['Unity', '게임개발', 'C#'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-01T11:50:00Z',
     updatedAt: '2024-01-01T11:50:00Z',
   },
@@ -162,7 +161,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 16,
     title: '라즈베리파이 IoT 프로젝트',
     tags: ['라즈베리파이', 'IoT', '센서'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2023-12-31T16:10:00Z',
     updatedAt: '2023-12-31T16:10:00Z',
   },
@@ -171,7 +170,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 17,
     title: 'AWS EC2 인스턴스 설정',
     tags: ['AWS', 'EC2', '클라우드'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2023-12-30T13:35:00Z',
     updatedAt: '2023-12-30T13:35:00Z',
   },
@@ -180,7 +179,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 18,
     title: '웹 보안 취약점 분석',
     tags: ['보안', 'XSS', 'CSRF'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2023-12-29T10:20:00Z',
     updatedAt: '2023-12-29T10:20:00Z',
   },
@@ -189,7 +188,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 19,
     title: '음성 인식 API 활용',
     tags: ['음성인식', 'API', 'Google'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2023-12-28T15:55:00Z',
     updatedAt: '2023-12-28T15:55:00Z',
   },
@@ -198,7 +197,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 20,
     title: 'WebSocket 실시간 통신',
     tags: ['WebSocket', '실시간통신', '소켓'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2023-12-27T12:30:00Z',
     updatedAt: '2023-12-27T12:30:00Z',
   },
@@ -207,7 +206,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 21,
     title: '마이크로서비스 아키텍처 설계',
     tags: ['마이크로서비스', '아키텍처', '분산시스템'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2023-12-26T09:15:00Z',
     updatedAt: '2023-12-26T09:15:00Z',
   },
@@ -216,7 +215,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 22,
     title: 'GraphQL API 설계',
     tags: ['GraphQL', 'API', '데이터쿼리'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2023-12-25T14:40:00Z',
     updatedAt: '2023-12-25T14:40:00Z',
   },
@@ -225,7 +224,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 23,
     title: 'Jest 테스트 코드 작성법',
     tags: ['Jest', '테스트', 'TDD'],
-    isFavorite: false,
+    favorite: false,
     createdAt: '2023-12-24T11:25:00Z',
     updatedAt: '2023-12-24T11:25:00Z',
   },
@@ -234,7 +233,7 @@ export const exampleDevlogs: DevlogsGetItem[] = [
     devlogId: 24,
     title: 'CI/CD 파이프라인 구축',
     tags: ['CI/CD', 'GitHub Actions', '자동화'],
-    isFavorite: true,
+    favorite: true,
     createdAt: '2023-12-23T16:50:00Z',
     updatedAt: '2023-12-23T16:50:00Z',
   },
@@ -269,7 +268,7 @@ React에서 상태관리를 위한 다양한 방법들을 살펴보았습니다.
 
 ## 결론
 프로젝트 규모에 따라 적절한 상태 관리 방법을 선택하는 것이 중요합니다.`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-15T10:00:00Z',
     updatedAt: '2024-01-15T10:00:00Z',
   },
@@ -310,7 +309,7 @@ module.exports = {
 
 ## 결론
 커스텀 변수를 활용하면 일관된 디자인 시스템을 구축할 수 있습니다.`,
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-14T14:30:00Z',
     updatedAt: '2024-01-14T14:30:00Z',
   },
@@ -349,7 +348,7 @@ function identity<T>(arg: T): T {
 
 ## 결론
 TypeScript를 사용하면 런타임 에러를 컴파일 타임에 잡을 수 있습니다.`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-01-13T09:15:00Z',
     updatedAt: '2024-01-13T09:15:00Z',
   },
@@ -386,7 +385,7 @@ const mutation = useMutation(addTodo, {
 
 ## 결론
 React Query를 사용하면 서버 상태 관리를 훨씬 효율적으로 할 수 있습니다.`,
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-12T16:45:00Z',
     updatedAt: '2024-01-12T16:45:00Z',
   },
@@ -425,7 +424,7 @@ npm run dev
 
 ## 결론
 Vite와 ESLint를 함께 사용하면 빠르고 안정적인 개발 환경을 구축할 수 있습니다.`,
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-01-11T11:20:00Z',
     updatedAt: '2024-01-11T11:20:00Z',
   },
@@ -535,7 +534,7 @@ const devlogsHandler = [
         devlogId: newDevlogId,
         title: body.title,
         tags: body.tags,
-        isFavorite: false,
+        favorite: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -551,7 +550,7 @@ const devlogsHandler = [
          title: body.title,
          tags: body.tags,
          content: body.content,
-         isFavorite: false,
+         favorite: false,
          createdAt: new Date().toISOString(),
          updatedAt: new Date().toISOString(),
        };
@@ -735,17 +734,17 @@ const devlogsHandler = [
   }),
 
   // 즐겨찾기 목록 조회
-  http.get('/api/v1/favorite', () => {
+  http.get('/api/v1/favorites', () => {
     return HttpResponse.json(exampleFavorites);
   }),
 
   // 즐겨찾기 추가
-  http.post('/api/v1/favorite', async ({ request }) => {
+  http.post('/api/v1/favorites/:devlogId', ({ params }) => {
     try {
-      const body = await request.json() as DevlogFavoritePostRequest;
+      const devlogId = Number(params.devlogId); // 개발일지 ID
 
       // 유효성 검사
-      if (!body.devlogId) {
+      if (!devlogId) {
         return HttpResponse.json(
           {
             message: '개발일지 ID가 필요합니다.',
@@ -756,7 +755,7 @@ const devlogsHandler = [
       }
 
       // 개발일지 존재 여부 확인
-      const devlog = exampleDevlogs.find(d => d.devlogId === body.devlogId);
+      const devlog = exampleDevlogs.find(d => d.devlogId === devlogId);
       if (!devlog) {
         return HttpResponse.json(
           {
@@ -768,9 +767,9 @@ const devlogsHandler = [
       }
 
       // 즐겨찾기 상태 변경
-      devlog.isFavorite = true;
-      if (exampleDevlogDetails[body.devlogId]) {
-        exampleDevlogDetails[body.devlogId].isFavorite = true;
+      devlog.favorite = true;
+      if (exampleDevlogDetails[devlogId]) {
+        exampleDevlogDetails[devlogId].favorite = true;
       }
 
       return HttpResponse.json(
@@ -791,7 +790,7 @@ const devlogsHandler = [
   }),
 
   // 즐겨찾기 제거
-  http.delete('/api/v1/favorite/:devlogId', ({ params }) => {
+  http.delete('/api/v1/favorites/:devlogId', ({ params }) => {
     const devlogId = Number(params.devlogId);
     
     // 개발일지 존재 여부 확인
@@ -807,9 +806,9 @@ const devlogsHandler = [
     }
 
     // 즐겨찾기 상태 변경
-    devlog.isFavorite = false;
+    devlog.favorite = false;
     if (exampleDevlogDetails[devlogId]) {
-      exampleDevlogDetails[devlogId].isFavorite = false;
+      exampleDevlogDetails[devlogId].favorite = false;
     }
 
     return HttpResponse.json(

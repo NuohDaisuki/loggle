@@ -40,23 +40,15 @@ public class RetroMembers {
 	@JoinColumn(name = "retro_project_id", nullable = false)
 	private RetroProject retroProject;
 
-	@Column(name = "is_leader", nullable = false)
-	private boolean isLeader;
-
 	@CreationTimestamp
 	@Column(name = "joined_at", nullable = false, updatable = false)
 	private LocalDateTime joinedAt;
 
 	// 정적 팩토리 메서드
-	public static RetroMembers create(User user, RetroProject retroProject, boolean isLeader) {
+	public static RetroMembers create(User user, RetroProject retroProject) {
 		return RetroMembers.builder()
 			.user(user)
 			.retroProject(retroProject)
-			.isLeader(isLeader)
 			.build();
-	}
-
-	public void updateLeader() {
-		this.isLeader = !this.isLeader;
 	}
 }

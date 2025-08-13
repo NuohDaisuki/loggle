@@ -8,6 +8,23 @@ from app.services.extended_gitlab_collector import NoCommitsFoundError
 
 router = APIRouter()
 
+def normalize_repository_url(url: str) -> str:
+    """
+    레포지토리 URL을 정규화합니다.
+    - .git 확장자 제거
+    - 트레일링 슬래시 제거
+    """
+    normalized_url = url.strip()
+    
+    # .git 확장자 제거
+    if normalized_url.endswith('.git'):
+        normalized_url = normalized_url[:-4]
+    
+    # 트레일링 슬래시 제거
+    normalized_url = normalized_url.rstrip('/')
+    
+    return normalized_url
+    
 def calculate_extended_date_range(startDate: datetime, endDate: datetime = None) -> tuple[str, str]:
     """확장 날짜 범위를 UTC 기준 ISO8601 문자열로 반환합니다"""
     # 시작일을 UTC로 변환
@@ -43,14 +60,16 @@ async def analyze_extended_commits(request: ExtendedCommitAnalyzeRequest):
     Spring에서 호출하여 특정 기간의 커밋 데이터를 수집합니다.
     """
     try:
+        repoUrl = request.repositoryUrl.strip().rstrip('.git')
+
         start_date_str, end_date_str = calculate_extended_date_range(
             request.startDate, request.endDate
         )
 
         if request.type == "github":
-            collector = ExtendedGitHubCollector(request.repositoryUrl, request.accessToken)
+            collector = ExtendedGitHubCollector(repoUrl, request.accessToken)
         else:
-            collector = ExtendedGitLabCollector(request.repositoryUrl, request.accessToken)
+            collector = ExtendedGitLabCollector(repoUrl, request.accessToken)
 
         # 새로운 collect_commits_with_range 메서드 사용
         commits_data = await collector.collect_commits_with_range(start_date_str, end_date_str)

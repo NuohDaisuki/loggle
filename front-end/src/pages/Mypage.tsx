@@ -79,6 +79,10 @@ const Mypage = () => {
   const [newToken, setNewToken] = useState('');
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
+  // 제공자별 보유 여부
+  const hasGitHub = tokens.some((t) => t.provider === 'GitHub');
+  const hasGitLab = tokens.some((t) => t.provider === 'GitLab');
+
   // 프로필 변경 버튼
   const handleProfileChange = (file: File) => {
     setPendingFile(file);
@@ -177,7 +181,14 @@ const Mypage = () => {
 
   const handleAddTokenClick = () => {
     setShowAddForm(true);
-    setNewProvider('GitHub');
+    // 기본 선택: 아직 없는 제공자 우선
+    if (hasGitHub && !hasGitLab) {
+      setNewProvider('GitLab');
+    } else if (!hasGitHub && hasGitLab) {
+      setNewProvider('GitHub');
+    } else {
+      setNewProvider('GitHub');
+    }
     setNewToken('');
   };
 
@@ -185,6 +196,15 @@ const Mypage = () => {
     const token = newToken.trim();
     if (!token) {
       toast.error('액세스 토큰을 입력해주세요.');
+      return;
+    }
+    // 제공자별 1개 제한 검증
+    if (newProvider === 'GitHub' && hasGitHub) {
+      toast.warning('이미 GitHub 토큰이 등록되어 있습니다. 하나의 GitHub 토큰만 등록할 수 있습니다.');
+      return;
+    }
+    if (newProvider === 'GitLab' && hasGitLab) {
+      toast.warning('이미 GitLab 토큰이 등록되어 있습니다. 하나의 GitLab 토큰만 등록할 수 있습니다.');
       return;
     }
     const payload: GitPostRequest = {
@@ -347,7 +367,8 @@ const Mypage = () => {
                     )}
                     {/* 액세스 토큰 관리 */}
                     <div className='mt-6'>
-                      <h3 className='text-base font-medium text-gray-800 mb-3'>액세스 토큰</h3>
+                      <h3 className='text-base font-medium text-gray-800 mb-3'>액세스 토큰<p className='text-[11px] text-gray-500 ml-1'>GitHub 및 GitLab 토큰은 각 1개만 등록할 수 있습니다.</p></h3>
+                      
                       <div className='space-y-2'>
                         {tokens.length === 0 ? (
                           <div className='text-sm text-gray-500'>등록된 토큰이 없습니다.</div>
@@ -419,6 +440,7 @@ const Mypage = () => {
                           >
                             취소
                           </Button>
+                          
                         </div>
                       )}
                     </div>
