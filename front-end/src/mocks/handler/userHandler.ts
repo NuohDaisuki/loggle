@@ -1,70 +1,141 @@
-import { HttpResponse, http } from 'msw';
+import { http, HttpResponse } from 'msw';
+import type {
+  UserGetResponse,
+  UserStampResponse,
+  UserStampItem,
+} from '@/types/user';
+import type { GitGetResponse, GitGetItem } from '@/types/git';
+import { exampleDevlogs } from './devlogsHandler';
 
-interface LoginUser {
-  email: string;
-  nickname: string;
-  profile: string;
-}
-
-// 🔹 사용자 예시 데이터
-export const exampleUsers: Record<string, LoginUser> = {
-  user1: {
-    email: 'user1@loggle.com',
-    nickname: '사용자1',
-    profile: 'https://example.com/profile1.png',
-  },
-  user2: {
-    email: 'user2@loggle.com',
-    nickname: '사용자2',
-    profile: 'https://example.com/profile2.png',
+// In-memory DB
+let user: UserGetResponse = {
+  message: '사용자 조회 성공',
+  data: {
+    email: 'gildongloggle@gmail.com',
+    nickname: '홍길동',
+    profile: null,
   },
 };
 
-const userHandler = [
-  // GET: 회원 정보 조회
+// devlogsHandler의 더미데이터와 일치하도록 생성
+let stamps: UserStampItem[] = exampleDevlogs.map((d) => ({
+  devlogId: d.devlogId,
+  createdAt: d.createdAt,
+}));
+
+let gitTokens: GitGetItem[] = [
+  {
+    tokenId: 1,
+    type: 'GITHUB',
+    accessToken: 'ghp_example_token_1234',
+    name: 'main',
+  },
+  {
+    tokenId: 2,
+    type: 'GITLAB',
+    accessToken: 'glp_example_token_abcd',
+    name: 'secondary',
+  },
+];
+
+export const userHandler = [
+  // 사용자 조회
   http.get('/api/v1/users', () => {
-    const user = exampleUsers['user1']; // 임시 사용자
-
-    return HttpResponse.json({
-      message: '회원 정보 조회 성공',
-      data: user,
-    });
+    return HttpResponse.json<UserGetResponse>(user);
   }),
 
-  // PATCH: 회원 정보 수정
+  // 사용자 수정 (multipart)
   http.patch('/api/v1/users', async ({ request }) => {
-    const body = (await request.json()) as Partial<{
-      nickname: string;
-      profile: string;
-    }>; // nickname, profile을 모두 선택 속성(optional) 으로 처리
-
-    const user = exampleUsers['user1'];
-
-    // 조건부 수정
-    if (body.nickname !== undefined) {
-      user.nickname = body.nickname;
+    console.log('🔥 사용자 API 핸들러 실행됨!');
+    try {
+      // 간단히 닉네임만 처리 (파일은 생략)
+      const contentType = request.headers.get('content-type') || '';
+      if (contentType.includes('multipart/form-data')) {
+        // 실제 파싱은 생략하고 닉네임만 임의로 반영
+        user = {
+          ...user,
+          data: { ...user.data, nickname: user.data.nickname },
+        };
+      }
+      return HttpResponse.json({ message: '사용자 수정 성공' });
+    } catch {
+      return HttpResponse.json({ message: '실패' }, { status: 500 });
     }
-
-    if (body.profile !== undefined) {
-      user.profile = body.profile;
-    }
-
-    return HttpResponse.json({
-      message: '회원 정보 수정 완료',
-      data: {
-        nickname: user.nickname,
-        profile: user.profile,
-      },
-    });
   }),
 
-  // DELETE: 회원 정보 삭제
+  // 회원 탈퇴
   http.delete('/api/v1/users', () => {
-    // 예시로 user1 삭제 처리 (실제로는 비워만 둠)
-    return HttpResponse.json({
-      message: '회원 정보 삭제 완료',
-      data: null,
-    });
+    user = {
+      message: '사용자 조회 성공',
+      data: { email: '', nickname: '', profile: null },
+    };
+    stamps = [];
+    gitTokens = [];
+    return HttpResponse.json({ message: '회원 탈퇴 성공' });
+  }),
+
+  // 로그아웃
+  http.post('/api/v1/auth/logout', () => {
+    return HttpResponse.json({ message: '로그아웃 성공' });
+  }),
+
+  // 토큰 재생성
+  http.post('/api/v1/auth/refresh', () => {
+    return HttpResponse.json({ message: '토큰 재생성 성공' });
+  }),
+
+  // 스탬프 조회
+  http.get('/api/v1/stamp/my', () => {
+    const response: UserStampResponse = {
+      message: '스탬프 조회 성공',
+      data: stamps,
+    };
+    return HttpResponse.json(response);
+  }),
+
+  // 깃 토큰 조회
+  http.get('/api/v1/git', () => {
+    const response: GitGetResponse = {
+      message: '깃 토큰 조회 성공',
+      data: gitTokens,
+    };
+    return HttpResponse.json(response);
+  }),
+
+  // 깃 토큰 등록
+  http.post('/api/v1/git', async ({ request }) => {
+    const body = (await request.json()) as any;
+    const newId = (gitTokens.at(-1)?.tokenId ?? 0) + 1;
+    const newItem: GitGetItem = {
+      tokenId: newId,
+      type: body.type,
+      accessToken: body.accessToken,
+      name: body.name,
+    };
+    gitTokens.push(newItem);
+    return HttpResponse.json(
+      { message: '깃 토큰 등록 성공', data: newItem },
+      { status: 201 }
+    );
+  }),
+
+  // 깃 토큰 수정
+  http.patch('/api/v1/git/:gitId', async ({ params, request }) => {
+    const gitId = Number(params.gitId);
+    const body = (await request.json()) as Record<string, any>;
+    const idx = gitTokens.findIndex((g) => g.tokenId === gitId);
+    if (idx === -1) {
+      return HttpResponse.json({ message: 'NOT_FOUND' }, { status: 404 });
+    }
+    gitTokens[idx] = { ...gitTokens[idx], ...(body || {}) } as GitGetItem;
+    return HttpResponse.json({ message: '깃 토큰 수정 성공' });
+  }),
+
+  // 깃 토큰 삭제
+  http.delete('/api/v1/git/:gitId', ({ params }) => {
+    const gitId = Number(params.gitId);
+    gitTokens = gitTokens.filter((g) => g.tokenId !== gitId);
+    return HttpResponse.json({ message: '깃 토큰 삭제 성공' });
   }),
 ];
 

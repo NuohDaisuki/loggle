@@ -412,7 +412,7 @@
         "dependencies": [
           6
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -420,7 +420,7 @@
             "description": "Modify the `Jenkinsfile` to include logic that accurately identifies the current Git branch (e.g., `env.BRANCH_NAME` or `scm.branches`) at the start of the pipeline.",
             "dependencies": [],
             "details": "Utilize Jenkins pipeline built-in environment variables or SCM steps to determine if the current build is triggered by the `main` branch or `develop` branch. This detection will be crucial for subsequent conditional stage execution.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Add a temporary `echo` statement in the `Jenkinsfile` to print the detected branch name. Trigger builds from both `main` and `develop` branches and verify the output correctly reflects the branch."
           },
           {
@@ -431,7 +431,7 @@
               "7.1"
             ],
             "details": "Implement a `when` condition within the Jenkins pipeline stage definition to ensure this 'Production' stage only runs for the `main` branch. This stage will serve as the entry point for future production-specific logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger the pipeline with both `develop` and `main` branches. Verify that the new 'Production' stage is skipped for `develop` branch builds and successfully initiated for `main` branch builds."
           },
           {
@@ -442,7 +442,7 @@
               "7.2"
             ],
             "details": "The placeholder can be a basic `echo` command (e.g., `echo 'Placeholder: Production Blue/Green Deployment logic goes here.'`) or a commented-out script block. The purpose is to mark the intended location for future implementation without adding actual deployment steps yet.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Trigger a `main` branch build and inspect the Jenkins console output for the 'Production' stage. Confirm that the placeholder message or step is clearly visible and executed."
           },
           {
@@ -451,7 +451,7 @@
             "description": "Ensure the Jenkins job associated with the `Jenkinsfile` is correctly configured to detect and trigger builds for pushes to the `main` branch.",
             "dependencies": [],
             "details": "Verify the SCM configuration in the Jenkins job (e.g., Git plugin settings) includes the `main` branch in its branch specifiers (e.g., `*/main` or `main`) for polling or webhook-based triggers. This ensures the pipeline is activated upon `main` branch changes.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Push a minor, non-functional change (e.g., a README update) to the `main` branch of the repository. Observe if Jenkins automatically triggers a new build for the pipeline."
           },
           {
@@ -465,7 +465,7 @@
               "7.4"
             ],
             "details": "This subtask validates the integration of all previous steps. It confirms that a `main` branch push leads to the intended pipeline execution path, including the conditional stage and its placeholder content.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Push a small, functional change to the `main` branch. Monitor the Jenkins build log to confirm that the 'Production' stage is executed and the placeholder message is present. Additionally, push to `develop` to confirm the 'Production' stage is correctly skipped."
           }
         ]
@@ -480,7 +480,7 @@
         "dependencies": [
           7
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -488,7 +488,7 @@
             "description": "Establish a clear directory structure or naming convention for Blue and Green Docker Compose environments. Implement a mechanism (e.g., a state file, environment variables, or port mapping) within the script to identify the currently active environment and the inactive target environment.",
             "dependencies": [],
             "details": "This includes defining how `docker-compose.prod.yml` will be used to manage two distinct sets of containers (e.g., `docker-compose -f docker-compose.blue.yml` and `docker-compose -f docker-compose.green.yml`, or using different project names). The script needs to read/write this state to determine the next deployment target.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually run script sections to verify it correctly identifies and reports the active/inactive environments based on the defined state mechanism (e.g., by checking a state file or environment variable output)."
           },
           {
@@ -499,7 +499,7 @@
               "8.1"
             ],
             "details": "The script must dynamically select the correct `docker-compose` file or project name based on the identified inactive group. It should execute `docker-compose pull` for new images and `docker-compose up -d` to bring up the new containers, ensuring existing containers for the inactive group are stopped and removed before new ones are brought up.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run the script in a test environment. Verify that new containers are successfully deployed to the inactive group without affecting the active group. Check container logs for successful startup and correct image versions."
           },
           {
@@ -510,7 +510,7 @@
               "8.2"
             ],
             "details": "Configure the script to accept application health check URLs (e.g., `/health`, `/status`) and expected HTTP status codes (e.g., 200 OK). Use `curl` or similar tools. The script should wait for a configurable period for the application to become healthy, with multiple retries before declaring failure.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Deploy a version with a known healthy endpoint and verify the health check passes. Deploy a version with a known unhealthy endpoint or a non-responsive application and verify the health check fails after retries/timeout, reporting the failure correctly."
           },
           {
@@ -521,7 +521,7 @@
               "8.3"
             ],
             "details": "The script should update its internal state to mark the newly deployed environment as the 'candidate active' one. It should output or store the target endpoint (e.g., `blue_ip:port` or `green_ip:port`) that the Nginx Proxy Manager needs to point to. This subtask focuses on the script's internal readiness for the switch, not the actual API call.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run the script up to this point, ensuring health checks pass. Verify that the script correctly identifies and outputs the target endpoint for the newly deployed (and healthy) environment, ready for traffic redirection by an external system."
           },
           {
@@ -533,7 +533,7 @@
               "8.4"
             ],
             "details": "The script should retain the previous active environment's state or `docker-compose` setup for quick rollback. If a rollback is triggered (e.g., by health check failure), it should switch the internal state back to the previous version. Cleanup involves removing containers/images of the *old* inactive environment after a successful switch to free up resources.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Simulate a failed health check (e.g., by deploying an unhealthy app) and verify the script attempts to revert to the previous active environment. Manually trigger the rollback logic and confirm the previous version becomes the designated active one. Verify old containers and images are cleaned up after a successful deployment and switch."
           }
         ]
@@ -548,7 +548,7 @@
         "dependencies": [
           8
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -556,7 +556,7 @@
             "description": "Investigate the Nginx Proxy Manager API documentation to understand how to programmatically update proxy host targets. Set up API key or token authentication for the deployment script.",
             "dependencies": [],
             "details": "Identify the specific API endpoints for managing proxy hosts (e.g., for `loggle.ideasidus.dev`). Determine the required authentication method (e.g., API key, token). Securely store and access these credentials within the Jenkins environment (potentially leveraging Task 10's scope for secure credentials).",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Successfully make a test API call to NPM (e.g., list proxy hosts) from a script using the configured authentication."
           },
           {
@@ -567,7 +567,7 @@
               "9.1"
             ],
             "details": "The script should accept parameters indicating the new target IP/port of the Green environment. It must identify the `loggle.ideasidus.dev` proxy host by its domain and update its 'Forward Host' and 'Forward Port' settings via the NPM API. The script should be idempotent.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Manually run the script with mock Blue/Green environment details and verify the `loggle.ideasidus.dev` proxy host configuration changes correctly in NPM UI."
           },
           {
@@ -578,7 +578,7 @@
               "9.2"
             ],
             "details": "Define the health check endpoint(s) for `loggle.ideasidus.dev` (both frontend and backend if applicable). The script should poll these endpoints for a defined period, with retries, to ensure the new environment is fully operational and responsive. It should return a clear success/failure status.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Deploy a 'Green' environment, then run the health check script. Verify it correctly identifies healthy and unhealthy states. Simulate a failed health check (e.g., by stopping the application) to ensure the script reports failure."
           },
           {
@@ -590,7 +590,7 @@
               "9.3"
             ],
             "details": "The script needs to retain information about the previous (Blue) environment's target IP/port. If health checks (from 9.3) fail, or a manual trigger is activated, the script should use the NPM API to switch `loggle.ideasidus.dev` back to the Blue environment. Ensure the previous version is retained for a short, configurable period (e.g., 24-48 hours) for quick rollbacks.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Simulate a failed deployment (e.g., by deploying an unhealthy Green version) and verify the automatic rollback to Blue occurs. Manually trigger the rollback script and confirm traffic switches back to Blue."
           },
           {
@@ -603,8 +603,8 @@
               "9.3",
               "9.4"
             ],
-            "details": "Modify the `Jenkinsfile` to include steps for: deploying the Green environment, running health checks, calling the NPM API for traffic switch, and invoking rollback logic. Ensure proper logging and status reporting within the pipeline. This step also includes setting up the 'short period' retention for the previous version.",
-            "status": "pending",
+            "details": "Modify the `Jenkinsfile` to include steps for: deploying the Green environment, running health checks, calling the NPM API for traffic switch, and invoking rollback logic. Ensure proper logging and status reporting within the pipeline. This step also includes setting up the 'short period' retention for the previous version.\n<info added on 2025-08-11T00:59:07.946Z>\nJenkinsfile has been updated to include production environment variable loading for master branch deployments. This change is assumed to be manually applied to the Jenkinsfile by the user.\n</info added on 2025-08-11T00:59:07.946Z>\n<info added on 2025-08-11T01:00:08.052Z>\nDocker-compose.blue.yml and docker-compose.green.yml are already configured to use PROD_ prefixed environment variables.\n</info added on 2025-08-11T01:00:08.052Z>",
+            "status": "done",
             "testStrategy": "Trigger a full Production pipeline run. Verify traffic switches to the new version (`loggle.ideasidus.dev`). Simulate a failure during deployment or health check to test the automatic rollback functionality. Verify manual rollback option works as expected."
           }
         ]
@@ -674,7 +674,7 @@
         "description": "프로덕션 환경을 위한 설치형 PostgreSQL 데이터베이스 인스턴스를 설치, 구성 및 보안 설정합니다. 초기 스키마 설정 및 기본적인 운영 고려 사항을 포함합니다.",
         "details": "",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           1
         ],
@@ -801,11 +801,199 @@
             "testStrategy": "`redis-cli -a <password>`로 접속하여 `SET key value` 및 `GET key` 명령어를 실행하여 데이터 저장 및 조회를 확인합니다. Redis 컨테이너를 재시작한 후 이전에 저장된 데이터가 유지되는지 확인합니다. `redis-cli -a wrongpassword` 또는 허용되지 않은 IP에서 접속을 시도하여 연결이 거부되는지 확인합니다."
           }
         ]
+      },
+      {
+        "id": 13,
+        "title": "Create AI Service Dockerfile",
+        "description": "Develop a Dockerfile for the FastAPI AI service application.",
+        "details": "Create `ai/Dockerfile` defining the base image, dependencies, working directory, exposing the application port, and specifying the entrypoint command. Ensure it's optimized for production.",
+        "testStrategy": "Successfully build the Docker image locally using `docker build -t ai-service:latest ai/` and run it to verify the application starts and responds correctly to basic requests.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Implement Jenkins Build Stage for AI Service",
+        "description": "Add a new stage to the Jenkins pipeline to build the AI service Docker image.",
+        "details": "Modify `Jenkinsfile` to include a `Build AI Service Image` stage that executes `docker build` command for the `ai/Dockerfile`. This stage should also handle image tagging.",
+        "testStrategy": "Trigger a Jenkins build for the AI service repository and verify that the 'Build AI Service Image' stage completes successfully without errors.",
+        "priority": "high",
+        "dependencies": [
+          13
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Implement Jenkins Image Push Stage for AI Service",
+        "description": "Add a Jenkins pipeline stage to tag and push the built AI service Docker image to the configured Docker Registry.",
+        "details": "Modify `Jenkinsfile` to include a `Push AI Service Image` stage that tags the image with a version (e.g., Git commit hash or build number) and pushes it to the Docker Registry.",
+        "testStrategy": "Trigger a Jenkins build and verify that the 'Push AI Service Image' stage completes successfully and the new image version appears in the Docker Registry.",
+        "priority": "high",
+        "dependencies": [
+          14
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 16,
+        "title": "Integrate AI Service into Staging Docker Compose",
+        "description": "Add the AI service definition to the `ci-cd/apps/staging/docker-compose.staging.yml` file.",
+        "details": "Define a new service entry for the AI service, specifying its image name (from registry), exposed ports, volumes, and necessary environment variables specific to the staging environment.",
+        "testStrategy": "Manually run `docker-compose -f ci-cd/apps/staging/docker-compose.staging.yml config` to check for syntax errors, then attempt to bring up the service locally to ensure it starts.",
+        "priority": "high",
+        "dependencies": [
+          13
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 17,
+        "title": "Implement Jenkins Staging Deployment Stage for AI Service",
+        "description": "Add a Jenkins pipeline stage to deploy the AI service to the Staging environment using `docker-compose`.",
+        "details": "Modify `Jenkinsfile` to include a `Deploy to Staging` stage that executes `docker-compose -f ci-cd/apps/staging/docker-compose.staging.yml up -d` for the AI service, ensuring proper service restart/update.",
+        "testStrategy": "Trigger a Jenkins build, verify the 'Deploy to Staging' stage completes, and confirm the AI service is running and accessible on the staging server.",
+        "priority": "high",
+        "dependencies": [
+          15,
+          16
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add `Deploy to Staging` Stage Structure to Jenkinsfile",
+            "description": "Create the new `stage('Deploy to Staging')` block within the `Jenkinsfile`, defining its basic structure and agent configuration. This stage will house the deployment logic for the AI service.",
+            "dependencies": [],
+            "details": "Add a `stage('Deploy to Staging') { agent { label 'your-jenkins-agent-label' } steps { ... } }` block to the `Jenkinsfile`, ensuring it's positioned after the image push stage (Task 15).",
+            "status": "done",
+            "testStrategy": "Verify the `Jenkinsfile` syntax is valid and the new stage appears in the Jenkins pipeline view after a build."
+          },
+          {
+            "id": 2,
+            "title": "Set Jenkins Agent Context for Docker Compose Execution",
+            "description": "Configure the Jenkins pipeline to change the working directory of the agent to the location of `docker-compose.staging.yml` before executing deployment commands.",
+            "dependencies": [
+              "17.1"
+            ],
+            "details": "Within the `Deploy to Staging` stage, add a `dir('ci-cd/apps/staging') { ... }` block or `sh 'cd ci-cd/apps/staging'` command to ensure `docker-compose` commands are run from the correct context.",
+            "status": "done",
+            "testStrategy": "Trigger a build and verify that the `cd` command executes successfully in the Jenkins console output, showing the correct working directory."
+          },
+          {
+            "id": 3,
+            "title": "Implement `docker-compose` AI Service Deployment Command",
+            "description": "Add the core `docker-compose up -d` command within the `Deploy to Staging` stage to deploy or update the AI service containers on the staging environment.",
+            "dependencies": [
+              "17.2"
+            ],
+            "details": "Inside the `dir` block (or after `cd`), add `sh 'docker-compose -f docker-compose.staging.yml up -d'`. This command will pull the latest AI service image and recreate/start containers as needed, ensuring proper service restart/update.",
+            "status": "done",
+            "testStrategy": "Trigger a build and observe the Jenkins console output to confirm `docker-compose up -d` executes without errors. Check the staging server to see if new containers are started."
+          },
+          {
+            "id": 4,
+            "title": "Add Post-Deployment AI Service Health Check",
+            "description": "Implement a step within the pipeline to verify the successful startup and health of the deployed AI service on the staging environment.",
+            "dependencies": [
+              "17.3"
+            ],
+            "details": "After the `docker-compose up -d` command, add `sh` commands to check the AI service container's status (e.g., `docker ps -f name=ai-service --format \"{{.Status}}\" | grep \"Up\"`) or make a simple HTTP request to a health endpoint of the AI service.",
+            "status": "done",
+            "testStrategy": "Trigger a build and ensure the health check step passes. Manually access the AI service on staging to confirm functionality."
+          },
+          {
+            "id": 5,
+            "title": "Configure Stage Error Handling and Notifications",
+            "description": "Enhance the `Deploy to Staging` stage with error handling mechanisms and configure Jenkins to send notifications based on the stage's success or failure.",
+            "dependencies": [
+              "17.4"
+            ],
+            "details": "Wrap the deployment steps in a `try/catch` block or use Jenkins `post` actions (e.g., `always`, `success`, `failure`) to send email/Slack notifications and potentially perform cleanup or rollback actions on failure.",
+            "status": "done",
+            "testStrategy": "Trigger a build (both successful and intentionally failed, if possible) and verify that the correct notifications are sent and error handling logic is executed."
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "Integrate AI Service into Production Blue Docker Compose",
+        "description": "Add the AI service definition to the `ci-cd/apps/production/docker-compose.blue.yml` file.",
+        "details": "Define a new service entry for the AI service, specifying its image name, exposed ports, volumes, and necessary environment variables for the 'blue' production environment.",
+        "testStrategy": "Manually run `docker-compose -f ci-cd/apps/production/docker-compose.blue.yml config` to check for syntax errors and ensure correct service definition.",
+        "priority": "medium",
+        "dependencies": [
+          13
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 19,
+        "title": "Integrate AI Service into Production Green Docker Compose",
+        "description": "Add the AI service definition to the `ci-cd/apps/production/docker-compose.green.yml` file.",
+        "details": "Define a new service entry for the AI service, specifying its image name, exposed ports, volumes, and necessary environment variables for the 'green' production environment.",
+        "testStrategy": "Manually run `docker-compose -f ci-cd/apps/production/docker-compose.green.yml config` to check for syntax errors and ensure correct service definition.",
+        "priority": "medium",
+        "dependencies": [
+          13
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 20,
+        "title": "Implement Jenkins Production Blue/Green Deployment Stage for AI Service",
+        "description": "Add a Jenkins pipeline stage to deploy the AI service to Production using a Blue/Green deployment strategy.",
+        "details": "Modify `Jenkinsfile` to include a `Deploy to Production (Blue/Green)` stage that orchestrates the deployment using `docker-compose.blue.yml` and `docker-compose.green.yml`, including health checks and traffic switching mechanisms.",
+        "testStrategy": "Trigger a Jenkins build, verify the 'Deploy to Production (Blue/Green)' stage completes, and confirm the AI service is running on the production server with traffic successfully switched.",
+        "priority": "high",
+        "dependencies": [
+          15,
+          18,
+          19
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 21,
+        "title": "Configure Nginx Proxy Manager for AI Service Routing",
+        "description": "Add routing rules in Nginx Proxy Manager to expose the AI service API endpoints to external traffic.",
+        "details": "Create a new proxy host entry in Nginx Proxy Manager, specifying the domain/subdomain, target internal IP address and port of the AI service container, and SSL configuration.",
+        "testStrategy": "After deployment, attempt to access the AI service API endpoint via the configured Nginx URL (e.g., `ai.yourdomain.com/api/v1/predict`) and verify a successful response.",
+        "priority": "high",
+        "dependencies": [
+          17,
+          20
+        ],
+        "status": "in-progress",
+        "subtasks": []
+      },
+      {
+        "id": 22,
+        "title": "End-to-End CI/CD Pipeline Testing and Stabilization",
+        "description": "Conduct comprehensive end-to-end testing of the entire CI/CD pipeline for the AI service, from code commit to production deployment and external accessibility.",
+        "details": "Perform multiple full pipeline runs, monitor logs, verify service functionality in all environments (staging, production), and address any identified issues or instabilities. Document any necessary rollback procedures.",
+        "testStrategy": "Successfully run the entire Jenkins pipeline multiple times, verify service availability and functionality on both staging and production environments through Nginx, and confirm no regressions are introduced.",
+        "priority": "high",
+        "dependencies": [
+          17,
+          20,
+          21
+        ],
+        "status": "todo",
+        "subtasks": []
       }
     ],
     "metadata": {
       "created": "2025-08-03T16:15:30.097Z",
-      "updated": "2025-08-08T04:49:34.767Z",
+      "updated": "2025-08-11T08:23:34.396Z",
       "description": "Tasks for master context"
     }
   }

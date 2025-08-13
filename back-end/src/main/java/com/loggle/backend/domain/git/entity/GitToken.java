@@ -42,24 +42,23 @@ public class GitToken extends BaseEntity {
 
 	private String accessToken;
 
-	private String name;
+	// private String name;
 
 	@ManyToOne(fetch = LAZY)
 	@JoinColumn(name = "user_id", nullable = false)
 	private User user;
 
-	public static GitToken create(GitType type, String accessToken, String name, User user) {
+	public static GitToken create(GitType type, String accessToken, User user) {
 		return GitToken.builder()
 			.type(type)
 			.accessToken(accessToken)
-			.name(name)
 			.user(user)
 			.build();
 	}
 
-	public void update(GitType type, String accessToken, String name) {
+	public void update(GitType type, String accessToken) {
 		this.type = type;
 		this.accessToken = accessToken;
-		this.name = name;
+		// this.name = name;
 	}
 }

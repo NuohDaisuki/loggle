@@ -2,7 +2,7 @@
 
 //프로젝트 목록 조회용 아이템
 export interface ProjectItem {
-  projectId: number;
+  devlogProjectId: number;
   title: string;
   description: string;
   createdAt: string;
@@ -18,20 +18,20 @@ export interface ProjectGetResponse {
 //프로젝트 생성/수정/상세조회용 아이템
 export interface RepositoryItem {
   url: string;
-  type: 'github' | 'gitlab';
+  type: 'GITHUB' | 'GITLAB';
 }
 
 //프로젝트 생성/수정 요청
 export interface ProjectPostPutRequest {
-  name: string;
+  title: string;
   description: string;
   repositories: RepositoryItem[];
 }
 
 //프로젝트 상세 조회용 아이템
 export interface ProjectDetailItem {
-  devlogProjectId: string;
-  name: string;
+  devlogProjectId: number;
+  title: string;
   description: string;
   lastDevlogAt: string; //string? Date? datetime?
   lastCommitAt: string; //string? Date? datetime?

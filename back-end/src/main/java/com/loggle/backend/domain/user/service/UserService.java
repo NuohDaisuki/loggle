@@ -21,13 +21,13 @@ public class UserService {
 	private final EntityValidator entityValidator;
 
 	public UserResponseDto getMyUserInfo(Long userId) {
-		User user = userRepository.findByUserId(userId);
+		User user = entityValidator.validateUser(userId);
 		return userMapper.toDto(user);
 	}
 
 	@Transactional
 	public void updateUser(Long userId, UserUpdateDto dto) {
-		User user = userRepository.findByUserId(userId);
+		User user = entityValidator.validateUser(userId);
 
 		if (dto.getNickname() != null) {
 			user.updateNickname(dto.getNickname());
@@ -41,7 +41,7 @@ public class UserService {
 	}
 
 	public void deleteUser(Long userId) {
-		User user = userRepository.findByUserId(userId);
+		User user = entityValidator.validateUser(userId);
 		userRepository.delete(user);
 	}
 }

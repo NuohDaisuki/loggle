@@ -1,0 +1,65 @@
+import axiosInstance from '@/lib/axios';
+import type {
+  ApiEnvelope,
+  RetroProjectListItem,
+  RetroProjectDetail,
+  CreateRetroProjectDto,
+  InviteCreateResponse,
+} from '@/types/retroProject';
+
+const BASE = '/retro-projects';
+
+export const retroProjectService = {
+  // 목록
+  async list() {
+    const res =
+      await axiosInstance.get<ApiEnvelope<RetroProjectListItem[]>>(BASE);
+    return res.data.data;
+  },
+
+  // 생성 (백엔드 명세는 data=null 이지만, 프론트 UX를 위해 mock에선 id를 리턴하도록 권장)
+  async create(payload: CreateRetroProjectDto) {
+    const res = await axiosInstance.post<
+      ApiEnvelope<{ retroProjectId: number } | null>
+    >(BASE, payload);
+    return res.data.data; // { retroProjectId } | null
+  },
+
+  // 상세
+  async detail(id: number) {
+    const res = await axiosInstance.get<ApiEnvelope<RetroProjectDetail>>(
+      `${BASE}/${id}`
+    );
+    return res.data.data;
+  },
+
+  // 수정
+  async update(
+    id: number,
+    body: Partial<Pick<RetroProjectDetail, 'title' | 'description'>>
+  ) {
+    await axiosInstance.put<ApiEnvelope<null>>(`${BASE}/${id}`, body);
+  },
+
+  // 삭제
+  async remove(id: number) {
+    await axiosInstance.delete<ApiEnvelope<null>>(`${BASE}/${id}`);
+  },
+
+  // 초대 링크 생성 (관리자)
+  async createInviteLink(id: number) {
+    const res = await axiosInstance.post<ApiEnvelope<InviteCreateResponse>>(
+      `${BASE}/${id}/invite`,
+      {}
+    );
+    return res.data.data;
+  },
+
+  // 초대 토큰으로 참여
+  async joinByInvite(inviteToken: string) {
+    const res = await axiosInstance.post<
+      ApiEnvelope<{ retroProjectId: number }>
+    >(`${BASE}/invite`, { inviteToken });
+    return res.data.data;
+  },
+};

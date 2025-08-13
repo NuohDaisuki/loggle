@@ -1,5 +1,6 @@
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -14,11 +15,12 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
-    data:
-      redis:
-        host: ${REDIS_HOST}
-        port: ${REDIS_PORT}
-        password: ${REDIS_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+
   jwt:
     secret: ${JWT_SECRET_KEY}
     token:
@@ -55,3 +57,5 @@ ai:
     commit-fetch-url: ${AI_API_COMMIT_FETCH_URL}
     report-url: ${AI_API_REPORT_URL}
     question-url: ${AI_API_QUESTION_URL}
+    markdown-url: ${AI_API_MARKDOWN_URL}
+    retro-url: ${AI_API_RETRO_URL}
