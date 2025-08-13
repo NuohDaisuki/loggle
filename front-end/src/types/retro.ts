@@ -1,3 +1,9 @@
+// API 응답 공통 타입
+export interface ApiEnvelope<T = any> {
+  message: string;
+  data: T;
+}
+
 // types/retro.ts
 export type RetroTemplate = 'kpt' | 'til' | 'css' | 'NONE';
 
@@ -111,4 +117,11 @@ export interface RetroFolder {
 export interface RetroFoldersResponse {
   message: string;
   data: RetroFolder[];
+}
+
+export interface DevlogForSelection {
+  id: number;
+  title: string;
+  tags: string[];
+  createdAt: string;
 }

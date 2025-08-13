@@ -1,7 +1,7 @@
 import axiosInstance from '@/lib/axios';
 import type { ApiEnvelope } from '@/types/retro';
-import type { ProjectItem, ProjectGetResponse } from '@/types/project';
-import type { DevlogsGetItem, DevlogsGetResponse } from '@/types/devlog';
+import type { ProjectGetResponse } from '@/types/project';
+import type { DevlogsGetResponse } from '@/types/devlog';
 
 // 타입 정의
 export interface DevlogProject {

@@ -1,5 +1,5 @@
-// src/pages/RetroProjectCreate.tsx
-import React, { useEffect, useState } from 'react';
+// src/pages/CreateRetroProject.tsx
+import React, { useEffect, useMemo, useState } from 'react';
 import { SEO } from '@/components/SEO';
 import WSidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
@@ -9,6 +9,10 @@ import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import { IoMdMenu, IoMdArrowBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
+
+// 새로 추가되는 서비스 (가정)
+// 실제 엔드포인트/응답스키마에 맞게 구현 필요
+import { devlogSelectionService } from '@/services/devlogSelectionService';
 
 type RetroType = 'personal' | 'team';
 
@@ -44,7 +48,12 @@ const SegmentedToggle: React.FC<{
   );
 };
 
-export default function RetroProjectCreate() {
+type DevlogProject = {
+  id: number;
+  title: string;
+};
+
+export default function CreateRetroProject() {
   const navigate = useNavigate();
 
   // 사이드바 상태/반응형
@@ -64,17 +73,69 @@ export default function RetroProjectCreate() {
   // 폼 상태
   const [type, setType] = useState<RetroType>('personal');
   const [title, setTitle] = useState('');
+  // 개인용 필드: devlogProjectId 선택
+  const [devlogProjectId, setDevlogProjectId] = useState<number | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 에러 상태
   const [formErrors, setFormErrors] = useState<{
     general?: string;
     title?: string;
+    devlogProjectId?: string;
   }>({});
+
+  // Devlog 프로젝트 목록 상태
+  const [devlogList, setDevlogList] = useState<DevlogProject[]>([]);
+  const [isDevlogLoading, setIsDevlogLoading] = useState(false);
+  const [devlogError, setDevlogError] = useState<string | undefined>(undefined);
+
+  const isPersonal = useMemo(() => type === 'personal', [type]);
+
+  // Devlog 프로젝트 목록 로드
+  const loadDevlogProjects = async () => {
+    setIsDevlogLoading(true);
+    setDevlogError(undefined);
+    try {
+      const res = await devlogSelectionService.getProjects();
+      // ProjectGetResponse.type 구조에 맞춰 data 할당
+      const list = res.data; // [{projectId, title, description?}, ...]
+      // RetroCreate 전용 state에 맞게 변환
+      setDevlogList(
+        list.map((p) => ({ id: p.devlogProjectId, title: p.title }))
+      );
+
+      setDevlogProjectId((prev) => {
+        if (!prev) return '';
+        const exists = list.some((p) => p.devlogProjectId === prev);
+        return exists ? prev : '';
+      });
+    } catch (e: any) {
+      setDevlogError(
+        e?.response?.data?.message ??
+          '개발일지 프로젝트 목록을 불러오지 못했습니다.'
+      );
+      setDevlogList([]);
+      setDevlogProjectId('');
+    } finally {
+      setIsDevlogLoading(false);
+    }
+  };
+
+  // 처음 로드 + 개인/팀 전환 시 개인이면 목록 로딩
+  useEffect(() => {
+    if (isPersonal) {
+      loadDevlogProjects();
+    }
+  }, [isPersonal]);
 
   const validate = () => {
     const errs: typeof formErrors = {};
     if (!title.trim()) errs.title = '프로젝트 제목을 입력해 주세요.';
+    if (isPersonal) {
+      if (!devlogProjectId) {
+        errs.devlogProjectId = '개발일지 프로젝트를 선택해 주세요.';
+      }
+    }
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -86,21 +147,22 @@ export default function RetroProjectCreate() {
     setIsSubmitting(true);
     setFormErrors({});
     try {
-      const created = await retroProjectService.create({
-        title: title.trim(),
-        description: '', // 필요시 채우기
-        isTeam: type === 'team',
-      });
+      // API 명세 반영: 개인/팀에 따라 payload 분기
+      const payload: any = isPersonal
+        ? {
+            title: title.trim(),
+            isTeam: false,
+            devlogProjectId: devlogProjectId, // number
+          }
+        : {
+            title: title.trim(),
+            isTeam: true,
+          };
 
-      // ✅ id 응답이 있으면 상세로 이동
-      if (created?.retroProjectId) {
-        navigate(`/retro-projects/${created.retroProjectId}`, {
-          replace: true,
-        });
-      } else {
-        // (만약 백엔드가 null을 준다면) 목록으로 이동하거나, detail 재호출 전략
-        navigate('/retro-projects');
-      }
+      await retroProjectService.create(payload);
+
+      // 응답 data:null이므로 생성 ID 없음 → 일단 목록으로 이동
+      navigate('/retro-projects', { replace: true });
     } catch (err: any) {
       setFormErrors({
         general:
@@ -162,6 +224,7 @@ export default function RetroProjectCreate() {
 
         {/* 상단 에러 알림 */}
         {formErrors.general && <ErrorAlert>{formErrors.general}</ErrorAlert>}
+        {devlogError && <ErrorAlert>{devlogError}</ErrorAlert>}
 
         {/* 카드 영역 */}
         <form
@@ -187,6 +250,65 @@ export default function RetroProjectCreate() {
               required
             />
           </div>
+
+          {/* 개인 선택 시: Devlog 프로젝트 선택 */}
+          {isPersonal && (
+            <div className='mb-8'>
+              <label
+                htmlFor='devlog-project'
+                className='block text-sm font-medium text-gray-700 mb-2'
+              >
+                개발일지 프로젝트 선택
+              </label>
+
+              <div className='flex gap-3 items-center'>
+                <select
+                  id='devlog-project'
+                  className={`block w-full rounded-md border px-3 py-2 text-sm
+                    ${formErrors.devlogProjectId ? 'border-red-500' : 'border-gray-300'}
+                    focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                  disabled={isDevlogLoading}
+                  value={devlogProjectId === '' ? '' : devlogProjectId}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setDevlogProjectId(v === '' ? '' : Number(v));
+                  }}
+                >
+                  <option value=''>
+                    {isDevlogLoading
+                      ? '불러오는 중...'
+                      : '프로젝트를 선택하세요'}
+                  </option>
+                  {devlogList.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+
+                <Button
+                  type='button'
+                  size='sm'
+                  onClick={loadDevlogProjects}
+                  disabled={isDevlogLoading}
+                >
+                  새로고침
+                </Button>
+              </div>
+
+              {formErrors.devlogProjectId && (
+                <p className='mt-2 text-sm text-red-600'>
+                  {formErrors.devlogProjectId}
+                </p>
+              )}
+
+              {!isDevlogLoading && devlogList.length === 0 && !devlogError && (
+                <p className='mt-2 text-sm text-gray-500'>
+                  등록된 개발일지 프로젝트가 없습니다.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* 하단 버튼 */}
           <div className='mt-10 flex justify-end'>
