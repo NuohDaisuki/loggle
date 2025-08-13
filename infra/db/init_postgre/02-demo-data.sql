@@ -12,10 +12,18 @@ VALUES (1, 'GITHUB', 'REDACTED', null, '2025-08-12 14:24:17.765414',
        (2, 'GITLAB', 'REDACTED', null, '2025-08-12 16:18:41.110449', '2025-08-12 16:18:41.110449');
 
 -- Devlog Project
-INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '킬킬동 개발일지 프로젝트', '킬킬동의 투두리스트', '2025-08-12 16:06:55.727382', null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITHUB"}]', '2025-08-12 14:26:00.849510', '2025-08-12 16:06:55.729925');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories,
+                                   created_at, updated_at)
+VALUES (1, '킬킬동 개발일지 프로젝트', '킬킬동의 투두리스트', '2025-08-12 16:06:55.727382', null, '[
+  {
+    "url": "https://github.com/Toondo-Dev/toondo-api",
+    "type": "GITHUB"
+  }
+]', '2025-08-12 14:26:00.849510', '2025-08-12 16:06:55.729925');
 
 -- Git Devlog Project
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (1, 1);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id)
+VALUES (1, 1);
 
 -- Git Commit
 
@@ -240,18 +248,23 @@ VALUES (1, 1),
        (4, 12);
 
 -- Favorite
-INSERT INTO public.devlog_favorite (created_at, updated_at, devlog_id, user_id) VALUES ('2025-08-12 16:07:40.638490', '2025-08-12 16:07:40.638490', 3, 1);
+INSERT INTO public.devlog_favorite (created_at, updated_at, devlog_id, user_id)
+VALUES ('2025-08-12 16:07:40.638490', '2025-08-12 16:07:40.638490', 3, 1);
 
 -- Retrospective Project
-INSERT INTO public.retrospective_project (owner_id, title, is_team, created_at, updated_at)
-VALUES (1, '개인 회고 프로젝트', false, '2025-08-12 16:11:09.663471', '2025-08-12 16:11:09.663471'),
-       (1, '팀 회고 프로젝트', true, '2025-08-12 16:11:17.702041', '2025-08-12 16:11:17.702041');
+INSERT INTO public.retrospective_project (owner_id, title, is_team, created_at, updated_at, devlog_project_id)
+VALUES (1, '개인 회고 프로젝트', false, '2025-08-12 16:11:09.663471', '2025-08-12 16:11:09.663471', 1),
+       (1, '팀 회고 프로젝트', true, '2025-08-12 16:11:17.702041', '2025-08-12 16:11:17.702041', null);
 
 -- Retrospective member
-INSERT INTO public.retrospective_member (retro_project_id, user_id, joined_at) VALUES (2, 2, '2025-08-12 16:19:46.964195');
+INSERT INTO public.retrospective_member (retro_project_id, user_id, joined_at)
+VALUES (2, 2, '2025-08-12 16:19:46.964195');
 
 -- Retrospective folder
-INSERT INTO public.retrospective_folder (retro_project_id, title, description, created_at, updated_at, template) VALUES (2, '로글 1주차 회고', '로글 프로젝트 1주차 회고', '2025-08-12 16:24:15.367052', '2025-08-12 16:24:15.367052', 'KPT');
+INSERT INTO public.retrospective_folder (retro_project_id, title, description, created_at, updated_at, template)
+VALUES (2, '로글 1주차 회고', '로글 프로젝트 1주차 회고', '2025-08-12 16:24:15.367052', '2025-08-12 16:24:15.367052', 'KPT');
 
 -- Retrospect
-INSERT INTO public.retrospect (retro_project_id, retro_folder_id, user_id, created_at, updated_at, content) VALUES (2, 1, 1, '2025-08-12 16:41:48.039650', '2025-08-12 16:41:48.039650', '{"try": "- 컨트롤러, 서비스, 리포지토리 역할을 더 명확히 구분하고 모듈화를 강화하여 의존성 최소화하기\n- CI/CD 파이프라인에 통합 테스트를 자동화하여 변경 영향 범위를 사전에 검증하는 절차 도입하기\n- API 문서화 도구(Swagger 등)를 활용하여 최신 상태를 유지하고, 신규 기능 확장 시 신속히 연동 가능하게 하기", "keep": "- 환경별 프로퍼티스 파일을 체계적으로 관리하여 배포 환경 차별화를 명확히 한 점\n- 도커 포트 변경으로 포트 충돌 문제를 해결하고 배포환경 안정성을 높인 점\n- 불필요한 파일 정리와 코드 정돈을 통해 유지보수성을 향상시킨 점", "problem": "- TmpToDoController 등 일부 파일에서 역할 분담과 예외 처리 구조가 복잡하여 유지보수가 어려웠던 점\n- 여러 변경사항으로 인해 코드의 의존성과 구조가 복잡해져 확장성과 테스트의 난이도가 높아진 점\n- 배포 환경 변경 후, 환경별 검증 및 테스트 전략이 보다 체계적이지 못했던 점"}');
+INSERT INTO public.retrospect (retro_project_id, retro_folder_id, user_id, created_at, updated_at, content)
+VALUES (2, 1, 1, '2025-08-12 16:41:48.039650', '2025-08-12 16:41:48.039650',
+        '{"try": "- 컨트롤러, 서비스, 리포지토리 역할을 더 명확히 구분하고 모듈화를 강화하여 의존성 최소화하기\n- CI/CD 파이프라인에 통합 테스트를 자동화하여 변경 영향 범위를 사전에 검증하는 절차 도입하기\n- API 문서화 도구(Swagger 등)를 활용하여 최신 상태를 유지하고, 신규 기능 확장 시 신속히 연동 가능하게 하기", "keep": "- 환경별 프로퍼티스 파일을 체계적으로 관리하여 배포 환경 차별화를 명확히 한 점\n- 도커 포트 변경으로 포트 충돌 문제를 해결하고 배포환경 안정성을 높인 점\n- 불필요한 파일 정리와 코드 정돈을 통해 유지보수성을 향상시킨 점", "problem": "- TmpToDoController 등 일부 파일에서 역할 분담과 예외 처리 구조가 복잡하여 유지보수가 어려웠던 점\n- 여러 변경사항으로 인해 코드의 의존성과 구조가 복잡해져 확장성과 테스트의 난이도가 높아진 점\n- 배포 환경 변경 후, 환경별 검증 및 테스트 전략이 보다 체계적이지 못했던 점"}');
