@@ -1,6 +1,6 @@
 services:
   frontend-blue:
-    image: registry.loggle.ideasidus.dev/frontend:master
+    image: registry.loggle.ideasidus.dev/frontend:latest
     container_name: loggle-frontend-blue
     restart: unless-stopped
     depends_on:
@@ -11,7 +11,7 @@ services:
     
 
   backend-blue:
-    image: registry.loggle.ideasidus.dev/backend:master
+    image: registry.loggle.ideasidus.dev/backend:latest
     container_name: loggle-backend-blue
     restart: unless-stopped
     environment:
