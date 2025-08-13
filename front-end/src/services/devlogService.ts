@@ -45,7 +45,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -88,7 +88,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -129,7 +129,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -164,7 +164,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -202,7 +202,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -238,7 +238,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -273,7 +273,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -307,7 +307,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -342,7 +342,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -376,7 +376,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -410,7 +410,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -447,7 +447,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
