@@ -8,7 +8,7 @@ import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-import { retroService, getErrorMessage } from '@/services/retroService';
+import { retroService } from '@/services/retroService';
 
 // 공통 컴포넌트 import
 import { Toast } from '@/components/retro/common/Toast';
@@ -22,46 +22,8 @@ import type {
   Devlog,
   ToastState,
   ConfirmModalState,
+  AIRetroContent,
 } from '@/types/retro';
-
-// 타입 정의
-interface KPTContent {
-  keep: string;
-  problem: string;
-  try: string;
-}
-
-interface TILContent {
-  today: string;
-  insight: string;
-  learned: string;
-}
-
-interface CSSContent {
-  continue: string;
-  stop: string;
-  start: string;
-}
-
-interface NONETextContent {
-  text: string;
-}
-
-interface NONEQAContent {
-  Q1: string;
-  A1: string;
-  Q2: string;
-  A2: string;
-  Q3: string;
-  A3: string;
-}
-
-type AIRetroContent =
-  | KPTContent
-  | TILContent
-  | CSSContent
-  | NONETextContent
-  | NONEQAContent;
 
 const TeamCreateRetro: React.FC = () => {
   const navigate = useNavigate();
@@ -175,8 +137,7 @@ const TeamCreateRetro: React.FC = () => {
       );
       setFolderTemplate(response.data.template);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', '폴더 템플릿을 불러올 수 없습니다');
       // 기본값으로 폴백
       setFolderTemplate('kpt');
     } finally {
@@ -190,8 +151,7 @@ const TeamCreateRetro: React.FC = () => {
       const devlogList = await retroService.fetchDevlogs(retroProjectId);
       setDevlogs(devlogList);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', '개발일지를 불러올 수 없습니다');
     }
   };
 
@@ -215,8 +175,7 @@ const TeamCreateRetro: React.FC = () => {
       setStep('generated');
       showToast('success', 'AI 회고 초안이 생성되었습니다! 🎉');
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', 'AI 회고 생성에 실패했습니다');
     } finally {
       setIsLoadingAI(false);
     }
@@ -241,10 +200,9 @@ const TeamCreateRetro: React.FC = () => {
 
       await retroService.saveRetro(request);
       showToast('success', '회고가 저장되었습니다! 🎉');
-      navigate('/retro');
+      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', '회고 저장에 실패했습니다');
     } finally {
       setIsSubmitting(false);
     }
@@ -258,11 +216,11 @@ const TeamCreateRetro: React.FC = () => {
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           showToast('info', '회고 작성이 취소되었습니다');
-          navigate('/retro');
+          navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
         }
       );
     } else {
-      navigate('/retro');
+      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
     }
   };
 

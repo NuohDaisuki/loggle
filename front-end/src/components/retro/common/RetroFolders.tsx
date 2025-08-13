@@ -3,7 +3,7 @@ import { Folder } from '@/components/atoms/Folder';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { RetroFolder } from '@/types/retro';
-import { retroService, getErrorMessage } from '@/services/retroService';
+import { retroFolderService } from '@/services/retroFolderService';
 
 interface RetroFoldersProps {
   retroFolders?: RetroFolder[];
@@ -64,12 +64,12 @@ const RetroFolders = ({
       setError(null);
 
       try {
-        const data = await retroService.getRetroFolders(currentRetroProjectId);
-        console.log('회고 폴더 목록 로드 성공:', data);
-        setRetroFolders(data);
+        const response = await retroFolderService.list(currentRetroProjectId);
+        console.log('회고 폴더 목록 로드 성공:', response);
+        setRetroFolders(response.data);
       } catch (error) {
         console.error('회고 폴더 목록 로드 실패:', error);
-        setError(getErrorMessage(error));
+        setError('회고 폴더 목록을 불러올 수 없습니다');
       } finally {
         setIsLoading(false);
       }
@@ -202,7 +202,7 @@ const RetroFolders = ({
   // 회고 폴더 클릭 핸들러 - RetroList 페이지로 이동
   const handleRetroFolderClick = (retroFolderId: number) => {
     navigate(
-      `/projects/${currentRetroProjectId}/retros?folderId=${retroFolderId}`
+      `/retro-projects/${currentRetroProjectId}/retros?folderId=${retroFolderId}`
     );
   };
 

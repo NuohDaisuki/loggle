@@ -9,7 +9,10 @@ import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-import { retroService, getErrorMessage } from '@/services/retroService';
+import { retroService } from '@/services/retroService';
+import { devlogSelectionService, type DevlogProject, type DevlogItem } from '@/services/devlogSelectionService';
+import { retroProjectService, type ProjectPermissions } from '@/services/retroProjectService';
+import type { RetroProjectDetail } from '@/types/retroProject';
 // 공통 컴포넌트 import
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
@@ -22,40 +25,9 @@ import type {
   RetroTemplateOption,
   ToastState,
   ConfirmModalState,
+  AIRetroContent,
 } from '@/types/retro';
-// 타입 정의
-interface KPTContent {
-  keep: string;
-  problem: string;
-  try: string;
-}
-interface TILContent {
-  today: string;
-  insight: string;
-  learned: string;
-}
-interface CSSContent {
-  continue: string;
-  stop: string;
-  start: string;
-}
-interface NONETextContent {
-  text: string;
-}
-interface NONEQAContent {
-  Q1: string;
-  A1: string;
-  Q2: string;
-  A2: string;
-  Q3: string;
-  A3: string;
-}
-type AIRetroContent =
-  | KPTContent
-  | TILContent
-  | CSSContent
-  | NONETextContent
-  | NONEQAContent;
+// 타입 정의는 types/retro에서 import
 const PersonalCreateRetro: React.FC = () => {
   const navigate = useNavigate();
   const { projectId } = useParams<{ projectId: string }>();
@@ -66,13 +38,13 @@ const PersonalCreateRetro: React.FC = () => {
     useState<RetroTemplate>('kpt');
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
   const retroProjectId = parseInt(projectId || '1'); // AI 생성된 회고 내용
-  const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(
-    null
-  ); // 상태 관리
+  const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(null); // 상태 관리
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
-  const [devlogs, setDevlogs] = useState<Devlog[]>([]);
+  const [devlogs, setDevlogs] = useState<DevlogItem[]>([]);
+  const [devlogProjects, setDevlogProjects] = useState<DevlogProject[]>([]);
+  const [selectedDevlogProjectId, setSelectedDevlogProjectId] = useState<number | null>(null);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup'); // 에러 및 토스트
   const [toast, setToast] = useState<ToastState | null>(null); // 확인 모달
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
@@ -126,12 +98,17 @@ const PersonalCreateRetro: React.FC = () => {
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [title, description, selectedDevlogIds]); // 개발일지 목록 불러오기
+  }, [title, description, selectedDevlogIds]);   // 개발일지 프로젝트 목록 불러오기
   useEffect(() => {
-    if (isDevlogModalOpen) {
-      fetchDevlogs();
+    fetchDevlogProjects();
+  }, []);
+
+  // 개발일지 목록 불러오기
+  useEffect(() => {
+    if (isDevlogModalOpen && selectedDevlogProjectId) {
+      fetchDevlogs(selectedDevlogProjectId);
     }
-  }, [isDevlogModalOpen]);
+  }, [isDevlogModalOpen, selectedDevlogProjectId]);
   const showToast = (
     type: 'success' | 'error' | 'warning' | 'info',
     message: string
@@ -144,16 +121,40 @@ const PersonalCreateRetro: React.FC = () => {
     onConfirm: () => void
   ) => {
     setConfirmModal({ isOpen: true, title, message, onConfirm });
-  }; // 개발일지 목록 불러오기
-  const fetchDevlogs = async () => {
+  };   
+  
+  // 개발일지 프로젝트 목록 불러오기
+  const fetchDevlogProjects = async () => {
     try {
-      const devlogList = await retroService.fetchDevlogs(retroProjectId);
-      setDevlogs(devlogList);
+      const response = await devlogSelectionService.getProjects();
+      // 사용할 것만 매핑
+      const mappedProjects = response.data.map(project => ({
+        projectId: project.devlogProjectId,
+        title: project.title,
+      }));
+      setDevlogProjects(mappedProjects);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', '개발일지 프로젝트를 불러올 수 없습니다');
     }
-  }; // AI 회고 초안 생성 (개인 프로젝트용)
+  };
+
+  // 특정 프로젝트의 개발일지 목록 불러오기
+  const fetchDevlogs = async (projectId: number) => {
+    try {
+      const response = await devlogSelectionService.getDevlogsByProject(projectId);
+      // 개 매핑
+      const mappedDevlogs = response.data.map(devlog => ({
+        id: devlog.devlogId,
+        title: devlog.title,
+        tags: devlog.tags,
+        createdAt: devlog.createdAt,
+      }));
+      setDevlogs(mappedDevlogs);
+      setSelectedDevlogProjectId(projectId);
+    } catch (error) {
+      showToast('error', '개발일지를 불러올 수 없습니다');
+    }
+  };   // AI 회고 초안 생성 (개인 프로젝트용)
   const generateAIRetro = async () => {
     if (!isOnline || selectedDevlogIds.length === 0) {
       showToast('warning', '개발일지를 선택해주세요');
@@ -161,22 +162,20 @@ const PersonalCreateRetro: React.FC = () => {
     }
     setIsLoadingAI(true);
     try {
-      const request = {
+      const response = await retroService.generateDraft({
         retroProjectId,
         template: selectedTemplate,
         devlogIds: selectedDevlogIds,
-      };
-      const aiRetro = await retroService.generateAIRetro(request);
-      setAiRetroContent(aiRetro);
+      });
+      setAiRetroContent(response.content);
       setStep('generated');
       showToast('success', 'AI 회고 초안이 생성되었습니다! 🎉');
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', 'AI 회고 생성에 실패했습니다');
     } finally {
       setIsLoadingAI(false);
     }
-  }; // 개인 회고 저장
+  };   // 개인 회고 저장
   const handleSaveRetro = async () => {
     if (!aiRetroContent || isSubmitting || !title.trim()) {
       showToast('warning', '회고 제목을 입력해주세요');
@@ -195,12 +194,11 @@ const PersonalCreateRetro: React.FC = () => {
         template: selectedTemplate,
         content: aiRetroContent,
       };
-      await retroService.saveRetro(request);
+      await retroService.create(request);
       showToast('success', '회고가 저장되었습니다! 🎉');
-      navigate('/retro');
+      navigate(`/retro-projects/${projectId}/retros`);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      showToast('error', '회고 저장에 실패했습니다');
     } finally {
       setIsSubmitting(false);
     }
@@ -213,11 +211,11 @@ const PersonalCreateRetro: React.FC = () => {
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           showToast('info', '회고 작성이 취소되었습니다');
-          navigate('/retro');
+          navigate(`/retro-projects/${projectId}/retros`);
         }
       );
     } else {
-      navigate('/retro');
+      navigate(`/retro-projects/${projectId}/retros`);
     }
   }; // 회고 내용 수정
   const handleContentChange = (field: string, value: string) => {
