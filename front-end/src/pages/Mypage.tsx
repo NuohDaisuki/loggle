@@ -33,8 +33,8 @@ const Mypage = () => {
           // 2. 클라이언트 상태 초기화
           clearUserInfo();
           toast.success('로그아웃되었습니다.');
-          // 3. 로그인 페이지로 리다이렉트
-          window.location.replace('/login');
+          // 3. 랜딩 페이지로 리다이렉트
+          window.location.replace('/landing');
         },
         (error: ApiErrorResponse) => {
           // console.error('로그아웃 실패:', error);
@@ -44,7 +44,7 @@ const Mypage = () => {
               return;
             }
             if (error.message === 'UNAUTHORIZED') {
-              navigate('/login');
+              navigate('/landing');
               return;
             }
           }
@@ -131,7 +131,7 @@ const Mypage = () => {
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
           // 로그인이 필요한 경우 로그인 페이지로 이동
-          navigate('/login');
+          navigate('/landing');
         });
     }
   }, [userInfo, setUserInfo, navigate]);
@@ -510,7 +510,7 @@ const Mypage = () => {
             clearUserInfo();
             toast.success('회원 탈퇴가 완료되었습니다.');
             setIsWithdrawModalOpen(false);
-            navigate('/login');
+            navigate('/landing');
           },
           (error) => {
             toast.error(error?.message || '탈퇴에 실패했습니다.');

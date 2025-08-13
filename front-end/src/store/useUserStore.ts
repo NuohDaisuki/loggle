@@ -12,7 +12,7 @@ interface UserInfo {
 //스토어 타입 정의
 interface UserStore {
   userInfo: UserInfo | null;
-  setUserInfo: (user: UserInfo) => void;
+  setUserInfo: (user: UserInfo | null) => void;
   clearUserInfo: () => void;
 }
 

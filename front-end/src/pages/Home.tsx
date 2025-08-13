@@ -107,8 +107,8 @@ const Home = () => {
         })
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
-          // 로그인이 필요한 경우 로그인 페이지로 이동
-          navigate('/login');
+          // 로그인이 필요한 경우 랜딩 페이지로 이동
+          navigate('/landing');
         });
     }
   }, [userInfo, setUserInfo, navigate]);

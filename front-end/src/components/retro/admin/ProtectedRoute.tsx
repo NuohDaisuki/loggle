@@ -20,7 +20,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // 사용자가 인증되지 않은 경우
   if (!user || !user.isAuthenticated) {
-    return <Navigate to='/login' state={{ from: location }} replace />;
+    return <Navigate to='/landing' state={{ from: location }} replace />;
   }
 
   // 관리자 권한이 필요한데 일반 사용자인 경우
