@@ -13,8 +13,8 @@ services:
       - ./data:/var/lib/registry
       - ./auth:/auth
     networks:
-      - nginx-proxy-manager_default
+      - nginx-network
 
 networks:
-  nginx-proxy-manager_default:
+  nginx-network:
     external: true
