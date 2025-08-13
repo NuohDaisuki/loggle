@@ -4,6 +4,7 @@ import authHandler from '@/mocks/handler/authHandler';
 import projectHandler from './handler/projectHandler';
 import retroHandler from './handler/retroHandler';
 import { retroProjectsHandler } from './handler/retroProjectsHandler';
+import userHandler from './handler/userHandler';
 
 export const handlers = [
   ...devlogsHandler,
@@ -11,4 +12,5 @@ export const handlers = [
   ...projectHandler,
   ...retroHandler,
   ...retroProjectsHandler,
+  ...userHandler,
 ];

@@ -120,11 +120,12 @@ const ProjectDetail = () => {
 
   // 정렬 및 필터링된 로그
   const filteredAndSortedLogs = useMemo(() => {
-    let filtered = devlogs;
+    // 프로젝트 ID로 1차 필터링 (API에서 필터되지 않았을 경우 대비)
+    let filtered = devlogs.filter((log) => log.devlogProjectId === projectId);
 
     // 검색 필터링
     if (searchTerm) {
-      filtered = devlogs.filter(
+      filtered = filtered.filter(
         (log) =>
           log.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
           log.tags.some((tag) =>
@@ -151,7 +152,7 @@ const ProjectDetail = () => {
     });
 
     return sorted;
-  }, [devlogs, searchTerm, sortBy, dateFilter]);
+  }, [devlogs, projectId, searchTerm, sortBy, dateFilter]);
 
   // 페이지네이션된 로그
   const pagedLogs = useMemo(() => {
@@ -462,7 +463,8 @@ const ProjectDetail = () => {
               {hasTodayLog ? (
                 <div className='text-center py-8'>
                   <p className='text-gray-600 mb-4'>
-                    오늘의 개발일지가 작성되었습니다!
+                    오늘은 이미 "{project?.title}" 프로젝트의 개발일지를 작성하셨어요. <br/>
+                    추가적인 개발일지 작성을 원하시면 아래 버튼을 클릭해주세요.
                   </p>
                   {/* <Button
                     size='md'
@@ -669,10 +671,10 @@ const ProjectDetail = () => {
                         }}
                       >
                         <Icon
-                          name={log.isFavorite ? 'starFilled' : 'star'}
+                          name={log.favorite ? 'starFilled' : 'star'}
                           size={20}
                           className={
-                            log.isFavorite ? 'text-yellow-400' : 'text-gray-300'
+                            log.favorite ? 'text-yellow-400' : 'text-gray-300'
                           }
                         />
                       </button>

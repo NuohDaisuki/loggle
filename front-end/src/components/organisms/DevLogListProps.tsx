@@ -50,13 +50,13 @@ const DevLogList = ({ logs, onSelect, onToggleFavorite }: DevLogListProps) => {
                   onToggleFavorite && onToggleFavorite(log.devlogId);
                 }}
                 className='focus:outline-none' // 원하는 스타일 추가 가능
-                aria-label={log.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 등록'}
+                aria-label={log.favorite ? '즐겨찾기 해제' : '즐겨찾기 등록'}
               >
                 <Icon
-                  name={log.isFavorite ? 'starFilled' : 'star'}
+                  name={log.favorite ? 'starFilled' : 'star'}
                   size={20}
                   className={
-                    log.isFavorite ? 'text-primary' : 'text-base-muted'
+                    log.favorite ? 'text-primary' : 'text-base-muted'
                   }
                 />
               </button>

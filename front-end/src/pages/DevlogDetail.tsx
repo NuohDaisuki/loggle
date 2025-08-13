@@ -10,20 +10,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'react-toastify';
 import { devlogService } from '@/services/devlogService';
-import type { DevlogDetailGetItem } from '@/types/devlog';
-
-// // DevlogDetail 타입 정의 (필요시)
-// interface DevlogDetail {
-//   devlogProjectId: number;
-//   devlogId: number;
-//   projectName: string;
-//   title: string;
-//   tags: string[];
-//   content: string;
-//   isFavorite: boolean;
-//   createdAt: string;
-//   updatedAt: string;
-// }
+import useDevlogStore from '@/store/useDevlogStore';
 
 const DevlogDetail = () => {
   const navigate = useNavigate();
@@ -34,7 +21,7 @@ const DevlogDetail = () => {
   }, [devlogIdParam]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [devlog, setDevlog] = useState<DevlogDetailGetItem | null>(null);
+  const { devlogDetail, setDevlogDetail } = useDevlogStore();
 
   // 날짜 포맷 함수
   const formatDate = (dateStr: string) => {
@@ -63,21 +50,17 @@ const DevlogDetail = () => {
           (data) => {
             console.log('개발일지 조회 성공:', data);
             const rawFavorite: unknown =
-              (data as any).isFavorite ??
-              (data as any).favorite ??
-              (data as any).is_favorite;
-            const normalizedIsFavorite =
+              (data as any).favorite ;
+            const normalizedFavorite =
               rawFavorite === true ||
               rawFavorite === 'true' ||
               rawFavorite === 1 ||
               rawFavorite === '1';
 
-            setDevlog({ ...data, isFavorite: normalizedIsFavorite });
-          },
-          (error) => {
-            console.error('개발일지 조회 실패:', error);
-          }
-        );
+          setDevlogDetail({ ...data, favorite: normalizedFavorite });
+        }, (error) => {
+          console.error('개발일지 조회 실패:', error);
+        });
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
         alert('개발일지를 불러오는데 실패했습니다.');
@@ -90,27 +73,43 @@ const DevlogDetail = () => {
     fetchDevlogDetail();
   }, [devlogId, navigate]);
 
+  let toggling = false;
+
   // 즐겨찾기 토글
   const handleToggleFavorite = async () => {
-    if (!devlog) return;
-    const id = devlog.devlogId;
-    const willFavorite = !devlog.isFavorite;
+    if (!devlogDetail || toggling) return;
 
-    // Optimistic UI update
-    setDevlog((prev) => (prev ? { ...prev, isFavorite: willFavorite } : prev));
+    toggling = true;
+    const id = devlogDetail.devlogId;
+    const willFavorite = !devlogDetail.favorite;
+
+    // 이전 스냅샷 저장 (실패 시 롤백 용)
+    const prevDetail = useDevlogStore.getState().devlogDetail;
+    const prevList = useDevlogStore.getState().devlogs;
+
+    // 낙관적 업데이트
+    setDevlogDetail({ ...devlogDetail, favorite: willFavorite });
+    {
+      const state = useDevlogStore.getState();
+      const nextList = state.devlogs.map((d) =>
+        d.devlogId === id ? { ...d, favorite: willFavorite } : d
+      );
+      state.setDevlogs(nextList);
+    }
 
     if (willFavorite) {
       devlogService.postFavorite(
         id,
         () => {
           toast.success('즐겨찾기에 추가되었습니다.');
+          toggling = false;
         },
         () => {
-          // revert on fail
-          setDevlog((prev) =>
-            prev ? { ...prev, isFavorite: !willFavorite } : prev
-          );
+          // 실패 시 롤백
+          if (prevDetail) setDevlogDetail(prevDetail);
+          useDevlogStore.getState().setDevlogs(prevList);
           toast.error('즐겨찾기 추가에 실패했습니다.');
+          toggling = false;
         }
       );
     } else {
@@ -118,13 +117,14 @@ const DevlogDetail = () => {
         id,
         () => {
           toast.success('즐겨찾기에서 제거되었습니다.');
+          toggling = false;
         },
         () => {
-          // revert on fail
-          setDevlog((prev) =>
-            prev ? { ...prev, isFavorite: !willFavorite } : prev
-          );
+          // 실패 시 롤백
+          if (prevDetail) setDevlogDetail(prevDetail);
+          useDevlogStore.getState().setDevlogs(prevList);
           toast.error('즐겨찾기 제거에 실패했습니다.');
+          toggling = false;
         }
       );
     }
@@ -132,7 +132,7 @@ const DevlogDetail = () => {
 
   // 개발일지 삭제
   const handleDelete = async () => {
-    if (!devlog) return;
+    if (!devlogDetail) return;
 
     if (
       window.confirm(
@@ -141,17 +141,13 @@ const DevlogDetail = () => {
     ) {
       try {
         // 실제 API 호출
-        await devlogService.deleteDevlog(
-          devlog.devlogId,
-          () => {
-            toast.success('개발일지가 삭제되었습니다.');
-            navigate('/');
-          },
-          (error) => {
-            console.error('개발일지 삭제 실패:', error);
-            toast.error('개발일지 삭제에 실패했습니다.');
-          }
-        );
+        await devlogService.deleteDevlog(devlogDetail.devlogId, () => {
+          toast.success('개발일지가 삭제되었습니다.');
+          navigate('/');
+        }, (error) => {
+          console.error('개발일지 삭제 실패:', error);
+          toast.error('개발일지 삭제에 실패했습니다.');
+        });
       } catch (error) {
         // console.error('개발일지 삭제 실패:', error);
         toast.error('개발일지 삭제에 실패했습니다.');
@@ -172,7 +168,7 @@ const DevlogDetail = () => {
   }
 
   // 데이터 없음
-  if (!devlog) {
+  if (!devlogDetail) {
     return (
       <div className='w-full min-h-screen flex items-center justify-center bg-base-muted-30'>
         <div className='text-center'>
@@ -186,8 +182,8 @@ const DevlogDetail = () => {
   return (
     <>
       <SEO
-        title={`${devlog.title} | Loggle`}
-        description='로글의 개발일지 상세정보 페이지입니다.'
+        title={`${devlogDetail.title} | Loggle`}
+        description="로글의 개발일지 상세정보 페이지입니다."
       />
 
       <div className='w-full h-screen flex flex-row bg-base-muted-30'>
@@ -216,38 +212,38 @@ const DevlogDetail = () => {
             <div className='flex items-center justify-between mb-4'>
               <div>
                 <h1 className='text-2xl font-bold text-base-foreground mb-2'>
-                  {devlog.devlogProjectTitle}
+                  {devlogDetail.devlogProjectTitle}
                 </h1>
                 <p className='text-base-muted'>
-                  {formatDate(devlog.createdAt)} 개발일지
+                  {formatDate(devlogDetail.createdAt)} 개발일지
                 </p>
               </div>
               <button
                 onClick={handleToggleFavorite}
                 className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors group relative'
-                title={devlog.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                title={devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
               >
                 <Icon
-                  name={devlog.isFavorite ? 'starFilled' : 'star'}
+                  name={devlogDetail.favorite ? 'starFilled' : 'star'}
                   size={24}
                   className={
-                    devlog.isFavorite ? 'text-primary' : 'text-base-muted'
+                    devlogDetail.favorite ? 'text-primary' : 'text-base-muted'
                   }
                 />
                 {/* 커스텀 툴팁 */}
                 <div className='absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10'>
-                  {devlog.isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                  {devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
                 </div>
               </button>
             </div>
 
             <h2 className='text-xl font-semibold text-base-foreground mb-3'>
-              {devlog.title}
+              {devlogDetail.title}
             </h2>
 
             {/* 태그 */}
             <div className='flex flex-wrap gap-2'>
-              {devlog.tags.map((tag, index) => (
+              {devlogDetail.tags.map((tag, index) => (
                 <span
                   key={index}
                   className='px-3 py-1 bg-base-muted-30 text-base-foreground border border-base-muted text-sm rounded-full'
@@ -316,20 +312,20 @@ const DevlogDetail = () => {
                   ),
                 }}
               >
-                {devlog.content}
+                {devlogDetail.content}
               </ReactMarkdown>
             </div>
           </div>
 
           {/* 버튼 영역 */}
           <div className='flex justify-center gap-3'>
-            <Button size='md' color='muted' onClick={() => navigate('/')}>
+            <Button size='md' color='muted' onClick={() => window.location.href = '/devlogs'}>
               목록
             </Button>
             <Button
               size='md'
               color='primary'
-              onClick={() => navigate(`/devlogs/${devlog.devlogId}/modify`)}
+              onClick={() => navigate(`/devlogs/${devlogDetail.devlogId}/modify`)}
             >
               수정
             </Button>
