@@ -7,7 +7,6 @@ services:
       - backend-green
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
   backend-green:
@@ -40,7 +39,6 @@ services:
       - ai-green
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
   ai-green:
@@ -61,14 +59,13 @@ services:
       API_V1_STR: ${PROD_API_V1_STR}
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
 networks:
   production-green-network:
+    name: production-green-network
     driver: bridge
     ipam:
       config:
         - subnet: 172.20.1.0/24
-  nginx-proxy-manager_default:
-    external: true
+  
