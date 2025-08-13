@@ -7,7 +7,7 @@ import {
 } from 'react-router-dom';
 import Error from '../pages/Error';
 import Landing from '@/pages/Landing';
-import Login from '@/pages/Login';
+// import Login from '@/pages/Login';
 import Mypage from '@/pages/Mypage';
 import Home from '@/pages/Home';
 import ProjectCreate from '@/pages/ProjectCreate';
@@ -62,7 +62,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
           // 로그인이 필요한 경우 로그인 페이지로 이동
-          navigate('/login');
+          navigate('/landing');
         });
     }
   }, [userInfo, setUserInfo, navigate]);
@@ -80,7 +80,7 @@ const Router = () => {
     <BrowserRouter>
       <Routes>
         <Route path='/landing' element={<Landing />} />
-        <Route path='/login' element={<Login />} />
+        {/* <Route path='/login' element={<Login />} /> */}
         <Route path='/extra-info' element={<ExtraInfoPage />} />
         <Route path='/google-redirect' element={<GoogleRedirect />} />
         <Route path='/' element={<ProtectedRoute children={<Home />} />} />
