@@ -54,6 +54,7 @@ public class RetroProjectService {
 			request.getIsTeam()
 		);
 		retroProjectRepository.save(retroProject);
+		retroMemberRepository.save(RetroMembers.create(owner, retroProject));
 	}
 
 	@Transactional(readOnly = true)
@@ -200,7 +201,7 @@ public class RetroProjectService {
 		Long retroProjectId = Long.parseLong(inviteTokenProvider.getRetroProjectIdFromToken(inviteToken));
 
 		// 해당 회고 프로젝트에 팀원 추가
-		retroMemberService.addMember(retroProjectId, userId, false);
+		retroMemberService.addMember(retroProjectId, userId);
 
 		return retroProjectId;
 	}

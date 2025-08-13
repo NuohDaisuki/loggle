@@ -66,7 +66,7 @@ public class RetroMemberController {
 	) {
 		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
 		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
-		
+
 		retroMemberService.removeMember(retroProjectId, memberId, userId);
 		return ResponseEntity.ok(ApiResult.message("팀원 삭제 성공"));
 	}

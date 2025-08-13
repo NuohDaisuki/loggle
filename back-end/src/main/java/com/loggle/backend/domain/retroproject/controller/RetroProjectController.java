@@ -133,29 +133,29 @@ public class RetroProjectController {
 	}
 
 	@Operation(summary = "회고 프로젝트 수정", description = "회고 프로젝트의 제목과 내용을 수정합니다. 관리자만 수정 가능합니다.")
-	@PutMapping("/{projectId}")
+	@PutMapping("/{retroProjectId}")
 	public ResponseEntity<?> updateProject(
-		@Parameter(description = "프로젝트 ID", required = true) @PathVariable Long projectId,
+		@Parameter(description = "프로젝트 ID", required = true) @PathVariable Long retroProjectId,
 		HttpServletRequest request,
 		@Valid @RequestBody RetroProjectUpdateDto dto
 	) {
 		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
 		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
 
-		retroProjectService.update(userId, projectId, dto);
+		retroProjectService.update(userId, retroProjectId, dto);
 		return ResponseEntity.ok(ApiResult.message("개발일지 프로젝트 수정 성공"));
 	}
 
 	@Operation(summary = "회고 프로젝트 삭제", description = "지정한 프로젝트 ID의 회고 프로젝트를 삭제합니다. 관리자만 삭제 가능합니다.")
-	@DeleteMapping("/{projectId}")
+	@DeleteMapping("/{retroProjectId}")
 	public ResponseEntity<?> deleteProject(
-		@Parameter(description = "프로젝트 ID", required = true) @PathVariable Long projectId,
+		@Parameter(description = "프로젝트 ID", required = true) @PathVariable Long retroProjectId,
 		HttpServletRequest request
 	) {
 		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
 		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
 
-		retroProjectService.delete(userId, projectId);
+		retroProjectService.delete(userId, retroProjectId);
 		return ResponseEntity.ok(ApiResult.message("회고 프로젝트 삭제 성공"));
 	}
 }

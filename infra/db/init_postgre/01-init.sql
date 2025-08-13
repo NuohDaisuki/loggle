@@ -19,7 +19,7 @@ CREATE TABLE retrospective_project
     title            VARCHAR(255),
     is_team          BOOLEAN   NOT NULL DEFAULT FALSE,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    update_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 3. 회고 폴더
@@ -29,6 +29,7 @@ CREATE TABLE retrospective_folder
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
     title            VARCHAR(255),
     description      VARCHAR(255),
+    template         VARCHAR(255),
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -40,8 +41,9 @@ CREATE TABLE retrospect
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
     retro_folder_id  BIGINT REFERENCES retrospective_folder (retro_folder_id),
     user_id          BIGINT    NOT NULL REFERENCES users (user_id),
+    content          TEXT,
     created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    update_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 5. 팀 멤버
@@ -49,10 +51,7 @@ CREATE TABLE retrospective_member
 (
     user_id          BIGINT    NOT NULL REFERENCES users (user_id),
     retro_project_id BIGINT    NOT NULL REFERENCES retrospective_project (retro_project_id),
-    is_admin         BOOLEAN   NOT NULL,
     joined_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, retro_project_id)
 );
 
@@ -84,7 +83,7 @@ CREATE TABLE devlog
 );
 
 -- 8. 개발일지 즐겨찾기
-CREATE TABLE devlog_favorites
+CREATE TABLE devlog_favorite
 (
     favorite_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id     BIGINT    NOT NULL REFERENCES users (user_id),
@@ -160,6 +159,3 @@ CREATE TABLE git_commit
     lang              VARCHAR(50),                                                        -- 주요 프로그래밍 언어 (예: Python)
     license           VARCHAR(50)                                                         -- 저장소 라이선스 (예: MIT, Apache)
 );
-
-INSERT INTO users (email, nickname, profile)
-VALUES ('testuser@example.com', '테스트유저', 'https://example.com/profile.png');
