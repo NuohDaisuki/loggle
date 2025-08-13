@@ -12,4 +12,6 @@ public interface CommitRepository extends JpaRepository<Commit, Long> {
 	List<Commit> findAllByDevlogProjectAndCommitDateAfter(DevlogProject project, OffsetDateTime commitDate);
 
 	List<Commit> findAllByDevlogProject(DevlogProject project);
+
+	List<Commit> findAllByDevlogProjectAndCommitIn(DevlogProject project, List<String> selectedCommitHashes);
 }

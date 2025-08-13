@@ -7,96 +7,15 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack, IoClose } from 'react-icons/io5';
+import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-
-// ✨ 토스트 컴포넌트
-interface ToastProps {
-  message: string;
-  type: 'success' | 'error' | 'warning' | 'info';
-  onClose: () => void;
-}
-
-const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
-  const colors = {
-    success: 'bg-green-50 border-green-200 text-green-700',
-    error: 'bg-red-50 border-red-200 text-red-700',
-    warning: 'bg-yellow-50 border-yellow-200 text-yellow-700',
-    info: 'bg-blue-50 border-blue-200 text-blue-700',
-  };
-
-  const icons = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    info: 'ℹ️',
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => onClose(), 4000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  return (
-    <div
-      className={`fixed top-4 right-4 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm`}
-    >
-      <div className='flex items-center'>
-        <span className='mr-3'>{icons[type]}</span>
-        <div className='flex-1'>
-          <p className='text-sm'>{message}</p>
-        </div>
-        <button onClick={onClose} className='ml-4 hover:opacity-70'>
-          <IoClose className='w-4 h-4' />
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// 네트워크 상태 컴포넌트
-const NetworkStatus: React.FC = () => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  if (isOnline) return null;
-
-  return (
-    <div className='fixed top-16 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-lg shadow-lg z-50'>
-      <div className='flex items-center'>
-        <span className='mr-2'>📶</span>
-        <span className='text-sm'>네트워크 연결이 끊어졌습니다</span>
-      </div>
-    </div>
-  );
-};
+import { retroFolderService } from '@/services/retroFolderService';
+import { Toast } from '@/components/retro/common/Toast';
+import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
+// import type { ToastState, ConfirmModalState } from '@/types/retro';
 
 // 타입 정의
-// interface RetroFolderRequest {
-//   retro_project_id: number;
-//   title: string;
-//   description: string;
-//   template: string;
-// }
-
-// interface ApiResponse {
-//   message: string;
-//   data: null;
-// }
-
-type TemplateType = 'kpt' | 'til' | 'css' | 'free';
+type TemplateType = 'kpt' | 'til' | 'css' | 'none';
 
 interface TemplateOption {
   id: TemplateType;
@@ -114,7 +33,8 @@ const RetroTeamFolderCreate: React.FC = () => {
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('kpt');
-  const isLoading = useState<boolean>(false);
+  // const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // 새로운 상태들
@@ -176,12 +96,12 @@ const RetroTeamFolderCreate: React.FC = () => {
       ],
     },
     {
-      id: 'free',
-      name: '자유 형식 회고',
-      description: '자유로운 형식으로 작성하는 회고',
-      details: ['자유로운 형식으로 팀 회고를 진행합니다'],
+      id: 'none',
+      name: '자유형',
+      description: '자유로운 형식으로 회고',
+      details: ['자유로운 (질문 3개와 답 3개) 형식으로 팀 회고를 진행합니다'],
     },
-  ];
+   ];
 
   // 네트워크 상태 감지
   useEffect(() => {
@@ -301,24 +221,7 @@ const RetroTeamFolderCreate: React.FC = () => {
     }
   };
 
-  // API 호출 함수
-  // const createRetroFolder = async (
-  //   data: RetroFolderRequest
-  // ): Promise<ApiResponse> => {
-  //   const response = await fetch('/api/v1/retro-folders', {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(data),
-  //   });
 
-  //   if (!response.ok) {
-  //     throw new Error(`HTTP Error: ${response.status}`);
-  //   }
-
-  //   return response.json();
-  // };
 
   // 폼 제출 핸들러
   const handleSubmit = async () => {
@@ -340,21 +243,20 @@ const RetroTeamFolderCreate: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // const requestData: RetroFolderRequest = {
-      //   retro_project_id: parseInt(projectId),
-      //   title: title.trim(),
-      //   description: description.trim(),
-      //   template: selectedTemplate,
-      // };
+      const requestData = {
+        retroProjectId: parseInt(projectId),
+        title: title.trim(),
+        description: description.trim(),
+        template: selectedTemplate,
+      };
 
-      //const result = await createRetroFolder(requestData);
+      console.log('폴더 생성 요청 데이터:', requestData);
+      console.log('projectId:', projectId, 'type:', typeof projectId);
 
-      showToast('success', '회고 폴더가 성공적으로 생성되었습니다! 🎉');
+      await retroFolderService.create(requestData);
 
-      // 잠시 후 페이지 이동 (성공 메시지를 보여주기 위해)
-      setTimeout(() => {
-        navigate(`/projects/${projectId}/retro-folders`);
-      }, 1500);
+      navigate(`/retro-projects/${projectId}/folders`);
+    
     } catch (error) {
       console.error('Error creating retro folder:', error);
       handleApiError(error);
@@ -372,11 +274,11 @@ const RetroTeamFolderCreate: React.FC = () => {
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           showToast('info', '회고 폴더 생성이 취소되었습니다');
-          navigate(`/projects/${projectId}/retro-folders`);
+          navigate(`/retro-projects/${projectId}/folders`);
         }
       );
     } else {
-      navigate(`/projects/${projectId}/retro-folders`);
+      navigate(`/retro-projects/${projectId}/folders`);
     }
   };
 

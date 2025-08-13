@@ -2,7 +2,6 @@ package com.loggle.backend.domain.devlogproject.entity;
 
 import com.loggle.backend.domain.git.entity.GitToken;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -28,7 +27,7 @@ public class GitDevlogProject {
 	@JoinColumn(name = "devlog_project_id")
 	private DevlogProject devlogProject;
 
-	@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@MapsId("tokenId")
 	@JoinColumn(name = "token_id")
 	private GitToken gitToken;

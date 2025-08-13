@@ -32,6 +32,26 @@ export default function RetroProjects() {
     run();
   }, []);
 
+    // 프로젝트 카드 클릭 핸들러 - isTeam에 따라 다른 페이지로 이동
+  const handleProjectOpen = (id: number) => {
+    // 클릭된 프로젝트 찾기
+    const project = projects.find(p => p.retroProjectId === id);
+    
+    if (!project) {
+      console.error('프로젝트를 찾을 수 없습니다:', id);
+      return;
+    }
+
+    // isTeam 값에 따라 다른 페이지로 이동
+    if (project.isTeam) {
+      // 팀 프로젝트 → 회고 폴더 리스트 페이지
+      navigate(`/retro-projects/${id}/folders`);
+    } else {
+      // 개인 프로젝트 → 개인 회고 리스트 페이지  
+      navigate(`/retro-projects/${id}/retros`);
+    }
+  };
+
   return (
     <>
       <SEO
@@ -58,7 +78,7 @@ export default function RetroProjects() {
                   <IoMdMenu className='w-6 h-6 text-gray-600' />
                 </button>
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
-                  프로젝트
+                  회고 대시보드
                 </h1>
               </div>
             </div>
@@ -77,7 +97,7 @@ export default function RetroProjects() {
               <RetroProjectsGallery
                 projects={projects ?? []}
                 onCreate={() => navigate('/retro-projects/create')}
-                onOpen={(id) => navigate(`/retro-projects/${id}`)}
+                onOpen={handleProjectOpen}
               />
             )}
           </div>

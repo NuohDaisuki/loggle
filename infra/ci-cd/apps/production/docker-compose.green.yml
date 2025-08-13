@@ -1,6 +1,6 @@
 services:
   frontend-green:
-    image: registry.loggle.ideasidus.dev/frontend:master
+    image: registry.loggle.ideasidus.dev/frontend:latest
     container_name: loggle-frontend-green
     restart: unless-stopped
     depends_on:
@@ -10,7 +10,7 @@ services:
     
 
   backend-green:
-    image: registry.loggle.ideasidus.dev/backend:master
+    image: registry.loggle.ideasidus.dev/backend:latest
     container_name: loggle-backend-green
     restart: unless-stopped
     environment:

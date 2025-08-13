@@ -84,7 +84,7 @@ export const RetroProjectsGallery: React.FC<{
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'>
           {view.map((p) => (
             <RetroProjectCard
-              key={p.repoProjectId}
+              key={p.retroProjectId}
               project={p}
               onClick={onOpen}
             />

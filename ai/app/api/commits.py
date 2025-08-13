@@ -45,12 +45,14 @@ async def analyze_commits(request: CommitAnalyzeRequest):
     Spring에서 호출하여 결과를 바로 받아갑니다.
     """
     try:
+        repoUrl = request.repositoryUrl.strip().rstrip('.git')
+
         effective_start_date = calculate_effective_start_date(request.startDate)
 
         if request.type == "github":
-            collector = GitHubCollector(request.repositoryUrl, request.accessToken)
+            collector = GitHubCollector(repoUrl, request.accessToken)
         else:
-            collector = GitLabCollector(request.repositoryUrl, request.accessToken)
+            collector = GitLabCollector(repoUrl, request.accessToken)
 
         commits_data = await collector.collect_commits(effective_start_date)
         return commits_data

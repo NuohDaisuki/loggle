@@ -5,6 +5,7 @@ import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
+import { toast } from 'react-toastify';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -15,50 +16,10 @@ import { projectService } from '@/services/projectService';
 import type { ProjectItem } from '@/types/project';
 import devlogService from '@/services/devlogService';
 import type { AiRequest } from '@/types/ai';
+import useDevlogStore from '@/store/useDevlogStore';
+import CommitSelectModal from '@/components/organisms/CommitSelectModal';
 
-// ✨ 토스트 컴포넌트
-interface ToastProps {
-  message: string;
-  type: 'success' | 'error' | 'warning' | 'info';
-  onClose: () => void;
-}
-
-const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
-  const colors = {
-    success: 'bg-green-50 border-green-200 text-green-700',
-    error: 'bg-red-50 border-red-200 text-red-700',
-    warning: 'bg-yellow-50 border-yellow-200 text-yellow-700',
-    info: 'bg-blue-50 border-blue-200 text-blue-700',
-  };
-
-  const icons = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    info: 'ℹ️',
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => onClose(), 4000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  return (
-    <div
-      className={`fixed top-4 right-4 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm`}
-    >
-      <div className='flex items-center'>
-        <span className='mr-3'>{icons[type]}</span>
-        <div className='flex-1'>
-          <p className='text-sm'>{message}</p>
-        </div>
-        <button onClick={onClose} className='ml-4 hover:opacity-70'>
-          <IoClose className='w-4 h-4' />
-        </button>
-      </div>
-    </div>
-  );
-};
+// (로컬 커스텀 토스트 제거, react-toastify 사용)
 
 //네트워크 상태 컴포넌트
 const NetworkStatus: React.FC = () => {
@@ -118,11 +79,18 @@ const DevlogCreate = () => {
   //새로운 상태들
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
+  // 커밋 선택 모달 상태 및 저장소 연동
+  const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
+  const [isLoadingCommitList, setIsLoadingCommitList] = useState(false);
+  const { commitList, setCommitList, selectedCommitHashes, setSelectedCommitHashes, setDevlogs } = useDevlogStore();
+
+  const clearCommitSelection = () => {
+    setCommitList([]);
+    setSelectedCommitHashes([]);
+  };
+
   // 에러 처리 상태
-  const [toast, setToast] = useState<{
-    message: string;
-    type: 'success' | 'error' | 'warning' | 'info';
-  } | null>(null);
+  // 로컬 토스트 상태 제거 (react-toastify 사용)
 
   // 확인 모달 상태
   const [confirmModal, setConfirmModal] = useState<{
@@ -144,12 +112,12 @@ const DevlogCreate = () => {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.error('네트워크 연결이 끊어졌습니다');
     };
 
     window.addEventListener('online', handleOnline);
@@ -174,6 +142,13 @@ const DevlogCreate = () => {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [title, content]);
+
+  // 페이지를 벗어날 때(컴포넌트 언마운트) 커밋 목록/선택 초기화
+  useEffect(() => {
+    return () => {
+      clearCommitSelection();
+    };
+  }, []);
 
   // 키보드 단축키 지원: ctrl+enter 누르면 요약, 질문 생성!
   useEffect(() => {
@@ -200,10 +175,15 @@ const DevlogCreate = () => {
 
   // ✨ 질문들을 마크다운 끝에 자동 추가
   useEffect(() => {
-    if (questions.length > 0 && questions.some((q) => q.trim() !== '')) {
+    const validQuestions = (questions || []).filter(
+      (q) => typeof q === 'string' && q.trim() !== ''
+    );
+    if (validQuestions.length > 0) {
       const questionsMarkdown =
         `\n\n## 🤔 생각해볼 질문들\n\n` +
-        questions.map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`).join('');
+        validQuestions
+          .map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`)
+          .join('');
 
       setContent((prevContent) => {
         const contentWithoutQuestions = prevContent.replace(
@@ -231,7 +211,7 @@ const DevlogCreate = () => {
         },
         (error) => {
           console.error('프로젝트 목록 조회 실패:', error);
-          showToast('error', '프로젝트 목록을 불러오는데 실패했습니다');
+          toast.error('프로젝트 목록을 불러오는데 실패했습니다');
         }
       );
       setIsLoadingProjects(false);
@@ -259,12 +239,7 @@ const DevlogCreate = () => {
   }, [isProjectDropdownOpen]);
 
   // 토스트 표시 함수
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
+  // showToast 제거: toast.success / toast.error 직접 사용
 
   // 확인 모달 표시 함수
   const showConfirmModal = (
@@ -300,65 +275,109 @@ const DevlogCreate = () => {
     if (statusCode !== null) {
       switch (statusCode) {
         case 400:
-          showToast('error', '입력 정보를 확인해주세요');
+          toast.error('입력 정보를 확인해주세요');
           return;
         case 401:
-          showToast('error', '로그인이 필요합니다');
+          toast.error('로그인이 필요합니다');
           return;
         case 403:
-          showToast('error', '권한이 없습니다');
+          toast.error('권한이 없습니다');
           return;
         case 404:
-          showToast('error', '리소스를 찾을 수 없습니다');
+          toast.error('리소스를 찾을 수 없습니다');
           return;
         case 429:
-          showToast('warning', '요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
+          toast.error('요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
           return;
         case 500: {
           const msg = String(error?.message ?? '');
           const noCommitsMsgIncluded =
             msg.includes('프리뷰 생성에 실패') &&
             msg.includes('기간 내 사용될 커밋이 없어서');
+          const noAdditionalCommitsMsgIncluded =
+            msg.includes('프리뷰 생성에 실패') &&
+            msg.includes('분석할 커밋 데이터가 없습니다');
+          const tooLargeCommitMsgIncluded =
+            msg.includes('프리뷰 생성에 실패') &&
+            msg.includes('커밋 데이터가 너무 많습니다');
           if (noCommitsMsgIncluded) {
-            showToast('warning', '마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+          toast.error('마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
             return;
           }
-          showToast('error', '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
+          if (tooLargeCommitMsgIncluded) {
+            // 커밋 선택 모달 열고 커밋 목록 조회
+            toast.error('커밋 내용이 너무 많습니다. 커밋을 직접 선택해 주세요.');
+            if (!selectedProjectId) {
+            toast.error('프로젝트를 선택해주세요');
+              return;
+            }
+            setIsCommitModalOpen(true);
+            fetchCommitList(selectedProjectId);
+            return;
+          }
+          if (noAdditionalCommitsMsgIncluded) {
+            toast.error('마지막 개발일지 생성 이후 추가한 커밋이 없습니다.');
+            return;
+          }
+          toast.error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
           return;
         }
         default:
-          showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+          toast.error('오류가 발생했습니다. 다시 시도해주세요');
           return;
       }
     }
 
     // 네트워크 오류 처리
     if (error?.code === 'ERR_NETWORK' || error?.message === '서버 연결 실패') {
-      showToast('error', '네트워크 연결을 확인해주세요');
+      toast.error('네트워크 연결을 확인해주세요');
       return;
     }
 
     // 기본 메시지
-    // showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+    // toast.error('오류가 발생했습니다. 다시 시도해주세요');
   };
 
-  // ✨ AI 요약/질문 생성 API 호출
-  const generateAIContent = async () => {
+  // 커밋 목록 조회
+  const fetchCommitList = (projectId: number) => {
+    setIsLoadingCommitList(true);
+    devlogService.getCommitList(
+      projectId,
+      (data) => {
+        setCommitList(data.data.commits ?? []);
+        setIsLoadingCommitList(false);
+      },
+      (error) => {
+        setIsLoadingCommitList(false);
+          toast.error('커밋 목록을 불러오지 못했습니다');
+        handleApiError(error);
+      }
+    );
+  };
+
+  // 선택 커밋으로 AI 요약/질문 다시 생성
+  const handleCommitSelectConfirm = (selectedCommitHashes: string[]) => {
+    if (!selectedProjectId) {
+      toast.error('프로젝트를 선택해주세요');
+      return;
+    }
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.error('네트워크 연결을 확인해주세요');
       return;
     }
 
-    if (!selectedProjectId) {
-      showToast('warning', '프로젝트를 선택해주세요');
+    if (!selectedCommitHashes || selectedCommitHashes.length === 0) {
+      toast.error('최소 한 개의 커밋을 선택해주세요');
       return;
     }
 
     setIsLoadingAI(true);
     setLoadingType('initial');
+
     const aiRequest: AiRequest = {
       devlogProjectId: selectedProjectId,
       prompt: '',
+      selectedCommitHashes,
     };
 
     devlogService.postAiPreview(
@@ -381,9 +400,12 @@ const DevlogCreate = () => {
           }
 
           const questionsData = data.data.questions || [];
-          const questionsArray = Array.isArray(questionsData)
+          const questionsArrayRaw = Array.isArray(questionsData)
             ? questionsData
-            : [questionsData].filter(Boolean);
+            : [questionsData];
+          const questionsArray = questionsArrayRaw.filter(
+            (q) => typeof q === 'string' && q.trim() !== ''
+          );
           setQuestions(questionsArray);
 
           const summary = data.data.summary;
@@ -396,7 +418,77 @@ const DevlogCreate = () => {
           }
 
           setIsAIContentGenerated(true);
-          showToast('success', 'AI가 질문을 생성했습니다! 🎉');
+          toast.success('선택한 커밋으로 AI가 요약/질문을 생성했습니다! 🎉');
+          setIsCommitModalOpen(false);
+        }
+        setIsLoadingAI(false);
+      },
+      (error) => {
+        handleApiError(error);
+        setIsLoadingAI(false);
+      }
+    );
+  };
+
+  // ✨ AI 요약/질문 생성 API 호출
+  const generateAIContent = async () => {
+    if (!isOnline) {
+      toast.error('네트워크 연결을 확인해주세요');
+      return;
+    }
+
+    if (!selectedProjectId) {
+      toast.error('프로젝트를 선택해주세요');
+      return;
+    }
+
+    setIsLoadingAI(true);
+    setLoadingType('initial');
+    const aiRequest: AiRequest = {
+      devlogProjectId: selectedProjectId,
+      prompt: '',
+      selectedCommitHashes,
+    };
+
+    devlogService.postAiPreview(
+      aiRequest,
+      (data) => {
+        if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
+          const receivedTags = (data.data.tags || []) as string[];
+          const normalizedTags = receivedTags
+            .map((t) => (typeof t === 'string' ? t.trim() : ''))
+            .filter((t) => t);
+          if (normalizedTags.length > 0) {
+            setTags((prev) => {
+              const existing = new Set(prev.map((t) => t.toLowerCase()));
+              const merged: string[] = [...prev];
+              normalizedTags.forEach((t) => {
+                if (!existing.has(t.toLowerCase())) merged.push(t);
+              });
+              return merged;
+            });
+          }
+
+          const questionsData = data.data.questions || [];
+          const questionsArrayRaw = Array.isArray(questionsData)
+            ? questionsData
+            : [questionsData];
+          const questionsArray = questionsArrayRaw.filter(
+            (q) => typeof q === 'string' && q.trim() !== ''
+          );
+          setQuestions(questionsArray);
+
+          const summary = data.data.summary;
+          if (Array.isArray(summary)) {
+            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
+            setContent(summaryContent);
+          } else {
+            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
+            setContent(summaryContent);
+          }
+
+          setIsAIContentGenerated(true);
+          toast.success('AI가 질문을 생성했습니다! 🎉');
         }
         setIsLoadingAI(false);
       },
@@ -410,34 +502,41 @@ const DevlogCreate = () => {
   // ✨ 추가 질문 생성
   const generateAdditionalQuestion = async () => {
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.error('네트워크 연결을 확인해주세요');
       return;
     }
 
     if (!selectedProjectId) {
-      showToast('warning', '프로젝트를 선택해주세요');
+      toast.error('프로젝트를 선택해주세요');
       return;
     }
 
     setLoadingType('additional');
     setIsLoadingAI(true);
     try {
-      devlogService.postAiQuestion({
-        devlogProjectId: selectedProjectId,
-        prompt: '',
-      }, (data) => {
-        if (data.message === '질문 한개 생성 성공') {
-          setQuestions((prev) => [...prev, data.data.question]);
-          showToast('info', '새로운 질문이 추가되었습니다! 💡');
+      devlogService.postAiQuestion(
+        {
+          devlogProjectId: selectedProjectId,
+          prompt: '',
+          selectedCommitHashes,
+        },
+        (data) => {
+          if (data.message === '질문 한개 생성 성공') {
+            const q = data.data.question;
+            if (typeof q === 'string' && q.trim() !== '') {
+              setQuestions((prev) => [...prev, q]);
+            }
+            toast.success('새로운 질문이 추가되었습니다! 💡');
+          }
+          setIsLoadingAI(false);
+        },
+        (error) => {
+          handleApiError(error);
+          setIsLoadingAI(false);
         }
-      }, (error) => {
-        handleApiError(error);
-        setIsLoadingAI(false);
-      });
+      );
     } catch (error) {
-      // handleApiError(error, '추가 질문 생성');
       handleApiError(error);
-    } finally {
       setIsLoadingAI(false);
     }
   };
@@ -447,12 +546,12 @@ const DevlogCreate = () => {
     if (!title.trim() || !content.trim() || isSubmitting) return;
 
     if (!selectedProjectId) {
-      showToast('warning', '프로젝트를 선택해주세요');
+      toast.error('프로젝트를 선택해주세요');
       return;
     }
 
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.error('네트워크 연결을 확인해주세요');
       return;
     }
 
@@ -468,8 +567,18 @@ const DevlogCreate = () => {
         devlogService.postDevlog(
           devLogData,
           () => {
-            showToast('success', '개발일지가 저장되었습니다! 🎉');
-            navigate('/devlogs');
+          toast.success('개발일지가 저장되었습니다! 🎉');
+            clearCommitSelection();
+            // 저장 직후 최신 목록 재조회 후 이동하여 즉시 반영
+            devlogService.getDevlogs(
+              (data) => {
+                setDevlogs(data);
+                navigate('/devlogs');
+              },
+              () => {
+                navigate('/devlogs');
+              }
+            );
           },
           (error) => {
             handleApiError(error);
@@ -491,11 +600,13 @@ const DevlogCreate = () => {
         '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-          showToast('info', '작성이 취소되었습니다');
+          toast.success('작성이 취소되었습니다');
+          clearCommitSelection();
           navigate(-1);
         }
       );
     } else {
+      clearCommitSelection();
       navigate(-1);
     }
   };
@@ -506,14 +617,16 @@ const DevlogCreate = () => {
 
       <NetworkStatus />
 
-      {/* 토스트 알림 */}
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+      {/* toast 알림은 react-toastify 사용 (별도 컴포넌트 없음) */}
+
+      {/* 커밋 선택 모달 */}
+      <CommitSelectModal
+        isOpen={isCommitModalOpen}
+        onClose={() => setIsCommitModalOpen(false)}
+        commits={commitList}
+        isLoading={isLoadingCommitList}
+        onConfirm={handleCommitSelectConfirm}
+      />
 
       {/* organisms/ConfirmModal 사용 (포커스 트랩 포함) */}
       <ConfirmModal
@@ -722,11 +835,8 @@ const DevlogCreate = () => {
                   const newTitle = e.target.value;
                   if (newTitle.length <= MAX_TITLE_LENGTH) {
                     setTitle(newTitle);
-                  } else {
-                    showToast(
-                      'warning',
-                      `제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`
-                    );
+                    } else {
+                      toast.error(`제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`);
                   }
                 }}
                 placeholder='개발일지 제목을 입력하세요'
@@ -784,14 +894,11 @@ const DevlogCreate = () => {
                         const value = newTag.trim();
                         if (!value) return;
                         if (value.length > 20) {
-                          showToast(
-                            'warning',
-                            '태그는 20자 이내로 입력해주세요'
-                          );
+                          toast.error('태그는 20자 이내로 입력해주세요');
                           return;
                         }
                         if (tags.includes(value)) {
-                          showToast('info', '이미 추가된 태그입니다');
+                         toast.success('이미 추가된 태그입니다');
                           return;
                         }
                         setTags((prev) => [...prev, value]);
@@ -811,11 +918,11 @@ const DevlogCreate = () => {
                       const value = newTag.trim();
                       if (!value) return;
                       if (value.length > 20) {
-                        showToast('warning', '태그는 20자 이내로 입력해주세요');
+                       toast.error('태그는 20자 이내로 입력해주세요');
                         return;
                       }
                       if (tags.includes(value)) {
-                        showToast('info', '이미 추가된 태그입니다');
+                       toast.success('이미 추가된 태그입니다');
                         return;
                       }
                       setTags((prev) => [...prev, value]);

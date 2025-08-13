@@ -5,7 +5,7 @@ export interface DevlogItem {
   title: string;
   contents: string;
   tags: string[];
-  is_favorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -17,7 +17,7 @@ export interface DevlogDetail {
   title: string;
   tags: string[];
   content: string;
-  isFavorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,7 +68,7 @@ describe('API 테스트', () => {
 1. **프론트엔드**: 컴포넌트 단위 테스트
 2. **백엔드**: API 엔드포인트 테스트  
 3. **데이터베이스**: 쿼리 성능 테스트`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-07-22',
     updatedAt: '2024-07-22',
   },
@@ -112,7 +112,7 @@ const Button: React.FC<ButtonProps> = ({ children, variant, onClick }) => (
 - 코드 재사용성 30% 향상
 - 개발 시간 20% 단축
 - 버그 발생률 15% 감소`,
-    isFavorite: false,
+    favorite: false,
     createdAt: '2024-07-21',
     updatedAt: '2024-07-21',
   },
@@ -152,7 +152,7 @@ public class JwtTokenProvider {
 - CORS 정책 설정
 - XSS 방지 헤더 추가
 - 토큰 만료 시간 관리`,
-    isFavorite: true,
+    favorite: true,
     createdAt: '2024-07-20',
     updatedAt: '2024-07-20',
   },
@@ -177,7 +177,7 @@ class LogApi {
             title: 'API 테스트 지원 - RestAssured 적용',
             contents: 'REST API의 테스트를 위해 RestAssured를 적용했습니다.',
             tags: ['REST', 'TEST', 'ATDD'],
-            is_favorite: true,
+            favorite: true,
             createdAt: '2024-07-22',
             updatedAt: '2024-07-22',
           },
@@ -187,7 +187,7 @@ class LogApi {
             title: '프론트엔드 컴포넌트 리팩토링',
             contents: '재사용 가능한 컴포넌트로 리팩토링을 진행했습니다.',
             tags: ['React', 'Refactoring', 'Component'],
-            is_favorite: false,
+            favorite: false,
             createdAt: '2024-07-21',
             updatedAt: '2024-07-21',
           },
@@ -197,7 +197,7 @@ class LogApi {
             title: 'Spring Security JWT 구현',
             contents: 'JWT 토큰 기반 인증 시스템을 구현했습니다.',
             tags: ['Spring', 'Security', 'JWT'],
-            is_favorite: true,
+            favorite: true,
             createdAt: '2024-07-20',
             updatedAt: '2024-07-20',
           },
@@ -323,8 +323,8 @@ class LogApi {
         }
 
         // 즐겨찾기 상태 토글
-        mockDevlogDetails[devlogIndex].isFavorite =
-          !mockDevlogDetails[devlogIndex].isFavorite;
+        mockDevlogDetails[devlogIndex].favorite =
+          !mockDevlogDetails[devlogIndex].favorite;
 
         resolve({
           message: '즐겨찾기 상태가 변경되었습니다.',
