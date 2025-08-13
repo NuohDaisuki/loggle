@@ -9,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loggle.backend.domain.devlogproject.entity.DevlogProject;
 import com.loggle.backend.domain.retro.repository.RetroRepository;
 import com.loggle.backend.domain.retrofolder.repository.RetroFolderRepository;
 import com.loggle.backend.domain.retromember.entity.RetroMemberId;
@@ -46,15 +47,30 @@ public class RetroProjectService {
 	private final InviteTokenProvider inviteTokenProvider;
 	private final RetroMemberService retroMemberService;
 
+	@Transactional
 	public void create(Long userId, RetroProjectRequestDto request) {
 		User owner = entityValidator.validateUser(userId);
-		RetroProject retroProject = RetroProject.create(
-			owner,
-			request.getTitle(),
-			request.getIsTeam()
-		);
-		retroProjectRepository.save(retroProject);
-		retroMemberRepository.save(RetroMembers.create(owner, retroProject));
+
+		if (Boolean.TRUE.equals(request.getIsTeam())) {
+			// 팀 회고: devlogProjectId는 반드시 null이어야 함
+			if (request.getDevlogProjectId() != null) {
+				throw new IllegalArgumentException("팀 회고는 devlogProjectId를 지정할 수 없습니다.");
+			}
+			RetroProject rp = RetroProject.createTeam(owner, request.getTitle());
+			retroProjectRepository.save(rp);
+			return;
+		}
+
+		// 개인 회고: devlogProjectId 필수 + 소유권 검증
+		if (request.getDevlogProjectId() == null) {
+			throw new IllegalArgumentException("개인 회고는 devlogProjectId가 필요합니다.");
+		}
+		DevlogProject devlogProject = entityValidator.validateDevlogProject(request.getDevlogProjectId());
+		entityValidator.validateDevlogProjectOwnership(devlogProject, owner);
+
+		RetroProject rp = RetroProject.createPersonal(
+			owner, request.getTitle(), devlogProject);
+		retroProjectRepository.save(rp);
 	}
 
 	@Transactional(readOnly = true)
@@ -147,9 +163,26 @@ public class RetroProjectService {
 	public void update(Long userId, Long retroProjectId, RetroProjectUpdateDto request) {
 		User user = entityValidator.validateUser(userId);
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
+		// 수정은 소유자만 가능
 		entityValidator.validateRetroProjectOwnership(retroProject, user);
 
-		retroProject.update(request.getTitle());
+		// 팀 <-> 개인 전환 불가 (isTeam 수정 없음)
+		if (retroProject.getIsTeam()) {
+			// 팀 회고는 devlogProjectId 수정 불가
+			if (request.getDevlogProjectId() != null) {
+				throw new IllegalArgumentException("팀 회고 프로젝트는 devlogProjectId를 수정할 수 없습니다.");
+			}
+			retroProject.updateTeam(request.getTitle());
+		} else {
+			// 개인 회고: devlogProjectId 수정 가능
+			if (request.getDevlogProjectId() == null) {
+				throw new IllegalArgumentException("개인 회고 프로젝트는 devlogProjectId가 필요합니다.");
+			}
+			DevlogProject newDp = entityValidator.validateDevlogProject(request.getDevlogProjectId());
+			entityValidator.validateDevlogProjectOwnership(newDp, user);
+
+			retroProject.updatePersonal(request.getTitle(), newDp);
+		}
 	}
 
 	public void delete(Long userId, Long retroProjectId) {

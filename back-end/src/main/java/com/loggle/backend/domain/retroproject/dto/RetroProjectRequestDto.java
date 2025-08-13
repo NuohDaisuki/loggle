@@ -19,4 +19,7 @@ public class RetroProjectRequestDto {
 	@NotNull
 	@Schema(description = "팀 회고 여부", example = "true")
 	private Boolean isTeam;
+
+	@Schema(description = "개인 회고일 때 연결할 DevlogProject ID (팀 회고는 미사용)", example = "3")
+	private Long devlogProjectId; // OPTIONAL(개인일 때만 사용)
 }
