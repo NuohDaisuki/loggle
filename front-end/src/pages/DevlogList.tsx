@@ -6,6 +6,7 @@ import { IoIosArrowBack, IoIosArrowForward, IoMdMenu } from 'react-icons/io';
 import DevlogTable from '@/components/organisms/DevlogTable';
 import { SmallSearchInput } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { devlogService } from '@/services/devlogService';
 import { useNavigate } from 'react-router-dom';
@@ -28,6 +29,12 @@ const DevlogList = () => {
 
   // ✅ 필터 상태
   const [, setAvailableTags] = useState<string[]>([]);
+  const [showFavoriteList, setShowFavoriteList] = useState(false);
+
+  // ✅ 즐겨찾기 개수 표시용
+  const favoriteCount = useMemo(() => {
+    return (devlogs ?? []).filter(d => d.favorite).length;
+  }, [devlogs]);
 
   //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
     useEffect(() => {
@@ -70,6 +77,11 @@ const DevlogList = () => {
       );
     }
 
+    // 즐겨찾기 필터
+    if (showFavoriteList) {
+      result = result.filter((devlog) => devlog.favorite);
+    }
+
     // 정렬
     result = [...result].sort((a, b) => {
       const dateA = new Date(a.createdAt ?? 0).getTime();
@@ -78,7 +90,7 @@ const DevlogList = () => {
     });
 
     return result;
-  }, [devlogs, searchTerm, sortOrder]);
+  }, [devlogs, searchTerm, sortOrder, showFavoriteList]);
 
   // ✅ 페이지네이션
   const [page, setPage] = useState(1);
@@ -105,7 +117,7 @@ const DevlogList = () => {
 
   // 즐겨찾기 토글 핸들러
   const handleToggleFavorite = (devlogId: number) => {
-    if(devlogs.find(devlog => devlog.devlogId === devlogId)?.isFavorite) {
+    if(devlogs.find(devlog => devlog.devlogId === devlogId)?.favorite) {
       devlogService.deleteFavorite(devlogId,
         () => {
           console.log('즐겨찾기 토글 성공');
@@ -176,6 +188,32 @@ const DevlogList = () => {
                   개발일지 목록
                 </h2>
                 <div className='flex items-center gap-2'>
+                  {/* 즐겨찾기 버튼 (알약 스타일 + 카운트) */}
+                  <Button
+                    variant="toggle"
+                    onClick={() => {
+                      setShowFavoriteList((prev) => !prev);
+                      setPage(1);
+                    }}
+                    active={showFavoriteList}
+                    aria-pressed={showFavoriteList}
+                    className="flex items-center gap-2"
+                  >
+                    <Icon
+                      name={showFavoriteList ? 'starFilled' : 'star'}
+                      size={16}
+                      className={showFavoriteList ? 'text-white' : 'text-gray-500'}
+                    />
+                    <span className="text-sm font-medium">즐겨찾기</span>
+                    {favoriteCount > 0 && (
+                      <span
+                        className={`ml-1 inline-flex items-center justify-center rounded-full px-2 h-5 text-xs font-semibold
+                          ${showFavoriteList ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'}`}
+                      >
+                        {favoriteCount}
+                      </span>
+                    )}
+                  </Button>
                   {/* ✅ 정렬 토글 */}
                   <div className='flex rounded-full bg-gray-100 p-1 text-sm font-medium'>
                     <Button
