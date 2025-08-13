@@ -12,5 +12,4 @@ import lombok.Getter;
 public class RetroMemberDto {
 
 	private User user;
-	private boolean isLeader;
 }

@@ -123,10 +123,10 @@ public class EntityValidator {
 		}
 
 		// 2. 팀장인지 확인
-		boolean isLeader = retroMemberRepository.existsByUserAndRetroProjectAndIsLeaderTrue(user, retroProject);
-		if (!isLeader) {
-			throw new IllegalArgumentException("해당 회고 프로젝트의 소유자 또는 팀장만 접근할 수 있습니다");
-		}
+		// boolean isLeader = retroMemberRepository.existsByUserAndRetroProjectAndIsLeaderTrue(user, retroProject);
+		// if (!isLeader) {
+		// 	throw new IllegalArgumentException("해당 회고 프로젝트의 소유자 또는 팀장만 접근할 수 있습니다");
+		// }
 	}
 
 	// 회고 프로젝트 멤버 검증 (조회 권한)

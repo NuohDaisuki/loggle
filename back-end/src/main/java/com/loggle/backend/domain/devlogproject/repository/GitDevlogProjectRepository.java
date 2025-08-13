@@ -13,4 +13,8 @@ public interface GitDevlogProjectRepository extends JpaRepository<GitDevlogProje
 	void deleteByDevlogProject_DevlogProjectId(Long projectId);
 
 	List<GitDevlogProject> findByDevlogProject_DevlogProjectId(Long projectId);
+
+	// 특정 GitToken을 참조하는 모든 연결 삭제
+	void deleteByGitToken_TokenId(Long tokenId);
+
 }

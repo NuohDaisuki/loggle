@@ -42,11 +42,11 @@ public class Commit {
 	private String oldFile;
 	private String newFile;
 
-	@Column(columnDefinition = "TEXT")
-	private String oldContents;
-
-	@Column(columnDefinition = "TEXT")
-	private String newContents;
+	// @Column(columnDefinition = "TEXT")
+	// private String oldContents;
+	//
+	// @Column(columnDefinition = "TEXT")
+	// private String newContents;
 
 	@Column(columnDefinition = "TEXT")
 	private String diff;
