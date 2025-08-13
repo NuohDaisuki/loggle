@@ -1,12 +1,24 @@
 import { useState, useEffect } from 'react';
 import { CatPawBadge } from '../atoms/CatPawBadge';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
-import type { CatPawStamp } from '@/data/catPawStamp';
-import { hasStampOnDate } from '@/data/catPawStamp';
+import type { UserStampItem } from '@/types/user';
 
 const weekDays = ['일', '월', '화', '수', '목', '금', '토'] as const;
 
-interface MyShiftCalendarProps {
+// 특정 날짜에 도장이 있는지 확인하는 유틸리티 함수
+export const hasStampOnDate = (stamps: UserStampItem[], date: Date): boolean => {
+  // YYYY-MM-DD 형식으로 날짜 문자열 생성
+  const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+  return stamps.some((stamp) => {
+    // createdAt에서 날짜 부분만 추출 (YYYY-MM-DD)
+    const stampDateString = stamp.createdAt.split('T')[0];
+    return stampDateString === dateString;
+  });
+};
+
+
+interface CalendarProps {
   onDateSelect: (date: Date) => void;
   selectedDate: Date | null;
   data: {
@@ -14,7 +26,7 @@ interface MyShiftCalendarProps {
     month: number;
   } | null;
   onMonthChange?: (year: number, month: number) => void;
-  catPawStamps?: CatPawStamp[];
+  catPawStamps?: UserStampItem[];
 }
 
 /* ---------- 결정적(날짜 기반) 랜덤 유틸: 더 좋은 PRNG ---------- */
@@ -42,8 +54,8 @@ const Calendar = ({
   selectedDate: externalSelectedDate,
   data,
   onMonthChange,
-  catPawStamps = [],
-}: MyShiftCalendarProps) => {
+  catPawStamps,
+}: CalendarProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isMobile, setIsMobile] = useState(window.innerWidth < 1024); // lg 브레이크포인트
 
@@ -225,7 +237,7 @@ const Calendar = ({
               const op = between(r4(), 0.82, 0.98); // 0.82 ~ 0.98
               const origin = `${between(r5(), 30, 70)}% ${between(r6(), 30, 70)}%`;
 
-              const stamped = hasStampOnDate(catPawStamps, cellDate);
+              const stamped = hasStampOnDate(catPawStamps ?? [], cellDate)
 
               return (
                 <div
