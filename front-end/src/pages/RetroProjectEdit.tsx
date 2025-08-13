@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
@@ -6,10 +6,99 @@ import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
-import { IoMdMenu } from 'react-icons/io';
+import { IoMdMenu, IoMdArrowDropdown } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import { retroProjectService } from '@/services/retroProjectService';
+import { devlogSelectionService } from '@/services/devlogSelectionService';
 import type { RetroProjectDetail } from '@/types/retroProject';
+
+type DevlogProject = {
+  id: number;
+  title: string;
+};
+
+// 커스텀 드롭다운 컴포넌트
+const CustomDropdown: React.FC<{
+  options: DevlogProject[];
+  value: number | '';
+  onChange: (value: number | '') => void;
+  placeholder: string;
+  disabled?: boolean;
+  error?: boolean;
+}> = ({ options, value, onChange, placeholder, disabled = false, error = false }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find(option => option.id === value);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative flex-1" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        disabled={disabled}
+        className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
+          ${error ? 'border-red-500' : 'border-gray-300'}
+          ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
+          focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
+      >
+        <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
+          {selectedOption ? selectedOption.title : placeholder}
+        </span>
+        <IoMdArrowDropdown 
+          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+        />
+      </button>
+      
+      {isOpen && !disabled && (
+        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+          {/* 기본 옵션 (null) */}
+          <button
+            type="button"
+            onClick={() => {
+              onChange('');
+              setIsOpen(false);
+            }}
+            className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none text-gray-500"
+          >
+            {placeholder}
+          </button>
+          
+          {options.length === 0 ? (
+            <div className="px-3 py-3 text-sm text-gray-500">
+              선택할 수 있는 옵션이 없습니다.
+            </div>
+          ) : (
+            options.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  onChange(option.id);
+                  setIsOpen(false);
+                }}
+                className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+              >
+                {option.title}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const RetroProjectEdit: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -24,7 +113,18 @@ const RetroProjectEdit: React.FC = () => {
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [devlogProjectId, setDevlogProjectId] = useState<number | undefined>();
+  const [devlogProjectId, setDevlogProjectId] = useState<number | ''>('');
+  
+  // Devlog 프로젝트 목록 상태
+  const [devlogList, setDevlogList] = useState<DevlogProject[]>([]);
+  const [isDevlogLoading, setIsDevlogLoading] = useState(false);
+  const [devlogError, setDevlogError] = useState<string | undefined>(undefined);
+  
+  // 폼 에러 상태
+  const [formErrors, setFormErrors] = useState<{
+    title?: string;
+    devlogProjectId?: string;
+  }>({});
 
   useEffect(() => {
     if (!projectId) {
@@ -35,6 +135,33 @@ const RetroProjectEdit: React.FC = () => {
     loadProject();
   }, [projectId]);
 
+  // Devlog 프로젝트 목록 로드
+  const loadDevlogProjects = async () => {
+    setIsDevlogLoading(true);
+    setDevlogError(undefined);
+    try {
+      const res = await devlogSelectionService.getProjects();
+      const list = res.data;
+      setDevlogList(
+        list.map((p) => ({ id: p.devlogProjectId, title: p.title }))
+      );
+
+      setDevlogProjectId((prev) => {
+        if (!prev) return '';
+        const exists = list.some((p) => p.devlogProjectId === prev);
+        return exists ? prev : '';
+      });
+    } catch (e: any) {
+      setDevlogError(
+        e?.response?.data?.message ??
+          '개발일지 프로젝트 목록을 불러오지 못했습니다.'
+      );
+      setDevlogList([]);
+    } finally {
+      setIsDevlogLoading(false);
+    }
+  };
+
   const loadProject = async () => {
     try {
       setLoading(true);
@@ -42,6 +169,17 @@ const RetroProjectEdit: React.FC = () => {
       setProject(projectData);
       setTitle(projectData.title);
       setDescription(projectData.description || '');
+      
+      // 개인 프로젝트인 경우 개발일지 프로젝트 목록 로드
+      if (!projectData.isTeam) {
+        await loadDevlogProjects();
+        // 기존 devlogProjectId 설정
+        if (projectData.devlogProjectId) {
+          setDevlogProjectId(projectData.devlogProjectId);
+        } else {
+          setDevlogProjectId('');
+        }
+      }
     } catch (error) {
       console.error('프로젝트 로드 실패:', error);
       setError('프로젝트 정보를 불러올 수 없습니다.');
@@ -52,10 +190,29 @@ const RetroProjectEdit: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !project) return;
+    
+    // 폼 유효성 검사
+    const errors: { title?: string; devlogProjectId?: string } = {};
+    
+    if (!title.trim()) {
+      errors.title = '프로젝트 제목을 입력해주세요.';
+    }
+    
+    // 개인 프로젝트인 경우 개발일지 프로젝트 선택 필수
+    if (!project?.isTeam && !devlogProjectId) {
+      errors.devlogProjectId = '개발일지 프로젝트를 선택해주세요.';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    
+    if (!project) return;
 
     try {
       setSaving(true);
+      setFormErrors({}); // 에러 초기화
       
       if (project.isTeam) {
         // 팀 프로젝트 수정
@@ -68,7 +225,7 @@ const RetroProjectEdit: React.FC = () => {
         if (devlogProjectId) {
           await retroProjectService.updatePersonal(project.retroProjectId, {
             title: title.trim(),
-            devlogProjectId
+            devlogProjectId: devlogProjectId as number
           });
         } else {
           await retroProjectService.update(project.retroProjectId, { 
@@ -170,20 +327,23 @@ const RetroProjectEdit: React.FC = () => {
           {/* 수정 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
             <form onSubmit={handleSubmit} className='space-y-6'>
-              <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
-                  프로젝트 제목 *
-                </label>
-                <Input
-                  id="title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="프로젝트 제목을 입력하세요"
-                  required
-                  disabled={saving}
-                />
-              </div>
+                             <div>
+                 <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                   프로젝트 제목 *
+                 </label>
+                 <Input
+                   id="title"
+                   type="text"
+                   value={title}
+                   onChange={(e) => setTitle(e.target.value)}
+                   placeholder="프로젝트 제목을 입력하세요"
+                   required
+                   disabled={saving}
+                 />
+                 {formErrors.title && (
+                   <p className="text-sm text-red-600 mt-1">{formErrors.title}</p>
+                 )}
+               </div>
 
               <div>
                 <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
@@ -202,32 +362,55 @@ const RetroProjectEdit: React.FC = () => {
 
               {/* 개인 프로젝트인 경우 개발일지 프로젝트 선택 */}
               {!project.isTeam && (
-                <div>
-                  <label htmlFor="devlogProjectId" className="block text-sm font-medium text-gray-700 mb-2">
-                    개발일지 프로젝트 ID (선택사항)
+                <div className='mb-8'>
+                  <label
+                    htmlFor='devlog-project'
+                    className='block text-sm sm:text-base font-medium text-gray-700 mb-2'
+                  >
+                    개발일지 프로젝트 선택
                   </label>
-                  <Input
-                    id="devlogProjectId"
-                    type="number"
-                    value={devlogProjectId || ''}
-                    onChange={(e) => setDevlogProjectId(e.target.value ? parseInt(e.target.value) : undefined)}
-                    placeholder="개발일지 프로젝트 ID를 입력하세요"
-                    disabled={saving}
-                  />
-                  <p className="text-sm text-gray-500 mt-1">
-                    개인 프로젝트에서 연결할 개발일지 프로젝트의 ID를 입력하세요.
-                  </p>
+
+                                     <div className='flex flex-col sm:flex-row gap-3'>
+                     <CustomDropdown
+                       options={devlogList}
+                       value={devlogProjectId}
+                       onChange={setDevlogProjectId}
+                       placeholder={isDevlogLoading ? '불러오는 중...' : '프로젝트를 선택하세요'}
+                       disabled={isDevlogLoading}
+                       error={!!devlogError || !!formErrors.devlogProjectId}
+                     />
+
+                     <Button
+                       type='button'
+                       onClick={loadDevlogProjects}
+                       disabled={isDevlogLoading}
+                       className='px-4 py-3 whitespace-nowrap flex items-center justify-center'
+                     >
+                       새로고침
+                     </Button>
+                   </div>
+
+                   {devlogError && (
+                     <p className='text-sm text-red-600 mt-1'>{devlogError}</p>
+                   )}
+                   
+                   {formErrors.devlogProjectId && (
+                     <p className='text-sm text-red-600 mt-1'>{formErrors.devlogProjectId}</p>
+                   )}
                 </div>
               )}
 
-              {/* 프로젝트 정보 표시 */}
-              <div className='bg-gray-50 rounded-lg p-4'>
-                <h3 className='text-sm font-medium text-gray-700 mb-2'>프로젝트 정보</h3>
-                <div className='space-y-1 text-sm text-gray-600'>
-                  <p>타입: {project.isTeam ? '팀 프로젝트' : '개인 프로젝트'}</p>
-                  <p>생성일: {new Date(project.createdAt).toLocaleDateString('ko-KR')}</p>
-                </div>
-              </div>
+               {/* 프로젝트 정보 표시 */}
+               <div className='bg-gray-50 rounded-lg p-4'>
+                 <h3 className='text-sm font-medium text-gray-700 mb-2'>프로젝트 정보</h3>
+                 <div className='space-y-1 text-sm text-gray-600'>
+                   <p>타입: {project.isTeam ? '팀 프로젝트' : '개인 프로젝트'}</p>
+                   <p>생성일: {new Date(project.createdAt).toLocaleDateString('ko-KR')}</p>
+                   {!project.isTeam && project.devlogProjectId && (
+                     <p>연결된 개발일지: {devlogList.find(p => p.id === project.devlogProjectId)?.title || '알 수 없음'}</p>
+                   )}
+                 </div>
+               </div>
 
               {/* 에러 메시지 */}
               {error && (

@@ -87,7 +87,7 @@ const CustomDropdown: React.FC<{
         className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
           ${error ? 'border-red-500' : 'border-gray-300'}
           ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
-          focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
+          focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
       >
         <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
           {selectedOption ? selectedOption.title : placeholder}
