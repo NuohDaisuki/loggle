@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.loggle.backend.domain.auth.jwt.JwtTokenProvider;
+import com.loggle.backend.domain.retroproject.dto.RetroProjectPermissionResponseDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectRequestDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectResponseDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectUpdateDto;
@@ -115,6 +116,20 @@ public class RetroProjectController {
 
 		RetroProjectResponseDto response = retroProjectService.getById(userId, retroProjectId);
 		return ResponseEntity.ok(ApiResult.of("회고 프로젝트 상세 목록 조회 성공", response));
+	}
+
+	@Operation(summary = "회고 프로젝트 권한 조회",
+		description = "현재 로그인 사용자의 회고 프로젝트 권한 플래그를 조회합니다.")
+	@GetMapping("/{retroProjectId}/permissions")
+	public ResponseEntity<?> getPermissions(
+		@PathVariable Long retroProjectId,
+		HttpServletRequest request
+	) {
+		String token = jwtTokenProvider.extractAccessTokenFromCookie(request);
+		Long userId = Long.parseLong(jwtTokenProvider.getUserIdFromToken(token));
+
+		RetroProjectPermissionResponseDto data = retroProjectService.getPermissions(userId, retroProjectId);
+		return ResponseEntity.ok(ApiResult.of("회고 프로젝트 권한 조회 성공", data));
 	}
 
 	@Operation(summary = "회고 프로젝트 수정", description = "회고 프로젝트의 제목과 내용을 수정합니다. 관리자만 수정 가능합니다.")

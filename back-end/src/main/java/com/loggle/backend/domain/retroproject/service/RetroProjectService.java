@@ -2,6 +2,7 @@ package com.loggle.backend.domain.retroproject.service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
@@ -10,8 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.loggle.backend.domain.retro.repository.RetroRepository;
 import com.loggle.backend.domain.retrofolder.repository.RetroFolderRepository;
+import com.loggle.backend.domain.retromember.entity.RetroMemberId;
+import com.loggle.backend.domain.retromember.entity.RetroMembers;
 import com.loggle.backend.domain.retromember.repository.RetroMemberRepository;
 import com.loggle.backend.domain.retromember.service.RetroMemberService;
+import com.loggle.backend.domain.retroproject.dto.RetroProjectPermissionResponseDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectRequestDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectResponseDto;
 import com.loggle.backend.domain.retroproject.dto.RetroProjectUpdateDto;
@@ -106,6 +110,37 @@ public class RetroProjectService {
 		RetroProject retroProject = entityValidator.validateRetroProject(retroProjectId);
 		entityValidator.validateRetroProjectOwnership(retroProject, user);
 		return retroProjectMapper.toDto(retroProject);
+	}
+
+	public RetroProjectPermissionResponseDto getPermissions(Long userId, Long retroProjectId) {
+		User user = entityValidator.validateUser(userId);
+		RetroProject project = entityValidator.validateRetroProject(retroProjectId);
+
+		boolean isOwner = project.getOwner().getUserId().equals(user.getUserId());
+
+		// 개인 프로젝트: 오너만 접근. 폴더 없음.
+		if (!project.getIsTeam()) {
+			// 개인은 사실 이 API 안 써도 되지만, 호출 시 전부 true 주면 프론트 분기 단순화
+			return retroProjectMapper.personalOwner();
+		}
+
+		// 팀 프로젝트
+		// 오너는 최상위 권한
+		if (isOwner) {
+			return retroProjectMapper.teamOwner();
+		}
+
+		// 팀원 여부만 확인 (역할 세분화 필요하면 여기서 분기 확장)
+		RetroMemberId id = new RetroMemberId(retroProjectId, user.getUserId());
+		Optional<RetroMembers> membership = retroMemberRepository.findById(id);
+
+		if (membership.isPresent()) {
+			// 요구사항: "그냥 팀원이면 모든 조회랑, 폴더 안 '회고' 추가/수정/삭제 가능"
+			return retroProjectMapper.teamMember();
+		}
+
+		// 비멤버: 접근 불가(조회도 X) — 필요하면 조회만 허용으로 바꿔도 됨
+		return retroProjectMapper.forbidden();
 	}
 
 	public void update(Long userId, Long retroProjectId, RetroProjectUpdateDto request) {
