@@ -84,9 +84,20 @@ check_ai_health() {
     echo "AI 서비스 헬스 체크를 시작합니다 (컨테이너: ${container_name})..."
     # 18번의 재시도 (총 3분) 동안 FastAPI 서비스가 정상 응답(HTTP 200)을 주는지 확인합니다.
     # 참고: AI 서비스의 /health 엔드포인트가 존재해야 합니다.
-    for i in $(seq 1 18); do
-        # TODO: AI 서비스에 /health 엔드포인트가 없다면 실제 동작하는 경로로 수정해야 합니다.
-        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8000/health" > /dev/null; then
+for i in $(seq 1 18); do
+        # Python을 사용한 헬스 체크
+        if docker exec "${container_name}" python -c "
+import urllib.request
+import sys
+try:
+    response = urllib.request.urlopen('http://localhost:8000/health', timeout=5)
+    if response.getcode() == 200:
+        sys.exit(0)
+    else:
+        sys.exit(1)
+except Exception as e:
+    sys.exit(1)
+" 2>/dev/null; then
             echo "AI 서비스 헬스 체크 통과."
             return 0
         fi
