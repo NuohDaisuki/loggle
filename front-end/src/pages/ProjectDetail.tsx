@@ -463,7 +463,8 @@ const ProjectDetail = () => {
               {hasTodayLog ? (
                 <div className='text-center py-8'>
                   <p className='text-gray-600 mb-4'>
-                    오늘의 개발일지가 작성되었습니다!
+                    오늘은 이미 "{project?.title}" 프로젝트의 개발일지를 작성하셨어요. <br/>
+                    추가적인 개발일지 작성을 원하시면 아래 버튼을 클릭해주세요.
                   </p>
                   {/* <Button
                     size='md'
