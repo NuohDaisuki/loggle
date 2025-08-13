@@ -35,39 +35,64 @@ deploy_inactive_group() {
     echo "배포가 완료되었습니다."
 }
 
-# 애플리케이션의 헬스 체크를 수행하는 함수
-# 인자: $1 - 호스트 IP, $2 - 포트, $3 - 헬스 체크 경로, $4 - 최대 재시도 횟수, $5 - 재시도 간 지연 시간
-check_health() {
-    local host=$1
-    local port=$2
-    local path=$3
-    local max_retries=$4
-    local retry_delay=$5
-    local url="http://${host}:${port}${path}"
+# === 신규 헬스 체크 함수들 ===
+# 각 서비스(frontend, backend, ai)의 상태를 개별적으로 확인하기 위해
+# 기존 check_health 함수를 세분화하고 실제 curl 요청으로 개선합니다.
 
-    echo "${url}에 대한 헬스 체크를 수행합니다 (임시: 실제 체크 대신 60초 대기)..."
+# 프론트엔드 헬스 체크 함수
+# 인자: $1 - 헬스 체크 대상 컨테이너 이름
+check_frontend_health() {
+    local container_name=$1
+    echo "프론트엔드 헬스 체크를 시작합니다 (컨테이너: ${container_name})..."
+    # 12번의 재시도 (총 2분) 동안 Nginx가 정상 응답(HTTP 200)을 주는지 확인합니다.
+    for i in $(seq 1 12); do
+        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:80"; then
+            echo "프론트엔드 헬스 체크 통과."
+            return 0
+        fi
+        echo "프론트엔드 헬스 체크 실패. 10초 후 재시도... (시도 $i/12)"
+        sleep 10
+    done
+    echo "오류: 프론트엔드 헬스 체크에 실패했습니다."
+    return 1
+}
 
-    # TODO: 이 부분은 임시 구현입니다.
-    #       실제 애플리케이션이 정상적으로 작동하고 응답하는지 확인하기 위해
-    #       curl을 사용한 실제 HTTP 헬스 체크 로직으로 교체해야 합니다.
-    #       원래 curl 기반 로직은 아래에 주석 처리되어 있습니다.
-    sleep 180
+# 백엔드 헬스 체크 함수
+# 인자: $1 - 헬스 체크 대상 컨테이너 이름
+check_backend_health() {
+    local container_name=$1
+    echo "백엔드 헬스 체크를 시작합니다 (컨테이너: ${container_name})..."
+    # 24번의 재시도 (총 4분) 동안 Spring Boot Actuator의 상태가 'UP'이 되는지 확인합니다.
+    for i in $(seq 1 24); do
+        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8080/actuator/health" | grep -q '"status":"UP"'; then
+            echo "백엔드 헬스 체크 통과."
+            return 0
+        fi
+        echo "백엔드 헬스 체크 실패. 10초 후 재시도... (시도 $i/24)"
+        sleep 10
+    done
+    echo "오류: 백엔드 헬스 체크에 실패했습니다."
+    return 1
+}
 
-    echo "60초 대기 후 ${url}에 대한 헬스 체크가 통과했다고 가정합니다."
-    return 0 # 현재는 항상 성공을 반환합니다.
-
-    # Original curl-based health check logic (향후 구현을 위한 참고):
-    # for i in $(seq 1 $max_retries); do
-    #     if curl -s -f -o /dev/null --max-time 5 "${url}"; then
-    #         echo "Health check passed for ${url}."
-    #         return 0
-    #     else
-    #         echo "Health check failed for ${url}. Retrying in ${retry_delay} seconds... (Attempt $i/$max_retries)"
-    #         sleep $retry_delay
-    #     fi
-    # done
-    # echo "Health check failed for ${url} after $max_retries attempts."
-    # return 1
+# AI 서비스 헬스 체크 함수
+# 인자: $1 - 헬스 체크 대상 컨테이너 이름
+check_ai_health() {
+    local container_name=$1
+    echo "AI 서비스 헬스 체크를 시작합니다 (컨테이너: ${container_name})..."
+    # 18번의 재시도 (총 3분) 동안 FastAPI 서비스가 정상 응답(HTTP 200)을 주는지 확인합니다.
+    # 참고: AI 서비스의 /health 엔드포인트가 존재해야 합니다.
+    for i in $(seq 1 18); do
+        # TODO: AI 서비스에 /health 엔드포인트가 없다면 실제 동작하는 경로로 수정해야 합니다.
+        if docker exec "${container_name}" curl -s -f --max-time 5 "http://localhost:8000/health"; then
+            echo "AI 서비스 헬스 체크 통과."
+            return 0
+        fi
+        echo "AI 서비스 헬스 체크 실패. 10초 후 재시도... (시도 $i/18)"
+        sleep 10
+    done
+    echo "오류: AI 서비스 헬스 체크에 실패했습니다."
+    return 1
 }
 
 # 현재 실행 중인 환경(blue, green 또는 none)을 감지하는 함수
@@ -105,124 +130,41 @@ OLD_ACTIVE_ENV=$(get_running_env)
 # 만약 실행 중인 환경이 없다면 (첫 배포 또는 모든 컨테이너가 중지된 상태)
 if [ "$OLD_ACTIVE_ENV" == "none" ]; then
     echo "활성 환경을 찾을 수 없습니다. 첫 배포를 위해 'blue'를 활성 환경으로 기본 설정합니다."
-    # 이 배포 후에 'blue' 환경이 활성화될 것입니다.
-    # 따라서 첫 실행 시에는 'blue' 환경을 시작하고, 종료할 이전 환경은 없습니다.
-    CURRENT_ACTIVE_ENV="blue"
+    # 다음 배포 시 blue를 비활성으로 만들어 배포하기 위해, 현재 활성 환경을 green으로 간주합니다.
+    CURRENT_ACTIVE_ENV="green"
 else
     echo "실행 중인 환경 감지: ${OLD_ACTIVE_ENV}"
     # 감지된 환경을 현재 활성 환경으로 설정합니다.
     CURRENT_ACTIVE_ENV="$OLD_ACTIVE_ENV"
 fi
 
-# 현재 활성 환경을 기반으로 비활성 환경 및 관련 파일/포트를 결정합니다.
-if [ "$CURRENT_ACTIVE_ENV" == "blue" ]; then
-    CURRENT_INACTIVE_ENV="green"
-    ACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.blue.yml"
-    INACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.green.yml"
-    ACTIVE_FRONTEND_PORT="8080"
-    ACTIVE_BACKEND_PORT="8081"
-    INACTIVE_FRONTEND_PORT="8082"
-    INACTIVE_BACKEND_PORT="8083"
-    ACTIVE_AI_PORT="8084"
-    INACTIVE_AI_PORT="8085"
-elif [ "$CURRENT_ACTIVE_ENV" == "green" ]; then
+# 현재 활성 환경을 기반으로 비활성 환경 및 관련 파일을 결정합니다.
+if [ "$CURRENT_ACTIVE_ENV" == "green" ]; then
     CURRENT_INACTIVE_ENV="blue"
-    ACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.green.yml"
     INACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.blue.yml"
-    ACTIVE_FRONTEND_PORT="8082"
-    ACTIVE_BACKEND_PORT="8083"
-    INACTIVE_FRONTEND_PORT="8080"
-    INACTIVE_BACKEND_PORT="8081"
-    ACTIVE_AI_PORT="8085"
-    INACTIVE_AI_PORT="8084"
 else
-    # CURRENT_ACTIVE_ENV가 'blue'나 'green'이 아닌 경우 오류 처리
-    echo "오류: 잘못된 활성 환경이 감지되었습니다: ${CURRENT_ACTIVE_ENV}. 'blue' 또는 'green'이어야 합니다."
-    exit 1
+    CURRENT_INACTIVE_ENV="green"
+    INACTIVE_COMPOSE_FILE="${PRODUCTION_APP_DIR}/docker-compose.green.yml"
 fi
 
-echo "현재 활성 환경 (실행 중인 컨테이너 기준): ${CURRENT_ACTIVE_ENV}"
+echo "현재 활성 환경 (실행 중인 컨테이너 기준): ${OLD_ACTIVE_ENV:-none}"
 echo "배포 대상 비활성 환경: ${CURRENT_INACTIVE_ENV}"
 echo "비활성 Compose 파일: ${INACTIVE_COMPOSE_FILE}"
-echo "비활성 프론트엔드 포트: ${INACTIVE_FRONTEND_PORT}"
-echo "비활성 백엔드 포트: ${INACTIVE_BACKEND_PORT}"
 
 # 비활성 그룹에 애플리케이션을 배포합니다.
 deploy_inactive_group "${INACTIVE_COMPOSE_FILE}"
 
+# === 헬스 체크 로직 변경 ===
 # 새로 배포된 비활성 환경에 대한 헬스 체크를 수행합니다.
-echo "비활성 환경에서 헬스 체크를 실행합니다..."
-# 애플리케이션이 노출되는 서버의 실제 IP 주소입니다.
-HOST_IP="172.26.15.73"
+# 기존의 sleep 방식 대신, 새로 정의된 헬스 체크 함수들을 호출합니다.
+# set -e 설정에 따라, 하나의 헬스 체크라도 실패하면 스크립트는 즉시 중단됩니다.
+echo "새로운 컨테이너가 안정적으로 시작될 때까지 30초간 대기합니다..."
+sleep 30
 
-    # 프론트엔드 헬스 체크 (컨테이너 내부에서 실행)
-    local inactive_frontend_container_name=""
-    if [ "${CURRENT_INACTIVE_ENV}" == "blue" ]; then
-        inactive_frontend_container_name="loggle-frontend-blue"
-    elif [ "${CURRENT_INACTIVE_ENV}" == "green" ]; then
-        inactive_frontend_container_name="loggle-frontend-green"
-    fi
-
-    echo "프론트엔드 헬스 체크를 ${inactive_frontend_container_name} 컨테이너 내부에서 수행합니다..."
-    # TODO: 이 부분은 임시 구현입니다.
-    #       실제 애플리케이션이 정상적으로 작동하고 응답하는지 확인하기 위해
-    #       curl을 사용한 실제 HTTP 헬스 체크 로직으로 교체해야 합니다.
-    #       원래 curl 기반 로직은 아래에 주석 처리되어 있습니다.
-    sleep 60 # 프론트엔드가 완전히 시작될 때까지 충분한 시간 대기
-
-    # 실제 헬스 체크 로직 (향후 구현을 위한 참고):
-    # if ! docker exec "${inactive_frontend_container_name}" curl -s -f -o /dev/null --max-time 5 "http://localhost:80/health"; then
-    #     echo "프론트엔드 헬스 체크 실패. 배포를 중단합니다."
-    #     exit 1
-    # fi
-    echo "프론트엔드 헬스 체크가 통과했다고 가정합니다."
-
-
-    # 백엔드 헬스 체크 (컨테이너 내부에서 실행)
-    local inactive_backend_container_name=""
-    if [ "${CURRENT_INACTIVE_ENV}" == "blue" ]; then
-        inactive_backend_container_name="loggle-backend-blue"
-    elif [ "${CURRENT_INACTIVE_ENV}" == "green" ]; then
-        inactive_backend_container_name="loggle-backend-green"
-    fi
-
-    echo "백엔드 헬스 체크를 ${inactive_backend_container_name} 컨테이너 내부에서 수행합니다..."
-    # TODO: 이 부분은 임시 구현입니다.
-    #       실제 애플리케이션이 정상적으로 작동하고 응답하는지 확인하기 위해
-    #       curl을 사용한 실제 HTTP 헬스 체크 로직으로 교체해야 합니다.
-    #       원래 curl 기반 로직은 아래에 주석 처리되어 있습니다.
-    sleep 60 # 백엔드가 완전히 시작될 때까지 충분한 시간 대기
-
-    # 실제 헬스 체크 로직 (향후 구현을 위한 참고):
-    # if ! docker exec "${inactive_backend_container_name}" curl -s -f -o /dev/null --max-time 5 "http://localhost:8080/actuator/health"; then
-    #     echo "백엔드 헬스 체크 실패. 배포를 중단합니다."
-    #     exit 1
-    # fi
-    echo "백엔드 헬스 체크가 통과했다고 가정합니다."
-
-
-    # AI 서비스 헬스 체크 (백엔드 컨테이너 내부에서 실행)
-    local inactive_backend_container_name=""
-    if [ "${CURRENT_INACTIVE_ENV}" == "blue" ]; then
-        inactive_backend_container_name="loggle-backend-blue"
-    elif [ "${CURRENT_INACTIVE_ENV}" == "green" ]; then
-        inactive_backend_container_name="loggle-backend-green"
-    fi
-
-    echo "AI 서비스 헬스 체크를 ${inactive_backend_container_name} 컨테이너 내부에서 수행합니다..."
-    # TODO: 이 부분은 임시 구현입니다.
-    #       실제 애플리케이션이 정상적으로 작동하고 응답하는지 확인하기 위해
-    #       curl을 사용한 실제 HTTP 헬스 체크 로직으로 교체해야 합니다.
-    #       원래 curl 기반 로직은 아래에 주석 처리되어 있습니다.
-    sleep 60 # AI 서비스가 완전히 시작될 때까지 충분한 시간 대기
-
-    # 실제 헬스 체크 로직 (향후 구현을 위한 참고):
-    # if ! docker exec "${inactive_backend_container_name}" curl -s -f -o /dev/null --max-time 5 "http://ai-${CURRENT_INACTIVE_ENV}:8000/health"; then
-    #     echo "AI 서비스 헬스 체크 실패. 배포를 중단합니다."
-    #     exit 1
-    # fi
-    echo "AI 서비스 헬스 체크가 통과했다고 가정합니다."
-
+echo "비활성 환경(${CURRENT_INACTIVE_ENV})에서 헬스 체크를 실행합니다..."
+check_frontend_health "loggle-frontend-${CURRENT_INACTIVE_ENV}"
+check_backend_health "loggle-backend-${CURRENT_INACTIVE_ENV}"
+check_ai_health "loggle-ai-${CURRENT_INACTIVE_ENV}"
 
 echo "비활성 환경에 대한 모든 헬스 체크가 통과되었습니다."
 
