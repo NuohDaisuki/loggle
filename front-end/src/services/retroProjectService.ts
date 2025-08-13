@@ -7,6 +7,15 @@ import type {
   InviteCreateResponse,
 } from '@/types/retroProject';
 
+// 권한 정보 타입 추가
+export interface ProjectPermissions {
+  isOwner: boolean;
+  canRead: boolean;
+  canManageProject: boolean;
+  canManageFolders: boolean;
+  canManageRetros: boolean;
+}
+
 const BASE = '/retro-projects';
 
 export const retroProjectService = {
@@ -44,6 +53,14 @@ export const retroProjectService = {
   // 삭제
   async remove(id: number) {
     await axiosInstance.delete<ApiEnvelope<null>>(`${BASE}/${id}`);
+  },
+
+  // 권한 조회 (프로젝트 타입 구별용)
+  async permissions(id: number) {
+    const res = await axiosInstance.get<ApiEnvelope<ProjectPermissions>>(
+      `${BASE}/${id}/permissions`
+    );
+    return res.data.data;
   },
 
   // 초대 링크 생성 (관리자)

@@ -123,49 +123,40 @@ const Router = () => {
           path='/projects/:id/modify'
           element={<ProtectedRoute children={<ModifyProject />} />}
         />
-        {/* 로그인 설정 후 없앨 부분!!! 인증 없이 접근 가능 페이지 */}
-        <Route path='/personalretro' element={<PersonalCreateRetro />} />
-        <Route path='/teamretro' element={<TeamCreateRetro />} />
-        <Route
-          path='/retro'
-          element={<div>회고 프로젝트 목록 페이지</div>}
-        />{' '}
-        {/* <RetroProjects/> */}
-        <Route
-          path='/projects/:projectId/retro-folders'
-          element={<ProtectedRoute children={<RetroFolderList />} />}
-        />
-        <Route path='/projects/:projectId/retros' element={<RetroList />} />
-        <Route
-          path='/projects/:projectId/retro-folders/create'
-          element={<ProtectedRoute children={<RetroTeamFolderCreate />} />}
-        />
-        <Route
-          path='/projects/:projectId/retros/:retroId'
-          element={<RetroDetails />}
-        />
-        <Route
-          path='/projects/:projectId/retros/:retroId/edit'
-          element={<RetroEdit />}
-        />
-        <Route path='/retro-projects' element={<RetroProjects />} />
-        <Route path='/guide' element={<Guide />} />
-        <Route path='/setting' element={<Setting />} />
+
+        {/* 회고 프로젝트 목록 및 관리 : 중첩 라우트로 정리*/}
+        <Route path='/retro-projects' element={<RetroProjectsLayout />}>
+          <Route index element={<RetroProjects />} />
+          <Route path='create' element={<RetroProjectCreate />} />
+
+          {/* 팀 회고 관련 */}
+          <Route path=':projectId/folders' element={<RetroFolderList />} />
+          <Route path=':projectId/folders/create' element={<RetroTeamFolderCreate />} />
+          
+          <Route path=':projectId/folders/:folderId/retros' element={<RetroList />} />
+          <Route path=':projectId/folders/:folderId/retros/create' element={<TeamCreateRetro />} />
+          <Route path=':projectId/folders/:folderId/retros/:retroId' element={<RetroDetails />} />
+          <Route path=':projectId/folders/:folderId/retros/:retroId/edit' element={<RetroEdit />} />
+
+          {/* 개인 회고 관련 */}
+          <Route path=':projectId/retros' element={<RetroList />} />
+          <Route path=':projectId/retros/create' element={<PersonalCreateRetro />} />
+          <Route path=':projectId/retros/:retroId' element={<RetroDetails />} />
+          <Route path=':projectId/retros/:retroId/edit' element={<RetroEdit />} />
+
+          {/* 가장 일반적인 경로를 맨 마지막에 */}
+          <Route path=':projectId' element={<RetroProjectHome />} />
+        </Route>
+        
         {/* 로딩 테스트 페이지 */}
         <Route
           path='/loading-test'
           element={<LoadingScreen type='initial' />}
         />
-        {/*Retro Projects: 중첩 라우트로 정리*/}
-        <Route path='/retro-projects' element={<RetroProjectsLayout />}>
-          {/* /retro-projects */}
-          <Route index element={<RetroProjects />} />
-          {/* /retro-projects/create */}
-          <Route path='create' element={<RetroProjectCreate />} />
-          {/* /retro-projects/:id */}
-          <Route path=':id' element={<RetroProjectHome />} />
-        </Route>
         {/* 기타 */}
+        <Route path='/guide' element={<Guide />} />
+        <Route path='/setting' element={<Setting />} />
+        
         <Route path='/error' element={<Error />} />
         <Route path='*' element={<Error />} />
       </Routes>

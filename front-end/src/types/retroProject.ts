@@ -4,7 +4,7 @@ export interface ApiEnvelope<T> {
 }
 
 export type RetroProjectListItem = {
-  repoProjectId: number;
+  retroProjectId: number;
   ownerId: number;
   title: string;
   isTeam: boolean;
@@ -12,7 +12,7 @@ export type RetroProjectListItem = {
 };
 
 export type RetroProjectDetail = {
-  repoProjectId: number;
+  retroProjectId: number;
   ownerId: number;
   title: string;
   isTeam: boolean;
