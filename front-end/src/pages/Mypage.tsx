@@ -290,7 +290,7 @@ const Mypage = () => {
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
-                  color='muted'
+                  color='primary'
                   onClick={handleLogoutButton}
                   className='w-[6.25rem] h-[2.25rem]'
                 >
@@ -316,6 +316,14 @@ const Mypage = () => {
                     onChangeProfile={handleProfileChange}
                     onResetProfile={handleOpenResetModal}
                   />
+
+                  <button
+                    type='button'
+                    onClick={() => setIsWithdrawModalOpen(true)}
+                    className='self-start mt-10 text-sm text-gray-500 underline underline-offset-2 hover:text-gray-700'
+                  >
+                    회원 탈퇴
+                  </button>
                 </section>
 
                 {/* 오른쪽: 개인정보 */}
@@ -445,17 +453,7 @@ const Mypage = () => {
                       )}
                     </div>
 
-                    <div className='pt-4'>
-                      <Button
-                        size='md'
-                        width='full'
-                        color='primary'
-                        className='border border-gray-200 h-[2.75rem]'
-                        onClick={() => setIsWithdrawModalOpen(true)}
-                      >
-                        회원 탈퇴
-                      </Button>
-                    </div>
+                    
                   </div>
                 </section>
               </div>
