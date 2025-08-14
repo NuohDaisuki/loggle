@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -35,7 +35,7 @@ const RetroDetail: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const [retro, setRetro] = useState<RetroDetailData | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null); // 로그인 유저 ID (예: AuthContext로부터)
 
@@ -55,7 +55,7 @@ const RetroDetail: React.FC = () => {
       console.error('회고 상세 조회 실패:', error);
       showToast('error', '회고 정보를 불러올 수 없습니다');
     } finally {
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   };
 
@@ -89,7 +89,7 @@ const RetroDetail: React.FC = () => {
     }
   };
 
-  if (isLoading) return <LoadingScreen type='initial' />;
+  // if (isLoading) return <LoadingScreen type='initial' />;
   if (!retro) return <div className='p-4'>회고를 찾을 수 없습니다.</div>;
 
   return (

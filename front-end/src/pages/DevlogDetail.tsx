@@ -4,6 +4,7 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import ReactMarkdown from 'react-markdown';
@@ -11,6 +12,8 @@ import remarkGfm from 'remark-gfm';
 import { toast } from 'react-toastify';
 import { devlogService } from '@/services/devlogService';
 import useDevlogStore from '@/store/useDevlogStore';
+import { userService } from '@/services/userService';
+import useStampStore from '@/store/useStampStore';
 
 const DevlogDetail = () => {
   const navigate = useNavigate();
@@ -21,6 +24,7 @@ const DevlogDetail = () => {
   }, [devlogIdParam]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { devlogDetail, setDevlogDetail } = useDevlogStore();
 
   // 날짜 포맷 함수
@@ -64,7 +68,7 @@ const DevlogDetail = () => {
         );
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
-        alert('개발일지를 불러오는데 실패했습니다.');
+        toast.error('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
       } finally {
         setLoading(false);
@@ -135,28 +139,51 @@ const DevlogDetail = () => {
   const handleDelete = async () => {
     if (!devlogDetail) return;
 
-    if (
-      window.confirm(
-        '개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
-      )
-    ) {
-      try {
-        // 실제 API 호출
-        await devlogService.deleteDevlog(
-          devlogDetail.devlogId,
-          () => {
-            toast.success('개발일지가 삭제되었습니다.');
-            navigate('/');
-          },
-          (error) => {
-            console.error('개발일지 삭제 실패:', error);
-            toast.error('개발일지 삭제에 실패했습니다.');
-          }
-        );
-      } catch (error) {
-        // console.error('개발일지 삭제 실패:', error);
-        toast.error('개발일지 삭제에 실패했습니다.');
-      }
+    // 모달 열기
+    setIsDeleteModalOpen(true);
+  };
+
+  // 실제 삭제 처리 함수
+  const handleConfirmDelete = async () => {
+    if (!devlogDetail) return;
+
+    try {
+      // 실제 API 호출
+      await devlogService.deleteDevlog(
+        devlogDetail.devlogId,
+        () => {
+          // 성공 시 상태 정리
+          const { devlogs, setDevlogs } = useDevlogStore.getState();
+
+          // devlogs 목록에서 삭제된 항목 제거
+          const updatedDevlogs = devlogs.filter(
+            (d) => d.devlogId !== devlogDetail.devlogId
+          );
+          setDevlogs(updatedDevlogs);
+
+          // 발도장 목록도 즉시 갱신
+          userService.stamp(
+            (newStamps) => {
+              useStampStore.getState().setStamps(newStamps);
+            },
+            (error) => {
+              console.error('발도장 목록 갱신 실패:', error);
+            }
+          );
+
+          toast.success('개발일지가 삭제되었습니다.');
+
+          // 홈으로 이동
+          navigate(-1);
+        },
+        (error) => {
+          console.error('개발일지 삭제 실패:', error);
+          toast.error('개발일지 삭제에 실패했습니다.');
+        }
+      );
+    } catch (error) {
+      console.error('개발일지 삭제 실패:', error);
+      toast.error('개발일지 삭제에 실패했습니다.');
     }
   };
 
@@ -348,6 +375,18 @@ const DevlogDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* 삭제 확인 모달 */}
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title='개발일지 삭제'
+        message='개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
+        confirmText='삭제'
+        cancelText='취소'
+        confirmColor='secondary'
+      />
     </>
   );
 };

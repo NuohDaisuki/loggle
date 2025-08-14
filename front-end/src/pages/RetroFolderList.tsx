@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoAdd } from 'react-icons/io5';
-import { IoArrowBack } from 'react-icons/io5';
+import { IoAdd, IoArrowBack } from 'react-icons/io5';
 import RetroFolders from '@/components/retro/common/RetroFolders';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
@@ -24,8 +22,10 @@ const RetroFolderList: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // 상태 관리
-  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(
+    null
+  );
+  const [, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   // 에러 및 토스트
@@ -39,7 +39,8 @@ const RetroFolderList: React.FC = () => {
   };
 
   // 권한 체크 훅 사용 (폴더 관리 권한 필요)
-  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+  // const { permissions: projectPermissions, isLoading: isPermissionLoading } =
+  const { permissions: projectPermissions } = useRetroPermission({
     retroProjectId: parseInt(projectId || '0'),
     requiredPermissions: { canManageFolders: true },
     redirectTo: '/retro-projects',
@@ -111,9 +112,9 @@ const RetroFolderList: React.FC = () => {
     navigate(`/retro-projects/${projectId}/folders/create`);
   };
 
-  if (isLoading || isPermissionLoading) {
-    return <LoadingScreen type='initial' />;
-  }
+  // if (isLoading || isPermissionLoading) {
+  //   return <LoadingScreen type='initial' />;
+  // }
 
   return (
     <>
@@ -167,10 +168,10 @@ const RetroFolderList: React.FC = () => {
                 </button>
                 <div>
                   <h1 className='text-2xl font-bold text-base-foreground'>
-                    {projectInfo?.title || '프로젝트'} 회고 프로젝트
+                    {projectInfo?.title || '프로젝트'}
                   </h1>
                   <p className='text-base-muted mt-1'>
-                    {projectInfo?.title || '프로젝트'} 회고 프로젝트의 폴더 목록을 확인하세요.
+                    {projectInfo?.title || '프로젝트'}
                   </p>
                 </div>
               </div>
@@ -203,7 +204,6 @@ const RetroFolderList: React.FC = () => {
                     회고 폴더 생성
                   </Button>
                 )}
-               
               </div>
             </div>
           </div>
