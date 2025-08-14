@@ -2,9 +2,22 @@ import React from 'react';
 
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'register';
 type ButtonWidth = 'short' | 'long' | 'fit' | 'full';
-type ButtonColor = 'primary' | 'muted' | 'secondary' | 'tertiary' | 'pagination' | 'toggle' | 'icon';
+type ButtonColor =
+  | 'primary'
+  | 'muted'
+  | 'secondary'
+  | 'tertiary'
+  | 'pagination'
+  | 'toggle'
+  | 'icon';
 type ButtonCursor = 'pointer' | 'wait' | 'not-allowed' | 'default';
-type ButtonVariant = 'default' | 'outline' | 'ghost' | 'pagination' | 'toggle' | 'icon';
+type ButtonVariant =
+  | 'default'
+  | 'outline'
+  | 'ghost'
+  | 'pagination'
+  | 'toggle'
+  | 'icon';
 
 interface ButtonProps {
   size?: ButtonSize;
@@ -75,9 +88,9 @@ const colorStyles: Record<
   { active: string; hover: string; pressed: string }
 > = {
   primary: {
-    active: 'bg-primary-bg text-primary',
-    hover: 'hover:bg-primary hover:text-white',
-    pressed: 'active:bg-primary-dark active:text-white',
+    active: 'bg-yellow-400 text-white', // 기본 상태: 선명한 노랑 + 진한 글씨
+    hover: 'hover:bg-yellow-500 hover:text-white', // hover 시 조금 더 진한 노랑
+    pressed: 'active:bg-yellow-600 active:text-white', // 클릭 시 진한 노랑
   },
   muted: {
     active: 'bg-base-muted-30 text-base-muted',
@@ -115,7 +128,8 @@ const variantStyles: Record<ButtonVariant, string> = {
   default: '',
   outline: 'border border-gray-300 bg-transparent hover:bg-gray-50',
   ghost: 'bg-transparent hover:bg-gray-100',
-  pagination: 'min-w-[2rem] h-8 text-sm font-medium rounded-lg transition-all duration-200 px-2',
+  pagination:
+    'min-w-[2rem] h-8 text-sm font-medium rounded-lg transition-all duration-200 px-2',
   toggle: 'px-3 py-1 rounded-full transition-colors duration-200',
   icon: 'p-2 rounded-lg transition-colors duration-200',
 };
@@ -213,7 +227,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             ? 'bg-base-muted text-white cursor-not-allowed'
             : `${colorStyles[color].active} ${colorStyles[color].hover} ${colorStyles[color].pressed} cursor-${cursor}`
         }
-        font-semibold 
+        font-normal
         shadow-xs 
         focus-visible:outline-2 
         focus-visible:outline-offset-2 
@@ -229,4 +243,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 );
 
-export type { ButtonProps, ButtonSize, ButtonWidth, ButtonColor, ButtonVariant };
+export type {
+  ButtonProps,
+  ButtonSize,
+  ButtonWidth,
+  ButtonColor,
+  ButtonVariant,
+};
