@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
@@ -7,33 +7,32 @@ import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack, IoPencil, IoTrash, IoSettings } from 'react-icons/io5';
-import { IoTimeOutline, IoPerson } from 'react-icons/io5';
+import { IoTimeOutline } from 'react-icons/io5';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-import type { ToastState, ConfirmModalState, AIRetroContent, RetroTemplate } from '@/types/retro';
-import { retroService, type RetroItem } from '@/services/retroService';
-import { retroProjectService, type RetroProjectDetail } from '@/services/retroProjectService';
+import type { ToastState, ConfirmModalState } from '@/types/retro';
+import { retroService } from '@/services/retroService';
+import { retroProjectService } from '@/services/retroProjectService';
 import { retroFolderService, type RetroFolder } from '@/services/retroFolderService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 import type { RetroDetailResponse } from '@/services/retroService';
 
 interface RetroDetail extends RetroDetailResponse {
-  template?: RetroTemplate;
-  content?: AIRetroContent;
+  template?: string;
+  content?: any;
 }
 
 const RetroDetails: React.FC = () => {
   const { projectId, folderId, retroId } = useParams<{ projectId: string; folderId?: string; retroId: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // 상태 관리
   const [retroDetail, setRetroDetail] = useState<RetroDetail | null>(null);
-  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
-  const [folderInfo, setFolderInfo] = useState<RetroFolder | null>(null);
+  const [projectInfo, setProjectInfo] = useState<any>(null);
+  const [, setFolderInfo] = useState<RetroFolder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -383,7 +382,7 @@ const RetroDetails: React.FC = () => {
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
         confirmText='삭제'
         cancelText='취소'
-        confirmColor='danger'
+        confirmColor='secondary'
       />
       <SEO
         title={pageTitle}
