@@ -66,8 +66,9 @@ public class DevlogMapper {
 			.commitHash(representative.getCommit())
 			.message(representative.getMessage())
 			.commitDate(representative.getCommitDate())
-			.repositoryName(representative.getRepos()) // 또는 getRepositoryName()
-			.changedFilesCount(commitGroup.size()) // 그룹 내 파일 수
+			.repositoryName(representative.getRepos())
+			.changedFilesCount(commitGroup.size())
+			.isUsed(representative.getIsUsed())
 			.build();
 	}
 }

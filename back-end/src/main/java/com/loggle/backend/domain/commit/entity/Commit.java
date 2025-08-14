@@ -58,4 +58,10 @@ public class Commit {
 	private String status;
 	private String lang;
 	private String license;
+
+	// 새로 추가: AI 프리뷰에 사용되었는지 여부
+	@Builder.Default
+	@Column(nullable = false)
+	private Boolean isUsed = false;
+	
 }
