@@ -63,7 +63,7 @@ const DevlogDetail = () => {
         });
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
-        alert('개발일지를 불러오는데 실패했습니다.');
+        toast.error('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
       } finally {
         setLoading(false);
