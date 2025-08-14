@@ -824,7 +824,7 @@ const DevlogCreate = () => {
                           (p) => p.devlogProjectId === selectedProjectId
                         )?.title
                       }
-                      " 프로젝트에만 작성 가능합니다.
+                      " 프로젝트에서 작성 가능합니다.
                     </p>
                   )}
 
