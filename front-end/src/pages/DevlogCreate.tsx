@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
@@ -18,6 +18,33 @@ import devlogService from '@/services/devlogService';
 import type { AiRequest } from '@/types/ai';
 import useDevlogStore from '@/store/useDevlogStore';
 import CommitSelectModal from '@/components/organisms/CommitSelectModal';
+
+const Q_HEADER = '## 🤔 생각해볼 질문들';
+
+const formatQuestion = (n: number, q: string) =>
+  `${n}. ${q}\n\n   *답변:* \n\n`;
+
+// 초기 질문 묶음을 문서 끝에 붙임 (헤더 포함)
+function appendInitialQuestionsAtEnd(doc: string, qs: string[]) {
+  if (!qs.length) return doc;
+  const base = doc.trimEnd();
+  const header = base.length ? `\n\n${Q_HEADER}\n\n` : `${Q_HEADER}\n\n`;
+  const body = qs.map((q, i) => formatQuestion(i + 1, q)).join('');
+  return base + header + body;
+}
+
+// 추가 질문 한 개를 문서 끝에 붙임
+function appendOneQuestionAtEnd(doc: string, q: string, nextNumber?: number) {
+  const base = doc.trimEnd();
+  if (base.includes(Q_HEADER)) {
+    // 헤더가 이미 있으면 번호만 이어붙임
+    const n = typeof nextNumber === 'number' ? nextNumber : 1;
+    return base + `\n` + formatQuestion(n, q);
+  }
+  // 헤더가 없으면 헤더부터 새로 생성
+  return base + `\n\n${Q_HEADER}\n\n` + formatQuestion(1, q);
+}
+
 
 // (로컬 커스텀 토스트 제거, react-toastify 사용)
 
@@ -179,6 +206,43 @@ const DevlogCreate = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [title, content]);
 
+  // 브라우저 뒤로가기 시에도 ConfirmModal 노출 (사전 차단 없이 이벤트 시점에만 복귀)
+  const popstateHandlerRef = useRef<((e: PopStateEvent) => void) | null>(null);
+  useEffect(() => {
+    const handlePopState = () => {
+      const hasUnsaved = !!(title.trim() || content.trim());
+      if (!hasUnsaved) return;
+      // 일단 뒤로가기로 이동된 상태를 즉시 복귀
+      window.history.go(1);
+      // 모달 오픈 후 확인 시 실제로 뒤로가기 수행
+      showConfirmModal(
+        '작성 취소',
+        '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
+        () => {
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          toast.success('작성이 취소되었습니다');
+          clearCommitSelection();
+          // 잠시 리스너 해제 후 실제 뒤로가기
+          if (popstateHandlerRef.current) {
+            window.removeEventListener('popstate', popstateHandlerRef.current as any);
+          }
+          navigate(-1);
+          // 뒤로간 이후 현재 페이지로 다시 올 경우를 대비해 재등록
+          setTimeout(() => {
+            if (popstateHandlerRef.current) {
+              window.addEventListener('popstate', popstateHandlerRef.current as any);
+            }
+          }, 0);
+        }
+      );
+    };
+    popstateHandlerRef.current = handlePopState as any;
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [title, content, navigate]);
+
   // 페이지를 벗어날 때(컴포넌트 언마운트) 커밋 목록/선택 초기화
   useEffect(() => {
     return () => {
@@ -215,26 +279,26 @@ const DevlogCreate = () => {
   }, [title, content, isAIContentGenerated, isSubmitting, isLoadingAI]);
 
   // ✨ 질문들을 마크다운 끝에 자동 추가
-  useEffect(() => {
-    const validQuestions = (questions || []).filter(
-      (q) => typeof q === 'string' && q.trim() !== ''
-    );
-    if (validQuestions.length > 0) {
-      const questionsMarkdown =
-        `\n\n## 🤔 생각해볼 질문들\n\n` +
-        validQuestions
-          .map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`)
-          .join('');
+  // useEffect(() => {
+  //   const validQuestions = (questions || []).filter(
+  //     (q) => typeof q === 'string' && q.trim() !== ''
+  //   );
+  //   if (validQuestions.length > 0) {
+  //     const questionsMarkdown =
+  //       `\n\n## 🤔 생각해볼 질문들\n\n` +
+  //       validQuestions
+  //         .map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`)
+  //         .join('');
 
-      setContent((prevContent) => {
-        const contentWithoutQuestions = prevContent.replace(
-          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
-          ''
-        );
-        return contentWithoutQuestions + questionsMarkdown;
-      });
-    }
-  }, [questions]);
+  //     setContent((prevContent) => {
+  //       const contentWithoutQuestions = prevContent.replace(
+  //         /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
+  //         ''
+  //       );
+  //       return contentWithoutQuestions + questionsMarkdown;
+  //     });
+  //   }
+  // }, [questions]);
 
   // 프로젝트 목록 가져오기 및 초기 선택 적용
   useEffect(() => {
@@ -457,25 +521,20 @@ const DevlogCreate = () => {
               return merged;
             });
           }
-
-          const questionsData = data.data.questions || [];
-          const questionsArrayRaw = Array.isArray(questionsData)
-            ? questionsData
-            : [questionsData];
-          const questionsArray = questionsArrayRaw.filter(
-            (q) => typeof q === 'string' && q.trim() !== ''
-          );
-          setQuestions(questionsArray);
-
+          
+          const questionsArray = (Array.isArray(data.data.questions) ? data.data.questions : [data.data.questions])
+            .filter((q: unknown) => typeof q === 'string' && q.trim() !== '') as string[];
+    
           const summary = data.data.summary;
-          if (Array.isArray(summary)) {
-            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
-            setContent(summaryContent);
-          } else {
-            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
-            setContent(summaryContent);
-          }
-
+          const summaryContent = Array.isArray(summary)
+            ? `# 요약\n\n${summary.join('\n\n')}`
+            : (summary ? `# 요약\n\n${summary}` : '');
+    
+          // 요약 + (문서 끝) 질문 블록 추가
+          const nextDoc = appendInitialQuestionsAtEnd(summaryContent, questionsArray);
+          setContent(nextDoc);
+          setQuestions(questionsArray);
+    
           setIsAIContentGenerated(true);
           toast.success('선택한 커밋으로 AI가 요약/질문을 생성했습니다! 🎉');
           setIsCommitModalOpen(false);
@@ -514,9 +573,14 @@ const DevlogCreate = () => {
         },
         (data) => {
           if (data.message === '질문 한개 생성 성공') {
-            const q = data.data.question;
-            if (typeof q === 'string' && q.trim() !== '') {
-              setQuestions((prev) => [...prev, q]);
+            const q = String(data.data.question || '').trim();
+            if (q) {
+              setQuestions((prev) => {
+                const next = [...prev, q];
+                // 문서 맨 끝에만 추가 (기존 본문 보존)
+                setContent((prevDoc) => appendOneQuestionAtEnd(prevDoc, q, next.length));
+                return next;
+              });
             }
             toast.success('새로운 질문이 추가되었습니다! 💡');
           }
