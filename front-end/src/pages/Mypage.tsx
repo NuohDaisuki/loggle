@@ -332,7 +332,7 @@ const Mypage = () => {
                     )}
                     {/* 액세스 토큰 관리 */}
                     <div className='mt-6'>
-                      <h3 className='text-base font-medium text-gray-800 mb-3'>액세스 토큰<p className='text-[11px] text-gray-500 ml-1'>GitHub 및 GitLab 토큰은 각 1개만 등록할 수 있습니다.</p></h3>
+                                            <h3 className='text-base font-medium text-gray-800 mb-3'>액세스 토큰<p className='text-[11px] text-gray-500 ml-1'>GitHub 및 GitLab 토큰은 각 1개만 등록할 수 있습니다.</p></h3>
                       
                       <div className='space-y-2'>
                         {tokens.length === 0 ? (
@@ -374,40 +374,46 @@ const Mypage = () => {
                           </Button>
                         </div>
                       ) : (
-                        <div className='mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2'>
-                          <select
-                            value={newProvider}
-                            onChange={(e) => setNewProvider(e.target.value as Provider)}
-                            className='text-sm border rounded px-2 py-1 w-full sm:w-auto'
-                          >
-                            <option value='GitHub'>GitHub</option>
-                            <option value='GitLab'>GitLab</option>
-                          </select>
-                          <input
-                            type='text'
-                            placeholder='액세스 토큰 입력'
-                            value={newToken}
-                            onChange={(e) => setNewToken(e.target.value)}
-                            className='w-full sm:flex-1 text-sm border rounded px-3 py-2'
-                          />
-                          <Button
-                            size='xs'
-                            color='primary'
-                            variant='outline'
-                            onClick={handleRegisterToken}
-                            className='text-xs px-3 py-2 w-full sm:w-auto'
-                          >
-                            등록하기
-                          </Button>
-                          <Button
-                            size='xs'
-                            variant='outline'
-                            onClick={() => setShowAddForm(false)}
-                            className='text-xs px-3 py-2 w-full sm:w-auto'
-                          >
-                            취소
-                          </Button>
-                          
+                        <div className='mt-3 space-y-3'>
+                          <div className='mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2'>
+                            <select
+                              value={newProvider}
+                              onChange={(e) => setNewProvider(e.target.value as Provider)}
+                              className='text-sm border rounded px-2 py-1 w-full sm:w-auto'
+                            >
+                              <option value='GitHub'>GitHub</option>
+                              <option value='GitLab'>GitLab</option>
+                            </select>
+                            <input
+                              type='text'
+                              placeholder='액세스 토큰 입력'
+                              value={newToken}
+                              onChange={(e) => setNewToken(e.target.value)}
+                              className='w-full sm:flex-1 text-sm border rounded px-3 py-2'
+                            />
+                            <Button
+                              size='xs'
+                              color='primary'
+                              variant='outline'
+                              onClick={handleRegisterToken}
+                              className='text-xs px-3 py-2 w-full sm:w-auto'
+                            >
+                              등록하기
+                            </Button>
+                            <Button
+                              size='xs'
+                              variant='outline'
+                              onClick={() => setShowAddForm(false)}
+                              className='text-xs px-3 py-2 w-full sm:w-auto'
+                            >
+                              취소
+                            </Button>
+                          </div>
+                          <div className="text-right">
+                            <a href="/token-guide" target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">
+                              토큰 생성 가이드 보기
+                            </a>
+                          </div>
                         </div>
                       )}
                     </div>
