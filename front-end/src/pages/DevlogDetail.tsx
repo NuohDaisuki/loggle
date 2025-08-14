@@ -12,6 +12,8 @@ import remarkGfm from 'remark-gfm';
 import { toast } from 'react-toastify';
 import { devlogService } from '@/services/devlogService';
 import useDevlogStore from '@/store/useDevlogStore';
+import { userService } from '@/services/userService';
+import useStampStore from '@/store/useStampStore';
 
 const DevlogDetail = () => {
   const navigate = useNavigate();
@@ -158,6 +160,16 @@ const DevlogDetail = () => {
             (d) => d.devlogId !== devlogDetail.devlogId
           );
           setDevlogs(updatedDevlogs);
+
+          // 발도장 목록도 즉시 갱신
+          userService.stamp(
+            (newStamps) => {
+              useStampStore.getState().setStamps(newStamps);
+            },
+            (error) => {
+              console.error('발도장 목록 갱신 실패:', error);
+            }
+          );
 
           toast.success('개발일지가 삭제되었습니다.');
 
