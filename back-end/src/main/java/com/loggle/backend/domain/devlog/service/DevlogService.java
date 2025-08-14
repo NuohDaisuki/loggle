@@ -186,10 +186,6 @@ public class DevlogService {
 			// 커밋이 있을 경우에만 DB 저장 및 lastCommitAt 업데이트
 			if (!allFetchedCommits.isEmpty()) {
 				saveCommitsAndUpdateLastCommitTime(project, allFetchedCommits);
-			} else {
-				// 커밋이 없어도 lastCommitAt는 업데이트 (이 시점까지는 확인했다는 의미)
-				project.updateLastCommitAt(OffsetDateTime.now());
-				devlogProjectRepository.save(project);
 			}
 
 			return allFetchedCommits;
