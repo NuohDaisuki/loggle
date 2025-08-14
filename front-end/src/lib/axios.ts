@@ -74,7 +74,7 @@ axiosInstance.interceptors.response.use(
     const status = error.response?.status;
     const message = error.response?.data?.message;
     const originalRequest = error.config;
-    const setUserInfo = useUserStore((state) => state.setUserInfo);
+    const { setUserInfo } = useUserStore.getState();
 
     // accessToken 만료: 재발급 시도  => 백이랑 얘기해서 코드 수정해야함
     if (

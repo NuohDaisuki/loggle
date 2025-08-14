@@ -4,6 +4,7 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 type StepKey = 'intro' | 'what' | 'write' | 'retro' | 'finish';
 
@@ -494,6 +495,9 @@ const Guide = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   사용자 가이드라인
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>

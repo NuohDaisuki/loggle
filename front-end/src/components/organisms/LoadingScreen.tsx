@@ -5,7 +5,7 @@ import catGitImage from '@/assets/catGit.png';
 import Lottie from 'lottie-react';
 import loadingAnimation from '@/assets/animations/loadingAni.json';
 
-type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing';
+type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing' | 'blog-summary' | 'commit-list';
 
 interface LoadingScreenProps {
   type?: LoadingType;
@@ -45,6 +45,15 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           message1: message1 || '코드를 분석하고 있어요',
           message2: message2 || '패턴과 개선점을 찾고 있어요',
         };
+      case 'blog-summary':
+        return {
+          message1: message1 || '블로그 요약을 생성하고 있어요',
+          message2: message2 || '잠시만 기다려주세요',
+        };
+      case 'commit-list':
+        return {
+          message1: message1 || '커밋 목록을 불러오고 있어요',
+        };
       default:
         return {
           message1: message1 || '처리 중입니다',
@@ -56,7 +65,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const defaults = getDefaults();
 
   const renderImage = () => {
-    if (type === 'initial') {
+    if (type === 'initial' || type === 'additional') {
       return (
         <div className='mt-5 relative'>
           <Lottie
@@ -68,22 +77,6 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             src={catGitImage}
             alt='Cat Git'
             className='w-40 mx-auto mb-5 relative'
-          />
-        </div>
-      );
-    }
-    if (type === 'additional') {
-      return (
-        <div className='relative'>
-          <Lottie
-            animationData={loadingAnimation}
-            className='w-70 h-70 mx-auto mb-4 opacity-30 -ml-1'
-            loop={true}
-          />
-          <img
-            src={catGitImage}
-            alt='Cat Git'
-            className='w-52 absolute bottom-0 left-1/2 transform -translate-x-1/2 ml-1'
           />
         </div>
       );

@@ -14,6 +14,7 @@ import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { toast } from 'react-toastify';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -330,6 +331,9 @@ const ProjectDetail = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   프로젝트 대시보드
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>

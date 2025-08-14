@@ -4,6 +4,7 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const Setting = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -43,6 +44,9 @@ const Setting = () => {
                   설정
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -54,7 +58,7 @@ const Setting = () => {
                 <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                 버전 정보
               </h2>
-              <div className='text-gray-700 leading-relaxed'>ver 1.0.0</div>
+              <div className='text-gray-700 leading-relaxed'>ver 0.1.0</div>
             </section>
           </div>
         </div>
