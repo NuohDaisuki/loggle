@@ -16,6 +16,7 @@ import { gitService } from '@/services/gitService';
 import type { GitGetItem } from '@/types/git';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import useDevlogStore from '@/store/useDevlogStore';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -168,6 +169,9 @@ const Home = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>

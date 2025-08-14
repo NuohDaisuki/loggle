@@ -9,6 +9,7 @@ import { Button } from '@/components/atoms/Button';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { projectService } from '@/services/projectService';
 import type { ProjectItem } from '@/types/project';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const ProjectList = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -135,6 +136,9 @@ const ProjectList = () => {
                   개발일지 프로젝트
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -142,12 +146,12 @@ const ProjectList = () => {
           <div className='flex-1 overflow-y-auto px-4 lg:px-8 py-6 space-y-6'>
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
               {/* 타이틀 + 검색창 */}
-              <div className='flex items-center justify-between mb-4'>
+              <div className='flex items-center justify-between mb-4 flex-wrap'>
                 <h2 className='text-lg font-medium text-gray-800 flex items-center gap-2'>
                   <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   프로젝트 목록
                 </h2>
-                <div className='flex items-center gap-2'>
+                <div className='flex items-center gap-2 flex-wrap'>
                   {/* ✅ 정렬 토글 */}
                   <div className='flex rounded-full bg-gray-100 p-1 text-sm font-medium'>
                     <Button

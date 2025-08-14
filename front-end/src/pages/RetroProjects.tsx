@@ -8,6 +8,7 @@ import { RetroProjectsGallery } from '@/components/organisms/RetroProjectsGaller
 import type { RetroProjectListItem } from '@/types/retroProject';
 import { retroProjectService } from '@/services/retroProjectService';
 import { useNavigate } from 'react-router-dom';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 export default function RetroProjects() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -80,6 +81,9 @@ export default function RetroProjects() {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   회고 대시보드
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>

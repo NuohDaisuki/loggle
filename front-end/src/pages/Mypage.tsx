@@ -19,6 +19,7 @@ import { userService } from '@/services/userService';
 import { gitService } from '@/services/gitService';
 import type { GitGetItem, GitPostRequest } from '@/types/git';
 import type { ApiErrorResponse } from '@/types/apiErrorResponse';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const Mypage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -288,14 +289,7 @@ const Mypage = () => {
               </div>
 
               <div className='flex items-center gap-2'>
-                <Button
-                  size='sm'
-                  color='muted'
-                  onClick={handleLogoutButton}
-                  className='w-[6.25rem] h-[2.25rem]'
-                >
-                  로그아웃
-                </Button>
+                <LogoutButton />
               </div>
             </div>
           </div>
@@ -316,6 +310,16 @@ const Mypage = () => {
                     onChangeProfile={handleProfileChange}
                     onResetProfile={handleOpenResetModal}
                   />
+
+
+<button
+                    type='button'
+                    onClick={() => setIsWithdrawModalOpen(true)}
+                    className='self-start mt-20 text-sm text-gray-500 underline underline-offset-2 hover:text-gray-700 cursor-pointer'
+                  >
+                    회원 탈퇴
+                  </button>
+
                 </section>
 
                 {/* 오른쪽: 개인정보 */}
@@ -374,19 +378,21 @@ const Mypage = () => {
                           <div className='text-sm text-gray-500'>등록된 토큰이 없습니다.</div>
                         ) : (
                           tokens.map((t) => (
-                            <div key={`${t.id}-${t.provider}`} className='flex items-center gap-2 border rounded-lg px-3 py-2'>
-                              <span className='px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700'>{t.provider}</span>
+                            <div key={`${t.id}-${t.provider}`} className='flex flex-col sm:flex-row sm:items-center gap-2 border rounded-lg px-3 py-2'>
+                              <span className='px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700 w-fit'>
+                                {t.provider}
+                              </span>
                               <input
                                 type='text'
                                 value={maskToken(t.token)}
                                 readOnly
-                                className='flex-1 text-sm bg-transparent outline-none'
+                                className='w-full sm:flex-1 min-w-0 text-sm bg-transparent outline-none'
                               />
                               <Button
                                 size='xs'
                                 variant='outline'
                                 onClick={() => handleDeleteToken(t.id)}
-                                className='text-xs px-2 py-1'
+                                className='text-xs px-2 py-1 self-end sm:self-auto'
                               >
                                 삭제
                               </Button>
@@ -407,11 +413,11 @@ const Mypage = () => {
                           </Button>
                         </div>
                       ) : (
-                        <div className='mt-3 flex items-center gap-2'>
+                        <div className='mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2'>
                           <select
                             value={newProvider}
                             onChange={(e) => setNewProvider(e.target.value as Provider)}
-                            className='text-sm border rounded px-2 py-1'
+                            className='text-sm border rounded px-2 py-1 w-full sm:w-auto'
                           >
                             <option value='GitHub'>GitHub</option>
                             <option value='GitLab'>GitLab</option>
@@ -421,14 +427,14 @@ const Mypage = () => {
                             placeholder='액세스 토큰 입력'
                             value={newToken}
                             onChange={(e) => setNewToken(e.target.value)}
-                            className='flex-1 text-sm border rounded px-3 py-2'
+                            className='w-full sm:flex-1 text-sm border rounded px-3 py-2'
                           />
                           <Button
                             size='xs'
                             color='primary'
                             variant='outline'
                             onClick={handleRegisterToken}
-                            className='text-xs px-3 py-2'
+                            className='text-xs px-3 py-2 w-full sm:w-auto'
                           >
                             등록하기
                           </Button>
@@ -436,25 +442,13 @@ const Mypage = () => {
                             size='xs'
                             variant='outline'
                             onClick={() => setShowAddForm(false)}
-                            className='text-xs px-3 py-2'
+                            className='text-xs px-3 py-2 w-full sm:w-auto'
                           >
                             취소
                           </Button>
                           
                         </div>
                       )}
-                    </div>
-
-                    <div className='pt-4'>
-                      <Button
-                        size='md'
-                        width='full'
-                        color='primary'
-                        className='border border-gray-200 h-[2.75rem]'
-                        onClick={() => setIsWithdrawModalOpen(true)}
-                      >
-                        회원 탈퇴
-                      </Button>
                     </div>
                   </div>
                 </section>
