@@ -28,5 +28,8 @@ public class RetroProjectResponseDto {
 	@Schema(description = "팀 회고 여부", example = "true")
 	private Boolean isTeam;
 
+	@Schema(description = "개인 회고일 때 연결된 개발일지 프로젝트 ID (팀 회고면 null)", example = "3")
+	private Long devlogProjectId;
+
 	private LocalDateTime createdAt;
 }
