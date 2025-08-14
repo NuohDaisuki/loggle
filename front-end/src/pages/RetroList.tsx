@@ -1,36 +1,40 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 // import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoAdd } from 'react-icons/io5';
-import { IoArrowBack } from 'react-icons/io5';
-import { IoTimeOutline } from 'react-icons/io5';
-import { IoPerson } from 'react-icons/io5';
+import { IoAdd, IoArrowBack, IoPerson, IoTimeOutline } from 'react-icons/io5';
 import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import type { ToastState } from '@/types/retro';
 import { retroProjectService } from '@/services/retroProjectService';
-import { retroService, type RetroItem } from '@/services/retroService';
-import { retroFolderService, type RetroFolder } from '@/services/retroFolderService';
+import { type RetroItem, retroService } from '@/services/retroService';
+import {
+  type RetroFolder,
+  retroFolderService,
+} from '@/services/retroFolderService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
 
 const RetroList: React.FC = () => {
   // const [searchParams] = useSearchParams();
-  const { projectId, folderId } = useParams<{ projectId: string; folderId?: string }>();
+  const { projectId, folderId } = useParams<{
+    projectId: string;
+    folderId?: string;
+  }>();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // 상태 관리
-  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(
+    null
+  );
   const [folderInfo, setFolderInfo] = useState<RetroFolder | null>(null);
   const [retroList, setRetroList] = useState<RetroItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [isTeamProject, setIsTeamProject] = useState<boolean | null>(null);
@@ -43,7 +47,8 @@ const RetroList: React.FC = () => {
   };
 
   // 권한 체크 훅 사용
-  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+  // const { permissions: projectPermissions, isLoading: isPermissionLoading } =
+  const { permissions: projectPermissions } = useRetroPermission({
     retroProjectId: parseInt(projectId || '0'),
     requiredPermissions: { canRead: true },
     redirectTo: '/retro-projects',
@@ -137,10 +142,10 @@ const RetroList: React.FC = () => {
   const fetchRetroList = async () => {
     try {
       const response = await retroService.list(
-        Number(projectId), 
+        Number(projectId),
         folderId ? Number(folderId) : undefined
       );
-      
+
       setRetroList(response.data);
     } catch (error) {
       console.error('회고 목록 조회 실패:', error);
@@ -174,7 +179,9 @@ const RetroList: React.FC = () => {
 
     if (isTeamProject) {
       // 팀 프로젝트 폴더 내 회고 생성
-      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros/create`);
+      navigate(
+        `/retro-projects/${projectId}/folders/${folderId}/retros/create`
+      );
     } else {
       // 개인 프로젝트 회고 생성
       navigate(`/retro-projects/${projectId}/retros/create`);
@@ -185,7 +192,9 @@ const RetroList: React.FC = () => {
   const handleRetroClick = (retroId: number) => {
     if (isTeamProject) {
       // 팀 프로젝트 폴더 내 회고 상세
-      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros/${retroId}`);
+      navigate(
+        `/retro-projects/${projectId}/folders/${folderId}/retros/${retroId}`
+      );
     } else {
       // 개인 프로젝트 회고 상세
       navigate(`/retro-projects/${projectId}/retros/${retroId}`);
@@ -204,9 +213,9 @@ const RetroList: React.FC = () => {
     });
   };
 
-  if (isLoading || isPermissionLoading) {
-    return <LoadingScreen type='initial' />;
-  }
+  // if (isLoading || isPermissionLoading) {
+  //   return <LoadingScreen type='initial' />;
+  // }
 
   const pageTitle = (() => {
     if (isTeamProject) {
@@ -269,27 +278,27 @@ const RetroList: React.FC = () => {
                   <h1 className='text-2xl font-bold text-base-foreground'>
                     {pageTitle}
                   </h1>
-                    <p className='text-base-muted mt-1'>
-                     {folderId
-                       ? `${folderInfo?.title} 폴더의 회고를 확인하세요.`
-                       : `${projectInfo?.title} 프로젝트의 모든 회고를 확인하세요.`}
-                   </p>
+                  <p className='text-base-muted mt-1'>
+                    {folderId
+                      ? `${folderInfo?.title} `
+                      : `${projectInfo?.title}`}
+                  </p>
                 </div>
               </div>
 
               {/* 회고 생성 버튼 */}
               {projectPermissions?.canManageRetros && (
-                 <Button
-                   size='md'
-                   color='primary'
-                   onClick={handleCreateRetro}
-                   disabled={!isOnline}
-                   className='flex items-center gap-2'
-                 >
-                   <IoAdd className='w-4 h-4' />
-                   회고 작성
-                 </Button>
-               )}
+                <Button
+                  size='md'
+                  color='primary'
+                  onClick={handleCreateRetro}
+                  disabled={!isOnline}
+                  className='flex items-center gap-2'
+                >
+                  <IoAdd className='w-4 h-4' />
+                  회고 작성
+                </Button>
+              )}
             </div>
           </div>
 
@@ -349,37 +358,38 @@ const RetroList: React.FC = () => {
                   첫 번째 회고를 작성해보세요.
                 </p>
                 {projectPermissions?.canManageRetros && (
-                   <Button
-                     size='md'
-                     color='primary'
-                     onClick={handleCreateRetro}
-                     disabled={!isOnline}
-                     className='flex items-center gap-2 mx-auto'
-                   >
-                     <IoAdd className='w-4 h-4' />
-                     회고 작성하기
-                   </Button>
-                 )}
+                  <Button
+                    size='md'
+                    color='primary'
+                    onClick={handleCreateRetro}
+                    disabled={!isOnline}
+                    className='flex items-center gap-2 mx-auto'
+                  >
+                    <IoAdd className='w-4 h-4' />
+                    회고 작성하기
+                  </Button>
+                )}
               </div>
             )}
 
             {/* 권한 안내 */}
             {isTeamProject && !projectPermissions?.canManageRetros && (
-               <div className='mt-6 bg-base-muted-30 p-4 rounded-lg'>
-                 <div className='flex items-start gap-3'>
-                   <span className='text-base-muted'>ℹ️</span>
-                   <div>
-                     <h3 className='font-medium text-base-foreground mb-1'>
-                       팀 프로젝트 회고 안내
-                     </h3>
-                     <p className='text-sm text-base-muted'>
-                       팀 프로젝트에서는 회고 관리 권한이 있는 사용자만 회고를 생성할 수
-                       있습니다. 프로젝트 관리자에게 문의하여 회고 작성을 요청하세요.
-                     </p>
-                   </div>
-                 </div>
-               </div>
-              )}
+              <div className='mt-6 bg-base-muted-30 p-4 rounded-lg'>
+                <div className='flex items-start gap-3'>
+                  <span className='text-base-muted'>ℹ️</span>
+                  <div>
+                    <h3 className='font-medium text-base-foreground mb-1'>
+                      팀 프로젝트 회고 안내
+                    </h3>
+                    <p className='text-sm text-base-muted'>
+                      팀 프로젝트에서는 회고 관리 권한이 있는 사용자만 회고를
+                      생성할 수 있습니다. 프로젝트 관리자에게 문의하여 회고
+                      작성을 요청하세요.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
