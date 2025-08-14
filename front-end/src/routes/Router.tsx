@@ -25,6 +25,7 @@ import type { ReactNode } from 'react';
 import userService from '@/services/userService';
 import { useEffect } from 'react';
 import Guide from '@/pages/Guide';
+import TokenGuide from '@/pages/TokenGuide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 // import RetroProjects from '@/pages/RetroProjects';
@@ -155,6 +156,7 @@ const Router = () => {
         />
         {/* 기타 */}
         <Route path='/guide' element={<ProtectedRoute children={<Guide />} />} />
+        <Route path='/token-guide' element={<ProtectedRoute children={<TokenGuide />} />} />
         <Route path='/setting' element={<ProtectedRoute children={<Setting />} />} />
         
         <Route path='/error' element={<ProtectedRoute children={<Error />} />} />

@@ -10,6 +10,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'react-toastify';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 
 // API 서비스 import
 import { devlogService } from '@/services/devlogService';
@@ -28,6 +29,19 @@ const DevlogModify  = () => {
   const [content, setContent] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState('');
+
+  // 확인 모달 상태
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
@@ -118,11 +132,15 @@ const DevlogModify  = () => {
   };
 
   const handleCancel = () => {
-    if (
-      window.confirm('수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.')
-    ) {
-      navigate(-1);
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: '수정 취소',
+      message: '수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.',
+      onConfirm: () => {
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+        navigate(-1);
+      },
+    });
   };
 
 
@@ -140,6 +158,16 @@ const DevlogModify  = () => {
 
   return (
     <>
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title="수정 취소"
+        message={confirmModal.message}
+        confirmText="나가기"
+        cancelText="계속 수정"
+        confirmColor="primary"
+      />
       <SEO
         title='개발일지 수정 | Loggle'
         description='작성된 개발일지를 수정하세요.'
