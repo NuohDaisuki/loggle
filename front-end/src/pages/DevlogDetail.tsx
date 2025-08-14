@@ -147,7 +147,16 @@ const DevlogDetail = () => {
     try {
       // 실제 API 호출
       await devlogService.deleteDevlog(devlogDetail.devlogId, () => {
+        // 성공 시 상태 정리
+        const { devlogs, setDevlogs } = useDevlogStore.getState();
+        
+        // devlogs 목록에서 삭제된 항목 제거
+        const updatedDevlogs = devlogs.filter(d => d.devlogId !== devlogDetail.devlogId);
+        setDevlogs(updatedDevlogs);
+        
         toast.success('개발일지가 삭제되었습니다.');
+        
+        // 홈으로 이동
         navigate('/');
       }, (error) => {
         console.error('개발일지 삭제 실패:', error);
