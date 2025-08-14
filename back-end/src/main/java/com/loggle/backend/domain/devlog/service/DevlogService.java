@@ -397,7 +397,7 @@ public class DevlogService {
 	public List<DevlogResponseDto> getAllDevlogs(Long userId, Long projectId, String keyword, String sort) {
 		User user = validator.validateUser(userId);
 
-		List<Devlog> logs
+		List<Devlog> logs;
 		if (projectId != null) {
 			DevlogProject project = validator.validateDevlogProject(projectId);
 			validator.validateDevlogProjectOwnership(project, user);
