@@ -33,7 +33,7 @@ const RetroDetails: React.FC = () => {
   const [retroDetail, setRetroDetail] = useState<RetroDetail | null>(null);
   const [projectInfo, setProjectInfo] = useState<any>(null);
   const [, setFolderInfo] = useState<RetroFolder | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [isTeamProject, setIsTeamProject] = useState<boolean | null>(null);
@@ -53,7 +53,7 @@ const RetroDetails: React.FC = () => {
   };
 
   // 권한 체크 훅 사용
-  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+  const { permissions: projectPermissions, } = useRetroPermission({
     retroProjectId: parseInt(projectId || '0'),
     requiredPermissions: { canRead: true },
     redirectTo: '/retro-projects',
@@ -347,9 +347,9 @@ const RetroDetails: React.FC = () => {
     }
   };
 
-  if (isLoading || isPermissionLoading) {
-    return <LoadingScreen type='initial' />;
-  }
+  // if (isLoading || isPermissionLoading) {
+  //   return <LoadingScreen type='initial' />;
+  // }
 
   if (!retroDetail) {
     return (

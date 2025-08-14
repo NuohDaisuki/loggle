@@ -14,7 +14,7 @@ import {
   devlogSelectionService,
   type DevlogProject,
 } from '@/services/devlogSelectionService';
-import { useRetroPermission } from '@/hooks/useRetroPermission';
+// import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트
 import { Toast } from '@/components/retro/common/Toast';
@@ -56,7 +56,7 @@ const PersonalCreateRetro: React.FC = () => {
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingAI, setIsLoadingAI] = useState(false);
+  const [isLoadingAI, ] = useState(false);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup');
 
   // 알림/모달/네트워크 상태
@@ -75,12 +75,12 @@ const PersonalCreateRetro: React.FC = () => {
   ) => setToast({ type, message });
 
   // 권한 체크
-  const { isLoading: isPermissionLoading } = useRetroPermission({
-    retroProjectId,
-    requiredPermissions: { canManageRetros: true },
-    redirectTo: `/retro-projects/${projectId}/retros`,
-    showToast,
-  });
+  // const { isLoading: isPermissionLoading } = useRetroPermission({
+  //   retroProjectId,
+  //   requiredPermissions: { canManageRetros: true },
+  //   redirectTo: `/retro-projects/${projectId}/retros`,
+  //   showToast,
+  // });
 
   // 템플릿 옵션
   const templates: RetroTemplateOption[] = [
