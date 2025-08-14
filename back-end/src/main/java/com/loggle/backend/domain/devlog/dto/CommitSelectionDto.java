@@ -24,4 +24,7 @@ public class CommitSelectionDto {
 
 	@Schema(description = "변경 파일 수")
 	private int changedFilesCount;
+
+	@Schema(description = "AI 프리뷰에 사용되었는지 여부")
+	private boolean isUsed;
 }

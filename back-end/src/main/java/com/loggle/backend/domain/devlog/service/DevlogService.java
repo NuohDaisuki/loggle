@@ -348,6 +348,11 @@ public class DevlogService {
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
 		validator.validateDevlogProjectOwnership(project, user);
 
+		// 개발일지 저장 시 사용된 커밋들을 isUsed = true로 업데이트
+		if (dto.getSelectedCommitHashes() != null && !dto.getSelectedCommitHashes().isEmpty()) {
+			commitRepository.markCommitsAsUsed(project, dto.getSelectedCommitHashes());
+		}
+
 		// 개발일지 엔티티 생성 및 저장
 		Devlog devlog = Devlog.create(dto.getTitle(), dto.getContent(), project, user);
 		devlogRepository.save(devlog);
