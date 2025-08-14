@@ -9,6 +9,7 @@ import { IoArrowBack, IoClose } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { toast } from 'react-toastify';
 
 // API 서비스 import
 import { devlogService } from '@/services/devlogService';
@@ -68,14 +69,14 @@ const DevlogModify  = () => {
           },
           (error) => {
             console.error('개발일지 조회 실패:', error);
-            alert('개발일지를 불러오는데 실패했습니다.');
+            toast.error('개발일지를 불러오는데 실패했습니다.');
             navigate('/');
             setLoading(false);
           }
         );
       } catch (error) {
         console.error('개발일지 조회 실패:', error);
-        alert('개발일지를 불러오는데 실패했습니다.');
+        toast.error('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
         setLoading(false);
       }
@@ -86,7 +87,7 @@ const DevlogModify  = () => {
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
-      alert('제목과 내용을 입력해주세요.');
+      toast.info('제목과 내용을 입력해주세요.');
       return;
     }
 
@@ -102,17 +103,17 @@ const DevlogModify  = () => {
         updateData,
         Number(devlogId),
         () => {
-          alert('개발일지가 성공적으로 수정되었습니다.');
+          toast.success('개발일지가 성공적으로 수정되었습니다.');
           navigate(`/devlogs/${devlogId}`);
         },
         (error) => {
           console.error('개발일지 수정 실패:', error);
-          alert('개발일지 수정에 실패했습니다.');
+          toast.error('개발일지 수정에 실패했습니다.');
         }
       );
     } catch (error) {
       console.error('개발일지 수정 실패:', error);
-      alert('개발일지 수정에 실패했습니다.');
+      toast.error('개발일지 수정에 실패했습니다.');
     }
   };
 
@@ -257,11 +258,11 @@ const DevlogModify  = () => {
                         const value = newTag.trim();
                         if (!value) return;
                         if (value.length > 20) {
-                          alert('태그는 20자 이내로 입력해주세요');
+                          toast.info('태그는 20자 이내로 입력해주세요');
                           return;
                         }
                         if (tags.includes(value)) {
-                          alert('이미 추가된 태그입니다');
+                          toast.info('이미 추가된 태그입니다');
                           return;
                         }
                         setTags((prev) => [...prev, value]);
@@ -280,11 +281,11 @@ const DevlogModify  = () => {
                       const value = newTag.trim();
                       if (!value) return;
                       if (value.length > 20) {
-                        alert('태그는 20자 이내로 입력해주세요');
+                        toast.info('태그는 20자 이내로 입력해주세요');
                         return;
                       }
                       if (tags.includes(value)) {
-                        alert('이미 추가된 태그입니다');
+                        toast.info('이미 추가된 태그입니다');
                         return;
                       }
                       setTags((prev) => [...prev, value]);

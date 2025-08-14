@@ -14,54 +14,15 @@ import ProfileSection from '../components/templates/ProfileSection';
 import ProfileConfirmModal from '../components/templates/ProfileConfirmModal';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import BadCat from '@/components/atoms/ErrorCatAnimation';
-import type { AxiosError } from 'axios';
 import { userService } from '@/services/userService';
 import { gitService } from '@/services/gitService';
 import type { GitGetItem, GitPostRequest } from '@/types/git';
-import type { ApiErrorResponse } from '@/types/apiErrorResponse';
 import LogoutButton from '@/components/atoms/LogoutButton';
 
 const Mypage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { userInfo, setUserInfo, clearUserInfo } = useUserStore();
   const navigate = useNavigate();
-
-  const handleLogoutButton = async () => {
-    try {
-      // 1. 서버에 로그아웃 요청
-      await userService.logout(
-        () => {
-          // 2. 클라이언트 상태 초기화
-          clearUserInfo();
-          toast.success('로그아웃되었습니다.');
-          // 3. 랜딩 페이지로 리다이렉트
-          window.location.replace('/landing');
-        },
-        (error: ApiErrorResponse) => {
-          // console.error('로그아웃 실패:', error);
-          if (error instanceof Error) {
-            if (error.message === '서버 연결 실패') {
-              toast.error('잠시 후 다시 시도해주세요.');
-              return;
-            }
-            if (error.message === 'UNAUTHORIZED') {
-              navigate('/landing');
-              return;
-            }
-          }
-          if ((error as unknown as AxiosError)?.response?.status === 400) {
-            toast.error('잘못된 요청입니다.');
-            return;
-          }
-          // 그 외의 모든 에러는 에러 페이지로 이동
-          navigate('/error');
-        }
-      );
-    } catch (error) {
-      // console.error('로그아웃 중 에러 발생:', error);
-      navigate('/error');
-    }
-  };
 
   // 모달 상태
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -312,7 +273,7 @@ const Mypage = () => {
                   />
 
 
-<button
+                  <button
                     type='button'
                     onClick={() => setIsWithdrawModalOpen(true)}
                     className='self-start mt-20 text-sm text-gray-500 underline underline-offset-2 hover:text-gray-700 cursor-pointer'

@@ -117,6 +117,33 @@ const DevlogCreate = () => {
   // 상수 정의
   const MAX_TITLE_LENGTH = 100;
 
+  // ✅ 프로젝트 잠김 여부
+  const state = location.state as { devlogProjectId?: number } | null;
+  const preselectId = state?.devlogProjectId;
+  const isProjectLocked = !!preselectId; // true면 변경 불가
+
+  // 프로젝트 목록 가져오기
+  useEffect(() => {
+    setIsLoadingProjects(true);
+    projectService.getProjects(
+      (data) => {
+        setProjects(data);
+        if (
+          preselectId &&
+          data.some((p) => p.devlogProjectId === preselectId)
+        ) {
+          setSelectedProjectId(preselectId); // 사전 선택
+        }
+        setIsLoadingProjects(false);
+      },
+      (error) => {
+        console.error('프로젝트 목록 조회 실패:', error);
+        toast.error('프로젝트 목록을 불러오는데 실패했습니다');
+        setIsLoadingProjects(false);
+      }
+    );
+  }, [preselectId]);
+
   // 네트워크 상태 감지
   useEffect(() => {
     const handleOnline = () => {
@@ -705,20 +732,15 @@ const DevlogCreate = () => {
                 <div className='relative project-dropdown'>
                   <button
                     type='button'
-                    onClick={() =>
-                      setIsProjectDropdownOpen(!isProjectDropdownOpen)
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
+                    onClick={() => {
+                      if (!isProjectLocked) {
                         setIsProjectDropdownOpen(!isProjectDropdownOpen);
                       }
                     }}
-                    className='w-full flex items-center justify-between px-4 py-3 border border-base-muted rounded-lg bg-base-white hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary transition-colors'
-                    disabled={isLoadingProjects}
-                    aria-haspopup='listbox'
-                    aria-expanded={isProjectDropdownOpen}
-                    aria-label='프로젝트 선택'
+                    disabled={isLoadingProjects || isProjectLocked}
+                    className={`w-full flex items-center justify-between px-4 py-3 border rounded-lg 
+    ${isProjectLocked ? 'bg-gray-100 cursor-not-allowed' : 'bg-base-white hover:border-primary'}
+  `}
                   >
                     <span
                       className={
@@ -733,12 +755,26 @@ const DevlogCreate = () => {
                           )?.title
                         : '프로젝트를 선택해주세요'}
                     </span>
-                    <IoChevronDown
-                      className={`w-5 h-5 text-base-muted transition-transform ${
-                        isProjectDropdownOpen ? 'rotate-180' : ''
-                      }`}
-                    />
+                    {!isProjectLocked && (
+                      <IoChevronDown
+                        className={`w-5 h-5 text-base-muted transition-transform ${
+                          isProjectDropdownOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
                   </button>
+
+                  {isProjectLocked && selectedProjectId && (
+                    <p className='text-xs text-base-muted mt-2'>
+                      이 개발일지는 "
+                      {
+                        projects.find(
+                          (p) => p.devlogProjectId === selectedProjectId
+                        )?.title
+                      }
+                      " 프로젝트에서 작성 가능합니다.
+                    </p>
+                  )}
 
                   {isProjectDropdownOpen && (
                     <div
@@ -798,16 +834,6 @@ const DevlogCreate = () => {
                     </div>
                   )}
                 </div>
-                {selectedProjectId && (
-                  <p className='text-xs text-base-muted mt-2'>
-                    선택된 프로젝트:{' '}
-                    {
-                      projects.find(
-                        (p) => p.devlogProjectId === selectedProjectId
-                      )?.title
-                    }
-                  </p>
-                )}
               </div>
 
               {/* 제목 입력 */}

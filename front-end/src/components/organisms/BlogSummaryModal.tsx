@@ -9,6 +9,7 @@ import type { ProjectMarkdownResponse } from '@/types/project';
 import { useEffect } from 'react';
 import { LoadingScreen } from './LoadingScreen';
 import { IoCopy } from 'react-icons/io5';
+import { toast } from 'react-toastify';
 
 interface BlogSummaryModalProps {
   isOpen: boolean;
@@ -92,7 +93,7 @@ const BlogSummaryModal = ({
         setIsGenerating(false);
       },
       (error) => {
-        alert('요약 생성에 실패했습니다.');
+        toast.error('요약 생성에 실패했습니다.');
         console.error(error);
         setStep('confirm');
         console.log(isGenerating);
@@ -229,6 +230,7 @@ const BlogSummaryModal = ({
                       await navigator.clipboard.writeText(markdown);
                       setCopied(true);
                       setTimeout(() => setCopied(false), 1200);
+                      toast.success('마크다운 내용이 복사되었습니다!');
                     } catch (e) {
                       alert('복사에 실패했습니다.');
                     }
