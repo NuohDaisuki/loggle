@@ -81,7 +81,7 @@ public class DevlogService {
 
 	// ============= 커밋 조회 : 48시간 전 기준, DB + 외부 fetch =============
 	// 개발일지 생성용 커밋 목록 조회 (중복 제거)
-	@Transactional(readOnly = true)
+	@Transactional
 	public CommitListForSelectionResponseDto getCommitsForSelection(Long userId, Long devlogProjectId) {
 		// 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(devlogProjectId);
@@ -132,6 +132,7 @@ public class DevlogService {
 
 	// ============= report 프리뷰 llm 요청 ============
 	// AI 프리뷰 생성 (통합 API) - 선택된 커밋 해시들로만 사용
+	@Transactional
 	public DevlogAIPreviewResponseDto generatePreview(Long userId, DevlogAIPreviewRequestDto dto) {
 		// 프로젝트 및 사용자 검증
 		DevlogProject project = validator.validateDevlogProject(dto.getDevlogProjectId());
