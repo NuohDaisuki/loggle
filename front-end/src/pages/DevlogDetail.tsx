@@ -12,6 +12,8 @@ import remarkGfm from 'remark-gfm';
 import { toast } from 'react-toastify';
 import { devlogService } from '@/services/devlogService';
 import useDevlogStore from '@/store/useDevlogStore';
+import { userService } from '@/services/userService';
+import useStampStore from '@/store/useStampStore';
 
 const DevlogDetail = () => {
   const navigate = useNavigate();
@@ -51,18 +53,19 @@ const DevlogDetail = () => {
           devlogId,
           (data) => {
             console.log('개발일지 조회 성공:', data);
-            const rawFavorite: unknown =
-              (data as any).favorite ;
+            const rawFavorite: unknown = (data as any).favorite;
             const normalizedFavorite =
               rawFavorite === true ||
               rawFavorite === 'true' ||
               rawFavorite === 1 ||
               rawFavorite === '1';
 
-          setDevlogDetail({ ...data, favorite: normalizedFavorite });
-        }, (error) => {
-          console.error('개발일지 조회 실패:', error);
-        });
+            setDevlogDetail({ ...data, favorite: normalizedFavorite });
+          },
+          (error) => {
+            console.error('개발일지 조회 실패:', error);
+          }
+        );
       } catch (error) {
         // console.error('개발일지 조회 실패:', error);
         toast.error('개발일지를 불러오는데 실패했습니다.');
@@ -135,7 +138,7 @@ const DevlogDetail = () => {
   // 개발일지 삭제
   const handleDelete = async () => {
     if (!devlogDetail) return;
-    
+
     // 모달 열기
     setIsDeleteModalOpen(true);
   };
@@ -143,25 +146,41 @@ const DevlogDetail = () => {
   // 실제 삭제 처리 함수
   const handleConfirmDelete = async () => {
     if (!devlogDetail) return;
-    
+
     try {
       // 실제 API 호출
-      await devlogService.deleteDevlog(devlogDetail.devlogId, () => {
-        // 성공 시 상태 정리
-        const { devlogs, setDevlogs } = useDevlogStore.getState();
-        
-        // devlogs 목록에서 삭제된 항목 제거
-        const updatedDevlogs = devlogs.filter(d => d.devlogId !== devlogDetail.devlogId);
-        setDevlogs(updatedDevlogs);
-        
-        toast.success('개발일지가 삭제되었습니다.');
-        
-        // 홈으로 이동
-        navigate('/');
-      }, (error) => {
-        console.error('개발일지 삭제 실패:', error);
-        toast.error('개발일지 삭제에 실패했습니다.');
-      });
+      await devlogService.deleteDevlog(
+        devlogDetail.devlogId,
+        () => {
+          // 성공 시 상태 정리
+          const { devlogs, setDevlogs } = useDevlogStore.getState();
+
+          // devlogs 목록에서 삭제된 항목 제거
+          const updatedDevlogs = devlogs.filter(
+            (d) => d.devlogId !== devlogDetail.devlogId
+          );
+          setDevlogs(updatedDevlogs);
+
+          // 발도장 목록도 즉시 갱신
+          userService.stamp(
+            (newStamps) => {
+              useStampStore.getState().setStamps(newStamps);
+            },
+            (error) => {
+              console.error('발도장 목록 갱신 실패:', error);
+            }
+          );
+
+          toast.success('개발일지가 삭제되었습니다.');
+
+          // 홈으로 이동
+          navigate(-1);
+        },
+        (error) => {
+          console.error('개발일지 삭제 실패:', error);
+          toast.error('개발일지 삭제에 실패했습니다.');
+        }
+      );
     } catch (error) {
       console.error('개발일지 삭제 실패:', error);
       toast.error('개발일지 삭제에 실패했습니다.');
@@ -196,7 +215,7 @@ const DevlogDetail = () => {
     <>
       <SEO
         title={`${devlogDetail.title} | Loggle`}
-        description="로글의 개발일지 상세정보 페이지입니다."
+        description='로글의 개발일지 상세정보 페이지입니다.'
       />
 
       <div className='w-full h-screen flex flex-row bg-base-muted-30'>
@@ -234,7 +253,9 @@ const DevlogDetail = () => {
               <button
                 onClick={handleToggleFavorite}
                 className='p-2 hover:bg-base-muted-30 rounded-lg transition-colors group relative'
-                title={devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                title={
+                  devlogDetail.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가'
+                }
               >
                 <Icon
                   name={devlogDetail.favorite ? 'starFilled' : 'star'}
@@ -332,13 +353,19 @@ const DevlogDetail = () => {
 
           {/* 버튼 영역 */}
           <div className='flex justify-center gap-3'>
-            <Button size='md' color='muted' onClick={() => window.location.href = '/devlogs'}>
+            <Button
+              size='md'
+              color='muted'
+              onClick={() => (window.location.href = '/devlogs')}
+            >
               목록
             </Button>
             <Button
               size='md'
               color='primary'
-              onClick={() => navigate(`/devlogs/${devlogDetail.devlogId}/modify`)}
+              onClick={() =>
+                navigate(`/devlogs/${devlogDetail.devlogId}/modify`)
+              }
             >
               수정
             </Button>
@@ -354,11 +381,11 @@ const DevlogDetail = () => {
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleConfirmDelete}
-        title="개발일지 삭제"
-        message="개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
-        confirmText="삭제"
-        cancelText="취소"
-        confirmColor="secondary"
+        title='개발일지 삭제'
+        message='개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
+        confirmText='삭제'
+        cancelText='취소'
+        confirmColor='secondary'
       />
     </>
   );
