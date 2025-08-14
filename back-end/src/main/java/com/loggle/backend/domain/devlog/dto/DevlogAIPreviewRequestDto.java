@@ -21,6 +21,7 @@ public class DevlogAIPreviewRequestDto {
 
 	private String prompt;
 
+	@NotNull(message = "커밋 선택은 필수입니다.")
 	@Schema(description = "선택된 커밋 해시 목록 (없으면 전체 커밋 사용)")
-	private List<String> selectedCommitHashes; // optional
+	private List<String> selectedCommitHashes;
 }
