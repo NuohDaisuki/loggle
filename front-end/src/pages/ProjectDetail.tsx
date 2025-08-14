@@ -490,13 +490,13 @@ const ProjectDetail = () => {
                       오늘의 개발일지 작성하러 가기
                     </Button>
                   </div>
-                  <div className='ml-6'>
+                  {/* <div className='ml-6'>
                     <img
                       src='/cats/cat1.png'
                       alt='고양이 일러스트'
                       className='w-24 h-24 object-contain'
                     />
-                  </div>
+                  </div> */}
                 </div>
               )}
             </section>

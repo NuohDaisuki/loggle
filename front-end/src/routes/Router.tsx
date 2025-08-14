@@ -154,10 +154,10 @@ const Router = () => {
           element={<LoadingScreen type='initial' />}
         />
         {/* 기타 */}
-        <Route path='/guide' element={<Guide />} />
-        <Route path='/setting' element={<Setting />} />
+        <Route path='/guide' element={<ProtectedRoute children={<Guide />} />} />
+        <Route path='/setting' element={<ProtectedRoute children={<Setting />} />} />
         
-        <Route path='/error' element={<Error />} />
+        <Route path='/error' element={<ProtectedRoute children={<Error />} />} />
         <Route path='*' element={<Error />} />
       </Routes>
     </BrowserRouter>

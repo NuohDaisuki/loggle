@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -11,7 +11,7 @@ import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroService } from '@/services/retroService';
 // import { devlogSelectionService, type DevlogProject } from '@/services/devlogSelectionService';
-import { useRetroPermission } from '@/hooks/useRetroPermission';
+// import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트 import
 import { Toast } from '@/components/retro/common/Toast';
@@ -42,7 +42,7 @@ const PersonalCreateRetro: React.FC = () => {
   const retroProjectId = parseInt(projectId || '1'); // AI 생성된 회고 내용
   const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(null); // 상태 관리
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingAI, setIsLoadingAI] = useState(false);
+  // const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
   // const [devlogs, setDevlogs] = useState<DevlogForSelection[]>([]);
   // const [devlogProjects, setDevlogProjects] = useState<DevlogProject[]>([]);
@@ -64,13 +64,13 @@ const PersonalCreateRetro: React.FC = () => {
     setToast({ type, message });
   };
 
-  // 권한 체크 훅 사용 (회고 생성 권한 필요)
-  const { isLoading: isPermissionLoading } = useRetroPermission({
-    retroProjectId,
-    requiredPermissions: { canManageRetros: true },
-    redirectTo: `/retro-projects/${projectId}/retros`,
-    showToast,
-  });
+  // // 권한 체크 훅 사용 (회고 생성 권한 필요)
+  // const { isLoading: isPermissionLoading } = useRetroPermission({
+  //   retroProjectId,
+  //   requiredPermissions: { canManageRetros: true },
+  //   redirectTo: `/retro-projects/${projectId}/retros`,
+  //   showToast,
+  // });
 
   // 템플릿 옵션
   const templates: RetroTemplateOption[] = [
@@ -174,7 +174,7 @@ const PersonalCreateRetro: React.FC = () => {
       showToast('warning', '개발일지를 선택해주세요');
       return;
     }
-    setIsLoadingAI(true);
+    // setIsLoadingAI(true);
     try {
       const response = await retroService.generateDraft({
         retroProjectId,
@@ -187,7 +187,7 @@ const PersonalCreateRetro: React.FC = () => {
     } catch (error) {
       showToast('error', 'AI 회고 생성에 실패했습니다');
     } finally {
-      setIsLoadingAI(false);
+      // setIsLoadingAI(false);
     }
   };   // 개인 회고 저장
   const handleSaveRetro = async () => {
@@ -240,7 +240,7 @@ const PersonalCreateRetro: React.FC = () => {
   };
   return (
     <>
-      {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />}
+      {/* {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />} */}
       <NetworkStatus />
       {toast && (
         <Toast
@@ -313,7 +313,7 @@ const PersonalCreateRetro: React.FC = () => {
                      size='md'
                      color='primary'
                      onClick={generateAIRetro}
-                     disabled={isLoadingAI || selectedDevlogIds.length === 0}
+                     disabled={selectedDevlogIds.length === 0}
                    >
                      🤖 AI 회고 생성
                    </Button>
