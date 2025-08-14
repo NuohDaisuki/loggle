@@ -33,8 +33,8 @@ const Mypage = () => {
           // 2. 클라이언트 상태 초기화
           clearUserInfo();
           toast.success('로그아웃되었습니다.');
-          // 3. 로그인 페이지로 리다이렉트
-          window.location.replace('/login');
+          // 3. 랜딩 페이지로 리다이렉트
+          window.location.replace('/landing');
         },
         (error: ApiErrorResponse) => {
           // console.error('로그아웃 실패:', error);
@@ -44,7 +44,7 @@ const Mypage = () => {
               return;
             }
             if (error.message === 'UNAUTHORIZED') {
-              navigate('/login');
+              navigate('/landing');
               return;
             }
           }
@@ -131,7 +131,7 @@ const Mypage = () => {
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
           // 로그인이 필요한 경우 로그인 페이지로 이동
-          navigate('/login');
+          navigate('/landing');
         });
     }
   }, [userInfo, setUserInfo, navigate]);
@@ -290,7 +290,7 @@ const Mypage = () => {
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
-                  color='muted'
+                  color='primary'
                   onClick={handleLogoutButton}
                   className='w-[6.25rem] h-[2.25rem]'
                 >
@@ -316,6 +316,14 @@ const Mypage = () => {
                     onChangeProfile={handleProfileChange}
                     onResetProfile={handleOpenResetModal}
                   />
+
+                  <button
+                    type='button'
+                    onClick={() => setIsWithdrawModalOpen(true)}
+                    className='self-start mt-10 text-sm text-gray-500 underline underline-offset-2 hover:text-gray-700'
+                  >
+                    회원 탈퇴
+                  </button>
                 </section>
 
                 {/* 오른쪽: 개인정보 */}
@@ -445,17 +453,7 @@ const Mypage = () => {
                       )}
                     </div>
 
-                    <div className='pt-4'>
-                      <Button
-                        size='md'
-                        width='full'
-                        color='primary'
-                        className='border border-gray-200 h-[2.75rem]'
-                        onClick={() => setIsWithdrawModalOpen(true)}
-                      >
-                        회원 탈퇴
-                      </Button>
-                    </div>
+                    
                   </div>
                 </section>
               </div>
@@ -512,7 +510,7 @@ const Mypage = () => {
             clearUserInfo();
             toast.success('회원 탈퇴가 완료되었습니다.');
             setIsWithdrawModalOpen(false);
-            navigate('/login');
+            navigate('/landing');
           },
           (error) => {
             toast.error(error?.message || '탈퇴에 실패했습니다.');

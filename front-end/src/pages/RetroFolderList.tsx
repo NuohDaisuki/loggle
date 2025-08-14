@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -27,8 +26,10 @@ const RetroFolderList: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // 상태 관리
-  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(
+    null
+  );
+  const [, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   // 에러 및 토스트
@@ -53,7 +54,8 @@ const RetroFolderList: React.FC = () => {
   };
 
   // 권한 체크 훅 사용 (폴더 관리 권한 필요)
-  const { permissions: projectPermissions, isLoading: isPermissionLoading } = useRetroPermission({
+  // const { permissions: projectPermissions, isLoading: isPermissionLoading } =
+  const { permissions: projectPermissions } = useRetroPermission({
     retroProjectId: parseInt(projectId || '0'),
     requiredPermissions: { canManageFolders: true },
     redirectTo: '/retro-projects',

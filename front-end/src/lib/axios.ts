@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from '@/env';
+import useUserStore from '@/store/useUserStore';
+import { toast } from 'react-toastify';
 
 /**
  * Axios 인스턴스 생성
@@ -72,6 +74,7 @@ axiosInstance.interceptors.response.use(
     const status = error.response?.status;
     const message = error.response?.data?.message;
     const originalRequest = error.config;
+    const setUserInfo = useUserStore((state) => state.setUserInfo);
 
     // accessToken 만료: 재발급 시도  => 백이랑 얘기해서 코드 수정해야함
     if (
@@ -88,16 +91,19 @@ axiosInstance.interceptors.response.use(
         console.log('Token 재발급 성공 - 원래 요청 재시도');
         return axiosInstance(originalRequest);
       } else {
-        console.log('Token 재발급 실패 - 로그인 페이지로 이동');
-        // window.location.href = '/login';
+        // 재발급 실패 시 로그인 정보 초기화 후 랜딩 페이지로 이동
+        setUserInfo(null);
+        console.log('Token 재발급 실패 - 랜딩 페이지로 이동');
+        toast.error('로그인 정보가 만료되었습니다. 다시 로그인해주세요.');
+        window.location.href = '/landing';
         return Promise.reject(error);
       }
     }
 
     // 기타 인증 실패 시 로그인 페이지로 이동
     if (status === 401) {
-      console.log('401 에러 - 로그인 페이지로 이동');
-      window.location.href = '/login';
+      console.log('401 에러 - 랜딩 페이지로 이동');
+      window.location.href = '/landing';
     }
 
     // 기타 에러

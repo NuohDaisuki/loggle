@@ -25,7 +25,7 @@ const RetroFolders = ({
   sortOrder = 'latest',
 }: RetroFoldersProps) => {
   const [retroFolders, setRetroFolders] = useState<RetroFolder[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const navigate = useNavigate();
@@ -185,13 +185,13 @@ const RetroFolders = ({
   }, []);
 
   // 로딩 상태
-  if (isLoading) {
-    return (
-      <div className='flex justify-center items-center h-32'>
-        <div className='text-base-muted'>회고 폴더 목록을 불러오는 중...</div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className='flex justify-center items-center h-32'>
+  //       <div className='text-base-muted'>회고 폴더 목록을 불러오는 중...</div>
+  //     </div>
+  //   );
+  // }
 
   // 에러 상태
   if (error) {
@@ -202,14 +202,14 @@ const RetroFolders = ({
     );
   }
 
-  // 회고 폴더가 없는 경우
-  if (retroFolders.length === 0) {
-    return (
-      <div className='flex justify-center items-center h-32'>
-        <div className='text-base-muted'>생성된 회고 폴더가 없습니다.</div>
-      </div>
-    );
-  }
+  // // 회고 폴더가 없는 경우
+  // if (retroFolders.length === 0) {
+  //   return (
+  //     <div className='flex justify-center items-center h-32'>
+  //       <div className='text-base-muted'>생성된 회고 폴더가 없습니다.</div>
+  //     </div>
+  //   );
+  // }
 
    // 정렬된 폴더 목록 생성
     const sortedFolders = [...retroFolders].sort((a, b) => {

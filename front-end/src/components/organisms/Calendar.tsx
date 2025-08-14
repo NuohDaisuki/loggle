@@ -235,7 +235,7 @@ const Calendar = ({
                 <div
                   key={day}
                   onClick={() => onDateSelect(cellDate)}
-                  className={`group relative cursor-pointer min-h-[44px] lg:min-h-[64px] p-2 transition-colors
+                  className={`group relative min-h-[44px] lg:min-h-[64px] p-2 transition-colors
                     ${isSelected ? 'ring-2 ring-primary ring-inset' : ''}
                     ${stamped ? 'hover:bg-gray-50' : 'hover:bg-gray-50'}
                   `}

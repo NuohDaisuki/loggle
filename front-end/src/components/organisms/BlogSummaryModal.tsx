@@ -5,6 +5,7 @@ import type { DevlogsGetItem } from '@/types/devlog';
 import { projectService } from '@/services/projectService'; // postMarkdown가 여기 있다고 가정
 import type { ProjectMarkdownResponse } from '@/types/project';
 import { useEffect } from 'react';
+import { toast } from 'react-toastify';
 
 interface BlogSummaryModalProps {
   isOpen: boolean;
@@ -65,7 +66,7 @@ const BlogSummaryModal = ({
         setIsGenerating(false);
       },
       (error) => {
-        alert('요약 생성에 실패했습니다.');
+        toast.error('요약 생성에 실패했습니다.');
         console.error(error);
         setStep('confirm');
         console.log(isGenerating);
@@ -170,7 +171,7 @@ const BlogSummaryModal = ({
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(markdown).then(() => {
-                      alert('마크다운 내용이 복사되었습니다!');
+                      toast.success('마크다운 내용이 복사되었습니다!');
                     });
                   }}
                   className='absolute top-2 right-2 text-xs text-primary underline'

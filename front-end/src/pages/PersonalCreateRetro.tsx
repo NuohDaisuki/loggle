@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -182,7 +182,7 @@ const PersonalCreateRetro: React.FC = () => {
       showToast('warning', '개발일지를 선택해주세요');
       return;
     }
-    setIsLoadingAI(true);
+    // setIsLoadingAI(true);
     try {
       const request = {
         retroProjectId,
@@ -196,7 +196,7 @@ const PersonalCreateRetro: React.FC = () => {
     } catch {
       showToast('error', 'AI 회고 생성에 실패했습니다');
     } finally {
-      setIsLoadingAI(false);
+      // setIsLoadingAI(false);
     }
   };
 
@@ -250,7 +250,7 @@ const PersonalCreateRetro: React.FC = () => {
 
   return (
     <>
-      {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />}
+      {/* {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />} */}
       <NetworkStatus />
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       <ConfirmModal
