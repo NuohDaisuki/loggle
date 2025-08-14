@@ -4,6 +4,7 @@ import { Button } from '@/components/atoms/Button';
 import { Icon } from '@/components/atoms/Icon';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import ReactMarkdown from 'react-markdown';
@@ -21,6 +22,7 @@ const DevlogDetail = () => {
   }, [devlogIdParam]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { devlogDetail, setDevlogDetail } = useDevlogStore();
 
   // 날짜 포맷 함수
@@ -133,25 +135,27 @@ const DevlogDetail = () => {
   // 개발일지 삭제
   const handleDelete = async () => {
     if (!devlogDetail) return;
+    
+    // 모달 열기
+    setIsDeleteModalOpen(true);
+  };
 
-    if (
-      window.confirm(
-        '개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.'
-      )
-    ) {
-      try {
-        // 실제 API 호출
-        await devlogService.deleteDevlog(devlogDetail.devlogId, () => {
-          toast.success('개발일지가 삭제되었습니다.');
-          navigate('/');
-        }, (error) => {
-          console.error('개발일지 삭제 실패:', error);
-          toast.error('개발일지 삭제에 실패했습니다.');
-        });
-      } catch (error) {
-        // console.error('개발일지 삭제 실패:', error);
+  // 실제 삭제 처리 함수
+  const handleConfirmDelete = async () => {
+    if (!devlogDetail) return;
+    
+    try {
+      // 실제 API 호출
+      await devlogService.deleteDevlog(devlogDetail.devlogId, () => {
+        toast.success('개발일지가 삭제되었습니다.');
+        navigate('/');
+      }, (error) => {
+        console.error('개발일지 삭제 실패:', error);
         toast.error('개발일지 삭제에 실패했습니다.');
-      }
+      });
+    } catch (error) {
+      console.error('개발일지 삭제 실패:', error);
+      toast.error('개발일지 삭제에 실패했습니다.');
     }
   };
 
@@ -335,6 +339,18 @@ const DevlogDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* 삭제 확인 모달 */}
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="개발일지 삭제"
+        message="개발일지를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+        confirmText="삭제"
+        cancelText="취소"
+        confirmColor="secondary"
+      />
     </>
   );
 };
