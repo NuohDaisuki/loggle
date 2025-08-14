@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 type Vec2 = { x: number; y: number };
 
 interface CatRunnerGameProps {
-  height?: number; // 캔버스 높이(px)
-  gravity?: number; // 중력
-  jumpVel?: number; // 점프 초기 속도(음수)
-  baseSpeed?: number; // 기본 스크롤 속도
-  spriteUrl?: string; // 고양이 스프라이트(선택, 가로 2프레임 가정)
-  muted?: boolean; // (추후 효과음용)
+  height?: number;
+  gravity?: number;
+  jumpVel?: number;
+  baseSpeed?: number;
+  spriteUrl?: string; // 가로 2프레임 스프라이트 시트
+  muted?: boolean;
   onGameOver?: (score: number, best: number) => void;
 }
 
@@ -19,10 +19,10 @@ const rand = (min: number, max: number) => Math.random() * (max - min) + min;
 
 export default function CatRunnerGame({
   height = 140,
-  gravity = 0.45, // 약간 부드럽게
-  jumpVel = -10.2, // 체공감 늘림
-  baseSpeed = 3.6, // 기본 속도 낮춤
-  spriteUrl, // '/cats/cat-runner.png' (가로 2프레임)
+  gravity = 0.45,
+  jumpVel = -10.2,
+  baseSpeed = 3.6,
+  spriteUrl = '/images/catRunnerImg.png', // public/images 폴더 기준 경로
   onGameOver,
 }: CatRunnerGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -31,20 +31,15 @@ export default function CatRunnerGame({
   const runningRef = useRef(false);
 
   const [gameState, setGameState] = useState<GameState>('idle');
-
-  // 점수
   const [, setScore] = useState(0);
   const [best, setBest] = useState<number>(() =>
     Number(localStorage.getItem('cat-runner-best') || 0)
   );
   const scoreRef = useRef(0);
 
-  // 엔터티
   const cat = useRef({
     pos: { x: 40, y: 0 } as Vec2,
     velY: 0,
-    width: 32,
-    height: 28,
     onGround: true,
     frame: 0,
     frameTimer: 0,
@@ -54,7 +49,6 @@ export default function CatRunnerGame({
   const obstacles = useRef<Array<{ x: number; w: number; h: number }>>([]);
   const clouds = useRef<Array<{ x: number; y: number; v: number }>>([]);
 
-  // 스프라이트(선택)
   const catImg = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
     if (!spriteUrl) return;
@@ -63,7 +57,6 @@ export default function CatRunnerGame({
     img.onload = () => (catImg.current = img);
   }, [spriteUrl]);
 
-  // 캔버스 리사이즈 & DPR
   useEffect(() => {
     const resize = () => {
       const cvs = canvasRef.current;
@@ -88,7 +81,6 @@ export default function CatRunnerGame({
     };
   }, [height]);
 
-  // 입력(키보드)
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -97,12 +89,8 @@ export default function CatRunnerGame({
           cat.current.velY = jumpVel;
           cat.current.onGround = false;
         }
-        // idle/gameover 상태에서 Space로 시작/재시작
-        if (gameState !== 'playing') {
-          startGame();
-        }
+        if (gameState !== 'playing') startGame();
       } else if (e.key === 'ArrowDown' && gameState === 'playing') {
-        // 급강하
         cat.current.velY += 2.4;
       }
     };
@@ -110,12 +98,10 @@ export default function CatRunnerGame({
     return () => window.removeEventListener('keydown', onDown);
   }, [gameState, jumpVel]);
 
-  // 입력(마우스/터치) - 클릭/탭으로 점프 & 시작
   useEffect(() => {
     const onPointer = () => {
-      if (gameState !== 'playing') {
-        startGame();
-      } else if (cat.current.onGround) {
+      if (gameState !== 'playing') startGame();
+      else if (cat.current.onGround) {
         cat.current.velY = jumpVel;
         cat.current.onGround = false;
       }
@@ -125,7 +111,6 @@ export default function CatRunnerGame({
     return () => cvs?.removeEventListener('pointerdown', onPointer);
   }, [gameState, jumpVel]);
 
-  // 탭 비가시성 처리 (중복 RAF 방지)
   useEffect(() => {
     const onVis = () => {
       if (document.hidden || gameState !== 'playing') {
@@ -140,7 +125,6 @@ export default function CatRunnerGame({
     return () => document.removeEventListener('visibilitychange', onVis);
   }, [gameState]);
 
-  // 언마운트 시 정리
   useEffect(() => {
     return () => stopLoop();
   }, []);
@@ -153,31 +137,27 @@ export default function CatRunnerGame({
   };
 
   const reset = () => {
-    cat.current.pos.y = groundY.current - cat.current.height;
+    cat.current.pos.y = groundY.current - 40; // 기본 높이 변경
     cat.current.velY = 0;
     cat.current.onGround = true;
     cat.current.frame = 0;
     cat.current.frameTimer = 0;
-
     obstacles.current = [];
     clouds.current = [];
     spawnClouds();
-
     scoreRef.current = 0;
     setScore(0);
   };
 
   const startGame = () => {
-    stopLoop(); // 기존 RAF 완전 종료
-    reset(); // 상태 리셋
+    stopLoop();
+    reset();
     setGameState('playing');
     runningRef.current = true;
-    rafRef.current = requestAnimationFrame(loop); // 새 루프 하나만 시작
+    rafRef.current = requestAnimationFrame(loop);
   };
 
-  const retryGame = () => {
-    startGame();
-  };
+  const retryGame = () => startGame();
 
   const spawnClouds = () => {
     clouds.current = new Array(3).fill(0).map(() => ({
@@ -190,9 +170,8 @@ export default function CatRunnerGame({
   const maybeSpawnObstacle = () => {
     const arr = obstacles.current;
     const last = arr[arr.length - 1];
-    const minGap = 140 + Math.min(240, scoreRef.current * 0.12); // 점수↑ 간격↑
+    const minGap = 140 + Math.min(240, scoreRef.current * 0.12);
     const W = (canvasRef.current?.width || 0) / (dprRef.current || 1);
-
     if (!last || last.x < W - minGap) {
       const p = 0.016 + Math.min(0.01, scoreRef.current / 14000);
       if (Math.random() < p) {
@@ -222,33 +201,29 @@ export default function CatRunnerGame({
     const W = cvs.width / dpr;
     const H = cvs.height / dpr;
 
-    // 속도: 기본 + 점수비례 증가(상한)
     const s = baseSpeed + Math.min(4.5, scoreRef.current / 1400);
 
-    // 고양이 물리
     cat.current.velY += gravity;
     cat.current.pos.y += cat.current.velY;
-    if (cat.current.pos.y >= groundY.current - cat.current.height) {
-      cat.current.pos.y = groundY.current - cat.current.height;
+    if (cat.current.pos.y >= groundY.current - 40) {
+      cat.current.pos.y = groundY.current - 40;
       cat.current.velY = 0;
       cat.current.onGround = true;
     } else {
       cat.current.onGround = false;
     }
 
-    // 애니메이션 프레임
-    cat.current.frameTimer += s * 0.5;
-    if (cat.current.frameTimer > 6) {
+    // 🔹 프레임 전환 속도 느리게 (기존 0.5 → 0.25, 조건 6 → 12)
+    cat.current.frameTimer += s * 0.25;
+    if (cat.current.frameTimer > 12) {
       cat.current.frame = (cat.current.frame + 1) % 2;
       cat.current.frameTimer = 0;
     }
 
-    // 장애물
     obstacles.current.forEach((o) => (o.x -= s));
     obstacles.current = obstacles.current.filter((o) => o.x + o.w > -20);
     maybeSpawnObstacle();
 
-    // 구름
     clouds.current.forEach((c) => {
       c.x -= c.v;
       if (c.x < -60) {
@@ -258,17 +233,14 @@ export default function CatRunnerGame({
       }
     });
 
-    // 점수 (부드럽게 증가)
     scoreRef.current += Math.floor(s);
-    // 화면 업데이트 빈도 줄이기
     if (scoreRef.current % 5 === 0) setScore(scoreRef.current);
 
-    // 충돌判定
     const catBox = {
       x: cat.current.pos.x + 4,
       y: cat.current.pos.y + 2,
-      w: cat.current.width - 8,
-      h: cat.current.height - 4,
+      w: 32 - 8,
+      h: 28 - 4,
     };
     for (const o of obstacles.current) {
       const obBox = {
@@ -278,9 +250,8 @@ export default function CatRunnerGame({
         h: o.h,
       };
       if (collide(catBox, obBox)) {
-        // game over
         runningRef.current = false;
-        stopLoop(); // ★ 중복 루프 방지
+        stopLoop();
         const newBest = Math.max(best, scoreRef.current);
         setBest(newBest);
         localStorage.setItem('cat-runner-best', String(newBest));
@@ -290,16 +261,13 @@ export default function CatRunnerGame({
       }
     }
 
-    // --- render ---
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, W, H);
 
-    // 배경
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
-    // 구름
     ctx.fillStyle = '#e8eef7';
     clouds.current.forEach((c) => {
       ctx.beginPath();
@@ -307,7 +275,6 @@ export default function CatRunnerGame({
       ctx.fill();
     });
 
-    // 땅
     ctx.strokeStyle = '#e5e7eb';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -315,45 +282,49 @@ export default function CatRunnerGame({
     ctx.lineTo(W, groundY.current + 0.5);
     ctx.stroke();
 
-    // 장애물
     ctx.fillStyle = '#8b5cf6';
     obstacles.current.forEach((o) => {
       ctx.fillRect(o.x, groundY.current - o.h, o.w, o.h);
     });
 
-    // 고양이
     const { x: cx, y: cy } = cat.current.pos;
-    const cw = cat.current.width;
-    const ch = cat.current.height;
 
     if (catImg.current) {
-      // 가로 2프레임 스프라이트 시트
-      const sx = (cat.current.frame * catImg.current.width) / 2;
-      const sy = 0;
-      const sw = catImg.current.width / 2;
+      const frameCount = 2;
+      const sw = catImg.current.width / frameCount;
       const sh = catImg.current.height;
-      ctx.drawImage(catImg.current, sx, sy, sw, sh, cx, cy, cw, ch);
+      const sx = cat.current.frame * sw;
+      const sy = 0;
+
+      const targetHeight = 40; // 원하는 높이
+      const targetWidth = (sw / sh) * targetHeight; // 비율 유지
+
+      ctx.drawImage(
+        catImg.current,
+        sx,
+        sy,
+        sw,
+        sh,
+        cx,
+        cy,
+        targetWidth,
+        targetHeight
+      );
     } else {
-      // 기본 도형
       ctx.fillStyle = '#1f2937';
-      // 몸통
-      ctx.fillRect(cx, cy + 8, cw, ch - 8);
-      // 귀
+      ctx.fillRect(cx, cy + 8, 32, 20);
       ctx.beginPath();
       ctx.moveTo(cx + 6, cy + 8);
       ctx.lineTo(cx + 12, cy);
       ctx.lineTo(cx + 18, cy + 8);
       ctx.closePath();
       ctx.fill();
-      // 꼬리
-      ctx.fillRect(cx + cw - 4, cy + 10, 6, 4);
+      ctx.fillRect(cx + 28, cy + 10, 6, 4);
     }
 
-    // 점수
     ctx.fillStyle = '#9ca3af';
     ctx.font = '12px ui-sans-serif, system-ui, -apple-system';
     ctx.fillText(`SCORE ${scoreRef.current}`, W - 120, 16);
-    ctx.fillText(`BEST  ${best}`, W - 120, 30);
 
     ctx.restore();
   };
@@ -361,16 +332,14 @@ export default function CatRunnerGame({
   return (
     <div className='relative w-full'>
       <canvas ref={canvasRef} className='block w-full' />
-
-      {/* 도움말 */}
       <div className='absolute bottom-1 left-2 text-[11px] text-gray-400 select-none'>
         Space/↑: 점프 · ↓: 급강하 · 클릭/탭: 점프
       </div>
-
-      {/* 시작 화면 오버레이 */}
       {gameState === 'idle' && (
         <div className='absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center'>
-          <div className='text-base text-gray-700 mb-4'>고양이 러너</div>
+          <div className='text-base text-gray-700 mb-4'>
+            기다리는 동안 고양이 러너 게임 한 판 어때요?
+          </div>
           <button
             onClick={startGame}
             className='px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90 transition'
@@ -380,13 +349,11 @@ export default function CatRunnerGame({
           </button>
         </div>
       )}
-
-      {/* 게임오버 오버레이 */}
       {gameState === 'gameover' && (
         <div className='absolute inset-0 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center'>
           <div className='text-gray-700 text-sm mb-1'>게임 오버!</div>
           <div className='text-gray-800 text-base font-semibold mb-2'>
-            SCORE {scoreRef.current} · BEST {best}
+            SCORE {scoreRef.current}
           </div>
           <div className='flex gap-2'>
             <button

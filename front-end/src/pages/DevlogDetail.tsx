@@ -355,7 +355,7 @@ const DevlogDetail = () => {
           <div className='flex justify-center gap-3'>
             <Button
               size='md'
-              color='muted'
+              color='secondary'
               onClick={() => (window.location.href = '/devlogs')}
             >
               목록
@@ -369,7 +369,7 @@ const DevlogDetail = () => {
             >
               수정
             </Button>
-            <Button size='md' color='muted' onClick={handleDelete}>
+            <Button size='md' color='secondary' onClick={handleDelete}>
               삭제
             </Button>
           </div>
