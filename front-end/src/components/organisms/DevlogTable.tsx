@@ -42,7 +42,7 @@ const DevlogTable = ({ logs, onSelect, onToggleFavorite }: DevlogTableProps) => 
             <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700'>
               해시태그
             </th>
-            <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700'>
+            <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700 hidden sm:table-cell'>
               생성일
             </th>
           </tr>
@@ -88,7 +88,7 @@ const DevlogTable = ({ logs, onSelect, onToggleFavorite }: DevlogTableProps) => 
                   ))}
                 </div>
               </td>
-              <td className='px-4 py-3 text-sm text-gray-500'>
+              <td className='px-4 py-3 text-sm text-gray-500 hidden sm:table-cell'>
                 {formatDate(log.createdAt)}
               </td>
             </tr>
