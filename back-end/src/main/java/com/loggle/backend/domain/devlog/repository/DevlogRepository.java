@@ -27,4 +27,6 @@ public interface DevlogRepository extends JpaRepository<Devlog, Long> {
 	// 특정 사용자가 소유한 개발일지들을 ID 목록으로 조회합니다.
 	List<Devlog> findByDevlogIdInAndUser(List<Long> devlogIds, User user);
 
+	List<Devlog> findAllByDevlogProjectDevlogProjectId(Long projectId);
+
 }
