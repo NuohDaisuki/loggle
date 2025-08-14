@@ -4,6 +4,7 @@ export interface DevlogPostRequest {
   title: string;
   tags: string[];
   content: string;
+  selectedCommitHashes: string[];
 }
 
 //개발일지 목록 조회용 아이템
@@ -71,6 +72,7 @@ export interface devlogCommitGetItem {
   commitDate: string;
   repositoryName: string;
   changedFilesCount: number;
+  isUsed: boolean;
 }
 
 //커밋목록 조회 (선택용)

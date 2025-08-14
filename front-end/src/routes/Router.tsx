@@ -28,17 +28,11 @@ import Guide from '@/pages/Guide';
 import TokenGuide from '@/pages/TokenGuide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
-
-/*
- * 회고 라우팅
- */
-// import PersonalCreateRetro from '@/pages/PersonalCreateRetro';
-// import TeamCreateRetro from '@/pages/TeamCreateRetro';
-// import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
-// import RetroFolderList from '@/pages/RetroFolderList';
 // import RetroProjects from '@/pages/RetroProjects';
 // import RetroProjectHome from '@/pages/RetroProjectHome';
 // import RetroProjectCreate from '@/pages/CreateRetroProject';
+// import RetroProjectEdit from '@/pages/RetroProjectEdit';
+// import RetroFolderEdit from '@/pages/RetroFolderEdit';
 // import RetroList from '@/pages/RetroList';
 // import RetroDetails from '@/pages/RetroDetails';
 // import RetroEdit from '@/pages/RetroEdit';
@@ -132,11 +126,13 @@ const Router = () => {
         {/* 회고 프로젝트 목록 및 관리 : 중첩 라우트로 정리*/}
         {/* <Route path='/retro-projects' element={<RetroProjectsLayout />}>
           <Route index element={<RetroProjects />} />
-          <Route path='create' element={<RetroProjectCreate />} /> */}
+          <Route path='create' element={<RetroProjectCreate />} />
+          <Route path=':projectId/edit' element={<RetroProjectEdit />} />
 
           {/* 팀 회고 관련 */}
           {/* <Route path=':projectId/folders' element={<RetroFolderList />} />
           <Route path=':projectId/folders/create' element={<RetroTeamFolderCreate />} />
+          <Route path=':projectId/folders/:folderId/edit' element={<RetroFolderEdit />} />
           
           <Route path=':projectId/folders/:folderId/retros' element={<RetroList />} />
           <Route path=':projectId/folders/:folderId/retros/create' element={<TeamCreateRetro />} />

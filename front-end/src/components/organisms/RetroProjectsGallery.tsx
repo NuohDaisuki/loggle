@@ -1,18 +1,24 @@
 // src/components/organisms/RetroProjectsGallery.tsx
 import React, { useMemo, useState } from 'react';
 import { RetroProjectCard } from '@/components/organisms/RetroProjectCard';
+import { Button } from '@/components/atoms/Button';
+import { IoAdd } from 'react-icons/io5';
 import type { RetroProjectListItem } from '@/types/retroProject';
 
 type Tab = 'all' | 'personal' | 'team';
-type Sort = 'latest' | 'oldest';
+
 
 export const RetroProjectsGallery: React.FC<{
   projects: RetroProjectListItem[];
-  onCreate?: () => void;
   onOpen?: (id: number) => void;
-}> = ({ projects, onCreate, onOpen }) => {
+  onEdit?: (project: RetroProjectListItem) => void;
+  onDelete?: (project: RetroProjectListItem) => void;
+  canManage?: boolean;
+  sortOrder?: 'latest' | 'oldest';
+  onSortChange?: (order: 'latest' | 'oldest') => void;
+  onCreate?: () => void;
+}> = ({ projects, onOpen, onEdit, onDelete, canManage = false, sortOrder = 'latest', onSortChange, onCreate }) => {
   const [tab, setTab] = useState<Tab>('all');
-  const [sortBy, setSortBy] = useState<Sort>('latest');
 
   const view = useMemo(() => {
     const filtered =
@@ -20,19 +26,13 @@ export const RetroProjectsGallery: React.FC<{
         ? projects
         : projects.filter((p) => (tab === 'personal' ? !p.isTeam : p.isTeam));
 
-    const sorted = [...filtered].sort((a, b) => {
-      const A = new Date(a.createdAt).getTime();
-      const B = new Date(b.createdAt).getTime();
-      return sortBy === 'latest' ? B - A : A - B;
-    });
-
-    return sorted;
-  }, [projects, tab, sortBy]);
+    return filtered;
+  }, [projects, tab]);
 
   return (
     <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
-      <div className='flex flex-wrap items-center gap-3 mb-6'>
-        {/* 필터 탭 */}
+      <div className='flex items-center justify-between mb-6'>
+        {/* 좌측: 필터 탭 */}
         <div className='inline-flex rounded-full bg-gray-100 p-1 shadow-sm'>
           {(['all', 'personal', 'team'] as Tab[]).map((t) => {
             const label =
@@ -55,24 +55,39 @@ export const RetroProjectsGallery: React.FC<{
           })}
         </div>
 
-        {/* 정렬 */}
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as Sort)}
-          className='ml-auto px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-700'
-        >
-          <option value='latest'>최신순</option>
-          <option value='oldest'>오래된순</option>
-        </select>
+        {/* 우측: 정렬 버튼과 생성 버튼 */}
+        <div className='flex items-center gap-3'>
+          {/* 정렬 버튼 */}
+          <div className='flex rounded-full bg-gray-100 p-1 text-sm font-medium'>
+            <Button
+              variant="toggle"
+              onClick={() => onSortChange?.('latest')}
+              active={sortOrder === 'latest'}
+              className='px-4 py-2'
+            >
+              최신순
+            </Button>
+            <Button
+              variant="toggle"
+              onClick={() => onSortChange?.('oldest')}
+              active={sortOrder === 'oldest'}
+              className='px-4 py-2'
+            >
+              오래된순
+            </Button>
+          </div>
 
-        {/* 생성 버튼 */}
-        <button
-          onClick={onCreate}
-          type='button'
-          className='px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-900 text-sm font-medium shadow-sm'
-        >
-          + 새 프로젝트 생성하기
-        </button>
+          {/* 새 프로젝트 생성 버튼 */}
+          <Button
+            size='md'
+            color='primary'
+            onClick={onCreate}
+            className='flex items-center gap-2'
+          >
+            <IoAdd className='w-4 h-4' />
+            새 프로젝트 생성하기
+          </Button>
+        </div>
       </div>
 
       {/* 카드 그리드 */}
@@ -87,6 +102,9 @@ export const RetroProjectsGallery: React.FC<{
               key={p.retroProjectId}
               project={p}
               onClick={onOpen}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              canManage={canManage}
             />
           ))}
         </div>
