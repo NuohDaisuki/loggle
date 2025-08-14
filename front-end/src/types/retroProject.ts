@@ -18,6 +18,7 @@ export type RetroProjectDetail = {
   isTeam: boolean;
   createdAt: string;
   description?: string;
+  devlogProjectId?: number;
 };
 
 export type CreateRetroProjectDto = {
@@ -29,6 +30,14 @@ export type CreateRetroProjectDto = {
 export type InviteCreateResponse = {
   inviteUrl: string;
 };
+
+export interface ProjectPermissions {
+  isOwner: boolean;
+  canRead: boolean;
+  canManageProject: boolean;
+  canManageFolders: boolean;
+  canManageRetros: boolean;
+}
 
 export interface ProjectPermissions {
   isOwner: boolean;

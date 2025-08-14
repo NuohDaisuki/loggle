@@ -3,6 +3,7 @@ import { Button } from '@/components/atoms/Button';
 import { IoClose } from 'react-icons/io5';
 import type { devlogCommitGetItem } from '@/types/devlog';
 import useDevlogStore from '@/store/useDevlogStore';
+import { FadeLoader} from 'react-spinners';
 
 interface CommitSelectModalProps {
   isOpen: boolean;
@@ -109,9 +110,12 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
 
         <div className="flex-1 overflow-auto">
           {isLoading ? (
-            <div className="p-6 text-center text-base-muted">커밋 목록을 불러오는 중...</div>
+            <div className="p-6 flex items-center justify-center gap-3 text-base-muted">
+              <FadeLoader color="#fdd554" height={8} width={8} radius={8} />
+              <div>커밋 목록을 불러오는 중...</div>
+            </div>
           ) : filteredCommits.length === 0 ? (
-            <div className="p-6 text-center text-base-muted">표시할 커밋이 없습니다</div>
+            <div className="p-6 text-center text-base-muted">48시간 이내의 커밋이 없습니다.</div>
           ) : (
             <ul className="divide-y">
               {filteredCommits.map((c) => (

@@ -54,6 +54,6 @@ export interface ProjectMarkdownRequest {
 export interface ProjectMarkdownResponse {
   message: string;
   data: {
-    content: string;
+    blogMarkdown: string;
   };
 }

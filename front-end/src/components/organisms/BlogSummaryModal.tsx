@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { useMemo } from 'react';
+import { useRef } from 'react';
 import { Dialog } from '@headlessui/react';
 import { Button } from '@/components/atoms/Button';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { projectService } from '@/services/projectService'; // postMarkdown가 여기 있다고 가정
 import type { ProjectMarkdownResponse } from '@/types/project';
 import { useEffect } from 'react';
+import { LoadingScreen } from './LoadingScreen';
+import { IoCopy } from 'react-icons/io5';
 import { toast } from 'react-toastify';
 
 interface BlogSummaryModalProps {
@@ -24,6 +28,9 @@ const BlogSummaryModal = ({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [markdown, setMarkdown] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const headerCheckboxRef = useRef<HTMLInputElement | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -31,18 +38,38 @@ const BlogSummaryModal = ({
       setSelectedIds([]);
       setMarkdown('');
       setIsGenerating(false);
+      setKeyword('');
+      setCopied(false);
     }
   }, [isOpen]);
 
-  const selectedLogs = devlogs.filter((log) =>
-    selectedIds.includes(log.devlogId)
-  );
+  const filteredDevlogs = useMemo(() => {
+    if (!keyword.trim()) return devlogs;
+    const lower = keyword.toLowerCase();
+    return devlogs.filter(
+      (d) =>
+        d.title.toLowerCase().includes(lower) ||
+        d.tags.some((t) => t.toLowerCase().includes(lower))
+    );
+  }, [keyword, devlogs]);
+
+  const selectedLogs = devlogs.filter((log) => selectedIds.includes(log.devlogId));
+  const selectedCount = selectedIds.length;
+
+  const allVisibleSelected = useMemo(() => {
+    return (
+      filteredDevlogs.length > 0 &&
+      filteredDevlogs.every((d) => selectedIds.includes(d.devlogId))
+    );
+  }, [filteredDevlogs, selectedIds]);
 
   const handleToggle = (id: number) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]
     );
   };
+
+  
 
   const handleNextStep = () => {
     if (selectedIds.length === 0) return;
@@ -60,7 +87,7 @@ const BlogSummaryModal = ({
     projectService.postMarkdown(
       requestData,
       (response: ProjectMarkdownResponse) => {
-        setMarkdown(response.data.content); // 마크다운 본문
+        setMarkdown(response.data.blogMarkdown); // 마크다운 본문
         setStep('summary');
         console.log(isGenerating);
         setIsGenerating(false);
@@ -87,36 +114,66 @@ const BlogSummaryModal = ({
           {/* STEP 1: 선택 */}
           {step === 'select' && (
             <>
-              <p className='text-sm text-gray-600 mb-2'>
-                개발일지를 선택해주세요.
-              </p>
-              <div className='max-h-64 overflow-y-auto space-y-2'>
-                {devlogs.map((log) => (
-                  <label
-                    key={log.devlogId}
-                    className='flex items-center gap-2 cursor-pointer'
-                  >
-                    <input
-                      type='checkbox'
-                      checked={selectedIds.includes(log.devlogId)}
-                      onChange={() => handleToggle(log.devlogId)}
-                    />
-                    <span className='text-sm text-gray-700'>{log.title}</span>
-                  </label>
-                ))}
+              <p className='text-sm text-gray-600 mb-2'>개발일지를 선택해주세요.</p>
+
+              <div className='px-2 py-3 gap-3 grid grid-cols-1 md:grid-cols-3 items-center border-b'>
+                <input
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder='제목 또는 태그로 검색'
+                  className='px-3 py-2 border border-base-muted rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary text-sm md:col-span-2'
+                />
+                <label className='flex items-center gap-2 md:justify-self-end cursor-pointer'>
+                  <input
+                    ref={headerCheckboxRef}
+                    type='checkbox'
+                    checked={allVisibleSelected}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        const visibleIds = filteredDevlogs.map((d) => d.devlogId);
+                        setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+                      } else {
+                        const visibleSet = new Set(filteredDevlogs.map((d) => d.devlogId));
+                        setSelectedIds((prev) => prev.filter((id) => !visibleSet.has(id)));
+                      }
+                    }}
+                  />
+                  <span className='text-sm text-base-foreground'>현재 목록 전체 선택</span>
+                </label>
               </div>
-              <div className='pt-4 flex justify-end gap-2'>
-                <Button size='sm' color='muted' onClick={onClose}>
-                  닫기
-                </Button>
-                <Button
-                  size='sm'
-                  color='primary'
-                  onClick={handleNextStep}
-                  disabled={selectedIds.length === 0}
-                >
-                  다음
-                </Button>
+
+              <div className='max-h-64 overflow-y-auto'>
+                {filteredDevlogs.length === 0 ? (
+                  <div className='p-4 text-center text-base-muted'>표시할 개발일지가 없습니다</div>
+                ) : (
+                  <ul className='divide-y'>
+                    {filteredDevlogs.map((log) => (
+                      <li key={log.devlogId} className='flex items-start gap-3 px-1 py-2'>
+                        <input
+                          id={`chk-devlog-${log.devlogId}`}
+                          type='checkbox'
+                          checked={selectedIds.includes(log.devlogId)}
+                          onChange={() => handleToggle(log.devlogId)}
+                          className='mt-1'
+                        />
+                        <label htmlFor={`chk-devlog-${log.devlogId}`} className='flex-1 cursor-pointer'>
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <span className='text-sm font-medium text-base-foreground'>{log.title}</span>
+                            <span className='text-xs text-base-muted'>{new Date(log.createdAt).toLocaleString()}</span>
+                          </div>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className='pt-4 flex items-center justify-between gap-2 border-t'>
+                <span className='text-sm text-base-muted'>선택된 개발일지: {selectedCount}개</span>
+                <div className='flex items-center gap-2'>
+                  <Button size='sm' color='muted' onClick={onClose}>닫기</Button>
+                  <Button size='sm' color='primary' onClick={handleNextStep} disabled={selectedCount === 0}>다음</Button>
+                </div>
               </div>
             </>
           )}
@@ -153,30 +210,37 @@ const BlogSummaryModal = ({
 
           {/* STEP 3: 생성 중 */}
           {step === 'generating' && (
-            <div className='text-center text-gray-500 py-12'>
-              마크다운 요약을 생성 중입니다...
-            </div>
+            <LoadingScreen type='blog-summary' />
           )}
 
           {/* STEP 4: 요약 결과 */}
           {step === 'summary' && (
             <>
               <p className='text-sm text-gray-600'>
-                아래 마크다운 내용을 복사해서 블로그에 붙여넣으세요.
+                아래 마크다운 내용을 복사해서 블로그에 붙여넣으세요. 이 창을 벗어나면 다시 볼 수 없어요.
               </p>
               <div className='relative'>
                 <div className='bg-gray-50 p-4 rounded-lg max-h-64 overflow-y-auto text-sm text-gray-800 whitespace-pre-wrap'>
                   {markdown}
                 </div>
                 <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(markdown).then(() => {
+                  type='button'
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(markdown);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1200);
                       toast.success('마크다운 내용이 복사되었습니다!');
-                    });
+                    } catch (e) {
+                      alert('복사에 실패했습니다.');
+                    }
                   }}
-                  className='absolute top-2 right-2 text-xs text-primary underline'
+                  aria-label='마크다운 복사'
+                  title={copied ? '복사됨' : '복사하기'}
+                  className='absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-base-muted bg-base-white text-xs font-medium text-base-foreground shadow-sm hover:bg-base-50 hover:shadow-md active:scale-[0.98] transition'
                 >
-                  복사하기
+                  <IoCopy className='w-4 h-4' />
+                  <span>{copied ? '복사됨' : '복사'}</span>
                 </button>
               </div>
               <div className='pt-4 flex justify-between gap-2'>
@@ -185,7 +249,7 @@ const BlogSummaryModal = ({
                   color='muted'
                   onClick={() => setStep('confirm')}
                 >
-                  ← 다시 확인
+                  ← 뒤로가기
                 </Button>
                 <Button size='sm' color='primary' onClick={onClose}>
                   닫기
