@@ -211,9 +211,9 @@ const RetroFolderList: React.FC = () => {
     }
   };
 
-  if (isLoading || isPermissionLoading) {
-    return <LoadingScreen type='initial' />;
-  }
+  // if (isLoading || isPermissionLoading) {
+  //   return <LoadingScreen type='initial' />;
+  // }
 
   return (
     <>
