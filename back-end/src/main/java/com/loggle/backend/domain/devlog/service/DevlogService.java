@@ -396,13 +396,16 @@ public class DevlogService {
 	@Transactional(readOnly = true)
 	public List<DevlogResponseDto> getAllDevlogs(Long userId, Long projectId, String keyword, String sort) {
 		User user = validator.validateUser(userId);
+
+		List<Devlog> logs
 		if (projectId != null) {
 			DevlogProject project = validator.validateDevlogProject(projectId);
 			validator.validateDevlogProjectOwnership(project, user);
+			logs = devlogRepository.findAllByDevlogProjectDevlogProjectId(projectId);
+		} else {
+			logs = devlogRepository.findAllByUserUserId(userId);
 		}
 
-		// var logs = devlogRepository.findByProjectWithFilter(project, startDate, endDate, keyword, sort);
-		List<Devlog> logs = devlogRepository.findAllByUserUserId(userId);
 		return logs.stream()
 			.map(devlog -> {
 				List<Tag> tags = devlogTagRepository.findByDevlog(devlog)

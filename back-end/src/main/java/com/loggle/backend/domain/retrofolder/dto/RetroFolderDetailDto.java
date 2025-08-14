@@ -1,5 +1,7 @@
 package com.loggle.backend.domain.retrofolder.dto;
 
+import java.time.LocalDateTime;
+
 import com.loggle.backend.domain.retrofolder.type.TemplateType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,4 +15,5 @@ public class RetroFolderDetailDto {
 	private String title;
 	private String description;
 	private TemplateType template;
+	private LocalDateTime createdAt;
 }
