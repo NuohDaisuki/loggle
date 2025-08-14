@@ -27,14 +27,14 @@ import { useEffect } from 'react';
 import Guide from '@/pages/Guide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
-import RetroProjects from '@/pages/RetroProjects';
-import RetroProjectHome from '@/pages/RetroProjectHome';
-import RetroProjectCreate from '@/pages/CreateRetroProject';
-import RetroProjectEdit from '@/pages/RetroProjectEdit';
-import RetroFolderEdit from '@/pages/RetroFolderEdit';
-import RetroList from '@/pages/RetroList';
-import RetroDetails from '@/pages/RetroDetails';
-import RetroEdit from '@/pages/RetroEdit';
+// import RetroProjects from '@/pages/RetroProjects';
+// import RetroProjectHome from '@/pages/RetroProjectHome';
+// import RetroProjectCreate from '@/pages/CreateRetroProject';
+// import RetroProjectEdit from '@/pages/RetroProjectEdit';
+// import RetroFolderEdit from '@/pages/RetroFolderEdit';
+// import RetroList from '@/pages/RetroList';
+// import RetroDetails from '@/pages/RetroDetails';
+// import RetroEdit from '@/pages/RetroEdit';
 
 //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
