@@ -1,12 +1,12 @@
 // src/pages/CreateRetroProject.tsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { SEO } from '@/components/SEO';
 import WSidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
-import { IoMdMenu, IoMdArrowBack } from 'react-icons/io';
+import { IoMdMenu, IoMdArrowBack, IoMdArrowDropdown } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
 
@@ -51,6 +51,89 @@ const SegmentedToggle: React.FC<{
 type DevlogProject = {
   id: number;
   title: string;
+};
+
+// 커스텀 드롭다운 컴포넌트
+const CustomDropdown: React.FC<{
+  options: DevlogProject[];
+  value: number | '';
+  onChange: (value: number | '') => void;
+  placeholder: string;
+  disabled?: boolean;
+  error?: boolean;
+}> = ({ options, value, onChange, placeholder, disabled = false, error = false }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find(option => option.id === value);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative flex-1" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        disabled={disabled}
+        className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
+          ${error ? 'border-red-500' : 'border-gray-300'}
+          ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
+          focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
+      >
+        <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
+          {selectedOption ? selectedOption.title : placeholder}
+        </span>
+        <IoMdArrowDropdown 
+          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+        />
+      </button>
+      
+      {isOpen && !disabled && (
+        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+          {/* 기본 옵션 (null) */}
+          <button
+            type="button"
+            onClick={() => {
+              onChange('');
+              setIsOpen(false);
+            }}
+            className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none text-gray-500"
+          >
+            {placeholder}
+          </button>
+          
+          {options.length === 0 ? (
+            <div className="px-3 py-3 text-sm text-gray-500">
+              선택할 수 있는 옵션이 없습니다.
+            </div>
+          ) : (
+            options.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  onChange(option.id);
+                  setIsOpen(false);
+                }}
+                className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+              >
+                {option.title}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default function CreateRetroProject() {
@@ -167,7 +250,7 @@ export default function CreateRetroProject() {
       setFormErrors({
         general:
           err?.response?.data?.message ??
-          '알 수 없는 오류가 발생했습니다. 다시 시도해 주세요.',
+            '알 수 없는 오류가 발생했습니다. 다시 시도해 주세요.',
       });
     } finally {
       setIsSubmitting(false);
@@ -256,41 +339,26 @@ export default function CreateRetroProject() {
             <div className='mb-8'>
               <label
                 htmlFor='devlog-project'
-                className='block text-sm font-medium text-gray-700 mb-2'
+                className='block text-sm sm:text-base font-medium text-gray-700 mb-2'
               >
                 개발일지 프로젝트 선택
               </label>
 
-              <div className='flex gap-3 items-center'>
-                <select
-                  id='devlog-project'
-                  className={`block w-full rounded-md border px-3 py-2 text-sm
-                    ${formErrors.devlogProjectId ? 'border-red-500' : 'border-gray-300'}
-                    focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+              <div className='flex flex-col sm:flex-row gap-3'>
+                <CustomDropdown
+                  options={devlogList}
+                  value={devlogProjectId}
+                  onChange={setDevlogProjectId}
+                  placeholder={isDevlogLoading ? '불러오는 중...' : '프로젝트를 선택하세요'}
                   disabled={isDevlogLoading}
-                  value={devlogProjectId === '' ? '' : devlogProjectId}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setDevlogProjectId(v === '' ? '' : Number(v));
-                  }}
-                >
-                  <option value=''>
-                    {isDevlogLoading
-                      ? '불러오는 중...'
-                      : '프로젝트를 선택하세요'}
-                  </option>
-                  {devlogList.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
+                  error={!!formErrors.devlogProjectId}
+                />
 
                 <Button
                   type='button'
-                  size='sm'
                   onClick={loadDevlogProjects}
                   disabled={isDevlogLoading}
+                  className='px-4 py-3 whitespace-nowrap flex items-center justify-center'
                 >
                   새로고침
                 </Button>

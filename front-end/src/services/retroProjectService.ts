@@ -50,6 +50,14 @@ export const retroProjectService = {
     await axiosInstance.put<ApiEnvelope<null>>(`${BASE}/${id}`, body);
   },
 
+  // 수정 (개인 프로젝트용 - devlogProjectId 포함)
+  async updatePersonal(
+    id: number,
+    body: { title: string; devlogProjectId: number }
+  ) {
+    await axiosInstance.put<ApiEnvelope<null>>(`${BASE}/${id}`, body);
+  },
+
   // 삭제
   async remove(id: number) {
     await axiosInstance.delete<ApiEnvelope<null>>(`${BASE}/${id}`);

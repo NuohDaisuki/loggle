@@ -27,20 +27,14 @@ import { useEffect } from 'react';
 import Guide from '@/pages/Guide';
 import Setting from '@/pages/Setting';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
-
-/*
- * 회고 라우팅
- */
-// import PersonalCreateRetro from '@/pages/PersonalCreateRetro';
-// import TeamCreateRetro from '@/pages/TeamCreateRetro';
-// import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
-// import RetroFolderList from '@/pages/RetroFolderList';
-// import RetroProjects from '@/pages/RetroProjects';
-// import RetroProjectHome from '@/pages/RetroProjectHome';
-// import RetroProjectCreate from '@/pages/CreateRetroProject';
-// import RetroList from '@/pages/RetroList';
-// import RetroDetails from '@/pages/RetroDetails';
-// import RetroEdit from '@/pages/RetroEdit';
+import RetroProjects from '@/pages/RetroProjects';
+import RetroProjectHome from '@/pages/RetroProjectHome';
+import RetroProjectCreate from '@/pages/CreateRetroProject';
+import RetroProjectEdit from '@/pages/RetroProjectEdit';
+import RetroFolderEdit from '@/pages/RetroFolderEdit';
+import RetroList from '@/pages/RetroList';
+import RetroDetails from '@/pages/RetroDetails';
+import RetroEdit from '@/pages/RetroEdit';
 
 //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
@@ -131,11 +125,13 @@ const Router = () => {
         {/* 회고 프로젝트 목록 및 관리 : 중첩 라우트로 정리*/}
         {/* <Route path='/retro-projects' element={<RetroProjectsLayout />}>
           <Route index element={<RetroProjects />} />
-          <Route path='create' element={<RetroProjectCreate />} /> */}
+          <Route path='create' element={<RetroProjectCreate />} />
+          <Route path=':projectId/edit' element={<RetroProjectEdit />} />
 
           {/* 팀 회고 관련 */}
           {/* <Route path=':projectId/folders' element={<RetroFolderList />} />
           <Route path=':projectId/folders/create' element={<RetroTeamFolderCreate />} />
+          <Route path=':projectId/folders/:folderId/edit' element={<RetroFolderEdit />} />
           
           <Route path=':projectId/folders/:folderId/retros' element={<RetroList />} />
           <Route path=':projectId/folders/:folderId/retros/create' element={<TeamCreateRetro />} />

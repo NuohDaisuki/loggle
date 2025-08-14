@@ -10,6 +10,20 @@ export interface RetroItem {
   createdAt: string;
 }
 
+// 백엔드 RetroDetailResponseDto에 맞춘 상세 조회 응답 타입
+export interface RetroDetailResponse {
+  retroId: number;
+  retroProjectId: number;
+  retroFolderId?: number;
+  isTeam: boolean;
+  title: string;
+  description?: string;
+  template?: string;
+  content?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RetroListResponse {
   message: string;
   data: RetroItem[];
@@ -34,7 +48,7 @@ export const retroService = {
 
   // 회고 상세 조회
   async detail(retroId: number) {
-    const res = await axiosInstance.get<ApiEnvelope<RetroItem>>(`${BASE}/${retroId}`);
+    const res = await axiosInstance.get<ApiEnvelope<RetroDetailResponse>>(`${BASE}/${retroId}`);
     return res.data.data;
   },
 
