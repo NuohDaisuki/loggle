@@ -4,11 +4,8 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoAdd } from 'react-icons/io5';
 import { RetroProjectsGallery } from '@/components/organisms/RetroProjectsGallery';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-import { Button } from '@/components/atoms/Button';
-
 import type { RetroProjectListItem } from '@/types/retroProject';
 import { retroProjectService } from '@/services/retroProjectService';
 import { useNavigate } from 'react-router-dom';

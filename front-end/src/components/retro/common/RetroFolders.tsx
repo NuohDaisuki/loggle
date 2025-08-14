@@ -1,5 +1,5 @@
 // components/organisms/RetroFolders.tsx
-import { Folder } from '@/components/atoms/Folder';
+
 import { Button } from '@/components/atoms/Button';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -32,10 +32,7 @@ const RetroFolders = ({
   const { projectId } = useParams<{ projectId: string }>();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isDownRef = useRef(false);
-  const startXRef = useRef(0);
-  const scrollLeftRef = useRef(0);
-  const [showLeftFade, setShowLeftFade] = useState(false);
-  const [showRightFade, setShowRightFade] = useState(false);
+
   const intervalRef = useRef<number | null>(null);
 
   // 현재 프로젝트 ID 결정
@@ -46,9 +43,13 @@ const RetroFolders = ({
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
+      // Invalid Date 체크
+      if (isNaN(date.getTime())) {
+        return '날짜 없음';
+      }
       return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-    } catch {
-      return dateString;
+    } catch (error) {
+      return '날짜 없음';
     }
   };
 
@@ -85,75 +86,6 @@ const RetroFolders = ({
     fetchRetroFolders();
   }, [propRetroFolders, currentRetroProjectId]);
 
-  // 드래그 스크롤 핸들러들
-  const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    if (!track) return;
-    isDownRef.current = true;
-    startXRef.current = e.pageX - track.getBoundingClientRect().left;
-    scrollLeftRef.current = track.scrollLeft;
-  };
-
-  const onMouseLeaveOrUp = () => {
-    isDownRef.current = false;
-    startAutoScroll();
-  };
-
-  const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isDownRef.current) return;
-    e.preventDefault();
-    const track = trackRef.current;
-    if (!track) return;
-    const x = e.pageX - track.getBoundingClientRect().left;
-    const walk = (x - startXRef.current) * 1;
-    track.scrollLeft = scrollLeftRef.current - walk;
-  };
-
-  const touchStartX = useRef(0);
-  const touchScrollLeft = useRef(0);
-
-  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    if (!track) return;
-    touchStartX.current =
-      e.touches[0].pageX - track.getBoundingClientRect().left;
-    touchScrollLeft.current = track.scrollLeft;
-  };
-
-  const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const x = e.touches[0].pageX - track.getBoundingClientRect().left;
-    const walk = (x - touchStartX.current) * 1;
-    track.scrollLeft = touchScrollLeft.current - walk;
-  };
-
-  const onTouchEnd = () => {
-    startAutoScroll();
-  };
-
-  // 스크롤 페이드 효과
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const updateFade = () => {
-      const atStart = track.scrollLeft <= 0;
-      const atEnd =
-        track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-      setShowLeftFade(!atStart);
-      setShowRightFade(!atEnd);
-    };
-
-    updateFade();
-    track.addEventListener('scroll', updateFade, { passive: true } as any);
-    window.addEventListener('resize', updateFade);
-
-    return () => {
-      track.removeEventListener('scroll', updateFade as any);
-      window.removeEventListener('resize', updateFade);
-    };
-  }, [retroFolders]);
 
   // 자동 스크롤 관련 함수들
   const getStepSize = () => {
@@ -214,33 +146,40 @@ const RetroFolders = ({
   };
 
   // 폴더 수정 핸들러
-  const handleEditFolder = (e: React.MouseEvent, folder: RetroFolder) => {
-    e.stopPropagation();
+  const handleEditFolder = (folder: RetroFolder) => {
     setOpenMenuId(null);
     onEdit?.(folder);
   };
 
   // 폴더 삭제 핸들러
-  const handleDeleteFolder = (e: React.MouseEvent, folder: RetroFolder) => {
-    e.stopPropagation();
+  const handleDeleteFolder = (folder: RetroFolder) => {
     setOpenMenuId(null);
     onDelete?.(folder);
   };
 
   // 메뉴 토글 핸들러
-  const handleMenuToggle = (e: React.MouseEvent, folderId: number) => {
-    e.stopPropagation();
+  const handleMenuToggle = (folderId: number) => {
     setOpenMenuId(openMenuId === folderId ? null : folderId);
   };
 
   // 외부 클릭 시 메뉴 닫기
   useEffect(() => {
-    const handleClickOutside = () => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      // 설정 버튼이나 드롭다운 메뉴 내부 클릭은 무시
+      if (target.closest('.settings-menu') || target.closest('.dropdown-menu')) {
+        return;
+      }
       setOpenMenuId(null);
     };
 
-    document.addEventListener('click', handleClickOutside);
+    // 약간의 지연을 두어 버튼 클릭 이벤트가 먼저 처리되도록 함
+    const timeoutId = setTimeout(() => {
+      document.addEventListener('click', handleClickOutside);
+    }, 0);
+
     return () => {
+      clearTimeout(timeoutId);
       document.removeEventListener('click', handleClickOutside);
     };
   }, []);
@@ -272,12 +211,12 @@ const RetroFolders = ({
     );
   }
 
-  // 정렬된 폴더 목록 생성
-  const sortedFolders = [...retroFolders].sort((a, b) => {
-    const dateA = new Date(a.createAt).getTime();
-    const dateB = new Date(b.createAt).getTime();
-    return sortOrder === 'latest' ? dateB - dateA : dateA - dateB;
-  });
+   // 정렬된 폴더 목록 생성
+    const sortedFolders = [...retroFolders].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return sortOrder === 'latest' ? dateB - dateA : dateA - dateB;
+    });
 
   return (
     <div className='space-y-3'>
@@ -293,42 +232,50 @@ const RetroFolders = ({
                </div>
                <div>
                 <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
-                <p className='text-xs text-gray-400'>{formatDate(folder.createAt)}</p>
+                <p className='text-xs text-gray-400'>{formatDate(folder.createdAt)}</p>
               </div>
             </div>
             
              {/* 관리자 메뉴 버튼 */}
-             {canManage && (
-               <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity'>
-                 <Button
-                   variant='icon'
-                   size='sm'
-                   onClick={(e) => handleMenuToggle(e, folder.retroFolderId)}
-                   className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'
-                 >
-                   <IoEllipsisVertical className='w-4 h-4' />
-                 </Button>
-                 
-                 {/* 드롭다운 메뉴 */}
-                 <div
-                   className={`absolute right-0 top- bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 min-w-[100px] ${
-                     openMenuId === folder.retroFolderId ? 'block' : 'hidden'
-                   }`}
-                 >
-                   <button
-                     onClick={(e) => handleEditFolder(e, folder)}
-                     className='w-full px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2'
-                   >
-                     <IoPencil className='w-3 h-3' />
-                     수정
-                   </button>
-                   <button
-                     onClick={(e) => handleDeleteFolder(e, folder)}
-                     className='w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 flex items-center gap-2'
-                   >
-                     <IoTrash className='w-3 h-3' />
-                     삭제
-                   </button>
+              {canManage && (
+                <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity settings-menu'>
+                                        <Button
+                       variant='icon'
+                       size='sm'
+                       onClick={() => {
+                          handleMenuToggle(folder.retroFolderId);
+                        }}
+                       className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'
+                     >
+                    <IoEllipsisVertical className='w-4 h-4' />
+                  </Button>
+                  
+                  {/* 드롭다운 메뉴 */}
+                  <div
+                    className={`absolute right-0 top- bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-20 min-w-[100px] dropdown-menu ${
+                      openMenuId === folder.retroFolderId ? 'block' : 'hidden'
+                    }`}
+                  >
+                                       <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditFolder(folder);
+                      }}
+                      className='w-full px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2'
+                    >
+                      <IoPencil className='w-3 h-3' />
+                      수정
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteFolder(folder);
+                      }}
+                      className='w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 flex items-center gap-2'
+                    >
+                      <IoTrash className='w-3 h-3' />
+                      삭제
+                    </button>
                  </div>
                </div>
              )}

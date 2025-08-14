@@ -66,6 +66,8 @@ const RetroProjectEditModal: React.FC<RetroProjectEditModalProps> = ({
               </label>
               <Input
                 id="title"
+                name="title"
+                label="프로젝트 제목"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -83,8 +85,10 @@ const RetroProjectEditModal: React.FC<RetroProjectEditModalProps> = ({
                 </label>
                 <Input
                   id="devlogProjectId"
-                  type="number"
-                  value={devlogProjectId || ''}
+                  name="devlogProjectId"
+                  label="개발일지 프로젝트 ID"
+                  type="text"
+                  value={devlogProjectId ? String(devlogProjectId) : ''}
                   onChange={(e) => setDevlogProjectId(e.target.value ? parseInt(e.target.value) : undefined)}
                   placeholder="개발일지 프로젝트 ID를 입력하세요"
                   disabled={loading}

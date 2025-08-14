@@ -48,24 +48,23 @@ export const RetroProjectCard: React.FC<{
 
   return (
     <div className='relative block w-full text-left rounded-2xl bg-white shadow-sm border border-gray-100 p-5 transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary group'>
-      {/* 메뉴 버튼 - 우상단에 배치 */}
-      {canManage && (
-        <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity'>
-          <Button
-            variant='icon'
-            size='xs'
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowMenu(!showMenu);
-            }}
-            className='menu-button z-10 bg-white/90 backdrop-blur-sm hover:bg-white shadow-sm'
-          >
-            <IoEllipsisVertical className='w-3 h-3' />
-          </Button>
-          
-          {/* 드롭다운 메뉴 */}
-          {showMenu && (
-            <div className='absolute right-0 top-7 bg-white/95 rounded-lg shadow-lg border border-gray-200 py-1 z-20 min-w-[100px]'>
+             {/* 메뉴 버튼 - 우상단에 배치 */}
+       {canManage && (
+         <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity settings-menu'>
+           <Button
+             variant='icon'
+             size='xs'
+             onClick={() => {
+               setShowMenu(!showMenu);
+             }}
+             className='menu-button z-10 bg-white/90 backdrop-blur-sm hover:bg-white shadow-sm'
+           >
+             <IoEllipsisVertical className='w-3 h-3' />
+           </Button>
+           
+           {/* 드롭다운 메뉴 */}
+           {showMenu && (
+             <div className='absolute right-0 top-7 bg-white/95 rounded-lg shadow-lg border border-gray-200 py-1 z-20 min-w-[100px] dropdown-menu'>
               <button
                 onClick={handleEdit}
                 className='w-full px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2'

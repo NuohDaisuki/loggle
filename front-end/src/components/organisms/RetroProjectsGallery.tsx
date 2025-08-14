@@ -6,7 +6,7 @@ import { IoAdd } from 'react-icons/io5';
 import type { RetroProjectListItem } from '@/types/retroProject';
 
 type Tab = 'all' | 'personal' | 'team';
-type Sort = 'latest' | 'oldest';
+
 
 export const RetroProjectsGallery: React.FC<{
   projects: RetroProjectListItem[];

@@ -127,3 +127,10 @@ export interface DevlogForSelection {
   tags: string[];
   createdAt: string;
 }
+
+// @/types/retro.ts에 추가
+export interface DevlogProject {
+  projectId: number;
+  title: string;
+  description?: string;
+}

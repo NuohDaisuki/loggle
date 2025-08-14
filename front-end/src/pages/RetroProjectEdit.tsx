@@ -333,6 +333,8 @@ const RetroProjectEdit: React.FC = () => {
                  </label>
                  <Input
                    id="title"
+                   name="title"
+                   label="프로젝트 제목"
                    type="text"
                    value={title}
                    onChange={(e) => setTitle(e.target.value)}

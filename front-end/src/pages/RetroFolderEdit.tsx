@@ -208,6 +208,8 @@ const RetroFolderEdit: React.FC = () => {
                 </label>
                 <Input
                   id="title"
+                  name="title"
+                  label="폴더 제목"
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}

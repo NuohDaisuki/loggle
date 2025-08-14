@@ -75,7 +75,12 @@ const RetroList: React.FC = () => {
 
   // 프로젝트 메뉴 외부 클릭 시 닫기
   useEffect(() => {
-    const handleClickOutside = () => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      // 설정 버튼이나 드롭다운 메뉴 내부 클릭은 무시
+      if (target.closest('.settings-menu') || target.closest('.dropdown-menu')) {
+        return;
+      }
       setIsProjectMenuOpen(false);
       setIsFolderMenuOpen(false);
     };
@@ -208,7 +213,7 @@ const RetroList: React.FC = () => {
     }
 
     try {
-      await retroProjectService.delete(Number(projectId));
+      await retroProjectService.remove(Number(projectId));
       showToast('success', '프로젝트가 삭제되었습니다');
       navigate('/retro-projects');
     } catch (error) {
@@ -244,7 +249,7 @@ const RetroList: React.FC = () => {
     }
 
     try {
-      await retroFolderService.delete(Number(folderId));
+      await retroFolderService.remove(Number(folderId));
       showToast('success', '폴더가 삭제되었습니다');
       navigate(`/retro-projects/${projectId}/folders`);
     } catch (error) {
@@ -366,23 +371,22 @@ const RetroList: React.FC = () => {
                 
                                    {/* 개인 프로젝트일 때만 프로젝트 관리 메뉴 표시 */}
                   {!isTeamProject && projectPermissions?.canManageProject && (
-                    <div className='relative'>
-                      <Button
-                        variant='icon'
-                        size='lg'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsProjectMenuOpen(!isProjectMenuOpen);
-                        }}
-                        className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
-                        title='프로젝트 관리 (수정, 삭제)'
-                      >
-                        <IoSettings className='w-7 h-7' />
-                      </Button>
-                      
-                      {/* 드롭다운 메뉴 */}
-                      {isProjectMenuOpen && (
-                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                                         <div className='relative settings-menu'>
+                       <Button
+                         variant='icon'
+                         size='lg'
+                         onClick={() => {
+                           setIsProjectMenuOpen(!isProjectMenuOpen);
+                         }}
+                         className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
+                         
+                       >
+                         <IoSettings className='w-7 h-7' />
+                       </Button>
+                       
+                       {/* 드롭다운 메뉴 */}
+                       {isProjectMenuOpen && (
+                         <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px] dropdown-menu'>
                           <button
                             onClick={() => {
                               setIsProjectMenuOpen(false);
@@ -411,23 +415,22 @@ const RetroList: React.FC = () => {
 
                   {/* 팀 프로젝트의 폴더 내에서만 폴더 관리 메뉴 표시 */}
                   {isTeamProject && folderId && projectPermissions?.canManageFolders && (
-                    <div className='relative'>
-                      <Button
-                        variant='icon'
-                        size='lg'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsFolderMenuOpen(!isFolderMenuOpen);
-                        }}
-                        className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
-                        title='폴더 관리 (수정, 삭제)'
-                      >
-                        <IoSettings className='w-7 h-7' />
-                      </Button>
-                      
-                      {/* 드롭다운 메뉴 */}
-                      {isFolderMenuOpen && (
-                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                                         <div className='relative settings-menu'>
+                       <Button
+                         variant='icon'
+                         size='lg'
+                         onClick={() => {
+                           setIsFolderMenuOpen(!isFolderMenuOpen);
+                         }}
+                         className='flex items-center gap-1 text-gray-400 hover:text-gray-600'
+                         
+                       >
+                         <IoSettings className='w-7 h-7' />
+                       </Button>
+                       
+                       {/* 드롭다운 메뉴 */}
+                       {isFolderMenuOpen && (
+                         <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px] dropdown-menu'>
                           <button
                             onClick={() => {
                               setIsFolderMenuOpen(false);

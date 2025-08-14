@@ -76,6 +76,8 @@ const RetroFolderEditModal: React.FC<RetroFolderEditModalProps> = ({
               </label>
               <Input
                 id="title"
+                name="title"
+                label="폴더 제목"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -104,18 +106,21 @@ const RetroFolderEditModal: React.FC<RetroFolderEditModalProps> = ({
               <label htmlFor="template" className="block text-sm font-medium text-gray-700 mb-2">
                 템플릿 (선택사항)
               </label>
-              <Select
-                id="template"
-                value={template}
-                onChange={(e) => setTemplate(e.target.value)}
-                disabled={loading}
-              >
-                <option value="">템플릿 선택</option>
-                <option value="kpt">KPT (Keep, Problem, Try)</option>
-                <option value="til">TIL (Today I Learned)</option>
-                <option value="css">CSS (Continue, Stop, Start)</option>
-                <option value="none">없음</option>
-              </Select>
+                             <Select
+                 id="template"
+                 name="template"
+                 label="템플릿"
+                 value={template}
+                 onChange={(e) => setTemplate(e.target.value)}
+                 disabled={loading}
+                 options={[
+                   { value: '', label: '템플릿 선택' },
+                   { value: 'kpt', label: 'KPT (Keep, Problem, Try)' },
+                   { value: 'til', label: 'TIL (Today I Learned)' },
+                   { value: 'css', label: 'CSS (Continue, Stop, Start)' },
+                   { value: 'none', label: '자유 형식' }
+                 ]}
+               />
             </div>
           </div>
 

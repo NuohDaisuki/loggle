@@ -83,7 +83,12 @@ const RetroFolderList: React.FC = () => {
 
   // 외부 클릭 시 프로젝트 메뉴 닫기
   useEffect(() => {
-    const handleClickOutside = () => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      // 설정 버튼이나 드롭다운 메뉴 내부 클릭은 무시
+      if (target.closest('.settings-menu') || target.closest('.dropdown-menu')) {
+        return;
+      }
       setProjectMenuOpen(false);
     };
 
@@ -295,23 +300,22 @@ const RetroFolderList: React.FC = () => {
                     </Button>
                    
                    {/* 프로젝트 관리 메뉴 */}
-                    <div className='relative'>
-                      <Button
-                        variant='icon'
-                        size='lg'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setProjectMenuOpen(!projectMenuOpen);
-                        }}
-                        className='flex items-center gap-1'
-                        title='프로젝트 관리 (수정, 삭제, 팀원 관리)'
-                      >
-                        <IoSettings className='w-7 h-7' />
-                      </Button>
+                                         <div className='relative settings-menu'>
+                       <Button
+                         variant='icon'
+                         size='lg'
+                         onClick={() => {
+                           setProjectMenuOpen(!projectMenuOpen);
+                         }}
+                         className='flex items-center gap-1'
+                         
+                       >
+                         <IoSettings className='w-7 h-7' />
+                       </Button>
                      
                        {/* 드롭다운 메뉴 */}
                        {projectMenuOpen && (
-                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px]'>
+                        <div className='absolute right-0 top-12 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[180px] dropdown-menu'>
                           <button
                             onClick={() => {
                               setProjectMenuOpen(false);
