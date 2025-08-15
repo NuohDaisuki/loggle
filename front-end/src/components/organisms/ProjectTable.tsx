@@ -26,7 +26,7 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
             <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700'>
               프로젝트 이름
             </th>
-            <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700'>
+            <th className='px-4 py-3 text-left text-sm font-semibold text-gray-700 hidden sm:table-cell'>
               생성일
             </th>
           </tr>
@@ -42,7 +42,7 @@ const ProjectTable = ({ projects }: ProjectTableProps) => {
               <td className='px-4 py-3 text-sm font-medium text-gray-800'>
                 {project.title}
               </td>
-              <td className='px-4 py-3 text-sm text-gray-500'>
+              <td className='px-4 py-3 text-sm text-gray-500 hidden sm:table-cell'>
                 {new Date(project.createdAt ?? Date.now()).toLocaleDateString()}
               </td>
             </tr>

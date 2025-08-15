@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
@@ -18,6 +18,33 @@ import devlogService from '@/services/devlogService';
 import type { AiRequest } from '@/types/ai';
 import useDevlogStore from '@/store/useDevlogStore';
 import CommitSelectModal from '@/components/organisms/CommitSelectModal';
+
+const Q_HEADER = '## 🤔 생각해볼 질문들';
+
+const formatQuestion = (n: number, q: string) =>
+  `${n}. ${q}\n\n   *답변:* \n\n`;
+
+// 초기 질문 묶음을 문서 끝에 붙임 (헤더 포함)
+function appendInitialQuestionsAtEnd(doc: string, qs: string[]) {
+  if (!qs.length) return doc;
+  const base = doc.trimEnd();
+  const header = base.length ? `\n\n${Q_HEADER}\n\n` : `${Q_HEADER}\n\n`;
+  const body = qs.map((q, i) => formatQuestion(i + 1, q)).join('');
+  return base + header + body;
+}
+
+// 추가 질문 한 개를 문서 끝에 붙임
+function appendOneQuestionAtEnd(doc: string, q: string, nextNumber?: number) {
+  const base = doc.trimEnd();
+  if (base.includes(Q_HEADER)) {
+    // 헤더가 이미 있으면 번호만 이어붙임
+    const n = typeof nextNumber === 'number' ? nextNumber : 1;
+    return base + `\n` + formatQuestion(n, q);
+  }
+  // 헤더가 없으면 헤더부터 새로 생성
+  return base + `\n\n${Q_HEADER}\n\n` + formatQuestion(1, q);
+}
+
 
 // (로컬 커스텀 토스트 제거, react-toastify 사용)
 
@@ -77,6 +104,7 @@ const DevlogCreate = () => {
     'initial'
   );
   const [isAIContentGenerated, setIsAIContentGenerated] = useState(false);
+  const [activePane, setActivePane] = useState<'editor' | 'preview'>('editor');
 
   //새로운 상태들
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -116,6 +144,33 @@ const DevlogCreate = () => {
   // 상수 정의
   const MAX_TITLE_LENGTH = 100;
 
+  // ✅ 프로젝트 잠김 여부
+  const state = location.state as { devlogProjectId?: number } | null;
+  const preselectId = state?.devlogProjectId;
+  const isProjectLocked = !!preselectId; // true면 변경 불가
+
+  // 프로젝트 목록 가져오기
+  useEffect(() => {
+    setIsLoadingProjects(true);
+    projectService.getProjects(
+      (data) => {
+        setProjects(data);
+        if (
+          preselectId &&
+          data.some((p) => p.devlogProjectId === preselectId)
+        ) {
+          setSelectedProjectId(preselectId); // 사전 선택
+        }
+        setIsLoadingProjects(false);
+      },
+      (error) => {
+        console.error('프로젝트 목록 조회 실패:', error);
+        toast.error('프로젝트 목록을 불러오는데 실패했습니다');
+        setIsLoadingProjects(false);
+      }
+    );
+  }, [preselectId]);
+
   // 네트워크 상태 감지
   useEffect(() => {
     const handleOnline = () => {
@@ -151,6 +206,43 @@ const DevlogCreate = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [title, content]);
 
+  // 브라우저 뒤로가기 시에도 ConfirmModal 노출 (사전 차단 없이 이벤트 시점에만 복귀)
+  const popstateHandlerRef = useRef<((e: PopStateEvent) => void) | null>(null);
+  useEffect(() => {
+    const handlePopState = () => {
+      const hasUnsaved = !!(title.trim() || content.trim());
+      if (!hasUnsaved) return;
+      // 일단 뒤로가기로 이동된 상태를 즉시 복귀
+      window.history.go(1);
+      // 모달 오픈 후 확인 시 실제로 뒤로가기 수행
+      showConfirmModal(
+        '작성 취소',
+        '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
+        () => {
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          toast.success('작성이 취소되었습니다');
+          clearCommitSelection();
+          // 잠시 리스너 해제 후 실제 뒤로가기
+          if (popstateHandlerRef.current) {
+            window.removeEventListener('popstate', popstateHandlerRef.current as any);
+          }
+          navigate(-1);
+          // 뒤로간 이후 현재 페이지로 다시 올 경우를 대비해 재등록
+          setTimeout(() => {
+            if (popstateHandlerRef.current) {
+              window.addEventListener('popstate', popstateHandlerRef.current as any);
+            }
+          }, 0);
+        }
+      );
+    };
+    popstateHandlerRef.current = handlePopState as any;
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [title, content, navigate]);
+
   // 페이지를 벗어날 때(컴포넌트 언마운트) 커밋 목록/선택 초기화
   useEffect(() => {
     return () => {
@@ -167,7 +259,12 @@ const DevlogCreate = () => {
             e.preventDefault();
             if (!isLoadingAI) {
               if (!isAIContentGenerated) {
-                generateAIContent();
+                if (!selectedProjectId) {
+                  toast.error('프로젝트를 선택해주세요');
+                  return;
+                }
+                setIsCommitModalOpen(true);
+                fetchCommitList(selectedProjectId);
               } else {
                 generateAdditionalQuestion();
               }
@@ -182,26 +279,26 @@ const DevlogCreate = () => {
   }, [title, content, isAIContentGenerated, isSubmitting, isLoadingAI]);
 
   // ✨ 질문들을 마크다운 끝에 자동 추가
-  useEffect(() => {
-    const validQuestions = (questions || []).filter(
-      (q) => typeof q === 'string' && q.trim() !== ''
-    );
-    if (validQuestions.length > 0) {
-      const questionsMarkdown =
-        `\n\n## 🤔 생각해볼 질문들\n\n` +
-        validQuestions
-          .map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`)
-          .join('');
+  // useEffect(() => {
+  //   const validQuestions = (questions || []).filter(
+  //     (q) => typeof q === 'string' && q.trim() !== ''
+  //   );
+  //   if (validQuestions.length > 0) {
+  //     const questionsMarkdown =
+  //       `\n\n## 🤔 생각해볼 질문들\n\n` +
+  //       validQuestions
+  //         .map((q, i) => `${i + 1}. ${q}\n\n   *답변:* \n\n`)
+  //         .join('');
 
-      setContent((prevContent) => {
-        const contentWithoutQuestions = prevContent.replace(
-          /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
-          ''
-        );
-        return contentWithoutQuestions + questionsMarkdown;
-      });
-    }
-  }, [questions]);
+  //     setContent((prevContent) => {
+  //       const contentWithoutQuestions = prevContent.replace(
+  //         /\n\n## 🤔 생각해볼 질문들[\s\S]*$/,
+  //         ''
+  //       );
+  //       return contentWithoutQuestions + questionsMarkdown;
+  //     });
+  //   }
+  // }, [questions]);
 
   // 프로젝트 목록 가져오기 및 초기 선택 적용
   useEffect(() => {
@@ -313,15 +410,15 @@ const DevlogCreate = () => {
             msg.includes('분석할 커밋 데이터가 없습니다');
           const tooLargeCommitMsgIncluded =
             msg.includes('프리뷰 생성에 실패') &&
-            msg.includes('커밋 데이터가 너무 많습니다');
+            (msg.includes('커밋 데이터가 너무 많습니다') || msg.includes('request entity too large'));
           if (noCommitsMsgIncluded) {
-            toast.error('48시간 추가한 커밋이 없습니다.');
+            toast.error('48시간 이내에 추가한 커밋이 없습니다.');
             return;
           }
           if (tooLargeCommitMsgIncluded) {
             // 커밋 선택 모달 열고 커밋 목록 조회
             toast.error(
-              '커밋 내용이 너무 많습니다. 커밋을 직접 선택해 주세요.'
+              '커밋 내용이 너무 많습니다. 커밋을 더 적게 선택해 주세요.'
             );
             if (!selectedProjectId) {
               toast.error('프로젝트를 선택해주세요');
@@ -371,6 +468,16 @@ const DevlogCreate = () => {
     );
   };
 
+  // 최초 생성 플로우: 커밋 선택 모달 오픈 후 선택 확인 시 생성 진행
+  const openCommitSelectForGenerate = () => {
+    if (!selectedProjectId) {
+      toast.error('프로젝트를 선택해주세요');
+      return;
+    }
+    setIsCommitModalOpen(true);
+    fetchCommitList(selectedProjectId);
+  };
+
   // 선택 커밋으로 AI 요약/질문 다시 생성
   const handleCommitSelectConfirm = (selectedCommitHashes: string[]) => {
     if (!selectedProjectId) {
@@ -393,8 +500,7 @@ const DevlogCreate = () => {
     const aiRequest: AiRequest = {
       devlogProjectId: selectedProjectId,
       prompt: '',
-      selectedCommitHashes:
-        selectedCommitHashes.length === 0 ? undefined : selectedCommitHashes,
+      selectedCommitHashes: selectedCommitHashes,
     };
 
     devlogService.postAiPreview(
@@ -415,25 +521,20 @@ const DevlogCreate = () => {
               return merged;
             });
           }
-
-          const questionsData = data.data.questions || [];
-          const questionsArrayRaw = Array.isArray(questionsData)
-            ? questionsData
-            : [questionsData];
-          const questionsArray = questionsArrayRaw.filter(
-            (q) => typeof q === 'string' && q.trim() !== ''
-          );
-          setQuestions(questionsArray);
-
+          
+          const questionsArray = (Array.isArray(data.data.questions) ? data.data.questions : [data.data.questions])
+            .filter((q: unknown) => typeof q === 'string' && q.trim() !== '') as string[];
+    
           const summary = data.data.summary;
-          if (Array.isArray(summary)) {
-            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
-            setContent(summaryContent);
-          } else {
-            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
-            setContent(summaryContent);
-          }
-
+          const summaryContent = Array.isArray(summary)
+            ? `# 요약\n\n${summary.join('\n\n')}`
+            : (summary ? `# 요약\n\n${summary}` : '');
+    
+          // 요약 + (문서 끝) 질문 블록 추가
+          const nextDoc = appendInitialQuestionsAtEnd(summaryContent, questionsArray);
+          setContent(nextDoc);
+          setQuestions(questionsArray);
+    
           setIsAIContentGenerated(true);
           toast.success('선택한 커밋으로 AI가 요약/질문을 생성했습니다! 🎉');
           setIsCommitModalOpen(false);
@@ -447,75 +548,7 @@ const DevlogCreate = () => {
     );
   };
 
-  // ✨ AI 요약/질문 생성 API 호출
-  const generateAIContent = async () => {
-    if (!isOnline) {
-      toast.error('네트워크 연결을 확인해주세요');
-      return;
-    }
-
-    if (!selectedProjectId) {
-      toast.error('프로젝트를 선택해주세요');
-      return;
-    }
-
-    setIsLoadingAI(true);
-    setLoadingType('initial');
-    const aiRequest: AiRequest = {
-      devlogProjectId: selectedProjectId,
-      prompt: '',
-      selectedCommitHashes:
-        selectedCommitHashes.length === 0 ? undefined : selectedCommitHashes,
-    };
-
-    devlogService.postAiPreview(
-      aiRequest,
-      (data) => {
-        if (data.message === '개발일지 생성 및 AI 요약/질문 완료') {
-          const receivedTags = (data.data.tags || []) as string[];
-          const normalizedTags = receivedTags
-            .map((t) => (typeof t === 'string' ? t.trim() : ''))
-            .filter((t) => t);
-          if (normalizedTags.length > 0) {
-            setTags((prev) => {
-              const existing = new Set(prev.map((t) => t.toLowerCase()));
-              const merged: string[] = [...prev];
-              normalizedTags.forEach((t) => {
-                if (!existing.has(t.toLowerCase())) merged.push(t);
-              });
-              return merged;
-            });
-          }
-
-          const questionsData = data.data.questions || [];
-          const questionsArrayRaw = Array.isArray(questionsData)
-            ? questionsData
-            : [questionsData];
-          const questionsArray = questionsArrayRaw.filter(
-            (q) => typeof q === 'string' && q.trim() !== ''
-          );
-          setQuestions(questionsArray);
-
-          const summary = data.data.summary;
-          if (Array.isArray(summary)) {
-            const summaryContent = `# 요약\n\n${summary.join('\n\n')}`;
-            setContent(summaryContent);
-          } else {
-            const summaryContent = summary ? `# 요약\n\n${summary}` : '';
-            setContent(summaryContent);
-          }
-
-          setIsAIContentGenerated(true);
-          toast.success('AI가 질문을 생성했습니다! 🎉');
-        }
-        setIsLoadingAI(false);
-      },
-      (error) => {
-        handleApiError(error);
-        setIsLoadingAI(false);
-      }
-    );
-  };
+  // (최초 생성은 커밋 선택 모달을 통해 진행)
 
   // ✨ 추가 질문 생성
   const generateAdditionalQuestion = async () => {
@@ -536,13 +569,18 @@ const DevlogCreate = () => {
         {
           devlogProjectId: selectedProjectId,
           prompt: '',
-          selectedCommitHashes,
+          selectedCommitHashes: selectedCommitHashes,
         },
         (data) => {
           if (data.message === '질문 한개 생성 성공') {
-            const q = data.data.question;
-            if (typeof q === 'string' && q.trim() !== '') {
-              setQuestions((prev) => [...prev, q]);
+            const q = String(data.data.question || '').trim();
+            if (q) {
+              setQuestions((prev) => {
+                const next = [...prev, q];
+                // 문서 맨 끝에만 추가 (기존 본문 보존)
+                setContent((prevDoc) => appendOneQuestionAtEnd(prevDoc, q, next.length));
+                return next;
+              });
             }
             toast.success('새로운 질문이 추가되었습니다! 💡');
           }
@@ -578,6 +616,7 @@ const DevlogCreate = () => {
       title,
       tags: tags.filter((tag) => tag.trim() !== ''),
       content,
+      selectedCommitHashes: selectedCommitHashes,
     };
 
     setIsSubmitting(true);
@@ -704,12 +743,12 @@ const DevlogCreate = () => {
                 </div>
               </div>
 
-              <div className='flex items-center gap-3'>
+              <div className='flex items-center gap-3 flex-wrap'>
                 {!isAIContentGenerated ? (
                   <Button
                     size='md'
                     color='primary'
-                    onClick={generateAIContent}
+                    onClick={openCommitSelectForGenerate}
                     disabled={isLoadingAI}
                   >
                     AI 요약 및 질문 생성하기
@@ -757,20 +796,15 @@ const DevlogCreate = () => {
                 <div className='relative project-dropdown'>
                   <button
                     type='button'
-                    onClick={() =>
-                      setIsProjectDropdownOpen(!isProjectDropdownOpen)
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
+                    onClick={() => {
+                      if (!isProjectLocked) {
                         setIsProjectDropdownOpen(!isProjectDropdownOpen);
                       }
                     }}
-                    className='w-full flex items-center justify-between px-4 py-3 border border-base-muted rounded-lg bg-base-white hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary transition-colors'
-                    disabled={isLoadingProjects}
-                    aria-haspopup='listbox'
-                    aria-expanded={isProjectDropdownOpen}
-                    aria-label='프로젝트 선택'
+                    disabled={isLoadingProjects || isProjectLocked}
+                    className={`w-full flex items-center justify-between px-4 py-3 border rounded-lg 
+    ${isProjectLocked ? 'bg-gray-100 cursor-not-allowed' : 'bg-base-white hover:border-primary'}
+  `}
                   >
                     <span
                       className={
@@ -785,12 +819,26 @@ const DevlogCreate = () => {
                           )?.title
                         : '프로젝트를 선택해주세요'}
                     </span>
-                    <IoChevronDown
-                      className={`w-5 h-5 text-base-muted transition-transform ${
-                        isProjectDropdownOpen ? 'rotate-180' : ''
-                      }`}
-                    />
+                    {!isProjectLocked && (
+                      <IoChevronDown
+                        className={`w-5 h-5 text-base-muted transition-transform ${
+                          isProjectDropdownOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    )}
                   </button>
+
+                  {isProjectLocked && selectedProjectId && (
+                    <p className='text-xs text-base-muted mt-2'>
+                      이 개발일지는 "
+                      {
+                        projects.find(
+                          (p) => p.devlogProjectId === selectedProjectId
+                        )?.title
+                      }
+                      " 프로젝트에서 작성 가능합니다.
+                    </p>
+                  )}
 
                   {isProjectDropdownOpen && (
                     <div
@@ -850,16 +898,6 @@ const DevlogCreate = () => {
                     </div>
                   )}
                 </div>
-                {selectedProjectId && (
-                  <p className='text-xs text-base-muted mt-2'>
-                    선택된 프로젝트:{' '}
-                    {
-                      projects.find(
-                        (p) => p.devlogProjectId === selectedProjectId
-                      )?.title
-                    }
-                  </p>
-                )}
               </div>
 
               {/* 제목 입력 */}
@@ -994,92 +1032,90 @@ const DevlogCreate = () => {
                   내용
                 </label>
 
-                <div className='grid grid-cols-1 xl:grid-cols-2 gap-6 min-h-[600px]'>
-                  <div className='flex flex-col'>
+                {/* 모바일/태블릿: 탭 전환 */}
+                <div className='xl:hidden mb-3'>
+                  <div className='inline-flex rounded-lg border border-base-muted overflow-hidden'>
+                    <button
+                      type='button'
+                      onClick={() => setActivePane('editor')}
+                      className={`px-3 py-1.5 text-sm ${
+                        activePane === 'editor' ? 'bg-primary text-base-white' : 'bg-base-white text-base-foreground'
+                      }`}
+                    >
+                      입력
+                    </button>
+                    <button
+                      type='button'
+                      onClick={() => setActivePane('preview')}
+                      className={`px-3 py-1.5 text-sm border-l border-base-muted ${
+                        activePane === 'preview' ? 'bg-primary text-base-white' : 'bg-base-white text-base-foreground'
+                      }`}
+                    >
+                      미리보기
+                    </button>
+                  </div>
+                </div>
+
+                {/* 모바일/태블릿: 단일 뷰 */}
+                {activePane === 'editor' && (
+                  <div className='xl:hidden flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
-                      <span className='text-sm font-medium text-base-foreground'>
-                        마크다운 입력
-                      </span>
-                      <span className='text-xs text-base-muted'>
-                        {content.length} 글자
-                      </span>
+                      <span className='text-sm font-medium text-base-foreground'>마크다운 입력</span>
+                      <span className='text-xs text-base-muted'>{content.length} 글자</span>
                     </div>
                     <textarea
                       id='content-textarea'
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
                       placeholder='마크다운으로 내용을 작성하세요...'
-                      className='flex-1 w-full p-4 border border-base-muted rounded-lg resize-none outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
+                      className='w-full p-4 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed min-h-[320px] sm:min-h-[380px] md:min-h-[440px]'
                     />
                   </div>
+                )}
 
-                  {/* 프리뷰 */}
-                  <div className='flex flex-col'>
+                {activePane === 'preview' && (
+                  <div className='xl:hidden flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
-                      <span className='text-sm font-medium text-base-foreground'>
-                        미리보기
-                      </span>
-                      <span className='text-xs text-base-muted'>
-                        실시간 렌더링
-                      </span>
+                      <span className='text-sm font-medium text-base-foreground'>미리보기</span>
+                      <span className='text-xs text-base-muted'>실시간 렌더링</span>
                     </div>
-                    <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
+                    <div className='border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30 min-h-[320px] sm:min-h-[380px] md:min-h-[440px]'>
                       {content.trim() ? (
                         <div className='prose prose-sm max-w-none'>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
                               h1: ({ children }) => (
-                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>
-                                  {children}
-                                </h1>
+                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>{children}</h1>
                               ),
                               h2: ({ children }) => (
-                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>
-                                  {children}
-                                </h2>
+                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>{children}</h2>
                               ),
                               h3: ({ children }) => (
-                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>
-                                  {children}
-                                </h3>
+                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>{children}</h3>
                               ),
                               p: ({ children }) => (
-                                <p className='text-base-foreground mb-4 leading-relaxed'>
-                                  {children}
-                                </p>
+                                <p className='text-base-foreground mb-4 leading-relaxed'>{children}</p>
                               ),
                               code: ({ inline, children }: any) =>
                                 inline ? (
-                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>
-                                    {children}
-                                  </code>
+                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>{children}</code>
                                 ) : (
                                   <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
-                                    <code className='font-mono text-sm'>
-                                      {children}
-                                    </code>
+                                    <code className='font-mono text-sm'>{children}</code>
                                   </pre>
                                 ),
                               ul: ({ children }) => (
-                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>
-                                  {children}
-                                </ul>
+                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>{children}</ul>
                               ),
                               ol: ({ children }) => (
-                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>
-                                  {children}
-                                </ol>
+                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>{children}</ol>
                               ),
                               blockquote: ({ children }) => (
-                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>
-                                  {children}
-                                </blockquote>
+                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>{children}</blockquote>
                               ),
                               strong: ({ children }) => (
-                                <strong className='font-semibold text-base-foreground'>
-                                  {children}
-                                </strong>
+                                <strong className='font-semibold text-base-foreground'>{children}</strong>
                               ),
                             }}
                           >
@@ -1091,9 +1127,83 @@ const DevlogCreate = () => {
                           <div className='text-center'>
                             <div className='text-4xl mb-2'>📝</div>
                             <p className='text-sm'>마크다운을 입력하면</p>
-                            <p className='text-sm'>
-                              실시간으로 미리보기가 표시됩니다
-                            </p>
+                            <p className='text-sm'>실시간으로 미리보기가 표시됩니다</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* 데스크톱: 양쪽 컬럼 */}
+                <div className='hidden xl:grid grid-cols-2 gap-6 min-h-[600px]'>
+                  <div className='flex flex-col'>
+                    <div className='flex items-center justify-between mb-3'>
+                      <span className='text-sm font-medium text-base-foreground'>마크다운 입력</span>
+                      <span className='text-xs text-base-muted'>{content.length} 글자</span>
+                    </div>
+                    <textarea
+                      id='content-textarea'
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      placeholder='마크다운으로 내용을 작성하세요...'
+                      className='flex-1 w-full p-4 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
+                    />
+                  </div>
+                  <div className='flex flex-col'>
+                    <div className='flex items-center justify-between mb-3'>
+                      <span className='text-sm font-medium text-base-foreground'>미리보기</span>
+                      <span className='text-xs text-base-muted'>실시간 렌더링</span>
+                    </div>
+                    <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
+                      {content.trim() ? (
+                        <div className='prose prose-sm max-w-none'>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              h1: ({ children }) => (
+                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>{children}</h1>
+                              ),
+                              h2: ({ children }) => (
+                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>{children}</h2>
+                              ),
+                              h3: ({ children }) => (
+                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>{children}</h3>
+                              ),
+                              p: ({ children }) => (
+                                <p className='text-base-foreground mb-4 leading-relaxed'>{children}</p>
+                              ),
+                              code: ({ inline, children }: any) =>
+                                inline ? (
+                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>{children}</code>
+                                ) : (
+                                  <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
+                                    <code className='font-mono text-sm'>{children}</code>
+                                  </pre>
+                                ),
+                              ul: ({ children }) => (
+                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>{children}</ul>
+                              ),
+                              ol: ({ children }) => (
+                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>{children}</ol>
+                              ),
+                              blockquote: ({ children }) => (
+                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>{children}</blockquote>
+                              ),
+                              strong: ({ children }) => (
+                                <strong className='font-semibold text-base-foreground'>{children}</strong>
+                              ),
+                            }}
+                          >
+                            {content}
+                          </ReactMarkdown>
+                        </div>
+                      ) : (
+                        <div className='flex items-center justify-center h-full text-base-muted'>
+                          <div className='text-center'>
+                            <div className='text-4xl mb-2'>📝</div>
+                            <p className='text-sm'>마크다운을 입력하면</p>
+                            <p className='text-sm'>실시간으로 미리보기가 표시됩니다</p>
                           </div>
                         </div>
                       )}

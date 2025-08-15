@@ -15,6 +15,7 @@ const headNavigation: NavigationItem[] = [
   { name: '개발일지', href: '/', icon: iconComponents['file'] },
   { name: '회고', href: '/retro-projects', icon: iconComponents['bulb'] },
   { name: '사용가이드', href: '/guide', icon: iconComponents['help'] },
+  { name: '토큰 생성 가이드', href: '/token-guide', icon: iconComponents['key'] },
   { name: '설정', href: '/setting', icon: iconComponents['setting'] },
 ];
 const NavigationItem = React.memo(({ item }: { item: NavigationItem }) => {

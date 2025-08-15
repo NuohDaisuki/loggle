@@ -29,4 +29,8 @@ public class DevlogCreateRequestDto {
 
 	@Size(max = 10, message = "태그는 최대 10개까지 가능합니다")
 	private List<String> tags;
+
+	@NotNull
+	@Schema(description = "사용된 커밋 해시 목록")
+	private List<String> selectedCommitHashes;
 }

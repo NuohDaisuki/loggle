@@ -11,6 +11,7 @@ import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { devlogService } from '@/services/devlogService';
 import { useNavigate } from 'react-router-dom';
 import useDevlogStore from '@/store/useDevlogStore';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const DevlogList = () => {
   const navigate = useNavigate();
@@ -175,6 +176,9 @@ const DevlogList = () => {
                   개발일지 대시보드
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -182,12 +186,12 @@ const DevlogList = () => {
           <div className='flex-1 overflow-y-auto px-4 lg:px-8 py-6 space-y-6'>
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
               {/* 타이틀 + 검색창 + 정렬 */}
-              <div className='flex items-center justify-between mb-4'>
+              <div className='flex items-center justify-between mb-4 flex-wrap'>
                 <h2 className='text-lg font-medium text-gray-800 flex items-center gap-2'>
                   <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   개발일지 목록
                 </h2>
-                <div className='flex items-center gap-2'>
+                <div className='flex items-center gap-2 flex-wrap'>
                   {/* 즐겨찾기 버튼 (알약 스타일 + 카운트) */}
                   <Button
                     variant="toggle"
@@ -239,7 +243,7 @@ const DevlogList = () => {
                   </div>
 
                   {/* ✅ 검색창 */}
-                  <div className='w-64'>
+                  <div className='w-full sm:w-64'>
                     <SmallSearchInput
                       id='devlog-search'
                       name='devlog-search'
