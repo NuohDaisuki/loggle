@@ -723,7 +723,7 @@ const DevlogCreate = () => {
           </Button>
 
           {/* 헤더 */}
-          <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
+          <div className='sticky top-0 z-10 bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
                 <Button
