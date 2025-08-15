@@ -523,12 +523,13 @@ const DevlogCreate = () => {
           }
           
           const questionsArray = (Array.isArray(data.data.questions) ? data.data.questions : [data.data.questions])
-            .filter((q: unknown) => typeof q === 'string' && q.trim() !== '') as string[];
+            .filter((q: unknown) => typeof q === 'string' && q.trim() !== '') 
+            .map((q: string) => q.replace(/`/g, "'")) as string[];
     
           const summary = data.data.summary;
           const summaryContent = Array.isArray(summary)
-            ? `# 요약\n\n${summary.join('\n\n')}`
-            : (summary ? `# 요약\n\n${summary}` : '');
+            ? `# 요약\n\n${summary.map((s: string) => s.replace(/`/g, "'")).join('\n\n')}`
+            : (summary ? `# 요약\n\n${summary.replace(/`/g, "'")}` : '');
     
           // 요약 + (문서 끝) 질문 블록 추가
           const nextDoc = appendInitialQuestionsAtEnd(summaryContent, questionsArray);
@@ -573,7 +574,7 @@ const DevlogCreate = () => {
         },
         (data) => {
           if (data.message === '질문 한개 생성 성공') {
-            const q = String(data.data.question || '').trim();
+            const q = String(data.data.question || '').trim().replace(/`/g, "'");
             if (q) {
               setQuestions((prev) => {
                 const next = [...prev, q];
