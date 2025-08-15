@@ -63,7 +63,12 @@ cp {init.sql 파일의 위치}/01-init.sql /tmp/
 
 **스크립트 실행 (`postgres` OS 사용자로 실행):**
 ```bash
-psql -d loggle_db -f /tmp/01-init.sql
+# psql -d loggle_db -f /tmp/01-init.sql
+# 위 방식은 postgres 계정으로 생성해 테이블 권한문제 발생
+
+psql -h 172.26.15.73 -U loggle_user -d loggle_db -f /tmp/02-demo-data.sql
 ```
 
 이 단계를 완료하면 `loggle_db`는 `01-init.sql`에 정의된 최신 스키마와 데이터로 초기화됩니다.
+
+psql -h 172.26.15.73 -U loggle_user -d loggle_db -f /tmp/02-demo-data.sql
