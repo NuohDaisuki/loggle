@@ -14,7 +14,7 @@ import { retroFolderService } from '@/services/retroFolderService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트 import
-import { Toast } from '@/components/retro/common/Toast';
+import { toast } from 'react-toastify';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { RetroProgress } from '@/components/retro/common/RetroProgress';
 import { DevlogSelectModal } from '@/components/retro/common/DevlogSelectModal';
@@ -23,7 +23,6 @@ import { RetroContentEditor } from '@/components/retro/common/RetroContentEditor
 import type {
   RetroTemplate,
   Devlog,
-  ToastState,
   ConfirmModalState,
   AIRetroContent,
 } from '@/types/retro';
@@ -61,22 +60,11 @@ const TeamCreateRetro: React.FC = () => {
   const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
   const [folderInfo, setFolderInfo] = useState<RetroFolder | null>(null);
 
-  // 에러 및 토스트
-  const [toast, setToast] = useState<ToastState | null>(null);
-
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
-
   // 권한 체크 훅 사용 (회고 생성 권한 필요)
   const { isLoading: isPermissionLoading } = useRetroPermission({
     retroProjectId,
     requiredPermissions: { canManageRetros: true },
     redirectTo: `/retro-projects/${projectId}/folders/${folderId}/retros`,
-    showToast,
   });
 
   // 확인 모달
@@ -93,12 +81,12 @@ const TeamCreateRetro: React.FC = () => {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.warning('네트워크 연결이 끊어졌습니다');
     };
 
     window.addEventListener('online', handleOnline);
@@ -150,7 +138,7 @@ const TeamCreateRetro: React.FC = () => {
       
     } catch (error) {
       console.error('초기 데이터 로드 실패:', error);
-      showToast('error', '프로젝트 또는 폴더 정보를 불러올 수 없습니다');
+      toast.error('프로젝트 또는 폴더 정보를 불러올 수 없습니다');
       // 기본값으로 폴백
       setFolderTemplate('kpt');
     } finally {
@@ -180,14 +168,14 @@ const TeamCreateRetro: React.FC = () => {
       const devlogList = await retroService.fetchDevlogs(retroProjectId);
       setDevlogs(devlogList);
     } catch (error) {
-      showToast('error', '개발일지를 불러올 수 없습니다');
+      toast.error('개발일지를 불러올 수 없습니다');
     }
   };
 
   // AI 회고 초안 생성 (팀 프로젝트용)
   const generateAIRetro = async () => {
     if (!isOnline || selectedDevlogIds.length === 0) {
-      showToast('warning', '개발일지를 선택해주세요');
+      toast.warning('개발일지를 선택해주세요');
       return;
     }
 
@@ -202,9 +190,9 @@ const TeamCreateRetro: React.FC = () => {
       const aiRetro = await retroService.generateAIRetro(request);
       setAiRetroContent(aiRetro);
       setStep('generated');
-      showToast('success', 'AI 회고 초안이 생성되었습니다! 🎉');
+      toast.success('AI 회고 초안이 생성되었습니다! 🎉');
     } catch (error) {
-      showToast('error', 'AI 회고 생성에 실패했습니다');
+      toast.error('AI 회고 생성에 실패했습니다');
     } finally {
       setIsLoadingAI(false);
     }
@@ -215,7 +203,7 @@ const TeamCreateRetro: React.FC = () => {
     if (!aiRetroContent || isSubmitting) return;
 
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.warning('네트워크 연결을 확인해주세요');
       return;
     }
 
@@ -228,10 +216,10 @@ const TeamCreateRetro: React.FC = () => {
       };
 
       await retroService.saveRetro(request);
-      showToast('success', '회고가 저장되었습니다! 🎉');
+      toast.success('회고가 저장되었습니다! 🎉');
       navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
     } catch (error) {
-      showToast('error', '회고 저장에 실패했습니다');
+      toast.error('회고 저장에 실패했습니다');
     } finally {
       setIsSubmitting(false);
     }
@@ -244,7 +232,7 @@ const TeamCreateRetro: React.FC = () => {
         '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-          showToast('info', '회고 작성이 취소되었습니다');
+          toast.info('회고 작성이 취소되었습니다');
           navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
         }
       );
@@ -282,13 +270,7 @@ const TeamCreateRetro: React.FC = () => {
 
       <NetworkStatus />
 
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}

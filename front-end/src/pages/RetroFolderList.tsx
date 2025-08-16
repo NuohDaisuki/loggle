@@ -8,7 +8,6 @@ import { IoMdMenu } from 'react-icons/io';
 import { IoAdd, IoPencil, IoTrash, IoSettings } from 'react-icons/io5';
 import { IoArrowBack } from 'react-icons/io5';
 import RetroFolders from '@/components/retro/common/RetroFolders';
-import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 
@@ -16,7 +15,8 @@ import { retroProjectService } from '@/services/retroProjectService';
 import { retroFolderService } from '@/services/retroFolderService';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 import type { RetroProjectDetail } from '@/types/retroProject';
-import type { ToastState, RetroFolder } from '@/types/retro';
+import type { RetroFolder } from '@/types/retro';
+import { toast } from 'react-toastify';
 
 // 타입 정의는 서비스에서 import
 
@@ -33,7 +33,6 @@ const RetroFolderList: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   // 에러 및 토스트
-  const [toast, setToast] = useState<ToastState | null>(null);
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean;
     folder: RetroFolder | null;
@@ -46,32 +45,24 @@ const RetroFolderList: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
 
 
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
-
   // 권한 체크 훅 사용 (폴더 관리 권한 필요)
   // const { permissions: projectPermissions, isLoading: isPermissionLoading } =
   const { permissions: projectPermissions } = useRetroPermission({
     retroProjectId: parseInt(projectId || '0'),
     requiredPermissions: { canManageFolders: true },
     redirectTo: '/retro-projects',
-    showToast,
   });
 
   // 네트워크 상태 감지
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.warning('네트워크 연결이 끊어졌습니다');
     };
 
     window.addEventListener('online', handleOnline);
@@ -103,7 +94,7 @@ const RetroFolderList: React.FC = () => {
   // 프로젝트 정보 및 권한 확인
   useEffect(() => {
     if (!projectId) {
-      showToast('error', '프로젝트 ID가 없습니다');
+      toast.error('프로젝트 ID가 없습니다');
       navigate('/retro-projects');
       return;
     }
@@ -129,7 +120,7 @@ const RetroFolderList: React.FC = () => {
       setProjectInfo(projectData);
     } catch (error) {
       console.error('프로젝트 정보 조회 실패:', error);
-      showToast('error', '프로젝트 정보를 불러올 수 없습니다');
+      toast.error('프로젝트 정보를 불러올 수 없습니다');
       navigate('/retro-projects');
     }
   };
@@ -152,7 +143,7 @@ const RetroFolderList: React.FC = () => {
     
     if (!projectId || !folder.retroFolderId) {
       console.error('projectId 또는 folder.retroFolderId가 없습니다');
-      showToast('error', '폴더 정보를 찾을 수 없습니다');
+      toast.error('폴더 정보를 찾을 수 없습니다');
       return;
     }
     
@@ -177,7 +168,8 @@ const RetroFolderList: React.FC = () => {
       await retroFolderService.remove(deleteModal.folder.retroFolderId);
       
       // 성공 메시지 표시
-      showToast('success', '폴더가 삭제되었습니다.');
+      toast.success('폴더가 삭제되었습니다.');
+
       
       // 모달 닫기
       setDeleteModal({ isOpen: false, folder: null });
@@ -186,7 +178,7 @@ const RetroFolderList: React.FC = () => {
       window.location.reload();
     } catch (error) {
       console.error('폴더 삭제 실패:', error);
-      showToast('error', '폴더 삭제에 실패했습니다.');
+      toast.error('폴더 삭제에 실패했습니다.');
     }
   };
 
@@ -198,7 +190,7 @@ const RetroFolderList: React.FC = () => {
       await retroProjectService.remove(deleteProjectModal.project.retroProjectId);
       
       // 성공 메시지 표시
-      showToast('success', '프로젝트가 삭제되었습니다.');
+      toast.success('프로젝트가 삭제되었습니다.');
       
       // 모달 닫기
       setDeleteProjectModal({ isOpen: false, project: null });
@@ -207,7 +199,7 @@ const RetroFolderList: React.FC = () => {
       navigate('/retro-projects');
     } catch (error) {
       console.error('프로젝트 삭제 실패:', error);
-      showToast('error', '프로젝트 삭제에 실패했습니다.');
+      toast.error('프로젝트 삭제에 실패했습니다.');
     }
   };
 
@@ -218,15 +210,6 @@ const RetroFolderList: React.FC = () => {
   return (
     <>
       <NetworkStatus />
-
-      {/* 토스트 알림 */}
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
 
       <SEO
         title={`${projectInfo?.title || '프로젝트'} 회고 프로젝트 | Loggle`}
