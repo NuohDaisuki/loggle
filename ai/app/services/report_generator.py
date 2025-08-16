@@ -227,7 +227,7 @@ class ReportGenerator:
             }
         except Exception as e:
             print(f"  - 기본 정보 생성 실패: {e}")
-            raise ReportGenerationError(f"기본 정보 생성 실패: {str(e)}")
+            raise ReportGenerationError(f"{str(e)}")
 
     async def get_questions_async(self, date, change_summary, additional_context):
         """비동기로 회고 질문을 생성합니다."""
