@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
-// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
@@ -17,15 +17,14 @@ import {
 // import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트
-import { Toast } from '@/components/retro/common/Toast';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { RetroProgress } from '@/components/retro/common/RetroProgress';
 import { RetroContentEditor } from '@/components/retro/common/RetroContentEditor';
+import { toast } from 'react-toastify';
 
 import type {
   RetroTemplate,
   RetroTemplateOption,
-  ToastState,
   ConfirmModalState,
   AIRetroContent,
   DevlogForSelection,
@@ -56,11 +55,10 @@ const PersonalCreateRetro: React.FC = () => {
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingAI, ] = useState(false);
+  const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup');
 
   // 알림/모달/네트워크 상태
-  const [toast, setToast] = useState<ToastState | null>(null);
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
     isOpen: false,
     title: '',
@@ -69,17 +67,11 @@ const PersonalCreateRetro: React.FC = () => {
   });
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => setToast({ type, message });
-
   // 권한 체크
   // const { isLoading: isPermissionLoading } = useRetroPermission({
   //   retroProjectId,
   //   requiredPermissions: { canManageRetros: true },
   //   redirectTo: `/retro-projects/${projectId}/retros`,
-  //   showToast,
   // });
 
   // 템플릿 옵션
@@ -106,11 +98,11 @@ const PersonalCreateRetro: React.FC = () => {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.warning('네트워크 연결이 끊어졌습니다');
     };
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -144,7 +136,7 @@ const PersonalCreateRetro: React.FC = () => {
         }));
         setDevlogProjects(mapped);
       } catch {
-        showToast('error', '개발일지 프로젝트 목록을 불러오지 못했습니다.');
+        toast.error('개발일지 프로젝트 목록을 불러오지 못했습니다.');
       }
     };
     loadProjects();
@@ -169,7 +161,7 @@ const PersonalCreateRetro: React.FC = () => {
         }));
         setDevlogs(mapped);
       } catch {
-        showToast('error', '개발일지를 불러오지 못했습니다.');
+        toast.error('개발일지를 불러오지 못했습니다.');
       }
     };
     loadDevlogs();
@@ -179,10 +171,10 @@ const PersonalCreateRetro: React.FC = () => {
   /// AI 회고 초안 생성
   const generateDraft = async () => {
     if (!isOnline || selectedDevlogIds.length === 0) {
-      showToast('warning', '개발일지를 선택해주세요');
+      toast.warning('개발일지를 선택해주세요');
       return;
     }
-    // setIsLoadingAI(true);
+    setIsLoadingAI(true);
     try {
       const request = {
         retroProjectId,
@@ -192,22 +184,22 @@ const PersonalCreateRetro: React.FC = () => {
       const { content } = await retroService.generateDraft(request); // ✅ 개인용 메서드
       setAiRetroContent(content);
       setStep('generated');
-      showToast('success', 'AI 회고 초안이 생성되었습니다! 🎉');
+      toast.success('AI 회고 초안이 생성되었습니다! 🎉');
     } catch {
-      showToast('error', 'AI 회고 생성에 실패했습니다');
+      toast.error('AI 회고 생성에 실패했습니다');
     } finally {
-      // setIsLoadingAI(false);
+      setIsLoadingAI(false);
     }
   };
 
   // 회고 저장
   const handleSaveRetro = async () => {
     if (!aiRetroContent || isSubmitting || !title.trim()) {
-      showToast('warning', '회고 제목을 입력해주세요');
+      toast.warning('회고 제목을 입력해주세요');
       return;
     }
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.warning('네트워크 연결을 확인해주세요');
       return;
     }
     setIsSubmitting(true);
@@ -219,10 +211,10 @@ const PersonalCreateRetro: React.FC = () => {
         template: selectedTemplate,
         content: aiRetroContent,
       });
-      showToast('success', '회고가 저장되었습니다! 🎉');
+      toast.success('회고가 저장되었습니다! 🎉');
       navigate(`/retro-projects/${projectId}/retros`);
     } catch {
-      showToast('error', '회고 저장에 실패했습니다');
+      toast.error('회고 저장에 실패했습니다');
     } finally {
       setIsSubmitting(false);
     }
@@ -236,11 +228,11 @@ const PersonalCreateRetro: React.FC = () => {
         message: '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
         onConfirm: () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-          navigate(`/retro-projects/${projectId}/retros`);
+          navigate(-1);
         },
       });
     } else {
-      navigate('/retro');
+      navigate(-1);
     }
   };
 
@@ -250,9 +242,8 @@ const PersonalCreateRetro: React.FC = () => {
 
   return (
     <>
-      {/* {(isLoadingAI || isPermissionLoading) && <LoadingScreen type='initial' />} */}
+      {isLoadingAI && <LoadingScreen type='retro-summary' />}
       <NetworkStatus />
-      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       <ConfirmModal
         {...confirmModal}
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
@@ -273,124 +264,163 @@ const PersonalCreateRetro: React.FC = () => {
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-        <div className='flex-1 min-w-0 px-4 lg:px-8 py-6 overflow-y-auto'>
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
-          >
-            <IoMdMenu className='w-6 h-6 text-base-muted' />
-          </button>
-          <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
-            <div className='flex items-center justify-between'>
-              <div className='flex items-center gap-4'>
-                <button onClick={handleCancel} className='p-2 rounded-lg'>
-                  <IoArrowBack className='w-5 h-5 text-base-muted' />
-                </button>
-                <div>
-                  <h1 className='text-2xl font-bold'>개인 회고 작성하기</h1>
-                  <p className='text-base-muted mt-1'>
-                    나만의 성장 포인트를 찾아보세요.
-                  </p>
+        <div className='flex-1 min-w-0 flex flex-col'>
+          {/* 모바일 메뉴 버튼과 헤더 - sticky 영역 */}
+          <div className='sticky top-0 z-10 bg-base-muted-30 px-4 lg:px-8 pt-6'>
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className='lg:hidden mb-2 p-2 hover:bg-base-muted-30 rounded-lg'
+            >
+              <IoMdMenu className='w-6 h-6 text-base-muted' />
+            </button>
+            {/* 헤더 */}
+            <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
+              <div className='flex items-center justify-between'>
+                <div className='flex items-center gap-4'>
+                  <button onClick={handleCancel} className='p-2 rounded-lg'>
+                    <IoArrowBack className='w-5 h-5 text-base-muted' />
+                  </button>
+                  <div>
+                    <h1 className='text-2xl font-bold'>개인 회고 작성하기</h1>
+                    <p className='text-base-muted mt-1'>
+                      나만의 성장 포인트를 찾아보세요.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className='flex items-center gap-3'>
-                {step === 'setup' && (
-                  <Button
-                    size='md'
-                    color='primary'
-                    onClick={generateDraft}
-                    disabled={isLoadingAI || selectedDevlogIds.length === 0}
-                  >
-                    🤖 AI 회고 생성
+                <div className='flex items-center gap-3'>
+                  {step === 'setup' && (
+                    <Button
+                      size='md'
+                      color='primary'
+                      onClick={generateDraft}
+                      disabled={isLoadingAI || selectedDevlogIds.length === 0}
+                    >
+                      🤖 AI 회고 생성
+                    </Button>
+                  )}
+                  {step === 'generated' && (
+                    <Button
+                      size='md'
+                      color='primary'
+                      onClick={handleSaveRetro}
+                      disabled={!title.trim() || isSubmitting}
+                    >
+                      {isSubmitting ? '저장 중...' : '회고 저장'}
+                    </Button>
+                  )}
+                  <Button size='md' color='muted' onClick={handleCancel}>
+                    취소
                   </Button>
-                )}
-                {step === 'generated' && (
-                  <Button
-                    size='md'
-                    color='primary'
-                    onClick={handleSaveRetro}
-                    disabled={!title.trim() || isSubmitting}
-                  >
-                    {isSubmitting ? '저장 중...' : '회고 저장'}
-                  </Button>
-                )}
-                <Button size='md' color='muted' onClick={handleCancel}>
-                  취소
-                </Button>
+                </div>
               </div>
             </div>
           </div>
-          <RetroProgress currentStep={step} />
-          <div className='bg-base-white rounded-xl p-6 shadow-sm'>
-            {step === 'setup' && (
-              <div className='space-y-6'>
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                  <Input
-                    id='retro-title'
-                    name='retroTitle'
-                    label='회고 제목'
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder='회고 제목을 입력하세요'
-                  />
-                </div>
-                <div>
-                  <label className='block text-base font-medium mb-2'>
-                    회고 설명
-                  </label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder='이번 회고의 목적을 입력하세요'
-                    className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none'
-                  />
-                </div>
-                <div>
-                  <label className='block text-base font-medium mb-4'>
-                    회고 템플릿 선택
-                  </label>
-                  <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                    {templates.map((template) => (
-                      <div
-                        key={template.value}
-                        className={`p-4 border-2 rounded-lg cursor-pointer ${selectedTemplate === template.value ? 'border-primary bg-primary-bg' : 'border-base-muted hover:border-primary-light'}`}
-                        onClick={() => setSelectedTemplate(template.value)}
-                      >
-                        <h3 className='font-medium'>{template.label}</h3>
-                        <p className='text-sm text-base-muted mt-1'>
-                          {template.description}
-                        </p>
-                      </div>
-                    ))}
+
+          {/* 스크롤 가능한 콘텐츠 영역 */}
+          <div className='flex-1 overflow-y-auto px-4 lg:px-8 pb-6'>
+            <RetroProgress currentStep={step} />
+            <div className='bg-base-white rounded-xl p-6 shadow-sm'>
+              {step === 'setup' && (
+                <div className='space-y-6'>
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+                    <Input
+                      id='retro-title'
+                      name='retroTitle'
+                      label='회고 제목'
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder='회고 제목을 입력하세요'
+                    />
+                  </div>
+                  <div>
+                    <label className='block text-base font-medium mb-2'>
+                      회고 설명
+                    </label>
+                    <textarea
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder='이번 회고의 목적을 입력하세요'
+                      className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none'
+                    />
+                  </div>
+                  <div>
+                    <label className='block text-base font-medium mb-4'>
+                      회고 템플릿 선택
+                    </label>
+                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                      {templates.map((template) => (
+                        <div
+                          key={template.value}
+                          className={`p-4 border-2 rounded-lg cursor-pointer ${selectedTemplate === template.value ? 'border-primary bg-primary-bg' : 'border-base-muted hover:border-primary-light'}`}
+                          onClick={() => setSelectedTemplate(template.value)}
+                        >
+                          <h3 className='font-medium'>{template.label}</h3>
+                          <p className='text-sm text-base-muted mt-1'>
+                            {template.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {/* 개발일지 선택 (모달 버튼) */}
+                  <div>
+                    <label className='block text-base font-medium mb-4'>
+                      개발일지 선택
+                    </label>
+                    <Button
+                      color='secondary'
+                      size='sm'
+                      onClick={() => setIsDevlogModalOpen(true)}
+                    >
+                      개발일지 선택하기
+                    </Button>
+                    <span className='ml-3 text-sm text-base-muted'>
+                      {selectedDevlogIds.length
+                        ? `${selectedDevlogIds.length}개 선택됨`
+                        : '아직 선택 안됨'}
+                    </span>
                   </div>
                 </div>
-                {/* 개발일지 선택 (모달 버튼) */}
-                <div>
-                  <label className='block text-base font-medium mb-4'>
-                    개발일지 선택
-                  </label>
-                  <Button
-                    color='secondary'
-                    size='sm'
-                    onClick={() => setIsDevlogModalOpen(true)}
-                  >
-                    개발일지 선택하기
-                  </Button>
-                  <span className='ml-3 text-sm text-base-muted'>
-                    {selectedDevlogIds.length
-                      ? `${selectedDevlogIds.length}개 선택됨`
-                      : '아직 선택 안됨'}
-                  </span>
+              )}
+              {step === 'generated' && aiRetroContent && (
+                <div className='space-y-6'>
+                  {/* 제목과 설명 수정 */}
+                  <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+                    <Input
+                      id='retro-title-edit'
+                      name='retroTitleEdit'
+                      label='회고 제목'
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder='회고 제목을 입력하세요'
+                    />
+                  </div>
+                  <div>
+                    <label className='block text-base font-medium mb-2'>
+                      회고 설명
+                    </label>
+                    <textarea
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder='이번 회고의 목적을 입력하세요'
+                      className='w-full h-24 p-4 border border-base-muted rounded-lg resize-none'
+                    />
+                  </div>
+
+                  {/* AI 생성된 회고 내용 */}
+                  <div>
+                    <h3 className='text-lg font-semibold mb-4'>
+                      AI 생성된 회고 내용
+                    </h3>
+                    <RetroContentEditor
+                      template={selectedTemplate}
+                      content={aiRetroContent}
+                      onContentChange={handleContentChange}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
-            {step === 'generated' && aiRetroContent && (
-              <RetroContentEditor
-                template={selectedTemplate}
-                content={aiRetroContent}
-                onContentChange={handleContentChange}
-              />
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>
