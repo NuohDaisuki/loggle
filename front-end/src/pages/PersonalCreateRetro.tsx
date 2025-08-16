@@ -10,10 +10,8 @@ import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { retroService } from '@/services/retroService';
-import {
-  devlogSelectionService,
-  type DevlogProject,
-} from '@/services/devlogSelectionService';
+import { retroProjectService } from '@/services/retroProjectService';
+import { devlogSelectionService } from '@/services/devlogSelectionService';
 // import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트
@@ -44,12 +42,9 @@ const PersonalCreateRetro: React.FC = () => {
   const [selectedTemplate, setSelectedTemplate] =
     useState<RetroTemplate>('kpt');
 
-  const [devlogProjects, setDevlogProjects] = useState<DevlogProject[]>([]);
-  const [selectedDevlogProjectId, setSelectedDevlogProjectId] = useState<
-    number | null
-  >(null);
   const [devlogs, setDevlogs] = useState<DevlogForSelection[]>([]);
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
+  // const [devlogProjectId, setDevlogProjectId] = useState<number | null>(null);
 
   const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(
     null
@@ -124,49 +119,38 @@ const PersonalCreateRetro: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [title, description, selectedDevlogIds]);
 
-  // 개발일지 프로젝트 목록 로드
+  // 회고 프로젝트 정보 로드 및 해당 프로젝트의 개발일지 목록 로드
   useEffect(() => {
-    const loadProjects = async () => {
+    const loadRetroProjectAndDevlogs = async () => {
       try {
-        const res = await devlogSelectionService.getProjects();
-        const mapped: DevlogProject[] = res.data.map((p) => ({
-          projectId: p.devlogProjectId,
-          title: p.title,
-          description: p.description,
-        }));
-        setDevlogProjects(mapped);
-      } catch {
-        toast.error('개발일지 프로젝트 목록을 불러오지 못했습니다.');
-      }
-    };
-    loadProjects();
-  }, []);
-
-  // 선택한 프로젝트의 개발일지 목록 로드 (모달 내에서만 상태가 바뀜)
-  useEffect(() => {
-    if (!selectedDevlogProjectId) {
-      setDevlogs([]);
-      return;
-    }
-    const loadDevlogs = async () => {
-      try {
-        const res = await devlogSelectionService.getDevlogsByProject(
-          selectedDevlogProjectId
-        );
-        const mapped: DevlogForSelection[] = res.data.map((d) => ({
+        // 1. 회고 프로젝트 정보 가져오기
+        const retroProject = await retroProjectService.detail(retroProjectId);
+        const projectDevlogId = retroProject.devlogProjectId;
+        
+        if (!projectDevlogId) {
+          toast.error('이 회고 프로젝트에 연결된 개발일지 프로젝트가 없습니다.');
+          return;
+        }
+        
+        // setDevlogProjectId(projectDevlogId);
+        
+        // 2. 해당 프로젝트의 개발일지 목록 가져오기
+        const devlogsRes = await devlogSelectionService.getDevlogsByProject(projectDevlogId);
+        const mapped: DevlogForSelection[] = devlogsRes.data.map((d) => ({
           id: d.devlogId,
           title: d.title,
           tags: d.tags,
           createdAt: d.createdAt,
         }));
+        
         setDevlogs(mapped);
-      } catch {
-        toast.error('개발일지를 불러오지 못했습니다.');
+      } catch (error) {
+        toast.error('회고 프로젝트 정보를 불러오지 못했습니다.');
       }
     };
-    loadDevlogs();
-    setSelectedDevlogIds([]); // 프로젝트 변경시 초기화
-  }, [selectedDevlogProjectId]);
+    
+    loadRetroProjectAndDevlogs();
+  }, [retroProjectId]);
 
   /// AI 회고 초안 생성
   const generateDraft = async () => {
@@ -362,23 +346,29 @@ const PersonalCreateRetro: React.FC = () => {
                       ))}
                     </div>
                   </div>
-                  {/* 개발일지 선택 (모달 버튼) */}
+                  {/* 개발일지 선택 */}
                   <div>
-                    <label className='block text-base font-medium mb-4'>
+                    <label className='block text-base font-medium text-base-foreground mb-4'>
                       개발일지 선택
                     </label>
-                    <Button
-                      color='secondary'
-                      size='sm'
-                      onClick={() => setIsDevlogModalOpen(true)}
-                    >
-                      개발일지 선택하기
-                    </Button>
-                    <span className='ml-3 text-sm text-base-muted'>
-                      {selectedDevlogIds.length
-                        ? `${selectedDevlogIds.length}개 선택됨`
-                        : '아직 선택 안됨'}
-                    </span>
+                    <div className='flex items-center justify-between p-4 border border-base-muted rounded-lg'>
+                      <div>
+                        <p className='text-base-foreground'>
+                          {selectedDevlogIds.length === 0
+                            ? '선택된 개발일지가 없습니다'
+                            : `${selectedDevlogIds.length}개의 개발일지가 선택되었습니다`}
+                        </p>
+                        <p className='text-sm text-base-muted mt-1'>
+                          회고에 포함할 개발일지를 선택하세요
+                        </p>
+                      </div>
+                      <Button
+                        color='primary'
+                        onClick={() => setIsDevlogModalOpen(true)}
+                      >
+                        개발일지 선택
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -429,9 +419,7 @@ const PersonalCreateRetro: React.FC = () => {
       <DevlogSelectModal
         isOpen={isDevlogModalOpen}
         onClose={() => setIsDevlogModalOpen(false)}
-        devlogProjects={devlogProjects}
-        selectedDevlogProjectId={selectedDevlogProjectId}
-        setSelectedDevlogProjectId={setSelectedDevlogProjectId}
+        isTeamMode={false}
         devlogs={devlogs}
         selectedDevlogIds={selectedDevlogIds}
         setSelectedDevlogIds={setSelectedDevlogIds}

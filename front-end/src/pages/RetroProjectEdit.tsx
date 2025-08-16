@@ -1,16 +1,105 @@
 // src/pages/RetroProjectEdit.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { SEO } from '@/components/SEO';
 import WSidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
-import { IoMdMenu, IoMdArrowBack } from 'react-icons/io';
+import { IoMdMenu, IoMdArrowBack, IoMdArrowDropdown } from 'react-icons/io';
 import { useNavigate, useParams } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
+import { devlogSelectionService } from '@/services/devlogSelectionService';
 
 type RetroType = 'personal' | 'team';
+
+type DevlogProject = {
+  id: number;
+  title: string;
+};
+
+// 커스텀 드롭다운 컴포넌트
+const CustomDropdown: React.FC<{
+  options: DevlogProject[];
+  value: number | '';
+  onChange: (value: number | '') => void;
+  placeholder: string;
+  disabled?: boolean;
+  error?: boolean;
+}> = ({ options, value, onChange, placeholder, disabled = false, error = false }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find(option => option.id === value);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative flex-1" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        disabled={disabled}
+        className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
+          ${error ? 'border-red-500' : 'border-gray-300'}
+          ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
+          focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
+      >
+        <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
+          {selectedOption ? selectedOption.title : placeholder}
+        </span>
+        <IoMdArrowDropdown 
+          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+        />
+      </button>
+      
+      {isOpen && !disabled && (
+        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+          {/* 기본 옵션 (null) */}
+          <button
+            type="button"
+            onClick={() => {
+              onChange('');
+              setIsOpen(false);
+            }}
+            className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none text-gray-500"
+          >
+            {placeholder}
+          </button>
+          
+          {options.length === 0 ? (
+            <div className="px-3 py-3 text-sm text-gray-500">
+              선택할 수 있는 옵션이 없습니다.
+            </div>
+          ) : (
+            options.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  onChange(option.id);
+                  setIsOpen(false);
+                }}
+                className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+              >
+                {option.title}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const SegmentedToggle: React.FC<{
   value: RetroType;
@@ -72,16 +161,51 @@ export default function RetroProjectEdit() {
   const [project, setProject] = useState<any>(null);
   const [type, setType] = useState<RetroType>('personal');
   const [title, setTitle] = useState('');
+  const [devlogProjectId, setDevlogProjectId] = useState<number | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Devlog 프로젝트 목록 상태
+  const [devlogList, setDevlogList] = useState<DevlogProject[]>([]);
+  const [isDevlogLoading, setIsDevlogLoading] = useState(false);
+  const [devlogError, setDevlogError] = useState<string | undefined>(undefined);
 
   // 에러 상태
   const [formErrors, setFormErrors] = useState<{
     general?: string;
     title?: string;
+    devlogProjectId?: string;
   }>({});
 
-  // const isPersonal = useMemo(() => type === 'personal', [type]);
+  const isPersonal = useMemo(() => type === 'personal', [type]);
+
+  // Devlog 프로젝트 목록 로드
+  const loadDevlogProjects = async () => {
+    setIsDevlogLoading(true);
+    setDevlogError(undefined);
+    try {
+      const res = await devlogSelectionService.getProjects();
+      const list = res.data;
+      setDevlogList(
+        list.map((p) => ({ id: p.devlogProjectId, title: p.title }))
+      );
+
+      setDevlogProjectId((prev) => {
+        if (!prev) return '';
+        const exists = list.some((p) => p.devlogProjectId === prev);
+        return exists ? prev : '';
+      });
+    } catch (e: any) {
+      setDevlogError(
+        e?.response?.data?.message ??
+          '개발일지 프로젝트 목록을 불러오지 못했습니다.'
+      );
+      setDevlogList([]);
+      setDevlogProjectId('');
+    } finally {
+      setIsDevlogLoading(false);
+    }
+  };
 
   // 프로젝트 정보 로드
   useEffect(() => {
@@ -97,6 +221,16 @@ export default function RetroProjectEdit() {
         setProject(projectData);
         setTitle(projectData.title);
         setType(projectData.isTeam ? 'team' : 'personal');
+        
+        // 개인 프로젝트인 경우 devlogProjectId 설정
+        if (!projectData.isTeam && projectData.devlogProjectId) {
+          setDevlogProjectId(projectData.devlogProjectId);
+        }
+        
+        // 개인 프로젝트인 경우 개발일지 프로젝트 목록 로드
+        if (!projectData.isTeam) {
+          await loadDevlogProjects();
+        }
       } catch (error) {
         console.error('프로젝트 정보 로드 실패:', error);
         setFormErrors({
@@ -113,6 +247,11 @@ export default function RetroProjectEdit() {
   const validate = () => {
     const errs: typeof formErrors = {};
     if (!title.trim()) errs.title = '프로젝트 제목을 입력해 주세요.';
+    if (isPersonal) {
+      if (!devlogProjectId) {
+        errs.devlogProjectId = '개발일지 프로젝트를 선택해 주세요.';
+      }
+    }
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -124,11 +263,29 @@ export default function RetroProjectEdit() {
     setIsSubmitting(true);
     setFormErrors({});
     try {
-      await retroProjectService.update(Number(projectId), {
-        title: title.trim(),
-      });
+      if (isPersonal) {
+        // 개인 프로젝트 수정 - devlogProjectId 포함
+        await retroProjectService.updatePersonal(Number(projectId), {
+          title: title.trim(),
+          devlogProjectId: devlogProjectId as number,
+        });
+      } else {
+        // 팀 프로젝트 수정
+        await retroProjectService.update(Number(projectId), {
+          title: title.trim(),
+        });
+      }
 
-      navigate('/retro-projects', { replace: true });
+      // 수정 완료 후 적절한 페이지로 이동
+      // 레트로 목록에서 왔다면 해당 프로젝트의 레트로 목록으로, 아니면 프로젝트 목록으로
+      const fromRetroList = window.location.search.includes('from=retroList');
+      if (fromRetroList) {
+        // 레트로 목록에서 왔다면 해당 프로젝트의 레트로 목록으로 이동
+        navigate(`/retro-projects/${projectId}/retros`, { replace: true });
+      } else {
+        // 프로젝트 목록에서 왔다면 프로젝트 목록으로 이동
+        navigate('/retro-projects', { replace: true });
+      }
     } catch (err: any) {
       setFormErrors({
         general:
@@ -215,6 +372,7 @@ export default function RetroProjectEdit() {
 
         {/* 상단 에러 알림 */}
         {formErrors.general && <ErrorAlert>{formErrors.general}</ErrorAlert>}
+        {devlogError && <ErrorAlert>{devlogError}</ErrorAlert>}
 
         {/* 카드 영역 */}
         <form
@@ -246,6 +404,41 @@ export default function RetroProjectEdit() {
               required
             />
           </div>
+
+          {/* 개인 선택 시: Devlog 프로젝트 선택 */}
+          {isPersonal && (
+            <div className='mb-8'>
+              <label
+                htmlFor='devlog-project'
+                className='block text-sm sm:text-base font-medium text-gray-700 mb-2'
+              >
+                개발일지 프로젝트 선택
+              </label>
+
+              <div className='flex flex-col sm:flex-row gap-3'>
+                <CustomDropdown
+                  options={devlogList}
+                  value={devlogProjectId}
+                  onChange={setDevlogProjectId}
+                  placeholder={isDevlogLoading ? '불러오는 중...' : '프로젝트를 선택하세요'}
+                  disabled={isDevlogLoading}
+                  error={!!formErrors.devlogProjectId}
+                />
+              </div>
+
+              {formErrors.devlogProjectId && (
+                <p className='mt-2 text-sm text-red-600'>
+                  {formErrors.devlogProjectId}
+                </p>
+              )}
+
+              {!isDevlogLoading && devlogList.length === 0 && !devlogError && (
+                <p className='mt-2 text-sm text-gray-500'>
+                  등록된 개발일지 프로젝트가 없습니다.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* 하단 버튼 */}
           <div className='mt-10 flex justify-end gap-3'>

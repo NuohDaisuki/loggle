@@ -87,4 +87,36 @@ export const retroProjectService = {
     >(`${BASE}/invite`, { inviteToken });
     return res.data.data;
   },
+
+  // 팀원 목록 조회
+  async getMembers(projectId: number) {
+    const res = await axiosInstance.get<ApiEnvelope<Array<{
+      user_id: number;
+      nickname: string;
+      isAdmin: boolean;
+    }>>>(`/retro-members?retroProjectId=${projectId}`);
+    return res.data;
+  },
+
+  // 초대 링크 생성
+  async generateInvite(projectId: number) {
+    const res = await axiosInstance.post<ApiEnvelope<{ inviteUrl: string }>>(
+      `${BASE}/${projectId}/invite`
+    );
+    return res.data;
+  },
+
+  // 팀원 삭제
+  async deleteMember(memberId: number, projectId: number) {
+    await axiosInstance.delete<ApiEnvelope<null>>(
+      `/retro-members/${memberId}?retroProjectId=${projectId}`
+    );
+  },
+
+  // 관리자 변경
+  async changeAdmin(memberId: number, projectId: number) {
+    await axiosInstance.patch<ApiEnvelope<null>>(
+      `/retro-members/${memberId}?retroProjectId=${projectId}`
+    );
+  },
 };

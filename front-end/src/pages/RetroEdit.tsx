@@ -369,12 +369,12 @@ const RetroEdit: React.FC = () => {
       await retroService.update(Number(retroId), payload);
       toast.success('회고가 수정되었습니다');
       
-      // 수정 완료 후 상세 페이지로 이동
+      // 수정 완료 후 상세 페이지로 이동 (replace: true로 수정 페이지를 히스토리에서 제거)
       setTimeout(() => {
         if (folderId) {
-          navigate(`/retro-projects/${projectId}/folders/${folderId}/retros/${retroId}`);
+          navigate(`/retro-projects/${projectId}/folders/${folderId}/retros/${retroId}`, { replace: true });
         } else {
-          navigate(`/retro-projects/${projectId}/retros/${retroId}`);
+          navigate(`/retro-projects/${projectId}/retros/${retroId}`, { replace: true });
         }
       }, 1000);
     } catch (error) {

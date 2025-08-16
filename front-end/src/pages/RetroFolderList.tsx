@@ -5,7 +5,7 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoAdd, IoPencil, IoTrash, IoSettings } from 'react-icons/io5';
+import { IoAdd, IoPencil, IoTrash, IoSettings, IoLink } from 'react-icons/io5';
 import { IoArrowBack } from 'react-icons/io5';
 import RetroFolders from '@/components/retro/common/RetroFolders';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
@@ -203,6 +203,35 @@ const RetroFolderList: React.FC = () => {
     }
   };
 
+  // 초대 링크 생성 관련 상태
+  const [isGeneratingInvite, setIsGeneratingInvite] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState<string>('');
+  const [showInviteModal, setShowInviteModal] = useState(false);
+
+  // 초대 링크 생성
+  const handleGenerateInvite = async () => {
+    if (!projectId) return;
+
+    setIsGeneratingInvite(true);
+    try {
+      const response = await retroProjectService.generateInvite(Number(projectId));
+      setInviteUrl(response.data.inviteUrl);
+      setShowInviteModal(true);
+      toast.success('초대 링크가 생성되었습니다');
+    } catch (error) {
+      console.error('초대 링크 생성 실패:', error);
+      toast.error('초대 링크 생성에 실패했습니다');
+    } finally {
+      setIsGeneratingInvite(false);
+    }
+  };
+
+  // 초대 링크 복사
+  const handleCopyInviteLink = () => {
+    navigator.clipboard.writeText(inviteUrl);
+    toast.success('초대 링크가 클립보드에 복사되었습니다');
+  };
+
   // if (isLoading || isPermissionLoading) {
   //   return <LoadingScreen type='initial' />;
   // }
@@ -261,16 +290,17 @@ const RetroFolderList: React.FC = () => {
                {/* 관리자 버튼들 */}
                {projectPermissions?.canManageFolders && (
                  <div className='flex items-center gap-3'>
-                 {/* 초대코드 생성 버튼 */}
-                    <Button
-                      size='md'
-                      color='primary'
-                      onClick={() => {/* TODO: 초대코드 생성 기능 */}}
-                      disabled={!isOnline}
-                      className='flex items-center gap-2'
-                    >
-                      🔗 초대코드 생성
-                    </Button>
+                                   {/* 초대코드 생성 버튼 */}
+                     <Button
+                       size='md'
+                       color='primary'
+                       onClick={handleGenerateInvite}
+                       disabled={!isOnline || isGeneratingInvite}
+                       className='flex items-center gap-2'
+                     >
+                       <IoLink className='w-4 h-4' />
+                       {isGeneratingInvite ? '생성 중...' : '초대 링크 생성'}
+                     </Button>
                    
                     {/* 회고 폴더 생성 버튼 */}
                     <Button
@@ -304,7 +334,7 @@ const RetroFolderList: React.FC = () => {
                           <button
                             onClick={() => {
                               setProjectMenuOpen(false);
-                              {/* TODO: 팀원 관리 기능 */};
+                              navigate(`/retro-projects/${projectId}/members`);
                             }}
                             className='w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2'
                           >
@@ -419,21 +449,54 @@ const RetroFolderList: React.FC = () => {
        />
 
        {/* 프로젝트 삭제 확인 모달 */}
-       <ConfirmModal
-         isOpen={deleteProjectModal.isOpen}
-         onClose={() => setDeleteProjectModal({ isOpen: false, project: null })}
-         onConfirm={handleConfirmProjectDelete}
-         title="프로젝트 삭제"
-         message={`"${deleteProjectModal.project?.title}" 프로젝트를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없으며, 프로젝트 내의 모든 폴더와 회고도 함께 삭제됩니다.`}
-         confirmText="삭제"
-         cancelText="취소"
-         confirmColor="muted"
-         confirmHoverColor="red"
-       />
+        <ConfirmModal
+          isOpen={deleteProjectModal.isOpen}
+          onClose={() => setDeleteProjectModal({ isOpen: false, project: null })}
+          onConfirm={handleConfirmProjectDelete}
+          title="프로젝트 삭제"
+          message={`"${deleteProjectModal.project?.title}" 프로젝트를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없으며, 프로젝트 내의 모든 폴더와 회고도 함께 삭제됩니다.`}
+          confirmText="삭제"
+          cancelText="취소"
+          confirmColor="muted"
+          confirmHoverColor="red"
+        />
+
+        {/* 초대 링크 모달 */}
+        {showInviteModal && (
+          <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
+            <div className='bg-white rounded-lg p-6 max-w-md w-full mx-4'>
+              <h3 className='text-lg font-semibold mb-4'>초대 링크 생성 완료</h3>
+              <p className='text-sm text-gray-600 mb-4'>
+                아래 링크를 팀원에게 공유하여 프로젝트에 초대하세요.
+              </p>
+              <div className='bg-gray-100 p-3 rounded border mb-4'>
+                <p className='text-sm break-all'>{inviteUrl}</p>
+              </div>
+              <div className='flex gap-2'>
+                <Button
+                  size='md'
+                  color='primary'
+                  onClick={handleCopyInviteLink}
+                  className='flex-1'
+                >
+                  링크 복사
+                </Button>
+                <Button
+                  size='md'
+                  color='muted'
+                  onClick={() => setShowInviteModal(false)}
+                  className='flex-1'
+                >
+                  닫기
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
 
-    </>
-  );
-};
+     </>
+   );
+ };
 
 export default RetroFolderList;

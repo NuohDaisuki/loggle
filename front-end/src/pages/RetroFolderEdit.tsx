@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
-import { Select } from '@/components/atoms/Select';
+
 import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
@@ -98,6 +98,7 @@ const RetroFolderEdit: React.FC = () => {
         data.description = description.trim();
       }
       
+      // 템플릿은 수정할 수 없지만 백엔드에서 필수 필드로 요구하므로 기존 값 전송
       if (template) {
         data.template = template;
       }
@@ -235,25 +236,22 @@ const RetroFolderEdit: React.FC = () => {
               </div>
 
                <div>
-                 <Select
-                   id="template"
-                   name="template"
-                   label="템플릿"
-                   placeholder="템플릿 선택"
-                   options={[
-                     { value: "kpt", label: "KPT (Keep, Problem, Try)" },
-                     { value: "til", label: "TIL (Today I Learned)" },
-                     { value: "css", label: "CSS (Continue, Stop, Start)" },
-                     { value: "none", label: "자유형식" }
-                   ]}
-                   value={template}
-                   onChange={(e) => setTemplate(e.target.value)}
-                   disabled={saving}
-                   optional={true}
-                 />
-                 <p className="text-sm text-gray-500 mt-1">
-                   이 폴더에서 사용할 기본 회고 템플릿을 선택하세요.
-                 </p>
+                 <label htmlFor="template" className="block text-sm font-medium text-gray-700 mb-2">
+                   템플릿 (수정 불가)
+                 </label>
+                 <div className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600">
+                   {template === 'kpt' && 'KPT (Keep, Problem, Try)'}
+                   {template === 'til' && 'TIL (Today I Learned)'}
+                   {template === 'css' && 'CSS (Continue, Stop, Start)'}
+                   {template === 'none' && '자유형식'}
+                   {!template && '템플릿 없음'}
+                 </div>
+                  <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <p className="text-sm text-yellow-700">
+                      <strong>📝 안내:</strong> 폴더 생성 후에는 템플릿을 수정할 수 없습니다. 
+                      기존 회고의 일관성을 유지하기 위해 템플릿 변경이 제한됩니다.
+                    </p>
+                  </div>
                </div>
 
                 {/* 폴더 정보 표시 */}
