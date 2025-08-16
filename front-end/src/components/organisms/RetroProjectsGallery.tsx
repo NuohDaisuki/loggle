@@ -77,16 +77,6 @@ export const RetroProjectsGallery: React.FC<{
             </Button>
           </div>
 
-          {/* 새 프로젝트 생성 버튼 */}
-          <Button
-            size='md'
-            color='primary'
-            onClick={onCreate}
-            className='flex items-center gap-2'
-          >
-            <IoAdd className='w-4 h-4' />
-            새 프로젝트 생성하기
-          </Button>
         </div>
       </div>
 
@@ -109,6 +99,19 @@ export const RetroProjectsGallery: React.FC<{
           ))}
         </div>
       )}
+
+      <div className='flex justify-end mt-6'>
+          {/* 새 프로젝트 생성 버튼 */}
+          <Button
+            size='sm'
+            color='primary'
+            onClick={onCreate}
+            className='flex items-center gap-2 text-sm'
+          >
+            <IoAdd className='w-4 h-4' />
+            새 프로젝트 생성하기
+          </Button>
+      </div>
     </section>
   );
 };

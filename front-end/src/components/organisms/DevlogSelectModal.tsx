@@ -118,7 +118,7 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
             onChange={(e) => setSelectedDevlogProjectId(Number(e.target.value))}
             className='border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-500'
           >
-            <option value=''>선택하세요</option>
+            <option value=''>프로젝트를 선택하세요.</option>
             {devlogProjects.map((proj) => (
               <option key={proj.projectId} value={proj.projectId}>
                 {proj.title}
@@ -160,7 +160,7 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
                   <div className='flex-1'>
                     <div className='font-medium'>{d.title}</div>
                     {d.tags && d.tags.length > 0 && (
-                      <div className='flex gap-2 mt-1 text-xs text-gray-600'>
+                      <div className='flex gap-2 mt-1 text-xs text-gray-600 flex-wrap'>
                         {d.tags.map((tag) => (
                           <span
                             key={tag}

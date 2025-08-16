@@ -382,7 +382,7 @@ const Guide = () => {
               />
               <section className='space-y-1'>
                 <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
-                  회고 서비스는 8월 18일 업데이트 예정이에요! 조금만 기다려주세요
+                  팀 회고 서비스는 9월 1일 업데이트 예정이에요! 조금만 기다려주세요
                 </h2>
               </section>
             </div>
