@@ -33,17 +33,18 @@ const SegmentedToggle: React.FC<{
         </button>
         <button
           type='button'
-          // className='px-5 py-2 rounded-full text-sm font-medium text-gray-400 cursor-not-allowed'
-          // disabled
-          className={`px-5 py-2 rounded-full text-sm font-medium transition ${
-            value === 'team'
-              ? 'bg-white shadow text-gray-900'
-              : 'text-gray-600 hover:text-gray-800'
-          }`}
-          onClick={() => onChange('team')}
+          className='px-5 py-2 rounded-full text-sm font-medium text-gray-400 cursor-not-allowed'
+          disabled
+          
+          // className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+          //   value === 'team'
+          //     ? 'bg-white shadow text-gray-900'
+          //     : 'text-gray-600 hover:text-gray-800'
+          // }`}
+          // onClick={() => onChange('team')}
         >
-          {/* 팀 (준비중) */} 
-          팀
+          팀 (준비중) 
+          {/* 팀 */}
         </button>
       </div>
       {/* <div className='flex items-center gap-2 text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2'>

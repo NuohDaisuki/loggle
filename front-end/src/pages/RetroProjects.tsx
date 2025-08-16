@@ -62,7 +62,10 @@ export default function RetroProjects() {
     // isTeam 값에 따라 다른 페이지로 이동
     if (project.isTeam) {
       // 팀 프로젝트 → 회고 폴더 리스트 페이지
-      navigate(`/retro-projects/${id}/folders`);
+      // navigate(`/retro-projects/${id}/folders`)
+      // 팀 프로젝트 - 개발 중 안내
+      navigate('/error');
+      return;
     } else {
       // 개인 프로젝트 → 개인 회고 리스트 페이지  
       navigate(`/retro-projects/${id}/retros`);

@@ -80,6 +80,21 @@ export const RetroProjectsGallery: React.FC<{
         </div>
       </div>
 
+      {/* 팀 기능 개발 중 안내 */}
+      <div className='mb-5 p-4 bg-blue-50 border border-blue-200 rounded-lg'>
+        <div className='flex items-start gap-3'>
+          <span className='text-blue-500'>ℹ️</span>
+          <div>
+            <h3 className='font-medium text-blue-900 mb-1'>
+              팀 회고 기능 개발 중
+            </h3>
+            <p className='text-sm text-blue-700'>
+              팀 회고 기능은 현재 개발 중입니다. 개인 회고 기능을 이용해주세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* 카드 그리드 */}
       {view.length === 0 ? (
         <div className='py-16 text-center text-gray-500'>
@@ -112,6 +127,7 @@ export const RetroProjectsGallery: React.FC<{
             새 프로젝트 생성하기
           </Button>
       </div>
+      
     </section>
   );
 };
