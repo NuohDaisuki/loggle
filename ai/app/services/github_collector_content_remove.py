@@ -109,8 +109,16 @@ class GitHubCollector:
                 if page > 50:  # 최대 5000개 브랜치까지
                     logger.warning(f"브랜치가 5000개를 초과합니다. 처음 5000개만 처리합니다.")
                     break
-                    
-            logger.info(f"총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+                
+            if all_branches:
+                logger.info(f"🌿 총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+                # print(f"🌿 총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+                
+                # 브랜치 목록 출력
+                branch_names = [branch["name"] for branch in all_branches]
+                logger.info(f"📋 브랜치 목록: {', '.join(branch_names)}")
+                # print(f"📋 브랜치 목록: {', '.join(branch_names)}")
+    
             return all_branches
             
         except Exception as e:
@@ -203,8 +211,11 @@ class GitHubCollector:
                 if "patch" not in file or not file["patch"]:
                     continue
                 
+                # task = self.process_file_content(
+                #     file, commit_sha, parent_sha, commit_date, commit_message, repo_info
+                # )
                 task = self.process_file_content(
-                    file, commit_sha, parent_sha, commit_date, commit_message, repo_info
+                    file, commit_sha, commit_date, commit_message, repo_info
                 )
                 
                 file_tasks.append(task)
@@ -281,9 +292,6 @@ class GitHubCollector:
                 if not all_commits:
                     raise NoCommitsFoundError(f"해당 기간에 사용자 '{username}'의 새로운 커밋이 없습니다.")
     
-                
-                print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
-                print("커밋 상세 정보 수집을 시작합니다...")
                 print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
                 print("커밋 상세 정보 수집을 시작합니다...")
                 
