@@ -16,9 +16,9 @@ interface DevlogForSelection {
 interface DevlogSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  devlogProjects: DevlogProject[];
-  selectedDevlogProjectId: number | null;
-  setSelectedDevlogProjectId: (id: number) => void;
+  devlogProjects?: DevlogProject[];
+  selectedDevlogProjectId?: number | null;
+  setSelectedDevlogProjectId?: (id: number) => void;
   devlogs: DevlogForSelection[];
   selectedDevlogIds: number[];
   setSelectedDevlogIds: React.Dispatch<React.SetStateAction<number[]>>;
@@ -28,7 +28,7 @@ interface DevlogSelectModalProps {
 const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
   isOpen,
   onClose,
-  devlogProjects,
+  devlogProjects = [],
   selectedDevlogProjectId,
   setSelectedDevlogProjectId,
   devlogs,
@@ -109,7 +109,7 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
         </div>
 
         {/* 프로젝트 선택 */}
-        <div className='px-6 pt-6'>
+        {/* <div className='px-6 pt-6'>
           <label className='block text-base font-semibold mb-2'>
             개발일지 프로젝트
           </label>
@@ -125,10 +125,10 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
               </option>
             ))}
           </select>
-        </div>
+        </div> */}
 
         {/* 개발일지 카드 목록 */}
-        <div className='p-6 max-h-[320px] overflow-y-auto'>
+        <div className='p-6 max-h-[400px] overflow-y-auto'>
           {devlogs.length === 0 ? (
             <p className='text-sm text-gray-500'>개발일지가 없습니다.</p>
           ) : (

@@ -202,7 +202,7 @@ const RetroList: React.FC = () => {
 
   // 프로젝트 수정 페이지로 이동
   const handleEditProject = () => {
-    navigate(`/retro-projects/${projectId}/edit`);
+    navigate(`/retro-projects/${projectId}/edit?from=retroList`);
   };
 
   // 프로젝트 삭제 처리
@@ -270,10 +270,12 @@ const RetroList: React.FC = () => {
     }
   };
 
-  // 날짜 포맷팅
+  // 날짜 포맷팅 (한국 시간 +9시간)
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('ko-KR', {
+    // UTC 시간에 9시간 추가 (한국 시간)
+    const koreanTime = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+    return koreanTime.toLocaleDateString('ko-KR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -487,7 +489,7 @@ const RetroList: React.FC = () => {
                         <div className='flex items-center gap-4 text-sm text-base-muted'>
                           <div className='flex items-center gap-1'>
                             <IoPerson className='w-4 h-4' />
-                            <span>작성자 ID: {retro.authorId}</span>
+                            <span>작성자: {retro.authorId}</span>
                           </div>
                           <div className='flex items-center gap-1'>
                             <IoTimeOutline className='w-4 h-4' />

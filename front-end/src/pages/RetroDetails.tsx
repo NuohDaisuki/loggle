@@ -438,16 +438,13 @@ const RetroDetails: React.FC = () => {
               <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-4'>
                   <button
-                    onClick={() => navigate(-1)}
+                    onClick={handleGoBack}
                     className='p-2 rounded-lg'
                   >
                     <IoArrowBack className='w-5 h-5 text-base-muted' />
                   </button>
                   <div>
                     <h1 className='text-2xl font-bold'>{retroDetail.title}</h1>
-                    <p className='text-base-muted mt-1'>
-                      {retroDetail.description}
-                    </p>
                   </div>
                 </div>
 
@@ -533,6 +530,20 @@ const RetroDetails: React.FC = () => {
 
             {/* 회고 상세 내용 */}
             <div className='bg-base-white rounded-xl p-6 shadow-sm'>
+              {/* 개인 프로젝트인 경우 상세 설명 표시 */}
+              {!retroDetail.isTeam && retroDetail.description && (
+                <div className='mb-8'>
+                  <h2 className='text-xl font-semibold text-base-foreground mb-4'>
+                    상세 설명
+                  </h2>
+                  <div className='bg-gray-50 p-4 rounded-lg'>
+                    <p className='text-base-foreground whitespace-pre-wrap'>
+                      {retroDetail.description}
+                    </p>
+                  </div>
+                </div>
+              )}
+              
               {/* 회고 내용 */}
               <div>
                 <h2 className='text-xl font-semibold text-base-foreground mb-6'>
