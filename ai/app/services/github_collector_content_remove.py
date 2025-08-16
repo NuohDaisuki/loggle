@@ -6,6 +6,9 @@ import json
 from datetime import datetime, timedelta
 import time
 from typing import List, Dict, Any
+import logging
+
+logger = logging.getLogger(__name__)
 
 class NoCommitsFoundError(Exception):
     """커밋이 없는 경우의 예외"""
@@ -53,10 +56,10 @@ class GitHubCollector:
                     if response.status == 200:
                         return await response.json()
                     else:
-                        print(f"요청 실패: {url}, 상태코드: {response.status}")
+                        logger.warning(f"요청 실패: {url}, 상태코드: {response.status}")
                         return None
             except Exception as e:
-                print(f"요청 중 오류 발생: {url}, {e}")
+                logger.error(f"요청 중 오류 발생: {url}, {e}")
                 return None
 
     async def get_repo_info(self, session):
@@ -75,15 +78,44 @@ class GitHubCollector:
                 }
             return {"lang": None, "license": None, "private": False}
         except Exception as e:
-            print(f"레포지토리 정보 조회 실패: {e}")
+            logger.error(f"레포지토리 정보 조회 실패: {e}")
             return {"lang": None, "license": None, "private": False}
 
     async def get_branches(self, session):
-        """모든 브랜치 목록을 가져옵니다."""
-        branches_url = f"{self.api_url}/branches"
-        branches_data = await self.make_request(session, branches_url)
-        return branches_data if branches_data else []
-
+        """모든 브랜치 목록을 가져옵니다 (페이지네이션 지원)."""
+        all_branches = []
+        page = 1
+        
+        try:
+            while True:
+                # per_page=100으로 설정하여 한 번에 더 많은 브랜치를 가져옴
+                branches_url = f"{self.api_url}/branches?per_page=100&page={page}"
+                branches_page = await self.make_request(session, branches_url)
+                
+                # 응답이 없거나 빈 배열이면 종료
+                if not branches_page:
+                    break
+                
+                all_branches.extend(branches_page)
+                
+                # 페이지당 100개씩 가져오므로, 100개 미만이면 마지막 페이지
+                if len(branches_page) < 100:
+                    break
+                    
+                page += 1
+                
+                # 안전장치: 너무 많은 브랜치가 있는 경우 제한
+                # (일반적으로 1000개 이상의 브랜치는 비정상적)
+                if page > 50:  # 최대 5000개 브랜치까지
+                    logger.warning(f"브랜치가 5000개를 초과합니다. 처음 5000개만 처리합니다.")
+                    break
+                    
+            logger.info(f"총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+            return all_branches
+            
+        except Exception as e:
+            logger.error(f"브랜치 목록 조회 실패: {e}")
+            return []
     async def get_commits_from_branch(self, session, branch_name, since_date_str):
         """특정 브랜치에서 커밋 목록을 가져옵니다."""
         all_commits = []
@@ -102,10 +134,10 @@ class GitHubCollector:
                 
                 # 너무 많은 페이지를 방지 (필요시 조정)
                 if page > 100:
-                    print(f"브랜치 {branch_name}에서 100페이지 이상의 커밋 발견, 중단합니다.")
+                    logger.info(f"브랜치 {branch_name}에서 100페이지 이상의 커밋 발견, 중단합니다.")
                     break
         except Exception as e:
-            print(f"브랜치 {branch_name}에서 커밋 조회 실패: {e}")
+            logger.error(f"브랜치 {branch_name}에서 커밋 조회 실패: {e}")
         
         return all_commits
 
@@ -115,7 +147,7 @@ class GitHubCollector:
             url = f"{self.api_url}/commits/{commit_sha}"
             return await self.make_request(session, url)
         except Exception as e:
-            print(f"커밋 {commit_sha[:7]} 상세 정보 조회 실패: {e}")
+            logger.error(f"커밋 {commit_sha[:7]} 상세 정보 조회 실패: {e}")
             return None
 
     async def process_file_content(self, file, commit_sha, commit_date, commit_message, repo_info):
@@ -141,7 +173,7 @@ class GitHubCollector:
             }
             
         except Exception as e:
-            print(f"파일 처리 중 오류 발생 ({file['filename']}@{commit_sha[:7]}): {e}")
+            logger.error(f"파일 처리 중 오류 발생 ({file['filename']}@{commit_sha[:7]}): {e}")
             raise
 
     async def process_single_commit(self, session, commit_summary, repo_info):
@@ -185,7 +217,7 @@ class GitHubCollector:
             return file_results
             
         except Exception as e:
-            print(f"커밋 {commit_sha[:7]} 처리 중 오류 발생: {e}")
+            logger.error(f"커밋 {commit_sha[:7]} 처리 중 오류 발생: {e}")
             raise
 
     async def collect_commits(self, since_date_str: str) -> List[Dict[str, Any]]:
@@ -250,6 +282,8 @@ class GitHubCollector:
                     raise NoCommitsFoundError(f"해당 기간에 사용자 '{username}'의 새로운 커밋이 없습니다.")
     
                 
+                print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
+                print("커밋 상세 정보 수집을 시작합니다...")
                 print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
                 print("커밋 상세 정보 수집을 시작합니다...")
                 
