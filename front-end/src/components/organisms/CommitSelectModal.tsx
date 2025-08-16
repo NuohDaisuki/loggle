@@ -84,7 +84,8 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b">
           <div>
             <h3 className="text-lg font-semibold text-base-foreground">커밋 선택</h3>
-            <p className="text-xs text-base-muted mt-1">요약에 사용할 커밋을 선택하세요.</p>
+            <p className="text-xs text-base-muted mt-1">요약에 사용할 커밋을 선택하세요. 커밋 목록은 48시간 이내의 커밋만 표시됩니다.</p>
+            <p className="text-xs text-base-muted mt-1">이미 사용했던 커밋도 다시 선택할 수 있어요.</p>
           </div>
           <button onClick={onClose} aria-label="닫기" className="hover:opacity-70">
             <IoClose className="w-5 h-5" />
@@ -137,8 +138,15 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-base-muted-30 text-base-muted border border-base-muted">
                         {c.commitHash.slice(0, 10)}
                       </span>
+                      {c.used && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 border border-orange-200 font-medium">
+                          사용됨
+                        </span>
+                      )}
                     </div>
-                    <p className="text-sm text-base-foreground mt-1 leading-relaxed">{c.message}</p>
+                    <p className={`text-sm mt-1 leading-relaxed ${c.used ? 'text-base-muted' : 'text-base-foreground'}`}>
+                      {c.message}
+                    </p>
                   </label>
                 </li>
               ))}

@@ -72,7 +72,7 @@ export interface devlogCommitGetItem {
   commitDate: string;
   repositoryName: string;
   changedFilesCount: number;
-  isUsed: boolean;
+  used: boolean;
 }
 
 //커밋목록 조회 (선택용)
