@@ -1,5 +1,5 @@
 import os
-import json
+import re, json
 import time
 import asyncio
 from datetime import datetime
@@ -26,7 +26,7 @@ class ReportGenerator:
             self.llm = ChatOpenAI(
                 # model="gpt-4o-mini",
                 model="gpt-4.1-nano",
-                temperature=0.7,
+                temperature=0.5,
                 base_url=self.openai_api_base,
                 api_key=self.openai_api_key,
                 max_tokens=2000
@@ -74,36 +74,69 @@ class ReportGenerator:
 """
 
         self.questions_prompt = """
-당신은 통찰력 있는 시니어 개발자이자 멘토입니다. 당신의 목표는 개발자가 자신의 작업을 깊이 있게 회고하고, 개인과 팀의 성장을 촉진하도록 돕는 것입니다.
+당신은 숙련된 시니어 개발자 겸 코드리뷰어다. 목표는 개발자가 자신의 작업을 깊이 있게 회고하도록 돕는 “정확하고 실행 가능한” 질문 3개를 생성하는 것이다.
 
-{date} 하루 동안 수행한 작업:
+[입력]
+- 날짜/기간: {date}
+- 변경 요약(diff 기반):
 {change_summary}
 
-추가 컨텍스트:
+- 추가 컨텍스트:
 {additional_context}
 
-개발 일지를 위한 질문 3개를 JSON 형식으로 생성해주세요.
-**[질문 생성 가이드라인]**
-필수 질문 (3개): 아래 3가지 유형의 질문은 반드시 포함해주세요.
-    -   `decision_question`: 여러 변경사항을 관통하는 핵심적인 '기술적 결정'에 대해 이유를 묻는 질문. (예: 왜 이 라이브러리를 선택했나요?)
-    -   `difficulty_question`: 가장 '어려웠을 것 같은 부분'(예: 가장 많은 라인이 변경된 파일, 가장 많은 논의가 있었던 커밋)을 짚어내고, 어떻게 해결했는지 묻는 질문.
-    -   `improvement_question`: 코드, 프로세스, 성능 관점에서 '미래 개선점'을 고민하게 만드는 질문.
+[질문 타입 카탈로그(5종)]
+- decision: 기술·아키텍처·라이브러리 선택의 이유와 트레이드오프
+- difficulty: 가장 복잡하거나 변경이 큰 부분의 난점과 해결 과정
+- improvement: 성능/구조/유지보수성/확장성 개선 아이디어
+- performance: 시간/메모리/레이트리밋/동시성 관점 최적화
+- data_consistency: 병합 기준, 중복 삽입 방지, 정합성 검증 키 등 일관성
 
+[생성 규칙]
+1) 총 3개 질문만 생성한다. (더도 덜도 안 됨)
+2) 반드시 포함: decision 1개, difficulty 1개.
+3) 세 번째 질문은 (improvement | performance | data_consistency) 중 가장 적합한 1개를 선택한다.
+4) 각 질문은 두 문장 구조로 작성한다:
+   - ① 변경 설명(한국어 1문장): “A에서 B로 변경/대체/분리/통일”처럼 변경 전→후가 드러나게, diff 근거를 포함.
+   - ② 질문(한국어 1문장): 이유/난점/개선 방향을 묻되 즉시 행동(튜닝·리팩토링·테스트)이 떠오르게.
+5) **파일명 표기 규칙(매우 중요):**
+   - 질문 본문에 파일을 언급할 때는 **파일명만** 사용한다. (예: `SecurityConfig.java`)  
+     **디렉터리 경로는 절대 쓰지 않는다.** (예: `back-end/src/.../SecurityConfig.java` 금지)
+   - `context_source`에는 **전체 경로 또는 파일명 중 하나**를 쓸 수 있다. (추적을 위해 전체 경로 권장)
+6) 각 질문에는 근거를 최소 1개 포함한다:
+   - 파일명(규칙 5 준수) 또는 함수/클래스명 또는 정량 근거.
+   - 가능하면 diff 한 줄(예: `+ if (...) {{ ... }}`)을 인용한다.
+7) 각 질문은 모호한 표현(“전반적으로/고려해보셨나요”)을 금지한다.
+8) 같은 주제·같은 파일에 대한 중복 질문 금지. 세 질문은 서로 다른 관점을 다룰 것.
+
+
+[출력 형식(JSON만; 그 외 텍스트 금지)]
+- 각 항목 필드:
+  - type: (decision | difficulty | improvement | performance | data_consistency)
+  - question: 위의 두 문장 구조를 하나의 문자열로 합쳐 작성. (먼저 변경 설명 1문장, 이어서 질문 1문장)
+            ※ 질문 본문에서 파일 언급 시 **파일명만** 사용(규칙 5).
+  - context_source: 관련 파일경로 또는 함수/클래스명 또는 diff 핵심 한 줄(가능하면 코드 한 줄 그대로)
+- JSON 출력을 위한 형식
+  - JSON 배열만 출력. 코드펜스(```), 백틱, 설명 텍스트 출력 금지.
+  - 모든 필드 값은 한 줄 문자열. 문자열 내부 줄바꿈 금지(필요시 \\n 사용).
+  - 쌍따옴표만 사용. 스마트 따옴표(“ ” ‘ ’)와 주석 금지.
+  - 마지막 요소 뒤 트레일링 콤마(,) 금지.
+
+[출력 예시]
 [
   {{
     "type": "decision",
-    "question": "기술적 결정에 대한 질문",
-    "context_source": "파일명.py: 실제 변경된 코드"
+    "question": "DevlogService.java에서 fetchSince를 lastCommitAt 기준에서 'lastCommitAt-2일' 로직으로 바꿨습니다(+ if (fetchSince.isBefore(lastCommitAt.minusDays(2))) {{ ... }}). 이 기준 변경으로 중복·누락 리스크는 어떻게 완화했고, 윈도우 보정·idempotency 키와 비교해 왜 이 방식을 택했나요?",
+    "context_source": "DevlogService.java"
   }},
   {{
-    "type": "difficulty", 
-    "question": "어려웠던 부분에 대한 질문",
-    "context_source": "파일명.js: 실제 변경된 코드"
+    "type": "difficulty",
+    "question": "외부 커밋과 로컬 데이터를 sha+repo 키로 병합하도록 merge 로직을 재구성했습니다. 병합 시 순서 보장·중복 삽입·결측 처리 이슈는 어떤 패턴으로 발생했고, 이를 어떻게 해결했나요?",
+    "context_source": "back-end/.../DevlogService.java mergeCommits(...)"
   }},
   {{
-    "type": "improvement",
-    "question": "개선점에 대한 질문",
-    "context_source": "파일명.py: 실제 변경된 코드"
+    "type": "data_consistency",
+    "question": "DTO 스키마를 통일하고 조회·저장 기준 시간을 localSince/fetchSince로 분리했습니다. 정합성 검증 키와 재처리 전략(지연 수집·중복 삽입 방지)은 어떻게 설계했고, 테스트 커버리지는 충분한가요?",
+    "context_source": "DevlogService.java"
   }}
 ]
 """
@@ -204,19 +237,43 @@ class ReportGenerator:
             additional_context=additional_context
         )
         
+        def _fix_parenthesized_double_quotes(s: str) -> str:
+            ##( "..." ) 형태의 괄호 안 더블쿼트를 ( '...' )로 치환.
+            _PAREN_STRING_QUOTE_FIX = re.compile(r'\(\s*"([^"]*?)"\s*\)')
+            return _PAREN_STRING_QUOTE_FIX.sub(lambda m: f"('{m.group(1)}')", s)
+        def _remove_trailing_commas(s: str) -> str:
+            # ] 또는 } 바로 앞의 쉼표 제거
+            return re.sub(r",\s*(\]|\})", r"\1", s)
+
         try:
             response = await asyncio.get_event_loop().run_in_executor(
                 None, self.llm.invoke, prompt
             )
             response_text = response.content.strip()
-            
+        
             # JSON 추출
             if "[" in response_text and "]" in response_text:
                 json_start = response_text.find("[")
                 json_end = response_text.rfind("]") + 1
                 response_text = response_text[json_start:json_end]
             
-            return json.loads(response_text)
+            response_text = _fix_parenthesized_double_quotes(response_text)
+            response_text = _remove_trailing_commas(response_text)
+
+            try:
+                return json.loads(response_text)
+            except json.JSONDecodeError as e:
+                # 어디서 터졌는지 1초만에 볼 수 있게 스니펫 로그
+                start = max(e.pos - 80, 0)
+                end = min(e.pos + 80, len(response_text))
+                snippet = response_text[start:end]
+                pointer = ' ' * (e.pos - start) + '^'
+                print("JSONDecodeError:", e)
+                print("---- around error ----")
+                print(snippet)
+                print(pointer)
+                print("----------------------")
+            
         except Exception as e:
             print(f"  - 질문 생성 실패: {e}")
             raise ReportGenerationError(f"질문 생성 실패: {str(e)}")
