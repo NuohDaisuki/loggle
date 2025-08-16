@@ -19,9 +19,9 @@ interface TeamMember {
   isAdmin: boolean;
 }
 
-interface InviteResponse {
-  inviteUrl: string;
-}
+// interface InviteResponse {
+//   inviteUrl: string;
+// }
 
 const RetroTeamMembers: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();

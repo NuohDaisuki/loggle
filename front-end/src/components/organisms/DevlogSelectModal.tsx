@@ -1,11 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-
-interface DevlogProject {
-  projectId: number;
-  title: string;
-  description?: string;
-}
-
 interface DevlogSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,7 +6,7 @@ interface DevlogSelectModalProps {
   devlogProjects?: Array<{projectId: number; title: string; description?: string}>;
   selectedDevlogProjectId?: number | null;
   setSelectedDevlogProjectId?: (id: number) => void;
-  devlogs: Array<{id: number; title: string; tags: string[]; createdAt: string}>;
+  devlogs: Array<{id: number; title: string; tags: string[]; createdAt?: string}>;
   selectedDevlogIds: number[];
   setSelectedDevlogIds: React.Dispatch<React.SetStateAction<number[]>>;
   onConfirm: () => void;

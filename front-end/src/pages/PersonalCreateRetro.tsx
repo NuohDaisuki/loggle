@@ -44,7 +44,7 @@ const PersonalCreateRetro: React.FC = () => {
 
   const [devlogs, setDevlogs] = useState<DevlogForSelection[]>([]);
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
-  const [devlogProjectId, setDevlogProjectId] = useState<number | null>(null);
+  // const [devlogProjectId, setDevlogProjectId] = useState<number | null>(null);
 
   const [aiRetroContent, setAiRetroContent] = useState<AIRetroContent | null>(
     null
@@ -132,7 +132,7 @@ const PersonalCreateRetro: React.FC = () => {
           return;
         }
         
-        setDevlogProjectId(projectDevlogId);
+        // setDevlogProjectId(projectDevlogId);
         
         // 2. 해당 프로젝트의 개발일지 목록 가져오기
         const devlogsRes = await devlogSelectionService.getDevlogsByProject(projectDevlogId);

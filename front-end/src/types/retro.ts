@@ -88,6 +88,7 @@ export interface Devlog {
   id: number;
   title: string;
   tags: string[];
+  createdAt?: string;
 }
 
 export interface RetroTemplateOption {
@@ -125,7 +126,7 @@ export interface DevlogForSelection {
   id: number;
   title: string;
   tags: string[];
-  createdAt: string;
+  createdAt?: string;
 }
 
 // @/types/retro.ts에 추가

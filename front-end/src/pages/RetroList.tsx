@@ -9,7 +9,7 @@ import { IoMdMenu } from 'react-icons/io';
 import { IoAdd, IoPencil, IoTrash, IoSettings } from 'react-icons/io5';
 import { IoArrowBack } from 'react-icons/io5';
 import { IoTimeOutline } from 'react-icons/io5';
-import { IoPerson } from 'react-icons/io5';
+// import { IoPerson } from 'react-icons/io5';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { toast } from 'react-toastify';
 import { retroProjectService } from '@/services/retroProjectService';
