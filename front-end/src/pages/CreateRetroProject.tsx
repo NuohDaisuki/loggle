@@ -1,18 +1,18 @@
 // src/pages/CreateRetroProject.tsx
-import React, { useEffect, useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SEO } from '@/components/SEO';
 import WSidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { Input } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
 import { ErrorAlert } from '@/components/organisms/ErrorAlert';
-import { IoMdMenu, IoMdArrowBack, IoMdArrowDropdown } from 'react-icons/io';
+import { IoMdMenu, IoMdArrowBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
 
 // 새로 추가되는 서비스 (가정)
 // 실제 엔드포인트/응답스키마에 맞게 구현 필요
-import { devlogSelectionService } from '@/services/devlogSelectionService';
+// import { devlogSelectionService } from '@/services/devlogSelectionService';
 
 type RetroType = 'personal' | 'team';
 
@@ -21,120 +21,122 @@ const SegmentedToggle: React.FC<{
   onChange: (v: RetroType) => void;
 }> = ({ value, onChange }) => {
   return (
-    <div className='inline-flex items-center rounded-full bg-gray-100 px-1 py-1 shadow-inner'>
-      <button
-        type='button'
-        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
-          value === 'personal'
-            ? 'bg-white shadow text-gray-900'
-            : 'text-gray-600 hover:text-gray-800'
-        }`}
-        onClick={() => onChange('personal')}
-      >
-        개인
-      </button>
-      <button
-        type='button'
-        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
-          value === 'team'
-            ? 'bg-white shadow text-gray-900'
-            : 'text-gray-600 hover:text-gray-800'
-        }`}
-        onClick={() => onChange('team')}
-      >
-        팀
-      </button>
+    <div className='space-y-3'>
+      <div className='inline-flex items-center rounded-full bg-gray-100 px-1 py-1 shadow-inner'>
+        <button
+          type='button'
+          className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+            value === 'personal'
+              ? 'bg-white shadow text-gray-900'
+              : 'text-gray-600 hover:text-gray-800'
+          }`}
+          onClick={() => onChange('personal')}
+        >
+          개인
+        </button>
+        <button
+          type='button'
+          className='px-5 py-2 rounded-full text-sm font-medium text-gray-400 cursor-not-allowed'
+          disabled
+        >
+          팀 (준비중)
+        </button>
+      </div>
+      <div className='flex items-center gap-2 text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2'>
+        <span className='text-amber-500'>⚠️</span>
+        <span>팀 회고 기능은 현재 준비 중입니다. 곧 만나보실 수 있어요!</span>
+      </div>
     </div>
   );
 };
 
-type DevlogProject = {
-  id: number;
-  title: string;
-};
+// type DevlogProject = {
+//   id: number;
+//   title: string;
+// };
 
 // 커스텀 드롭다운 컴포넌트
-const CustomDropdown: React.FC<{
-  options: DevlogProject[];
-  value: number | '';
-  onChange: (value: number | '') => void;
-  placeholder: string;
-  disabled?: boolean;
-  error?: boolean;
-}> = ({ options, value, onChange, placeholder, disabled = false, error = false }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+// const CustomDropdown: React.FC<{
+//   options: DevlogProject[];
+//   value: number | '';
+//   onChange: (value: number | '') => void;
+//   placeholder: string;
+//   disabled?: boolean;
+//   error?: boolean;
+// }> = ({ options, value, onChange, placeholder, disabled = false, error = false }) => {
+//   const [isOpen, setIsOpen] = useState(false);
+//   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const selectedOption = options.find(option => option.id === value);
+//   const selectedOption = options.find(option => option.id === value);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
+//   useEffect(() => {
+//     const handleClickOutside = (event: MouseEvent) => {
+//       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+//         setIsOpen(false);
+//       }
+//     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+//     document.addEventListener('mousedown', handleClickOutside);
+//     return () => document.removeEventListener('mousedown', handleClickOutside);
+//   }, []);
 
-  return (
-    <div className="relative flex-1" ref={dropdownRef}>
-      <button
-        type="button"
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        disabled={disabled}
-        className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
-          ${error ? 'border-red-500' : 'border-gray-300'}
-          ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
-          focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
-      >
-        <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
-          {selectedOption ? selectedOption.title : placeholder}
-        </span>
-        <IoMdArrowDropdown 
-          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
-        />
-      </button>
+//   return (
+//     <div className="relative flex-1" ref={dropdownRef}>
+//       <button
+//         type="button"
+//         onClick={() => !disabled && setIsOpen(!isOpen)}
+//         disabled={disabled}
+//         className={`w-full flex items-center justify-between px-3 py-3 text-sm bg-white border rounded-md
+//           ${error ? 'border-red-500' : 'border-gray-300'}
+//           ${disabled ? 'bg-gray-50 cursor-not-allowed' : 'hover:border-gray-400'}
+//           focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400`}
+//       >
+//         <span className={selectedOption ? 'text-gray-900' : 'text-gray-500'}>
+//           {selectedOption ? selectedOption.title : placeholder}
+//         </span>
+//         <IoMdArrowDropdown 
+//           className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 
+//         />
+//       </button>
       
-      {isOpen && !disabled && (
-        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
-          {/* 기본 옵션 (null) */}
-          <button
-            type="button"
-            onClick={() => {
-              onChange('');
-              setIsOpen(false);
-            }}
-            className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none text-gray-500"
-          >
-            {placeholder}
-          </button>
+//       {isOpen && !disabled && (
+//         <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+//           {/* 기본 옵션 (null) */}
+//           <button
+//             type="button"
+//             onClick={() => {
+//               onChange('');
+//               setIsOpen(false);
+//             }}
+//             className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none text-gray-500"
+//           >
+//             {placeholder}
+//           </button>
           
-          {options.length === 0 ? (
-            <div className="px-3 py-3 text-sm text-gray-500">
-              선택할 수 있는 옵션이 없습니다.
-            </div>
-          ) : (
-            options.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => {
-                  onChange(option.id);
-                  setIsOpen(false);
-                }}
-                className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
-              >
-                {option.title}
-              </button>
-            ))
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
+//           {options.length === 0 ? (
+//             <div className="px-3 py-3 text-sm text-gray-500">
+//               선택할 수 있는 옵션이 없습니다.
+//             </div>
+//           ) : (
+//             options.map((option) => (
+//               <button
+//                 key={option.id}
+//                 type="button"
+//                 onClick={() => {
+//                   onChange(option.id);
+//                   setIsOpen(false);
+//                 }}
+//                 className="w-full px-3 py-3 text-sm text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+//               >
+//                 {option.title}
+//               </button>
+//             ))
+//           )}
+//         </div>
+//       )}
+//     </div>
+//   );
+// };
 
 export default function CreateRetroProject() {
   const navigate = useNavigate();
@@ -157,7 +159,7 @@ export default function CreateRetroProject() {
   const [type, setType] = useState<RetroType>('personal');
   const [title, setTitle] = useState('');
   // 개인용 필드: devlogProjectId 선택
-  const [devlogProjectId, setDevlogProjectId] = useState<number | ''>('');
+  const [devlogProjectId, ] = useState<number | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 에러 상태
@@ -168,48 +170,48 @@ export default function CreateRetroProject() {
   }>({});
 
   // Devlog 프로젝트 목록 상태
-  const [devlogList, setDevlogList] = useState<DevlogProject[]>([]);
-  const [isDevlogLoading, setIsDevlogLoading] = useState(false);
-  const [devlogError, setDevlogError] = useState<string | undefined>(undefined);
+  // const [devlogList, setDevlogList] = useState<DevlogProject[]>([]);
+  // const [isDevlogLoading, setIsDevlogLoading] = useState(false);
+  const [devlogError, ] = useState<string | undefined>(undefined);
 
   const isPersonal = useMemo(() => type === 'personal', [type]);
 
   // Devlog 프로젝트 목록 로드
-  const loadDevlogProjects = async () => {
-    setIsDevlogLoading(true);
-    setDevlogError(undefined);
-    try {
-      const res = await devlogSelectionService.getProjects();
-      // ProjectGetResponse.type 구조에 맞춰 data 할당
-      const list = res.data; // [{projectId, title, description?}, ...]
-      // RetroCreate 전용 state에 맞게 변환
-      setDevlogList(
-        list.map((p) => ({ id: p.devlogProjectId, title: p.title }))
-      );
+  // const loadDevlogProjects = async () => {
+  //   setIsDevlogLoading(true);
+  //   setDevlogError(undefined);
+  //   try {
+  //     const res = await devlogSelectionService.getProjects();
+  //     // ProjectGetResponse.type 구조에 맞춰 data 할당
+  //     const list = res.data; // [{projectId, title, description?}, ...]
+  //     // RetroCreate 전용 state에 맞게 변환
+  //     setDevlogList(
+  //       list.map((p) => ({ id: p.devlogProjectId, title: p.title }))
+  //     );
 
-      setDevlogProjectId((prev) => {
-        if (!prev) return '';
-        const exists = list.some((p) => p.devlogProjectId === prev);
-        return exists ? prev : '';
-      });
-    } catch (e: any) {
-      setDevlogError(
-        e?.response?.data?.message ??
-          '개발일지 프로젝트 목록을 불러오지 못했습니다.'
-      );
-      setDevlogList([]);
-      setDevlogProjectId('');
-    } finally {
-      setIsDevlogLoading(false);
-    }
-  };
+  //     setDevlogProjectId((prev) => {
+  //       if (!prev) return '';
+  //       const exists = list.some((p) => p.devlogProjectId === prev);
+  //       return exists ? prev : '';
+  //     });
+  //   } catch (e: any) {
+  //     setDevlogError(
+  //       e?.response?.data?.message ??
+  //         '개발일지 프로젝트 목록을 불러오지 못했습니다.'
+  //     );
+  //     setDevlogList([]);
+  //     setDevlogProjectId('');
+  //   } finally {
+  //     setIsDevlogLoading(false);
+  //   }
+  // };
 
   // 처음 로드 + 개인/팀 전환 시 개인이면 목록 로딩
-  useEffect(() => {
-    if (isPersonal) {
-      loadDevlogProjects();
-    }
-  }, [isPersonal]);
+  // useEffect(() => {
+  //   if (isPersonal) {
+  //     loadDevlogProjects();
+  //   }
+  // }, [isPersonal]);
 
   const validate = () => {
     const errs: typeof formErrors = {};
@@ -335,7 +337,7 @@ export default function CreateRetroProject() {
           </div>
 
           {/* 개인 선택 시: Devlog 프로젝트 선택 */}
-          {isPersonal && (
+          {/* {isPersonal && (
             <div className='mb-8'>
               <label
                 htmlFor='devlog-project'
@@ -353,15 +355,6 @@ export default function CreateRetroProject() {
                   disabled={isDevlogLoading}
                   error={!!formErrors.devlogProjectId}
                 />
-
-                <Button
-                  type='button'
-                  onClick={loadDevlogProjects}
-                  disabled={isDevlogLoading}
-                  className='px-4 py-3 whitespace-nowrap flex items-center justify-center'
-                >
-                  새로고침
-                </Button>
               </div>
 
               {formErrors.devlogProjectId && (
@@ -376,10 +369,18 @@ export default function CreateRetroProject() {
                 </p>
               )}
             </div>
-          )}
+          )} */}
 
           {/* 하단 버튼 */}
-          <div className='mt-10 flex justify-end'>
+          <div className='mt-10 flex justify-end gap-3'>
+            <Button
+              type='button'
+              color='muted'
+              onClick={() => navigate(-1)}
+              size='md'
+            >
+              취소
+            </Button>
             <Button
               type='submit'
               color='primary'
