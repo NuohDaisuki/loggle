@@ -346,23 +346,29 @@ const PersonalCreateRetro: React.FC = () => {
                       ))}
                     </div>
                   </div>
-                  {/* 개발일지 선택 (모달 버튼) */}
+                  {/* 개발일지 선택 */}
                   <div>
-                    <label className='block text-base font-medium mb-4'>
+                    <label className='block text-base font-medium text-base-foreground mb-4'>
                       개발일지 선택
                     </label>
-                    <Button
-                      color='secondary'
-                      size='sm'
-                      onClick={() => setIsDevlogModalOpen(true)}
-                    >
-                      개발일지 선택하기
-                    </Button>
-                    <span className='ml-3 text-sm text-base-muted'>
-                      {selectedDevlogIds.length
-                        ? `${selectedDevlogIds.length}개 선택됨`
-                        : '아직 선택 안됨'}
-                    </span>
+                    <div className='flex items-center justify-between p-4 border border-base-muted rounded-lg'>
+                      <div>
+                        <p className='text-base-foreground'>
+                          {selectedDevlogIds.length === 0
+                            ? '선택된 개발일지가 없습니다'
+                            : `${selectedDevlogIds.length}개의 개발일지가 선택되었습니다`}
+                        </p>
+                        <p className='text-sm text-base-muted mt-1'>
+                          회고에 포함할 개발일지를 선택하세요
+                        </p>
+                      </div>
+                      <Button
+                        color='primary'
+                        onClick={() => setIsDevlogModalOpen(true)}
+                      >
+                        개발일지 선택
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -413,6 +419,7 @@ const PersonalCreateRetro: React.FC = () => {
       <DevlogSelectModal
         isOpen={isDevlogModalOpen}
         onClose={() => setIsDevlogModalOpen(false)}
+        isTeamMode={false}
         devlogs={devlogs}
         selectedDevlogIds={selectedDevlogIds}
         setSelectedDevlogIds={setSelectedDevlogIds}

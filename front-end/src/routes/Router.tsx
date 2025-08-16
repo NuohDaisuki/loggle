@@ -33,12 +33,15 @@ import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
 import RetroProjectEdit from '@/pages/RetroProjectEdit';
-// import RetroFolderEdit from '@/pages/RetroFolderEdit';
+import RetroFolderEdit from '@/pages/RetroFolderEdit';
 import RetroList from '@/pages/RetroList';
 import RetroDetails from '@/pages/RetroDetails';
 import RetroEdit from '@/pages/RetroEdit';
-// import RetroFolderList from '@/pages/RetroFolderList';
+import RetroFolderList from '@/pages/RetroFolderList';
+import RetroTeamFolderCreate from '@/pages/RetroTeamFolderCreate';
+import TeamCreateRetro from '@/pages/TeamCreateRetro';
 import PersonalCreateRetro from '@/pages/PersonalCreateRetro';
+import RetroTeamMembers from '@/pages/RetroTeamMembers';
 
 //로그인 필요한 페이지인데 사용자 정보 없다면 로그인 페이지로 이동 : 로그인 설정 후 주석 풀어주기
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
@@ -133,14 +136,17 @@ const Router = () => {
           <Route path=':projectId/edit' element={<ProtectedRoute children={<RetroProjectEdit />} />} />
 
           {/* 팀 회고 관련 */}
-          {/* <Route path=':projectId/folders' element={<ProtectedRoute children={<RetroFolderList />} />} />
+          <Route path=':projectId/folders' element={<ProtectedRoute children={<RetroFolderList />} />} />
           <Route path=':projectId/folders/create' element={<ProtectedRoute children={<RetroTeamFolderCreate />} />} />
           <Route path=':projectId/folders/:folderId/edit' element={<ProtectedRoute children={<RetroFolderEdit />} />} />
           
           <Route path=':projectId/folders/:folderId/retros' element={<ProtectedRoute children={<RetroList />} />} />
           <Route path=':projectId/folders/:folderId/retros/create' element={<ProtectedRoute children={<TeamCreateRetro />} />} />
           <Route path=':projectId/folders/:folderId/retros/:retroId' element={<ProtectedRoute children={<RetroDetails />} />} />
-          <Route path=':projectId/folders/:folderId/retros/:retroId/edit' element={<ProtectedRoute children={<RetroEdit />} />} /> */}
+          <Route path=':projectId/folders/:folderId/retros/:retroId/edit' element={<ProtectedRoute children={<RetroEdit />} />} />
+
+          {/* 팀원 관리 */}
+          <Route path=':projectId/members' element={<ProtectedRoute children={<RetroTeamMembers />} />} />
 
           {/* 개인 회고 관련 */}
           <Route path=':projectId/retros' element={<ProtectedRoute children={<RetroList />} />} />

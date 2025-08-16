@@ -242,7 +242,8 @@ const RetroFolders = ({
                                         <Button
                        variant='icon'
                        size='sm'
-                       onClick={() => {
+                       onClick={(e) => {
+                          e.stopPropagation();
                           handleMenuToggle(folder.retroFolderId);
                         }}
                        className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'

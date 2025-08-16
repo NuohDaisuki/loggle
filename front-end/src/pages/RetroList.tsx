@@ -202,7 +202,7 @@ const RetroList: React.FC = () => {
 
   // 프로젝트 수정 페이지로 이동
   const handleEditProject = () => {
-    navigate(`/retro-projects/${projectId}/edit?from=retroList`);
+    navigate(`/retro-projects/${projectId}/edit`);
   };
 
   // 프로젝트 삭제 처리
@@ -487,10 +487,10 @@ const RetroList: React.FC = () => {
                           {retro.title}
                         </h3>
                         <div className='flex items-center gap-4 text-sm text-base-muted'>
-                          <div className='flex items-center gap-1'>
+                          {/* <div className='flex items-center gap-1'>
                             <IoPerson className='w-4 h-4' />
                             <span>작성자: {retro.authorId}</span>
-                          </div>
+                          </div> */}
                           <div className='flex items-center gap-1'>
                             <IoTimeOutline className='w-4 h-4' />
                             <span>{formatDate(retro.createdAt)}</span>
