@@ -321,7 +321,7 @@ const Guide = () => {
                       않는 질문은 원하는 흐름에 맞게 고칠 수 있어요.
                     </li>
                     <li>
-                      <strong>태그 & 제목 자동 생성</strong> — AI가 제안하지만,
+                      <strong>태그 자동 생성</strong> — AI가 제안하지만,
                       필요하면 자유롭게 수정하세요.
                     </li>
                   </ul>
@@ -359,10 +359,10 @@ const Guide = () => {
                     D. 블로그 요약
                   </h3>
                   <p className='leading-relaxed text-stone-700 dark:text-stone-300'>
-                    그동안 작성한 여러 개의 개발일지를 선택해서 한 번에
-                    <strong>블로그용 글</strong>로 만들어 보세요. AI가 게시에
-                    적합한 <strong>마크다운</strong>으로 변환해 줘요. 개발일지와
-                    기술 블로그 작성, 두 마리 토끼를 함께 잡아 보세요!
+                    그동안 작성한 여러 개의 개발일지를 선택해서 한 번에 {' '}
+                     <strong>블로그용 글</strong>로 만들어 보세요. AI가 게시에
+                    적합한 <strong>마크다운</strong>으로 변환해 줘요. 
+                    <br/> 개발일지와 기술 블로그 작성, 두 마리 토끼를 함께 잡아 보세요!
                   </p>
                 </div>
               </section>
@@ -382,7 +382,7 @@ const Guide = () => {
               />
               <section className='space-y-1'>
                 <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
-                  회고 서비스는 9월 1일 업데이트 예정이에요! 조금만 기다려주세요
+                  회고 서비스는 8월 18일 업데이트 예정이에요! 조금만 기다려주세요
                 </h2>
               </section>
             </div>
