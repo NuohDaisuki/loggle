@@ -4,14 +4,6 @@ import { Button } from '@/components/atoms/Button';
 import { IoEllipsisVertical, IoPencil, IoTrash } from 'react-icons/io5';
 import type { RetroProjectListItem } from '@/types/retroProject';
 
-const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}.${m}.${day}`;
-};
-
 export const RetroProjectCard: React.FC<{
   project: RetroProjectListItem;
   onClick?: (id: number) => void;
@@ -95,7 +87,11 @@ export const RetroProjectCard: React.FC<{
           </span>
         </div>
         <div className='mt-10 text-right text-sm text-gray-500'>
-          {formatDate(project.createdAt)}
+          {new Date(project.createdAt).toLocaleDateString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).replace(/\./g, '.')}
         </div>
       </div>
     </div>
