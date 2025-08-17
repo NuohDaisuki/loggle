@@ -5,7 +5,7 @@ import catGitImage from '@/assets/catGit.png';
 import Lottie from 'lottie-react';
 import loadingAnimation from '@/assets/animations/loadingAni.json';
 
-type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing' | 'blog-summary' | 'commit-list';
+type LoadingType = 'initial' | 'additional' | 'saving' | 'analyzing' | 'blog-summary' | 'commit-list' | 'retro-summary';
 
 interface LoadingScreenProps {
   type?: LoadingType;
@@ -53,6 +53,10 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
       case 'commit-list':
         return {
           message1: message1 || '커밋 목록을 불러오고 있어요',
+        };
+      case 'retro-summary':
+        return {
+          message1: message1 || '회고 요약을 생성하고 있어요',
         };
       default:
         return {

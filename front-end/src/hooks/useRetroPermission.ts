@@ -7,14 +7,12 @@ interface UseRetroPermissionProps {
   retroProjectId: number;
   requiredPermissions?: Partial<ProjectPermissions>;
   redirectTo?: string;
-  showToast?: (type: 'error' | 'warning', message: string) => void;
 }
 
 export const useRetroPermission = ({
   retroProjectId,
   requiredPermissions = { canRead: true },
   redirectTo = '/retro-projects',
-  // showToast,
 }: UseRetroPermissionProps) => {
   const navigate = useNavigate();
   const [permissions, setPermissions] = useState<ProjectPermissions | null>(null);

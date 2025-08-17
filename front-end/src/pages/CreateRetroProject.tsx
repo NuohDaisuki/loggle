@@ -9,9 +9,6 @@ import { ErrorAlert } from '@/components/organisms/ErrorAlert';
 import { IoMdMenu, IoMdArrowBack, IoMdArrowDropdown } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import { retroProjectService } from '@/services/retroProjectService';
-
-// 새로 추가되는 서비스 (가정)
-// 실제 엔드포인트/응답스키마에 맞게 구현 필요
 import { devlogSelectionService } from '@/services/devlogSelectionService';
 
 type RetroType = 'personal' | 'team';
@@ -21,29 +18,39 @@ const SegmentedToggle: React.FC<{
   onChange: (v: RetroType) => void;
 }> = ({ value, onChange }) => {
   return (
-    <div className='inline-flex items-center rounded-full bg-gray-100 px-1 py-1 shadow-inner'>
-      <button
-        type='button'
-        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
-          value === 'personal'
-            ? 'bg-white shadow text-gray-900'
-            : 'text-gray-600 hover:text-gray-800'
-        }`}
-        onClick={() => onChange('personal')}
-      >
-        개인
-      </button>
-      <button
-        type='button'
-        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
-          value === 'team'
-            ? 'bg-white shadow text-gray-900'
-            : 'text-gray-600 hover:text-gray-800'
-        }`}
-        onClick={() => onChange('team')}
-      >
-        팀
-      </button>
+    <div className='space-y-3'>
+      <div className='inline-flex items-center rounded-full bg-gray-100 px-1 py-1 shadow-inner'>
+        <button
+          type='button'
+          className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+            value === 'personal'
+              ? 'bg-white shadow text-gray-900'
+              : 'text-gray-600 hover:text-gray-800'
+          }`}
+          onClick={() => onChange('personal')}
+        >
+          개인
+        </button>
+        <button
+          type='button'
+          className='px-5 py-2 rounded-full text-sm font-medium text-gray-400 cursor-not-allowed'
+          disabled
+          
+          // className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+          //   value === 'team'
+          //     ? 'bg-white shadow text-gray-900'
+          //     : 'text-gray-600 hover:text-gray-800'
+          // }`}
+          // onClick={() => onChange('team')}
+        >
+          팀 (준비중) 
+          {/* 팀 */}
+        </button>
+      </div>
+      {/* <div className='flex items-center gap-2 text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2'>
+        <span className='text-amber-500'>⚠️</span>
+        <span>팀 회고 기능은 현재 준비 중입니다. 곧 만나보실 수 있어요!</span>
+      </div> */}
     </div>
   );
 };
@@ -353,15 +360,6 @@ export default function CreateRetroProject() {
                   disabled={isDevlogLoading}
                   error={!!formErrors.devlogProjectId}
                 />
-
-                <Button
-                  type='button'
-                  onClick={loadDevlogProjects}
-                  disabled={isDevlogLoading}
-                  className='px-4 py-3 whitespace-nowrap flex items-center justify-center'
-                >
-                  새로고침
-                </Button>
               </div>
 
               {formErrors.devlogProjectId && (
@@ -379,7 +377,15 @@ export default function CreateRetroProject() {
           )}
 
           {/* 하단 버튼 */}
-          <div className='mt-10 flex justify-end'>
+          <div className='mt-10 flex justify-end gap-3'>
+            <Button
+              type='button'
+              color='muted'
+              onClick={() => navigate(-1)}
+              size='md'
+            >
+              취소
+            </Button>
             <Button
               type='submit'
               color='primary'

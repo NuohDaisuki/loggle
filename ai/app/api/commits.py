@@ -45,7 +45,11 @@ async def analyze_commits(request: CommitAnalyzeRequest):
     Spring에서 호출하여 결과를 바로 받아갑니다.
     """
     try:
-        repoUrl = request.repositoryUrl.strip().rstrip('.git')
+        repoUrl = request.repositoryUrl.strip()
+        if repoUrl.endswith('.git'):
+            repoUrl = repoUrl[:-4]
+            
+        print(f"DEBUG: repoUrl = '{repoUrl}'")
 
         effective_start_date = calculate_effective_start_date(request.startDate)
 

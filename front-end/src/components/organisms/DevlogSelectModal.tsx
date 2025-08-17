@@ -1,25 +1,12 @@
 import React, { useRef, useEffect } from 'react';
-
-interface DevlogProject {
-  projectId: number;
-  title: string;
-  description?: string;
-}
-
-interface DevlogForSelection {
-  id: number;
-  title: string;
-  tags: string[];
-  createdAt: string;
-}
-
 interface DevlogSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  devlogProjects: DevlogProject[];
-  selectedDevlogProjectId: number | null;
-  setSelectedDevlogProjectId: (id: number) => void;
-  devlogs: DevlogForSelection[];
+  isTeamMode?: boolean; // 팀용/개인용 구분
+  devlogProjects?: Array<{projectId: number; title: string; description?: string}>;
+  selectedDevlogProjectId?: number | null;
+  setSelectedDevlogProjectId?: (id: number) => void;
+  devlogs: Array<{id: number; title: string; tags: string[]; createdAt?: string}>;
   selectedDevlogIds: number[];
   setSelectedDevlogIds: React.Dispatch<React.SetStateAction<number[]>>;
   onConfirm: () => void;
@@ -28,6 +15,7 @@ interface DevlogSelectModalProps {
 const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
   isOpen,
   onClose,
+  isTeamMode = false,
   devlogProjects,
   selectedDevlogProjectId,
   setSelectedDevlogProjectId,
@@ -36,6 +24,7 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
   setSelectedDevlogIds,
   onConfirm,
 }) => {
+
   const modalRef = useRef<HTMLDivElement>(null);
 
   // 배경 스크롤 방지
@@ -108,62 +97,88 @@ const DevlogSelectModal: React.FC<DevlogSelectModalProps> = ({
           </button>
         </div>
 
-        {/* 프로젝트 선택 */}
-        <div className='px-6 pt-6'>
-          <label className='block text-base font-semibold mb-2'>
-            개발일지 프로젝트
-          </label>
-          <select
-            value={selectedDevlogProjectId ?? ''}
-            onChange={(e) => setSelectedDevlogProjectId(Number(e.target.value))}
-            className='border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-500'
-          >
-            <option value=''>선택하세요</option>
-            {devlogProjects.map((proj) => (
-              <option key={proj.projectId} value={proj.projectId}>
-                {proj.title}
-              </option>
-            ))}
-          </select>
-        </div>
+         {/* 프로젝트 선택 - 팀용에서만 표시 */}
+         {isTeamMode && devlogProjects && (
+           <div className='px-6 pt-6'>
+             <label className='block text-base font-semibold mb-2'>
+               개발일지 프로젝트
+             </label>
+             <select
+                value={selectedDevlogProjectId ?? ''}
+                onChange={(e) => {
+                  setSelectedDevlogProjectId && setSelectedDevlogProjectId(Number(e.target.value));
+                }}
+               className='border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-500'
+             >
+               <option value=''>프로젝트를 선택하세요.</option>
+               {devlogProjects.length > 0 ? (
+                 devlogProjects.map((proj) => (
+                   <option key={proj.projectId} value={proj.projectId}>
+                     {proj.title}
+                   </option>
+                 ))
+               ) : (
+                 <option value='' disabled>사용 가능한 프로젝트가 없습니다</option>
+               )}
+             </select>
+           </div>
+         )}
 
-        {/* 개발일지 카드 목록 */}
-        <div className='p-6 max-h-[320px] overflow-y-auto'>
-          {devlogs.length === 0 ? (
-            <p className='text-sm text-gray-500'>개발일지가 없습니다.</p>
-          ) : (
+         {/* 개발일지 카드 목록 */}
+         <div className='p-6 max-h-[320px] overflow-y-auto'>
+           {devlogs.length === 0 ? (
+             <div className='text-center py-8'>
+               <p className='text-sm text-gray-500 mb-2'>개발일지가 없습니다.</p>
+               <p className='text-xs text-gray-400'>
+                 {isTeamMode
+                   ? selectedDevlogProjectId 
+                     ? '선택한 프로젝트에 개발일지가 없습니다.'
+                     : '프로젝트를 선택하면 해당 프로젝트의 개발일지가 표시됩니다.'
+                   : '현재 프로젝트에 작성된 개발일지가 없습니다.'
+                 }
+               </p>
+             </div>
+           ) : (
             <div className='grid grid-cols-1 gap-3'>
-              {devlogs.map((d) => (
+              {devlogs.map((d, index) => (
                 <div
-                  key={d.id}
+                  key={d.id || `devlog-${index}`}
                   className={`border rounded-lg p-3 flex items-center cursor-pointer transition shadow-sm ${
                     selectedDevlogIds.includes(d.id)
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-blue-300'
                   }`}
                   onClick={() => {
-                    if (selectedDevlogIds.includes(d.id)) {
-                      setSelectedDevlogIds(
-                        selectedDevlogIds.filter((id) => id !== d.id)
-                      );
-                    } else {
-                      setSelectedDevlogIds([...selectedDevlogIds, d.id]);
-                    }
-                  }}
+                     // null이나 undefined인 경우 선택하지 않음
+                     if (!d.id) {
+                      //  console.log('개발일지 ID가 없음:', d);
+                       return;
+                     }
+                     
+                     if (selectedDevlogIds.includes(d.id)) {
+                      //  console.log('개발일지 선택 해제:', d.id);
+                       setSelectedDevlogIds(
+                         selectedDevlogIds.filter((id) => id !== d.id)
+                       );
+                     } else {
+                      //  console.log('개발일지 선택:', d.id);
+                       setSelectedDevlogIds([...selectedDevlogIds, d.id]);
+                     }
+                   }}
                 >
                   <input
-                    type='checkbox'
-                    checked={selectedDevlogIds.includes(d.id)}
-                    onChange={() => undefined}
-                    className='mr-3'
-                  />
+                     type='checkbox'
+                     checked={d.id ? selectedDevlogIds.includes(d.id) : false}
+                     onChange={() => undefined}
+                     className='mr-3'
+                   />
                   <div className='flex-1'>
                     <div className='font-medium'>{d.title}</div>
                     {d.tags && d.tags.length > 0 && (
-                      <div className='flex gap-2 mt-1 text-xs text-gray-600'>
-                        {d.tags.map((tag) => (
+                      <div className='flex gap-2 mt-1 text-xs text-gray-600 flex-wrap'>
+                        {d.tags.map((tag, tagIndex) => (
                           <span
-                            key={tag}
+                            key={tag || `tag-${tagIndex}`}
                             className='bg-gray-100 px-2 py-1 rounded'
                           >
                             {tag}

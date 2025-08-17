@@ -8,6 +8,9 @@ import time
 import urllib.parse
 from typing import List, Dict, Any, Optional
 from fastapi import HTTPException
+import logging
+
+logger = logging.getLogger(__name__)
 
 class NoCommitsFoundError(Exception):
     """커밋이 없는 경우의 예외"""
@@ -22,13 +25,17 @@ class GitLabCollector:
         # SSAFY 여부에 따라 설정된 API URL 사용
         if "lab.ssafy.com" in repositoryUrl:
             self.gitlab_api_url = settings.GITLAB_SSAFY_API_BASE
+            logger.info("🎓 SSAFY GitLab 서버로 연결합니다.")
         else:
             self.gitlab_api_url = settings.GITLAB_API_BASE
-            
+            logger.info("🦊 GitLab 서버로 연결합니다.")
+        
         # URL 인코딩된 프로젝트 경로
         self.encoded_repo_name = urllib.parse.quote(self.repo_name, safe='')
+
         self.api_url = f"{self.gitlab_api_url}/projects/{self.encoded_repo_name}"
-        
+        print(f"DEBUG: 최종 api_url = {self.api_url}")
+
         self.headers = {
             "Authorization": f"Bearer {accessToken}",
             "Content-Type": "application/json"
@@ -58,7 +65,9 @@ class GitLabCollector:
             async with session.get(url, headers=self.headers) as response:
                 if response.status == 200:
                     user_info = await response.json()
-                    return user_info.get("email")  # GitLab은 email로 식별
+                    email = user_info.get("email")  # GitLab은 email로 식별
+                    logger.info(f"🔑 GitLab 사용자 인증 완료: {email}")
+                    return email
                 else:
                     raise Exception(f"GitLab 인증 실패: {response.status}")
 
@@ -70,10 +79,10 @@ class GitLabCollector:
                     if response.status == 200:
                         return await response.json()
                     else:
-                        print(f"요청 실패: {url}, 상태코드: {response.status}")
+                        logger.warning(f"⚠️ 요청 실패: {url}, 상태코드: {response.status}")
                         return None
             except Exception as e:
-                print(f"요청 중 오류 발생: {url}, {e}")
+                logger.error(f"요청 중 오류 발생: {url}, {e}")
                 return None
 
     async def get_repo_info(self, session):
@@ -103,9 +112,40 @@ class GitLabCollector:
 
     async def get_branches(self, session):
         """모든 브랜치 목록을 가져옵니다."""
-        branches_url = f"{self.api_url}/repository/branches"
-        branches_data = await self.make_request(session, branches_url)
-        return branches_data if branches_data else []
+        all_branches = []
+        page = 1
+        
+        try:
+            while True:
+                # per_page를 100으로 늘리고 페이지네이션 추가
+                branches_url = f"{self.api_url}/repository/branches?per_page=100&page={page}"
+                branches_page = await self.make_request(session, branches_url)
+                
+                if not branches_page:
+                    break
+                    
+                all_branches.extend(branches_page)
+                page += 1
+                
+                # 100페이지 제한 (안전장치)
+                if page > 100:
+                    logger.warning(f"⚠️ 100페이지 이상의 브랜치 발견, 중단합니다.")
+                    break
+                    
+            if all_branches:
+                logger.info(f"🌿 총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+                print(f"🌿 총 {len(all_branches)}개의 브랜치를 발견했습니다.")
+                
+                # 브랜치 목록 출력
+                branch_names = [branch["name"] for branch in all_branches]
+                logger.info(f"📋 브랜치 목록: {', '.join(branch_names)}")
+                print(f"📋 브랜치 목록: {', '.join(branch_names)}")
+
+            return all_branches
+            
+        except Exception as e:
+            logger.error(f"❌ 브랜치 목록 조회 실패: {e}")
+            return []
 
     async def get_commits_from_branch(self, session, branch_name, since_date_str):
         """특정 브랜치에서 커밋 목록을 가져옵니다."""
@@ -125,10 +165,10 @@ class GitLabCollector:
                 
                 # 너무 많은 페이지를 방지 (필요시 조정)
                 if page > 100:
-                    print(f"브랜치 {branch_name}에서 100페이지 이상의 커밋 발견, 중단합니다.")
+                    logger.warning(f"⚠️ 브랜치 {branch_name}에서 100페이지 이상의 커밋 발견, 중단합니다.")
                     break
         except Exception as e:
-            print(f"브랜치 {branch_name}에서 커밋 조회 실패: {e}")
+            logger.error(f"❌ 브랜치 {branch_name}에서 커밋 조회 실패: {e}")
         
         return all_commits
 
@@ -185,7 +225,7 @@ class GitLabCollector:
             }
             
         except Exception as e:
-            print(f"파일 처리 중 오류 발생 ({diff_item.get('new_path', 'unknown')}@{commit_sha[:7]}): {e}")
+            logger.error(f"❌파일 처리 중 오류 발생 ({diff_item.get('new_path', 'unknown')}@{commit_sha[:7]}): {e}")
             raise
 
     async def process_single_commit(self, session, commit_summary, repo_info):
@@ -268,7 +308,7 @@ class GitLabCollector:
         
         try:
             async with aiohttp.ClientSession() as session:
-                print(f"'{self.repo_name}' 레포지토리 정보를 가져오는 중...")
+                logger.info(f"📁 '{self.repo_name}' 레포지토리 정보를 가져오는 중...")
                 
                 # 레포지토리 정보와 브랜치 목록을 병렬로 가져오기
                 repo_info_task = self.get_repo_info(session)
@@ -279,6 +319,7 @@ class GitLabCollector:
                 if not branches:
                     raise Exception("브랜치 목록을 가져올 수 없습니다.")
                 
+                logger.info(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
                 print(f"총 {len(branches)}개의 브랜치에서 커밋 수집을 시작합니다...")
                 
                 print(f"{since_date_str} 이후의 커밋을 수집합니다.")
@@ -329,8 +370,8 @@ class GitLabCollector:
                 if not all_commits:
                     raise NoCommitsFoundError(f"해당 기간에 사용자 '{gitlab_email}'의 새로운 커밋이 없습니다.")
 
-                print(f"총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
-                print("커밋 상세 정보 수집을 시작합니다...")
+                logger.info(f"✅ 총 {len(all_commits)}개의 고유 커밋을 발견했습니다.")
+                logger.info("📊 커밋 상세 정보 수집을 시작합니다...")
                 
                 # 커밋들을 배치로 나누어 처리 (메모리 사용량 관리)
                 batch_size = 20
@@ -354,11 +395,11 @@ class GitLabCollector:
                 end_time = time.time()
                 elapsed_time = end_time - start_time
                 
-                print(f"총 {len(all_commit_data)}개의 파일 변경 사항을 수집했습니다.")
-                print(f"실행 시간: {elapsed_time:.2f}초")
+                logger.info(f"🎉 총 {len(all_commit_data)}개의 파일 변경 사항을 수집했습니다.")
+                logger.info(f"⏱️ 실행 시간: {elapsed_time:.2f}초")
                 
                 return all_commit_data
         except Exception as e:
-            print(f"프로그램 실행 중 오류 발생: {e}")
-            print("전체 작업이 중단되었습니다.")
+            logger.error(f"❌ 프로그램 실행 중 오류 발생: {e}")
+            logger.error("🚨 전체 작업이 중단되었습니다.")
             raise
