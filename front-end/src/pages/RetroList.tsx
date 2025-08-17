@@ -270,20 +270,6 @@ const RetroList: React.FC = () => {
     }
   };
 
-  // 날짜 포맷팅 (한국 시간 +9시간)
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    // UTC 시간에 9시간 추가 (한국 시간)
-    const koreanTime = new Date(date.getTime() + 9 * 60 * 60 * 1000);
-    return koreanTime.toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   // if (isLoading || isPermissionLoading) {
   //   return <LoadingScreen type='initial' />;
   // }
@@ -491,10 +477,16 @@ const RetroList: React.FC = () => {
                             <IoPerson className='w-4 h-4' />
                             <span>작성자: {retro.authorId}</span>
                           </div> */}
-                          <div className='flex items-center gap-1'>
-                            <IoTimeOutline className='w-4 h-4' />
-                            <span>{formatDate(retro.createdAt)}</span>
-                          </div>
+                            <div className='flex items-center gap-1'>
+                              <IoTimeOutline className='w-4 h-4' />
+                              <span>{new Date(retro.createdAt).toLocaleDateString('ko-KR', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}</span>
+                            </div>
                         </div>
                       </div>
                       <div className='text-base-muted'>→</div>

@@ -222,7 +222,7 @@ const RetroFolders = ({
     <div className='space-y-3'>
       {sortedFolders.map((folder, index) => (
         <div key={folder.retroFolderId || `retro-folder-${index}`} className='relative'>
-                     <div
+          <div
              onClick={() => handleRetroFolderClick(folder.retroFolderId)}
              className='flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors group'
            >
@@ -231,9 +231,13 @@ const RetroFolders = ({
                  <IoFolder className='w-6 h-6 text-white' />
                </div>
                <div>
-                <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
-                <p className='text-xs text-gray-400'>{formatDate(folder.createdAt)}</p>
-              </div>
+                  <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
+                  <p className='text-xs text-gray-400'>{new Date(folder.createdAt).toLocaleDateString('ko-KR', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                  }).replace(/\./g, '.')}</p>
+                </div>
             </div>
             
              {/* 관리자 메뉴 버튼 */}
