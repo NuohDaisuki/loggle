@@ -125,8 +125,14 @@ const Home = () => {
   const logsPerPage = 5; // 페이지당 5개씩 보여주도록 변경
   const pagedLogs = useMemo(() => {
     if (!devlogs || devlogs.length === 0) return [];
+    
+    // 최신순으로 정렬 (생성일 내림차순)
+    const sortedDevlogs = [...devlogs].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    
     const startIdx = (page - 1) * logsPerPage;
-    return devlogs.slice(startIdx, startIdx + logsPerPage);
+    return sortedDevlogs.slice(startIdx, startIdx + logsPerPage);
   }, [devlogs, page]);
   const totalPages = Math.ceil((devlogs?.length || 0) / logsPerPage);
 

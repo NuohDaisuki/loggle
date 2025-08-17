@@ -628,10 +628,10 @@ const DevlogCreate = () => {
           devlogService.getDevlogs(
             (data) => {
               setDevlogs(data);
-              navigate('/devlogs');
+              navigate(`/projects/${selectedProjectId}`);
             },
             () => {
-              navigate('/devlogs');
+              navigate(`/projects/${selectedProjectId}`);
             }
           );
         },
