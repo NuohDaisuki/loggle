@@ -126,19 +126,6 @@ const RetroEdit: React.FC = () => {
     }
   };
 
-  // 날짜 포맷팅 (한국 시간 +9시간)
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const koreanTime = new Date(date.getTime() + (9 * 60 * 60 * 1000));
-    return koreanTime.toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   // 템플릿 이름 변환
   const getTemplateName = (template?: string) => {
     switch (template?.toLowerCase()) {

@@ -39,20 +39,6 @@ const RetroFolders = ({
   const currentRetroProjectId =
     propRetroProjectId || parseInt(projectId || '0');
 
-  // 날짜 포맷팅 함수
-  const formatDate = (dateString: string) => {
-    try {
-      const date = new Date(dateString);
-      // Invalid Date 체크
-      if (isNaN(date.getTime())) {
-        return '날짜 없음';
-      }
-      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-    } catch (error) {
-      return '날짜 없음';
-    }
-  };
-
   // API에서 회고 폴더 데이터 가져오기
   useEffect(() => {
     // props로 받은 회고 폴더가 있으면 사용, 없으면 API 호출
