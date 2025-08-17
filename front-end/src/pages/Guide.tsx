@@ -373,17 +373,208 @@ const Guide = () => {
           key: 'retro' as StepKey,
           title: '회고를 해보자',
           content: (
-            <div className='flex flex-col items-center justify-center space-y-10 md:space-y-24 text-center'>
-              {/* 오늘부터 이렇게 써보세요 */}
+            <div className='space-y-10 md:space-y-24'>
+              {/* 회고? 개발일지와 무엇이 다른 거죠? */}
+              <section className='space-y-6'>
+                <div className='space-y-4'>
+                  <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
+                    회고? 개발일지와 무엇이 다른 거죠?
+                  </h2>
+                  <div className='rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-900/40 p-4'>
+                    <div className='space-y-4 text-left'>
+                      <div>
+                        <h3 className='font-semibold text-orange-800 dark:text-orange-200 mb-2'>
+                          📝 개발일지 → 회고
+                        </h3>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          개발 일지들을 묶어 회고 템플릿에 맞춰 <strong>AI 초안을 생성</strong>하고, 
+                          사용자는 제공된 형식에 맞춰서 그동안의 개발 일정을 회고 해볼 수 있어요.
+                        </p>
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-orange-800 dark:text-orange-200 mb-2'>
+                          👤 개인 vs 팀
+                        </h3>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          <strong>개인 회고</strong>는 나의 개발 일지를 바탕으로 나 혼자 이용할 수 있고, 
+                          <strong>팀 회고</strong>는 팀원들이 각자의 개발일지를 바탕으로 회고를 작성하고, 
+                          모두의 회고를 취합/분석해서 팀의 방향성을 검토하고 발전시킬 수 있어요.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* 개인 회고는 이렇게 해보세요 */}
+              <section className='space-y-6'>
+                <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
+                  개인 회고는 이렇게 해보세요
+                </h2>
+                <div className='grid gap-6 md:gap-8'>
+                  <div className='space-y-4'>
+                    <div className='flex items-start space-x-4'>
+                      <div className='flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold'>
+                        1
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-lg mb-2'>회고 프로젝트 생성</h3>
+                        <img
+                    src='/images/devD-1.png'
+                    alt='개발일지D-1'
+                    className='w-auto h-auto hidden sm:block'
+                  />
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          개발일지를 모아볼 회고 프로젝트를 만들어요.
+                        </p>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          회고 프로젝트와 연결할 개발일지 프로젝트를 선택해요.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className='space-y-4'>
+                    <div className='flex items-start space-x-4'>
+                      <div className='flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold'>
+                        2
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-lg mb-2'>회고 작성</h3>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          회고 프로젝트에서 회고 작성하기를 클릭해 주세요. 
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className='space-y-4'>
+                    <div className='flex items-start space-x-4'>
+                      <div className='flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold'>
+                        3
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-lg mb-2'>템플릿 & 개발일지 선택</h3>
+                        <img
+                    src='/images/devD-2.png'
+                    alt='개발일지D-2'
+                    className='w-auto h-auto hidden sm:block'
+                  />
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed mb-3'>
+                          KPT, TIL, CSS, 자유형 회고 템플릿 중 하나를 선택하고, 회고에 포함할 개발일지들을 선택해요.
+                        </p>
+                        <div className='space-y-4'>
+                          <div>
+                            <details className='group cursor-pointer'>
+                              <summary className='list-none inline-flex items-center space-x-2 text-primary dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 border-b border-primary dark:border-primary-400 hover:border-primary-800 dark:hover:border-primary-300 transition-colors'>
+                                <strong>KPT</strong>
+                                <svg className='w-4 h-4 transform group-open:rotate-180 transition-transform' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+                                </svg>
+                              </summary>
+                              <div className='mt-3 text-sm text-stone-600 dark:text-stone-400 ml-0'>
+                                <div className='space-y-1'>
+                                  <div><strong>K</strong>eep: 잘했던 것</div>
+                                  <div><strong>P</strong>roblem: 문제점</div>
+                                  <div><strong>T</strong>ry: 시도해볼 것</div>
+                                </div>
+                              </div>
+                            </details>
+                          </div>
+                          
+                          <div>
+                            <details className='group cursor-pointer'>
+                              <summary className='list-none inline-flex items-center space-x-2 text-primary dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 border-b border-primary dark:border-primary-400 hover:border-primary-800 dark:hover:border-primary-300 transition-colors'>
+                                <strong>TIL</strong>
+                                <svg className='w-4 h-4 transform group-open:rotate-180 transition-transform' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+                                </svg>
+                              </summary>
+                              <div className='mt-3 text-sm text-stone-600 dark:text-stone-400 ml-0'>
+                                <strong>T</strong>oday <strong>I</strong> <strong>L</strong>earned: 오늘 배운 것들을 정리하는 학습 중심 회고
+                              </div>
+                            </details>
+                          </div>
+                          
+                          <div>
+                            <details className='group cursor-pointer'>
+                              <summary className='list-none inline-flex items-center space-x-2 text-primary dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 border-b border-primary dark:border-primary-400 hover:border-primary-800 dark:hover:border-primary-300 transition-colors'>
+                                <strong>CSS</strong>
+                                <svg className='w-4 h-4 transform group-open:rotate-180 transition-transform' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+                                </svg>
+                              </summary>
+                              <div className='mt-3 text-sm text-stone-600 dark:text-stone-400 ml-0'>
+                                <div className='space-y-1'>
+                                  <div><strong>C</strong>ontinue: 계속할 것</div>
+                                  <div><strong>S</strong>top: 멈출 것</div>
+                                  <div><strong>S</strong>tart: 새로 시작할 것</div>
+                                </div>
+                              </div>
+                            </details>
+                          </div>
+                          
+                          <div>
+                            <details className='group cursor-pointer'>
+                              <summary className='list-none inline-flex items-center space-x-2 text-primary dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 border-b border-primary dark:border-primary-400 hover:border-primary-800 dark:hover:border-primary-300 transition-colors'>
+                                <strong>자유형</strong>
+                                <svg className='w-4 h-4 transform group-open:rotate-180 transition-transform' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+                                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M19 9l-7 7-7-7' />
+                                </svg>
+                              </summary>
+                              <div className='mt-3 text-sm text-stone-600 dark:text-stone-400 ml-0'>
+                                정해진 형식 없이 자유롭게 회고를 작성할 수 있는 템플릿
+                              </div>
+                            </details>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className='space-y-4'>
+                    <div className='flex items-start space-x-4'>
+                      <div className='flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold'>
+                        4
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-lg mb-2'>AI 초안 생성</h3>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          선택한 개발일지와 템플릿을 기반으로 AI가 회고 초안을 생성해줘요.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className='space-y-4'>
+                    <div className='flex items-start space-x-4'>
+                      <div className='flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold'>
+                        5
+                      </div>
+                      <div>
+                        <h3 className='font-semibold text-lg mb-2'>수정 & 제출</h3>
+                        <p className='text-stone-700 dark:text-stone-300 leading-relaxed'>
+                          보완하고 싶은 부분이 있으면 수정해도 좋아요. 이제 꾸준히 회고를 생성해 보세요!
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* 팀 회고는 이렇게 해보세요 */}
+              <section className='space-y-6'>
+              <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
+                  팀 회고는 이렇게 해보세요
+              </h2>
               <img
                 src='/images/catHouse.png'
                 alt='아직 준비 중'
                 className='w-70 h-auto hidden sm:block'
               />
-              <section className='space-y-1'>
-                <h2 className='text-xl md:text-2xl font-semibold tracking-tight'>
-                  팀 회고 서비스는 9월 1일 업데이트 예정이에요! 조금만 기다려주세요
-                </h2>
+                <h3 className='text-lg md:text-xl font-semibold tracking-tight'>
+                  팀 회고 서비스는 9월 1일 업데이트 예정이에요! 조금만 기다려주세요.
+                </h3>
               </section>
             </div>
           ),
