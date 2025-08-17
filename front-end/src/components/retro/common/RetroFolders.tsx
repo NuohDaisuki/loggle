@@ -39,20 +39,6 @@ const RetroFolders = ({
   const currentRetroProjectId =
     propRetroProjectId || parseInt(projectId || '0');
 
-  // 날짜 포맷팅 함수
-  const formatDate = (dateString: string) => {
-    try {
-      const date = new Date(dateString);
-      // Invalid Date 체크
-      if (isNaN(date.getTime())) {
-        return '날짜 없음';
-      }
-      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-    } catch (error) {
-      return '날짜 없음';
-    }
-  };
-
   // API에서 회고 폴더 데이터 가져오기
   useEffect(() => {
     // props로 받은 회고 폴더가 있으면 사용, 없으면 API 호출
@@ -222,7 +208,7 @@ const RetroFolders = ({
     <div className='space-y-3'>
       {sortedFolders.map((folder, index) => (
         <div key={folder.retroFolderId || `retro-folder-${index}`} className='relative'>
-                     <div
+          <div
              onClick={() => handleRetroFolderClick(folder.retroFolderId)}
              className='flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors group'
            >
@@ -231,9 +217,13 @@ const RetroFolders = ({
                  <IoFolder className='w-6 h-6 text-white' />
                </div>
                <div>
-                <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
-                <p className='text-xs text-gray-400'>{formatDate(folder.createdAt)}</p>
-              </div>
+                  <h3 className='font-medium text-gray-900 text-base'>{folder.title}</h3>
+                  <p className='text-xs text-gray-400'>{new Date(folder.createdAt).toLocaleDateString('ko-KR', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                  }).replace(/\./g, '.')}</p>
+                </div>
             </div>
             
              {/* 관리자 메뉴 버튼 */}
