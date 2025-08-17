@@ -509,13 +509,19 @@ const RetroDetails: React.FC = () => {
             {/* 회고 메타 정보 */}
             <div className='bg-base-white rounded-xl p-6 shadow-sm mb-6'>
               <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                <div className='flex items-center gap-2'>
-                  <IoTimeOutline className='w-4 h-4 text-base-muted' />
-                  <span className='text-sm text-base-muted'>작성일:</span>
-                  <span className='font-medium'>
-                    {formatDate(retroDetail.createdAt)}
-                  </span>
-                </div>
+                  <div className='flex items-center gap-2'>
+                    <IoTimeOutline className='w-4 h-4 text-base-muted' />
+                    <span className='text-sm text-base-muted'>작성일:</span>
+                    <span className='font-medium'>
+                      {new Date(retroDetail.createdAt).toLocaleDateString('ko-KR', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
                 {!retroDetail.isTeam && retroDetail.template && (
                   <div className='flex items-center gap-2'>
                     <IoSettings className='w-4 h-4 text-base-muted' />

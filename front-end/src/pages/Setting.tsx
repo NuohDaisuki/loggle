@@ -58,7 +58,7 @@ const Setting = () => {
                 <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                 버전 정보
               </h2>
-              <div className='text-gray-700 leading-relaxed'>ver 0.1.0</div>
+              <div className='text-gray-700 leading-relaxed'>ver 0.3.0</div>
             </section>
           </div>
         </div>
