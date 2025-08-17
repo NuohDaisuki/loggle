@@ -24,11 +24,10 @@ import DevlogList from '@/pages/DevlogList';
 import useUserStore from '@/store/useUserStore';
 import type { ReactNode } from 'react';
 import userService from '@/services/userService';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Guide from '@/pages/Guide';
 import TokenGuide from '@/pages/TokenGuide';
 import Setting from '@/pages/Setting';
-// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
@@ -48,6 +47,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const userInfo = useUserStore((state) => state.userInfo);
   const setUserInfo = useUserStore((state) => state.setUserInfo);
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(true); // 로딩 상태 추가
 
   // 사용자 정보 조회 : zustand에 없다면 사용자 정보 조회 api 호출
   useEffect(() => {
@@ -62,15 +62,29 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
               '사용자 정보 응답 구조가 올바르지 않습니다:',
               response
             );
+            navigate('/landing'); // 비정상 응답 시에도 리디렉션
           }
         })
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
           // 로그인이 필요한 경우 로그인 페이지로 이동
           navigate('/landing');
+        })
+        .finally(() => {
+          setIsLoading(false); // API 호출 완료 후 로딩 종료
         });
+    } else {
+      setIsLoading(false); // 이미 유저 정보가 있으면 로딩 종료
     }
   }, [userInfo, setUserInfo, navigate]);
+
+  if (isLoading) {
+    return null; // 로딩 중일 때 로딩 화면 표시
+  }
+
+  if (!userInfo) {
+    return null; // 리디렉션이 처리되는 동안 아무것도 렌더링하지 않음
+  }
 
   return children;
 };
