@@ -28,7 +28,6 @@ import { useEffect, useState } from 'react';
 import Guide from '@/pages/Guide';
 import TokenGuide from '@/pages/TokenGuide';
 import Setting from '@/pages/Setting';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import RetroProjects from '@/pages/RetroProjects';
 import RetroProjectHome from '@/pages/RetroProjectHome';
 import RetroProjectCreate from '@/pages/CreateRetroProject';
