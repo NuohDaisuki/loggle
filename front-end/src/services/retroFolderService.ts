@@ -6,6 +6,7 @@ export interface RetroFolder {
   retroFolderId: number;
   title: string; // folderName에서 title로 변경
   description?: string;
+  template?: string;
   createdAt: string;
 }
 
@@ -48,7 +49,11 @@ export const retroFolderService = {
   },
 
   // 폴더 수정
-  async update(folderId: number, payload: { folderName: string; description?: string }) {
+  async update(folderId: number, payload: { 
+    title: string; 
+    description?: string;
+    template?: string;
+  }) {
     await axiosInstance.put<ApiEnvelope<null>>(`${BASE}/${folderId}`, payload);
   },
 

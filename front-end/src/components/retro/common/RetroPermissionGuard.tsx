@@ -1,5 +1,5 @@
 import React from 'react';
-import { LoadingScreen } from '@/components/organisms/LoadingScreen';
+// import { LoadingScreen } from '@/components/organisms/LoadingScreen';
 import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 interface RetroPermissionGuardProps {
@@ -22,15 +22,15 @@ export const RetroPermissionGuard: React.FC<RetroPermissionGuardProps> = ({
   children,
   fallback,
 }) => {
-  const { isLoading, hasPermission } = useRetroPermission({
+  const { hasPermission } = useRetroPermission({
     retroProjectId,
     requiredPermissions,
     redirectTo,
   });
 
-  if (isLoading) {
-    return <LoadingScreen type='initial' />;
-  }
+  // if (isLoading) {
+  //   return <LoadingScreen type='initial' />;
+  // }
 
   if (!hasPermission) {
     return fallback ? <>{fallback}</> : null;

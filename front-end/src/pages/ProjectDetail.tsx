@@ -14,6 +14,7 @@ import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { toast } from 'react-toastify';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -331,6 +332,9 @@ const ProjectDetail = () => {
                   프로젝트 대시보드
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -347,31 +351,33 @@ const ProjectDetail = () => {
                     {project?.description || '프로젝트 설명'}
                   </p>
                 </div>
-                <div className='flex gap-2'>
+                <div className='flex gap-2 flex-wrap'>
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='primary'
                     onClick={() => setShowBlogModal(true)}
-                    className='text-xs'
+                    className='text-xs font-medium shadow-sm hover:shadow-md transition'
                   >
                     블로그 요약생성
                   </Button>
+
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='secondary'
                     onClick={handleEditProject}
-                    className='text-xs'
+                    className='text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-700 transition rounded-md'
                   >
                     프로젝트 수정
                   </Button>
+
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='secondary'
                     onClick={() => setShowDeleteModal(true)}
-                    className='text-xs'
+                    className='text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-700 transition rounded-md'
                   >
                     프로젝트 삭제
                   </Button>
@@ -460,22 +466,26 @@ const ProjectDetail = () => {
               <h3 className='text-lg font-semibold text-gray-800 mb-4'>
                 오늘의 개발일지 ({getTodayString()})
               </h3>
+
               {hasTodayLog ? (
-                <div className='text-center py-8'>
-                  <p className='text-gray-600 mb-4'>
-                    오늘은 이미 "{project?.title}" 프로젝트의 개발일지를 작성하셨어요. <br/>
-                    추가적인 개발일지 작성을 원하시면 아래 버튼을 클릭해주세요.
-                  </p>
-                  {/* <Button
-                    size='md'
-                    width='fit'
-                    color='primary'
-                    onClick={() => {}}
-                  >
-                    오늘의 개발일지 보기
-                  </Button> */}
+                // 작성했을 때
+                <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
+                  <div className='flex-1'>
+                    <p className='text-gray-600 mb-4'>
+                      오늘은 이미 "{project?.title}" 프로젝트의 개발일지를
+                      작성하셨어요. <br />
+                      추가적인 개발일지 작성을 원하시면 아래 버튼을
+                      클릭해주세요.
+                    </p>
+                  </div>
+                  <img
+                    src='/images/catDone.png' // 작성했을 때 이미지 경로
+                    alt='개발일지 작성 완료'
+                    className='w-50 h-auto mr-4 hidden sm:block'
+                  />
                 </div>
               ) : (
+                // 작성 안했을 때
                 <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
                   <div className='flex-1'>
                     <p className='text-gray-600 mb-4'>
@@ -490,13 +500,11 @@ const ProjectDetail = () => {
                       오늘의 개발일지 작성하러 가기
                     </Button>
                   </div>
-                  <div className='ml-6'>
-                    <img
-                      src='/cats/cat1.png'
-                      alt='고양이 일러스트'
-                      className='w-24 h-24 object-contain'
-                    />
-                  </div>
+                  <img
+                    src='/images/catLaptop.png' // 작성 안했을 때 이미지 경로
+                    alt='개발일지 작성 필요'
+                    className='w-50 h-auto mr-4 hidden sm:block'
+                  />
                 </div>
               )}
             </section>

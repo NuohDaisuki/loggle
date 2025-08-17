@@ -9,6 +9,8 @@ import { IoArrowBack, IoClose } from 'react-icons/io5';
 import { useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { toast } from 'react-toastify';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 
 // API 서비스 import
 import { devlogService } from '@/services/devlogService';
@@ -27,6 +29,19 @@ const DevlogModify  = () => {
   const [content, setContent] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState('');
+
+  // 확인 모달 상태
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   // 날짜 포맷 함수 (ex: '2023-07-30' -> '2023.07.30')
   const formatDate = (dateStr: string) => {
@@ -68,14 +83,14 @@ const DevlogModify  = () => {
           },
           (error) => {
             console.error('개발일지 조회 실패:', error);
-            alert('개발일지를 불러오는데 실패했습니다.');
+            toast.error('개발일지를 불러오는데 실패했습니다.');
             navigate('/');
             setLoading(false);
           }
         );
       } catch (error) {
         console.error('개발일지 조회 실패:', error);
-        alert('개발일지를 불러오는데 실패했습니다.');
+        toast.error('개발일지를 불러오는데 실패했습니다.');
         navigate('/');
         setLoading(false);
       }
@@ -86,7 +101,7 @@ const DevlogModify  = () => {
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
-      alert('제목과 내용을 입력해주세요.');
+      toast.info('제목과 내용을 입력해주세요.');
       return;
     }
 
@@ -102,26 +117,30 @@ const DevlogModify  = () => {
         updateData,
         Number(devlogId),
         () => {
-          alert('개발일지가 성공적으로 수정되었습니다.');
+          toast.success('개발일지가 성공적으로 수정되었습니다.');
           navigate(`/devlogs/${devlogId}`);
         },
         (error) => {
           console.error('개발일지 수정 실패:', error);
-          alert('개발일지 수정에 실패했습니다.');
+          toast.error('개발일지 수정에 실패했습니다.');
         }
       );
     } catch (error) {
       console.error('개발일지 수정 실패:', error);
-      alert('개발일지 수정에 실패했습니다.');
+      toast.error('개발일지 수정에 실패했습니다.');
     }
   };
 
   const handleCancel = () => {
-    if (
-      window.confirm('수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.')
-    ) {
-      navigate(-1);
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: '수정 취소',
+      message: '수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.',
+      onConfirm: () => {
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+        navigate(-1);
+      },
+    });
   };
 
 
@@ -139,6 +158,16 @@ const DevlogModify  = () => {
 
   return (
     <>
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title="수정 취소"
+        message={confirmModal.message}
+        confirmText="나가기"
+        cancelText="계속 수정"
+        confirmColor="primary"
+      />
       <SEO
         title='개발일지 수정 | Loggle'
         description='작성된 개발일지를 수정하세요.'
@@ -165,7 +194,7 @@ const DevlogModify  = () => {
           </Button>
 
           {/* 헤더 */}
-          <div className='bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
+          <div className='sticky top-0 z-10 bg-base-white rounded-xl p-6 mb-6 shadow-sm'>
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-4'>
                 <button
@@ -257,11 +286,11 @@ const DevlogModify  = () => {
                         const value = newTag.trim();
                         if (!value) return;
                         if (value.length > 20) {
-                          alert('태그는 20자 이내로 입력해주세요');
+                          toast.info('태그는 20자 이내로 입력해주세요');
                           return;
                         }
                         if (tags.includes(value)) {
-                          alert('이미 추가된 태그입니다');
+                          toast.info('이미 추가된 태그입니다');
                           return;
                         }
                         setTags((prev) => [...prev, value]);
@@ -280,11 +309,11 @@ const DevlogModify  = () => {
                       const value = newTag.trim();
                       if (!value) return;
                       if (value.length > 20) {
-                        alert('태그는 20자 이내로 입력해주세요');
+                        toast.info('태그는 20자 이내로 입력해주세요');
                         return;
                       }
                       if (tags.includes(value)) {
-                        alert('이미 추가된 태그입니다');
+                        toast.info('이미 추가된 태그입니다');
                         return;
                       }
                       setTags((prev) => [...prev, value]);

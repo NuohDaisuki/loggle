@@ -3,6 +3,7 @@ import { Button } from '@/components/atoms/Button';
 import { IoClose } from 'react-icons/io5';
 import type { devlogCommitGetItem } from '@/types/devlog';
 import useDevlogStore from '@/store/useDevlogStore';
+import { FadeLoader} from 'react-spinners';
 
 interface CommitSelectModalProps {
   isOpen: boolean;
@@ -83,7 +84,8 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b">
           <div>
             <h3 className="text-lg font-semibold text-base-foreground">커밋 선택</h3>
-            <p className="text-xs text-base-muted mt-1">요약에 사용할 커밋을 선택하세요.</p>
+            <p className="text-xs text-base-muted mt-1">요약에 사용할 커밋을 선택하세요. 커밋 목록은 48시간 이내의 커밋만 표시됩니다.</p>
+            <p className="text-xs text-base-muted mt-1">이미 사용했던 커밋도 다시 선택할 수 있어요.</p>
           </div>
           <button onClick={onClose} aria-label="닫기" className="hover:opacity-70">
             <IoClose className="w-5 h-5" />
@@ -109,9 +111,12 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
 
         <div className="flex-1 overflow-auto">
           {isLoading ? (
-            <div className="p-6 text-center text-base-muted">커밋 목록을 불러오는 중...</div>
+            <div className="p-6 flex items-center justify-center gap-3 text-base-muted">
+              <FadeLoader color="#fdd554" height={8} width={8} radius={8} />
+              <div>커밋 목록을 불러오는 중...</div>
+            </div>
           ) : filteredCommits.length === 0 ? (
-            <div className="p-6 text-center text-base-muted">표시할 커밋이 없습니다</div>
+            <div className="p-6 text-center text-base-muted">48시간 이내의 커밋이 없습니다.</div>
           ) : (
             <ul className="divide-y">
               {filteredCommits.map((c) => (
@@ -133,8 +138,15 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-base-muted-30 text-base-muted border border-base-muted">
                         {c.commitHash.slice(0, 10)}
                       </span>
+                      {c.used && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 border border-orange-200 font-medium">
+                          사용됨
+                        </span>
+                      )}
                     </div>
-                    <p className="text-sm text-base-foreground mt-1 leading-relaxed">{c.message}</p>
+                    <p className={`text-sm mt-1 leading-relaxed ${c.used ? 'text-base-muted' : 'text-base-foreground'}`}>
+                      {c.message}
+                    </p>
                   </label>
                 </li>
               ))}

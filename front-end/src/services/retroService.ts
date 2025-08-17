@@ -10,6 +10,20 @@ export interface RetroItem {
   createdAt: string;
 }
 
+// 백엔드 RetroDetailResponseDto에 맞춘 상세 조회 응답 타입
+export interface RetroDetailResponse {
+  retroId: number;
+  retroProjectId: number;
+  retroFolderId?: number;
+  isTeam: boolean;
+  title: string;
+  description?: string;
+  template?: string;
+  content?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RetroListResponse {
   message: string;
   data: RetroItem[];
@@ -34,7 +48,7 @@ export const retroService = {
 
   // 회고 상세 조회
   async detail(retroId: number) {
-    const res = await axiosInstance.get<ApiEnvelope<RetroItem>>(`${BASE}/${retroId}`);
+    const res = await axiosInstance.get<ApiEnvelope<RetroDetailResponse>>(`${BASE}/${retroId}`);
     return res.data.data;
   },
 
@@ -75,7 +89,7 @@ export const retroService = {
     return res.data.data;
   },
 
-  // AI 회고 초안 생성 (개인 프로젝트)
+  // AI 회고 초안 생성 (개인 프로젝트용)
   async generateDraft(payload: {
     retroProjectId: number;
     template: RetroTemplate;
@@ -100,7 +114,10 @@ export const retroService = {
     retroFolderId: number;
     devlogIds: number[];
   }) {
-    const res = await axiosInstance.post<ApiEnvelope<AIRetroContent>>(`${BASE}/ai-retro`, payload);
+    const res = await axiosInstance.post<ApiEnvelope<{
+      template: string;
+      content: AIRetroContent;
+    }>>(`${BASE}/drafts`, payload);
     return res.data.data;
   },
 
@@ -110,7 +127,23 @@ export const retroService = {
     retroFolderId: number;
     content: AIRetroContent;
   }) {
-    const res = await axiosInstance.post<ApiEnvelope<{ retroId: number }>>(`${BASE}/team-retro`, payload);
+    const res = await axiosInstance.post<ApiEnvelope<{ retroId: number }>>(`${BASE}`, payload);
+    return res.data.data;
+  },
+
+  // 개발일지 프로젝트 목록 조회
+  async getDevlogProjects() {
+    const res = await axiosInstance.get<ApiEnvelope<Array<{
+      projectId: number;
+      title: string;
+      description?: string;
+    }>>>('/devlog-projects');
+    return res.data;
+  },
+
+  // 특정 프로젝트의 개발일지 목록 조회
+  async fetchDevlogsByProject(projectId: number) {
+    const res = await axiosInstance.get<ApiEnvelope<Devlog[]>>(`/devlogs?projectId=${projectId}`);
     return res.data.data;
   },
 };

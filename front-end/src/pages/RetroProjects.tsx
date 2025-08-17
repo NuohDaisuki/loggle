@@ -1,20 +1,37 @@
 // src/pages/RetroProjects.tsx
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { RetroProjectsGallery } from '@/components/organisms/RetroProjectsGallery';
+import ConfirmModal from '@/components/organisms/ConfirmModal';
 import type { RetroProjectListItem } from '@/types/retroProject';
 import { retroProjectService } from '@/services/retroProjectService';
 import { useNavigate } from 'react-router-dom';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 export default function RetroProjects() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<RetroProjectListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<'latest' | 'oldest'>('latest');
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    project: RetroProjectListItem | null;
+  }>({ isOpen: false, project: null });
+
   const navigate = useNavigate();
+
+  // 정렬된 프로젝트 목록
+  const sortedProjects = useMemo(() => {
+    return [...projects].sort((a, b) => {
+      const A = new Date(a.createdAt).getTime();
+      const B = new Date(b.createdAt).getTime();
+      return sortOrder === 'latest' ? B - A : A - B;
+    });
+  }, [projects, sortOrder]);
 
   useEffect(() => {
     const run = async () => {
@@ -45,10 +62,44 @@ export default function RetroProjects() {
     // isTeam 값에 따라 다른 페이지로 이동
     if (project.isTeam) {
       // 팀 프로젝트 → 회고 폴더 리스트 페이지
-      navigate(`/retro-projects/${id}/folders`);
+      // navigate(`/retro-projects/${id}/folders`)
+      // 팀 프로젝트 - 개발 중 안내
+      navigate('/error');
+      return;
     } else {
       // 개인 프로젝트 → 개인 회고 리스트 페이지  
       navigate(`/retro-projects/${id}/retros`);
+    }
+  };
+
+  // 프로젝트 수정 핸들러
+  const handleEditProject = (project: RetroProjectListItem) => {
+    navigate(`/retro-projects/${project.retroProjectId}/edit`);
+  };
+
+  // 프로젝트 삭제 핸들러
+  const handleDeleteProject = (project: RetroProjectListItem) => {
+    setDeleteModal({ isOpen: true, project });
+  };
+
+  // 삭제 확인 핸들러
+  const handleConfirmDelete = async () => {
+    if (!deleteModal.project) return;
+
+    try {
+      setLoading(true);
+      await retroProjectService.remove(deleteModal.project.retroProjectId);
+      
+      // 목록에서 제거
+      setProjects(prev => prev.filter(p => p.retroProjectId !== deleteModal.project!.retroProjectId));
+      
+      // 모달 닫기
+      setDeleteModal({ isOpen: false, project: null });
+    } catch (error) {
+      console.error('프로젝트 삭제 실패:', error);
+      setErr('프로젝트 삭제에 실패했습니다.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -81,6 +132,9 @@ export default function RetroProjects() {
                   회고 대시보드
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -94,15 +148,36 @@ export default function RetroProjects() {
                 {err}
               </section>
             ) : (
-              <RetroProjectsGallery
-                projects={projects ?? []}
-                onCreate={() => navigate('/retro-projects/create')}
-                onOpen={handleProjectOpen}
-              />
+                <>
+                 <RetroProjectsGallery
+                   projects={sortedProjects ?? []}
+                   onOpen={handleProjectOpen}
+                   onEdit={handleEditProject}
+                   onDelete={handleDeleteProject}
+                   canManage={true} // 모든 사용자가 관리 가능하도록 설정 (실제로는 권한 체크 필요)
+                   sortOrder={sortOrder}
+                   onSortChange={setSortOrder}
+                   onCreate={() => navigate('/retro-projects/create')}
+                 />
+              </>
             )}
           </div>
         </div>
       </div>
+
+      {/* 삭제 확인 모달 */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, project: null })}
+        onConfirm={handleConfirmDelete}
+        title="프로젝트 삭제"
+        message={`"${deleteModal.project?.title}" 프로젝트를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없으며, 관련된 모든 회고도 함께 삭제됩니다.`}
+        confirmText="삭제"
+        cancelText="취소"
+        confirmColor="muted"
+      />
+
+
     </>
   );
 }

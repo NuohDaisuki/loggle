@@ -113,7 +113,8 @@ CREATE TABLE git_commit
     status            VARCHAR(10) NOT NULL,                                               -- 변경 상태 (modified, added 등)
 
     lang              VARCHAR(50),                                                        -- 주요 프로그래밍 언어 (예: Python)
-    license           VARCHAR(50)                                                         -- 저장소 라이선스 (예: MIT, Apache)
+    license           VARCHAR(50),
+    is_used           BOOLEAN     NOT NULL DEFAULT FALSE
 );
 
 -- 2. 회고 프로젝트
