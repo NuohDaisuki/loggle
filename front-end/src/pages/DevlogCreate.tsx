@@ -345,10 +345,7 @@ const DevlogCreate = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isProjectDropdownOpen]);
-
-  // 토스트 표시 함수
-  // showToast 제거: toast.success / toast.error 직접 사용
-
+  
   // 확인 모달 표시 함수
   const showConfirmModal = (
     title: string,

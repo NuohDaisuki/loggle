@@ -239,14 +239,14 @@ const RetroFolders = ({
              {/* 관리자 메뉴 버튼 */}
               {canManage && (
                 <div className='absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity settings-menu'>
-                                        <Button
-                       variant='icon'
-                       size='sm'
-                       onClick={() => {
-                          handleMenuToggle(folder.retroFolderId);
-                        }}
-                       className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'
-                     >
+                  <Button
+                    variant='icon'
+                    size='sm'
+                    onClick={() => {
+                      handleMenuToggle(folder.retroFolderId);
+                    }}
+                    className='bg-white/80 backdrop-blur-sm hover:bg-white shadow-sm'
+                  >
                     <IoEllipsisVertical className='w-4 h-4' />
                   </Button>
                   
