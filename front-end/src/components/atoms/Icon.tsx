@@ -17,12 +17,14 @@ import {
   FaYoutube,
   FaSquareXTwitter,
   FaCalendarDays,
+  FaKey,
 } from 'react-icons/fa6';
 
 import CustomLoggleIcon from './CustomLoggleIcon';
 
 const iconComponents = {
   loggle: CustomLoggleIcon,
+  key: FaKey,
   file: FaFileLines,
   bulb: FaLightbulb,
   user: FaUser,

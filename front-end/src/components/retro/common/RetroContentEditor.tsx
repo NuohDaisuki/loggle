@@ -297,30 +297,38 @@ export const RetroContentEditor: React.FC<RetroContentEditorProps> = ({
   };
 
   // 템플릿과 타입 가드를 사용한 렌더링
-  switch (template) {
-    case 'KPT':
+  // 백엔드에서 template은 대문자, content keys는 소문자로 오므로 통일
+  const normalizedTemplate = template.toLowerCase();
+  
+  switch (normalizedTemplate) {
+    case 'kpt':
       if (isKPTContent(content)) {
         return renderKPTContent(content);
       }
+      // console.log('KPT 템플릿이지만 타입 가드 실패 - content:', content);
       break;
-    case 'TIL':
+    case 'til':
       if (isTILContent(content)) {
         return renderTILContent(content);
       }
+      // console.log('TIL 템플릿이지만 타입 가드 실패 - content:', content);
       break;
-    case 'CSS':
+    case 'css':
       if (isCSSContent(content)) {
         return renderCSSContent(content);
       }
+      // console.log('CSS 템플릿이지만 타입 가드 실패 - content:', content);
       break;
-    case 'NONE':
+    case 'none':
       if (isNONETextContent(content)) {
         return renderNONETextContent(content);
       } else if (isNONEQAContent(content)) {
         return renderNONEQAContent(content);
       }
+      // console.log('NONE 템플릿이지만 타입 가드 실패 - content:', content);
       break;
     default:
+      // console.log('알 수 없는 템플릿:', template, '정규화된 템플릿:', normalizedTemplate);
       return null;
   }
 

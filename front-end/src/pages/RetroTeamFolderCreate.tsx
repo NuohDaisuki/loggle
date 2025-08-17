@@ -7,96 +7,14 @@ import Sidebar from '@/components/organisms/WSidebar';
 import MSidebar from '@/components/organisms/MSidebar';
 import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
-import { IoArrowBack, IoClose } from 'react-icons/io5';
+import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-
-// ✨ 토스트 컴포넌트
-interface ToastProps {
-  message: string;
-  type: 'success' | 'error' | 'warning' | 'info';
-  onClose: () => void;
-}
-
-const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => {
-  const colors = {
-    success: 'bg-green-50 border-green-200 text-green-700',
-    error: 'bg-red-50 border-red-200 text-red-700',
-    warning: 'bg-yellow-50 border-yellow-200 text-yellow-700',
-    info: 'bg-blue-50 border-blue-200 text-blue-700',
-  };
-
-  const icons = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    info: 'ℹ️',
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => onClose(), 4000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
-
-  return (
-    <div
-      className={`fixed top-4 right-4 ${colors[type]} border px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm`}
-    >
-      <div className='flex items-center'>
-        <span className='mr-3'>{icons[type]}</span>
-        <div className='flex-1'>
-          <p className='text-sm'>{message}</p>
-        </div>
-        <button onClick={onClose} className='ml-4 hover:opacity-70'>
-          <IoClose className='w-4 h-4' />
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// 네트워크 상태 컴포넌트
-const NetworkStatus: React.FC = () => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  if (isOnline) return null;
-
-  return (
-    <div className='fixed top-16 right-4 bg-red-100 border border-red-300 text-red-700 px-4 py-2 rounded-lg shadow-lg z-50'>
-      <div className='flex items-center'>
-        <span className='mr-2'>📶</span>
-        <span className='text-sm'>네트워크 연결이 끊어졌습니다</span>
-      </div>
-    </div>
-  );
-};
+import { retroFolderService } from '@/services/retroFolderService';
+import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
+import { toast } from 'react-toastify';
 
 // 타입 정의
-// interface RetroFolderRequest {
-//   retro_project_id: number;
-//   title: string;
-//   description: string;
-//   template: string;
-// }
-
-// interface ApiResponse {
-//   message: string;
-//   data: null;
-// }
-
-type TemplateType = 'kpt' | 'til' | 'css' | 'free';
+type TemplateType = 'kpt' | 'til' | 'css' | 'none';
 
 interface TemplateOption {
   id: TemplateType;
@@ -114,17 +32,14 @@ const RetroTeamFolderCreate: React.FC = () => {
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('kpt');
-  const isLoading = useState<boolean>(false);
+  // const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // 새로운 상태들
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
-  // 에러 처리 상태
-  const [toast, setToast] = useState<{
-    message: string;
-    type: 'success' | 'error' | 'warning' | 'info';
-  } | null>(null);
+
 
   // 확인 모달 상태
   const [confirmModal, setConfirmModal] = useState<{
@@ -176,23 +91,23 @@ const RetroTeamFolderCreate: React.FC = () => {
       ],
     },
     {
-      id: 'free',
-      name: '자유 형식 회고',
-      description: '자유로운 형식으로 작성하는 회고',
-      details: ['자유로운 형식으로 팀 회고를 진행합니다'],
+      id: 'none',
+      name: '자유형',
+      description: '자유로운 형식으로 회고',
+      details: ['자유로운 (질문 3개와 답 3개) 형식으로 팀 회고를 진행합니다'],
     },
-  ];
+   ];
 
   // 네트워크 상태 감지
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.warning('네트워크 연결이 끊어졌습니다');
     };
 
     window.addEventListener('online', handleOnline);
@@ -241,14 +156,6 @@ const RetroTeamFolderCreate: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [title, description, isSubmitting]);
 
-  // 토스트 표시 함수
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
-
   // 확인 모달 표시 함수
   const showConfirmModal = (
     title: string,
@@ -270,91 +177,67 @@ const RetroTeamFolderCreate: React.FC = () => {
 
       switch (status) {
         case 400:
-          showToast('error', '입력 정보를 확인해주세요');
+          toast.error('입력 정보를 확인해주세요');
           break;
         case 401:
-          showToast('error', '로그인이 필요합니다');
+          toast.error('로그인이 필요합니다');
           break;
         case 403:
-          showToast('error', '관리자 권한이 필요합니다');
+          toast.error('관리자 권한이 필요합니다');
           break;
         case 404:
-          showToast('error', '프로젝트를 찾을 수 없습니다');
+          toast.error('프로젝트를 찾을 수 없습니다');
           break;
         case 429:
-          showToast(
-            'warning',
-            '요청이 너무 많습니다. 잠시 후 다시 시도해주세요'
-          );
+          toast.warning('요청이 너무 많습니다. 잠시 후 다시 시도해주세요');
           break;
         case 500:
-          showToast(
-            'error',
-            '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요'
-          );
+          toast.error('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요');
           break;
         default:
-          showToast('error', '오류가 발생했습니다. 다시 시도해주세요');
+          toast.error('오류가 발생했습니다. 다시 시도해주세요');
       }
     } else {
-      showToast('error', '네트워크 연결을 확인해주세요');
+      toast.error('네트워크 연결을 확인해주세요');
     }
   };
 
-  // API 호출 함수
-  // const createRetroFolder = async (
-  //   data: RetroFolderRequest
-  // ): Promise<ApiResponse> => {
-  //   const response = await fetch('/api/v1/retro-folders', {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(data),
-  //   });
 
-  //   if (!response.ok) {
-  //     throw new Error(`HTTP Error: ${response.status}`);
-  //   }
-
-  //   return response.json();
-  // };
 
   // 폼 제출 핸들러
   const handleSubmit = async () => {
     if (!title.trim()) {
-      showToast('warning', '회고 폴더 제목을 입력해주세요');
+      toast.warning('회고 폴더 제목을 입력해주세요');
       return;
     }
 
     if (!projectId) {
-      showToast('error', '프로젝트 ID가 없습니다');
+      toast.error('프로젝트 ID가 없습니다');
       return;
     }
 
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.warning('네트워크 연결을 확인해주세요');
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      // const requestData: RetroFolderRequest = {
-      //   retro_project_id: parseInt(projectId),
-      //   title: title.trim(),
-      //   description: description.trim(),
-      //   template: selectedTemplate,
-      // };
+      const requestData = {
+        retroProjectId: parseInt(projectId),
+        title: title.trim(),
+        description: description.trim(),
+        template: selectedTemplate,
+      };
 
-      //const result = await createRetroFolder(requestData);
+      console.log('폴더 생성 요청 데이터:', requestData);
+      console.log('projectId:', projectId, 'type:', typeof projectId);
 
-      showToast('success', '회고 폴더가 성공적으로 생성되었습니다! 🎉');
+      await retroFolderService.create(requestData);
 
-      // 잠시 후 페이지 이동 (성공 메시지를 보여주기 위해)
-      setTimeout(() => {
-        navigate(`/projects/${projectId}/retro-folders`);
-      }, 1500);
+      navigate(`/retro-projects/${projectId}/folders`);
+    
     } catch (error) {
       console.error('Error creating retro folder:', error);
       handleApiError(error);
@@ -371,12 +254,12 @@ const RetroTeamFolderCreate: React.FC = () => {
         '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-          showToast('info', '회고 폴더 생성이 취소되었습니다');
-          navigate(`/projects/${projectId}/retro-folders`);
+          toast.info('회고 폴더 생성이 취소되었습니다');
+          navigate(`/retro-projects/${projectId}/folders`);
         }
       );
     } else {
-      navigate(`/projects/${projectId}/retro-folders`);
+      navigate(`/retro-projects/${projectId}/folders`);
     }
   };
 
@@ -386,14 +269,7 @@ const RetroTeamFolderCreate: React.FC = () => {
 
       <NetworkStatus />
 
-      {/* 토스트 알림 */}
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+
 
       {/* 확인 모달 */}
       <ConfirmModal
@@ -485,10 +361,7 @@ const RetroTeamFolderCreate: React.FC = () => {
                   if (newTitle.length <= MAX_TITLE_LENGTH) {
                     setTitle(newTitle);
                   } else {
-                    showToast(
-                      'warning',
-                      `제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`
-                    );
+                    toast.warning(`제목은 ${MAX_TITLE_LENGTH}자 이내로 입력해주세요`);
                   }
                 }}
                 placeholder='회고 폴더의 제목을 입력해주세요. ex) 6주차 회고'
@@ -514,10 +387,7 @@ const RetroTeamFolderCreate: React.FC = () => {
                     if (newDescription.length <= MAX_DESCRIPTION_LENGTH) {
                       setDescription(newDescription);
                     } else {
-                      showToast(
-                        'warning',
-                        `설명은 ${MAX_DESCRIPTION_LENGTH}자 이내로 입력해주세요`
-                      );
+                      toast.warning(`설명은 ${MAX_DESCRIPTION_LENGTH}자 이내로 입력해주세요`);
                     }
                   }}
                   placeholder='이번 회고 폴더의 목적이나 배경을 간단히 설명해주세요'

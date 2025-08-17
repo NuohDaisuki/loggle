@@ -2,6 +2,7 @@
 export interface AiRequest {
   devlogProjectId: number;
   prompt?: string; //optional
+  selectedCommitHashes: string[];
 }
 
 //AI 첫 질문/요약 생성용 아이템

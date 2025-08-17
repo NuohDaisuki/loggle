@@ -4,6 +4,7 @@ export interface DevlogPostRequest {
   title: string;
   tags: string[];
   content: string;
+  selectedCommitHashes: string[];
 }
 
 //개발일지 목록 조회용 아이템
@@ -12,7 +13,7 @@ export interface DevlogsGetItem {
   devlogId: number;
   title: string;
   tags: string[];
-  isFavorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,7 +32,7 @@ export interface DevlogDetailGetItem {
   title: string;
   tags: string[];
   content: string;
-  isFavorite: boolean;
+  favorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,4 +63,23 @@ export interface DevlogFavoriteGetResponse {
 //즐겨찾기 등록 요청
 export interface DevlogFavoritePostRequest {
   devlogId: number;
+}
+
+//커밋목록 조회 (선택용) 아이템
+export interface devlogCommitGetItem {
+  commitHash: string;
+  message: string;
+  commitDate: string;
+  repositoryName: string;
+  changedFilesCount: number;
+  used: boolean;
+}
+
+//커밋목록 조회 (선택용)
+export interface devlogCommitGetResponse {
+  message: string;
+  data: {
+    totalCommitGroups: number;
+    commits: devlogCommitGetItem[];
+  };
 }

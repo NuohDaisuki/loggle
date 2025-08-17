@@ -1,17 +1,16 @@
 services:
   frontend-blue:
-    image: registry.loggle.ideasidus.dev/frontend:master
+    image: registry.loggle.ideasidus.dev/frontend:latest
     container_name: loggle-frontend-blue
     restart: unless-stopped
     depends_on:
       - backend-blue
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
     
 
   backend-blue:
-    image: registry.loggle.ideasidus.dev/backend:master
+    image: registry.loggle.ideasidus.dev/backend:latest
     container_name: loggle-backend-blue
     restart: unless-stopped
     environment:
@@ -40,11 +39,10 @@ services:
       - ai-blue
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
 
 
   ai-blue:
-    image: registry.loggle.ideasidus.dev/ai:master
+    image: registry.loggle.ideasidus.dev/ai:latest
     container_name: loggle-ai-blue
     restart: unless-stopped
     environment:
@@ -61,14 +59,13 @@ services:
       API_V1_STR: ${PROD_API_V1_STR}
     networks:
       - production-blue-network
-      - nginx-proxy-manager_default
     
 
 networks:
   production-blue-network:
+    name: production-blue-network
     driver: bridge
     ipam:
       config:
         - subnet: 172.20.0.0/24
-  nginx-proxy-manager_default:
-    external: true
+  

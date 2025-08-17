@@ -8,60 +8,26 @@ import { SEO } from '@/components/SEO';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack } from 'react-icons/io5';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
-import { retroService, getErrorMessage } from '@/services/retroService';
+import { retroService } from '@/services/retroService';
+import { retroProjectService } from '@/services/retroProjectService';
+import { retroFolderService } from '@/services/retroFolderService';
+import { useRetroPermission } from '@/hooks/useRetroPermission';
 
 // 공통 컴포넌트 import
-import { Toast } from '@/components/retro/common/Toast';
+import { toast } from 'react-toastify';
 import { NetworkStatus } from '@/components/retro/common/NetworkStatus';
 import { RetroProgress } from '@/components/retro/common/RetroProgress';
-import { DevlogSelectModal } from '@/components/retro/common/DevlogSelectModal';
+import DevlogSelectModal from '@/components/organisms/DevlogSelectModal';
 import { RetroContentEditor } from '@/components/retro/common/RetroContentEditor';
 
 import type {
   RetroTemplate,
   Devlog,
-  ToastState,
   ConfirmModalState,
+  AIRetroContent,
 } from '@/types/retro';
-
-// 타입 정의
-interface KPTContent {
-  keep: string;
-  problem: string;
-  try: string;
-}
-
-interface TILContent {
-  today: string;
-  insight: string;
-  learned: string;
-}
-
-interface CSSContent {
-  continue: string;
-  stop: string;
-  start: string;
-}
-
-interface NONETextContent {
-  text: string;
-}
-
-interface NONEQAContent {
-  Q1: string;
-  A1: string;
-  Q2: string;
-  A2: string;
-  Q3: string;
-  A3: string;
-}
-
-type AIRetroContent =
-  | KPTContent
-  | TILContent
-  | CSSContent
-  | NONETextContent
-  | NONEQAContent;
+import type { RetroProjectDetail } from '@/types/retroProject';
+import type { RetroFolder } from '@/services/retroFolderService';
 
 const TeamCreateRetro: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +39,8 @@ const TeamCreateRetro: React.FC = () => {
 
   // 기본 정보
   const [selectedDevlogIds, setSelectedDevlogIds] = useState<number[]>([]);
-  const [folderTemplate, setFolderTemplate] = useState<RetroTemplate>('KPT');
+  const [selectedDevlogProjectId, setSelectedDevlogProjectId] = useState<number | null>(null);
+  const [folderTemplate, setFolderTemplate] = useState<RetroTemplate>('kpt');
   const retroProjectId = parseInt(projectId || '1');
   const retroFolderId = parseInt(folderId || '1');
 
@@ -88,10 +55,19 @@ const TeamCreateRetro: React.FC = () => {
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [isDevlogModalOpen, setIsDevlogModalOpen] = useState(false);
   const [devlogs, setDevlogs] = useState<Devlog[]>([]);
+  const [devlogProjects, setDevlogProjects] = useState<Array<{projectId: number; title: string; description?: string}>>([]);
   const [step, setStep] = useState<'setup' | 'generated' | 'editing'>('setup');
+  
+  // 프로젝트 및 폴더 정보
+  const [projectInfo, setProjectInfo] = useState<RetroProjectDetail | null>(null);
+  const [folderInfo, setFolderInfo] = useState<RetroFolder | null>(null);
 
-  // 에러 및 토스트
-  const [toast, setToast] = useState<ToastState | null>(null);
+  // 권한 체크 훅 사용 (회고 생성 권한 필요)
+  const { isLoading: isPermissionLoading } = useRetroPermission({
+    retroProjectId,
+    requiredPermissions: { canManageRetros: true },
+    redirectTo: `/retro-projects/${projectId}/folders/${folderId}/retros`,
+  });
 
   // 확인 모달
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
@@ -107,12 +83,12 @@ const TeamCreateRetro: React.FC = () => {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      showToast('success', '네트워크가 다시 연결되었습니다');
+      toast.success('네트워크가 다시 연결되었습니다');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      showToast('warning', '네트워크 연결이 끊어졌습니다');
+      toast.warning('네트워크 연결이 끊어졌습니다');
     };
 
     window.addEventListener('online', handleOnline);
@@ -138,24 +114,53 @@ const TeamCreateRetro: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [selectedDevlogIds]);
 
-  // 폴더 템플릿 조회
+  // 초기 데이터 로드
   useEffect(() => {
-    fetchFolderTemplate();
+    loadInitialData();
   }, [retroProjectId, retroFolderId]);
 
-  // 개발일지 목록 불러오기
+  // 초기 데이터 로드 (프로젝트, 폴더, 템플릿 정보)
+  const loadInitialData = async () => {
+    setIsLoadingTemplate(true);
+    try {
+      // 1. 프로젝트 정보 조회
+      const projectData = await retroProjectService.detail(retroProjectId);
+      setProjectInfo(projectData);
+      
+      // 2. 폴더 정보 조회
+      const folderData = await retroFolderService.detail(retroFolderId);
+      setFolderInfo(folderData);
+      
+      // 3. 폴더 템플릿 조회
+      const templateResponse = await retroService.getTemplates(
+        retroProjectId,
+        retroFolderId
+      );
+      setFolderTemplate(templateResponse.template as RetroTemplate);
+      
+    } catch (error) {
+      console.error('초기 데이터 로드 실패:', error);
+      toast.error('프로젝트 또는 폴더 정보를 불러올 수 없습니다');
+      // 기본값으로 폴백
+      setFolderTemplate('kpt');
+    } finally {
+      setIsLoadingTemplate(false);
+    }
+  };
+
+  // 개발일지 모달 열릴 때 데이터 로드
   useEffect(() => {
     if (isDevlogModalOpen) {
-      fetchDevlogs();
+      fetchDevlogProjects();
     }
   }, [isDevlogModalOpen]);
 
-  const showToast = (
-    type: 'success' | 'error' | 'warning' | 'info',
-    message: string
-  ) => {
-    setToast({ type, message });
-  };
+  // 선택된 프로젝트가 변경될 때 개발일지 목록 업데이트
+  useEffect(() => {
+    if (isDevlogModalOpen && selectedDevlogProjectId) {
+      fetchDevlogs();
+    }
+  }, [selectedDevlogProjectId, isDevlogModalOpen]);
 
   const showConfirmModal = (
     title: string,
@@ -165,40 +170,65 @@ const TeamCreateRetro: React.FC = () => {
     setConfirmModal({ isOpen: true, title, message, onConfirm });
   };
 
-  // 폴더 템플릿 조회
-  const fetchFolderTemplate = async () => {
-    setIsLoadingTemplate(true);
+
+  // 개발일지 프로젝트 목록 불러오기
+  const fetchDevlogProjects = async () => {
     try {
-      const response = await retroService.getFolderTemplate(
-        retroProjectId,
-        retroFolderId
-      );
-      setFolderTemplate(response.data.template);
+      const response = await retroService.getDevlogProjects();
+      
+      // API 응답 구조에 맞게 매핑
+      const mappedProjects = (response.data || []).map((project: any) => ({
+        projectId: project.projectId || project.devlogProjectId,
+        title: project.title,
+        description: project.description
+      }));
+      
+      setDevlogProjects(mappedProjects);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
-      // 기본값으로 폴백
-      setFolderTemplate('KPT');
-    } finally {
-      setIsLoadingTemplate(false);
+      console.error('개발일지 프로젝트 목록 로드 실패:', error);
+      toast.error('개발일지 프로젝트 목록을 불러올 수 없습니다');
     }
   };
 
   // 개발일지 목록 불러오기
   const fetchDevlogs = async () => {
+    if (!selectedDevlogProjectId) {
+      setDevlogs([]);
+      return;
+    }
+    
     try {
-      const devlogList = await retroService.fetchDevlogs(retroProjectId);
-      setDevlogs(devlogList);
+      const devlogList = await retroService.fetchDevlogsByProject(selectedDevlogProjectId);
+      
+      // 개발일지 데이터 구조 확인 및 매핑
+      const mappedDevlogs = (devlogList || []).map((devlog: any) => ({
+        id: devlog.id || devlog.devlogId || devlog.devlog_id,
+        title: devlog.title,
+        tags: devlog.tags || [],
+        createdAt: devlog.createdAt || devlog.created_at || devlog.createdDate || ''
+      }));
+
+      setDevlogs(mappedDevlogs);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      console.error('개발일지 목록 로드 실패:', error);
+      toast.error('개발일지를 불러올 수 없습니다');
     }
   };
 
   // AI 회고 초안 생성 (팀 프로젝트용)
   const generateAIRetro = async () => {
     if (!isOnline || selectedDevlogIds.length === 0) {
-      showToast('warning', '개발일지를 선택해주세요');
+      toast.warning('개발일지를 선택해주세요');
+      return;
+    }
+
+    // null 값 필터링 및 디버깅
+    const validDevlogIds = selectedDevlogIds.filter(id => id !== null && id !== undefined);
+    // console.log('원본 selectedDevlogIds:', selectedDevlogIds);
+    // console.log('필터링된 validDevlogIds:', validDevlogIds);
+    
+    if (validDevlogIds.length === 0) {
+      toast.warning('유효한 개발일지를 선택해주세요');
       return;
     }
 
@@ -207,16 +237,18 @@ const TeamCreateRetro: React.FC = () => {
       const request = {
         retroProjectId,
         retroFolderId,
-        devlogIds: selectedDevlogIds,
+        devlogIds: validDevlogIds,
       };
 
-      const aiRetro = await retroService.generateAIRetro(request);
-      setAiRetroContent(aiRetro);
+      const response = await retroService.generateAIRetro(request);
+      console.log('AI 회고 생성 응답:', response);
+      console.log('AI 회고 content:', response.content);
+      console.log('템플릿:', folderTemplate);
+      setAiRetroContent(response.content);
       setStep('generated');
-      showToast('success', 'AI 회고 초안이 생성되었습니다! 🎉');
+      toast.success('AI 회고 초안이 생성되었습니다! 🎉');
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      toast.error('AI 회고 생성에 실패했습니다');
     } finally {
       setIsLoadingAI(false);
     }
@@ -227,7 +259,7 @@ const TeamCreateRetro: React.FC = () => {
     if (!aiRetroContent || isSubmitting) return;
 
     if (!isOnline) {
-      showToast('warning', '네트워크 연결을 확인해주세요');
+      toast.warning('네트워크 연결을 확인해주세요');
       return;
     }
 
@@ -240,11 +272,10 @@ const TeamCreateRetro: React.FC = () => {
       };
 
       await retroService.saveRetro(request);
-      showToast('success', '회고가 저장되었습니다! 🎉');
-      navigate('/retro');
+      toast.success('회고가 저장되었습니다! 🎉');
+      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      showToast('error', errorMessage);
+      toast.error('회고 저장에 실패했습니다');
     } finally {
       setIsSubmitting(false);
     }
@@ -257,12 +288,12 @@ const TeamCreateRetro: React.FC = () => {
         '작성 중인 내용이 있습니다. 정말 나가시겠습니까?',
         () => {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-          showToast('info', '회고 작성이 취소되었습니다');
-          navigate('/retro');
+          toast.info('회고 작성이 취소되었습니다');
+          navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
         }
       );
     } else {
-      navigate('/retro');
+      navigate(`/retro-projects/${projectId}/folders/${folderId}/retros`);
     }
   };
 
@@ -277,15 +308,15 @@ const TeamCreateRetro: React.FC = () => {
   // 템플릿 표시를 위한 라벨
   const getTemplateLabel = (template: RetroTemplate) => {
     const templates = {
-      KPT: 'KPT (Keep, Problem, Try)',
-      TIL: 'TIL (Today I Learned)',
-      CSS: 'CSS (Continue, Stop, Start)',
+      kpt: 'kpt (keep, problem, try)',
+      til: 'til (today i learned)',
+      css: 'css (continue, stop, start)',
       NONE: '자유형',
     };
     return templates[template] || template;
   };
 
-  if (isLoadingTemplate) {
+  if (isLoadingTemplate || isPermissionLoading) {
     return <LoadingScreen type='initial' />;
   }
 
@@ -295,13 +326,7 @@ const TeamCreateRetro: React.FC = () => {
 
       <NetworkStatus />
 
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}
@@ -314,12 +339,7 @@ const TeamCreateRetro: React.FC = () => {
         confirmColor='primary'
       />
 
-      <DevlogSelectModal
-        isOpen={isDevlogModalOpen}
-        onClose={() => setIsDevlogModalOpen(false)}
-        onConfirm={(ids) => setSelectedDevlogIds(ids)}
-        devlogs={devlogs}
-      />
+
 
       <SEO title='팀 회고 작성 | Loggle' description='팀 회고를 작성하세요.' />
 
@@ -400,45 +420,85 @@ const TeamCreateRetro: React.FC = () => {
 
           {/* 메인 폼 */}
           <div className='bg-base-white rounded-xl p-6 shadow-sm'>
-            {step === 'setup' && (
-              <div className='space-y-6'>
-                {/* 관리자가 설정한 템플릿 표시 */}
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-4'>
-                    회고 템플릿
-                  </label>
-                  <div className='p-4 border border-base-muted rounded-lg bg-blue-50'>
-                    <div className='flex items-center'>
-                      <div className='w-5 h-5 rounded-full border-2 border-primary bg-primary mr-3'>
-                        <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
-                      </div>
-                      <div>
-                        <h3 className='font-medium text-base-foreground'>
-                          {getTemplateLabel(folderTemplate)}
-                        </h3>
-                        <p className='text-sm text-base-muted'>
-                          관리자가 설정한 템플릿입니다 (수정 불가)
-                        </p>
+                         {step === 'setup' && (
+               <div className='space-y-6'>
+                 {/* 폴더 정보 */}
+                 <div>
+                   <label className='block text-base font-medium text-base-foreground mb-4'>
+                     위치 정보
+                   </label>
+                   <div className='p-4 border border-base-muted rounded-lg bg-base-muted-30'>
+                     <div className='space-y-3'>
+                       <div className='flex items-center justify-between'>
+                         <div className='flex-1'>
+                           <div className='text-sm text-base-muted mb-1'>
+                             회고 프로젝트
+                           </div>
+                           <div className='font-medium text-base-foreground'>
+                             {projectInfo?.title || `프로젝트 ${retroProjectId}`}
+                           </div>
+                         </div>
+                         
+                         <div className='flex items-center gap-2 text-base-muted mx-4'>
+                           <span>→</span>
+                         </div>
+                         
+                         <div className='flex-1'>
+                           <div className='text-sm text-base-muted mb-1'>
+                             회고 폴더
+                           </div>
+                           <div className='font-medium text-base-foreground'>
+                             {folderInfo?.title || `폴더 ${retroFolderId}`}
+                           </div>
+                         </div>
+                       </div>
+                       
+                       {folderInfo?.description && (
+                         <div className='pt-2 border-t border-base-muted'>
+                           <p className='text-sm text-base-muted'>
+                             회고 폴더 상세설명 : {folderInfo.description}
+                           </p>
+                         </div>
+                       )}
+                       
+                       <div className='pt-3 border-t border-base-muted'>
+                         <div className='flex items-start gap-2'>
+                            <p className='text-sm text-base-muted mt-1'>
+                              회고 제목은 "{'{'}닉네임{'}'}의 회고" 형태로 자동 생성됩니다
+                            </p>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+
+                  {/* 관리자가 설정한 템플릿 표시 */}
+                  <div>
+                    <label className='block text-base font-medium text-base-foreground mb-4'>
+                      회고 템플릿
+                    </label>
+                    <div className='p-4 border border-base-muted rounded-lg bg-blue-50'>
+                      <div className='flex items-center'>
+                        <div className='w-5 h-5 rounded-full border-2 border-primary bg-primary mr-3'>
+                          <div className='w-full h-full rounded-full bg-white scale-[0.4]'></div>
+                        </div>
+                        <div>
+                          <h3 className='font-medium text-base-foreground'>
+                            {getTemplateLabel(folderTemplate)}
+                          </h3>
+                          <p className='text-sm text-base-muted'>
+                            관리자가 설정한 템플릿입니다 (수정 불가)
+                          </p>
+                        </div>
                       </div>
                     </div>
+                    <div className='mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg'>
+                      <p className='text-sm text-yellow-700'>
+                        <strong>📝 안내:</strong> 폴더 생성 후에는 템플릿을 수정할 수 없습니다. 
+                        기존 회고의 일관성을 유지하기 위해 템플릿 변경이 제한됩니다.
+                      </p>
+                    </div>
                   </div>
-                </div>
-
-                {/* 폴더 정보 */}
-                <div>
-                  <label className='block text-base font-medium text-base-foreground mb-2'>
-                    폴더 정보
-                  </label>
-                  <div className='p-4 border border-base-muted rounded-lg bg-base-muted-30'>
-                    <p className='text-sm text-base-muted'>
-                      프로젝트 ID: {retroProjectId} | 폴더 ID: {retroFolderId}
-                    </p>
-                    <p className='text-sm text-base-muted mt-1'>
-                      회고 제목은 "{'{'}닉네임{'}'}의 회고" 형태로 자동
-                      생성됩니다
-                    </p>
-                  </div>
-                </div>
 
                 {/* 개발일지 선택 */}
                 <div>
@@ -485,34 +545,50 @@ const TeamCreateRetro: React.FC = () => {
                   <h3 className='font-medium text-base-foreground mb-2'>
                     회고 요약
                   </h3>
-                  <div className='space-y-2 text-sm'>
-                    <p>
-                      <span className='font-medium'>프로젝트 타입:</span> 팀
-                      프로젝트
-                    </p>
-                    <p>
-                      <span className='font-medium'>폴더 ID:</span>{' '}
-                      {retroFolderId}
-                    </p>
-                    <p>
-                      <span className='font-medium'>템플릿:</span>{' '}
-                      {getTemplateLabel(folderTemplate)}
-                    </p>
-                    <p>
-                      <span className='font-medium'>선택된 개발일지:</span>{' '}
-                      {selectedDevlogIds.length}개
-                    </p>
-                    <p>
-                      <span className='font-medium'>제목:</span> 자동 생성 ("
-                      {'{'}닉네임{'}'}의 회고")
-                    </p>
-                  </div>
+                                     <div className='space-y-2 text-sm'>
+                     <p>
+                       <span className='font-medium'>프로젝트:</span>{' '}
+                       {projectInfo?.title || `프로젝트 ${retroProjectId}`}
+                     </p>
+                     <p>
+                       <span className='font-medium'>폴더:</span>{' '}
+                       {folderInfo?.title || `폴더 ${retroFolderId}`}
+                     </p>
+                     <p>
+                       <span className='font-medium'>템플릿:</span>{' '}
+                       {getTemplateLabel(folderTemplate)}
+                     </p>
+                     <p>
+                       <span className='font-medium'>선택된 개발일지:</span>{' '}
+                       {selectedDevlogIds.length}개
+                     </p>
+                     <p>
+                       <span className='font-medium'>제목:</span> 자동 생성 ("
+                       {'{'}닉네임{'}'}의 회고")
+                     </p>
+                   </div>
                 </div>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* 개발일지 선택 모달 */}
+      <DevlogSelectModal
+        isOpen={isDevlogModalOpen}
+        onClose={() => setIsDevlogModalOpen(false)}
+        isTeamMode={true}
+        devlogProjects={devlogProjects}
+        selectedDevlogProjectId={selectedDevlogProjectId}
+        setSelectedDevlogProjectId={setSelectedDevlogProjectId}
+        devlogs={devlogs}
+        selectedDevlogIds={selectedDevlogIds}
+        setSelectedDevlogIds={setSelectedDevlogIds}
+        onConfirm={() => {
+          // 모달 닫기만 처리 (onClose에서 처리됨)
+        }}
+      />
     </>
   );
 };

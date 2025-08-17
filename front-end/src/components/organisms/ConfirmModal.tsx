@@ -12,6 +12,7 @@ interface ConfirmModalProps {
   confirmText?: string;
   cancelText?: string;
   confirmColor?: 'primary' | 'muted' | 'secondary' | 'tertiary';
+  confirmHoverColor?: 'red' | 'blue' | 'green';
   children?: React.ReactNode; 
 }
 
@@ -24,6 +25,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmText = '확인',
   cancelText = '취소',
   confirmColor = 'primary',
+  confirmHoverColor,
   children
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -173,6 +175,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             width='fit'
             color={confirmColor}
             onClick={handleConfirm}
+            className={confirmHoverColor === 'red' ? 'hover:bg-red-500 hover:text-white' : ''}
           >
             {confirmText}
           </Button>

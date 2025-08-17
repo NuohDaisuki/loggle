@@ -79,10 +79,10 @@ pipeline {
                             set -eu
                             docker build -t ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER} \
                             --build-arg VITE_GOOGLE_CLIENT_ID=\"${VITE_GOOGLE_CLIENT_ID}\" \
-                            --build-arg VITE_GOOGLE_REDIRECT_URI=\" ${VITE_GOOGLE_REDIRECT_URI}\" \
-                            --build-arg VITE_GOOGLE_LOGIN_URL=\" ${VITE_GOOGLE_LOGIN_URL}\" \
-                            --build-arg VITE_API_URL=\" ${VITE_API_URL}\" \
-                            --build-arg VITE_USE_MSW=\" ${VITE_USE_MSW}\" \
+                            --build-arg VITE_GOOGLE_REDIRECT_URI=\"${VITE_GOOGLE_REDIRECT_URI}\" \
+                            --build-arg VITE_GOOGLE_LOGIN_URL=\"${VITE_GOOGLE_LOGIN_URL}\" \
+                            --build-arg VITE_API_URL=\"${VITE_API_URL}\" \
+                            --build-arg VITE_USE_MSW=\"${VITE_USE_MSW}\" \
                             -f ./front-end/Dockerfile ./front-end
                         """
                     }
@@ -110,14 +110,12 @@ pipeline {
             when { expression { env.DEPLOY_ENV_NAME } }
             steps {
                 script {
-                    withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
-                        sh "echo \"$DOCKER_PASSWORD\" | docker login -u \"$DOCKER_USERNAME\" --password-stdin ${DOCKER_REGISTRY}"
+                    // [개선] Jenkins Docker Pipeline 플러그인의 withRegistry 헬퍼를 사용하여 더 안전하고 간결하게 로그인합니다.
+                    docker.withRegistry("https://${DOCKER_REGISTRY}", 'docker-registry-auth') {
+                        sh "docker push ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER}"
+                        sh "docker push ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER}"
+                        sh "docker push ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER}"
                     }
-                    sh """
-                        docker push ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER}
-                        docker push ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER}
-                        docker push ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER}
-                    """
                 }
             }
         }
@@ -128,17 +126,16 @@ pipeline {
                 script {
                     // 1. 이미지 태깅 및 푸시
                     echo "Tagging images with '${env.IMAGE_TAG}' and pushing..."
-                    withCredentials([usernamePassword(credentialsId: 'docker-registry-auth', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
-                        sh "echo \"$DOCKER_PASSWORD\" | docker login -u \"$DOCKER_USERNAME\" --password-stdin ${DOCKER_REGISTRY}"
+                    docker.withRegistry("https://${DOCKER_REGISTRY}", 'docker-registry-auth') {
+                        sh """
+                            docker tag ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER} ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
+                            docker push ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
+                            docker tag ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER} ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
+                            docker push ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
+                            docker tag ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER} ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
+                            docker push ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
+                        """
                     }
-                    sh """
-                        docker tag ${DOCKER_REGISTRY}/frontend:${BUILD_NUMBER} ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
-                        docker push ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
-                        docker tag ${DOCKER_REGISTRY}/backend:${BUILD_NUMBER} ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
-                        docker push ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
-                        docker tag ${DOCKER_REGISTRY}/ai:${BUILD_NUMBER} ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
-                        docker push ${DOCKER_REGISTRY}/ai:${IMAGE_TAG}
-                    """
 
                     // 2. 브랜치에 따라 다른 배포 방식 실행
                     if (env.BRANCH_RESOLVED == 'master') {
@@ -159,12 +156,8 @@ pipeline {
                             string(credentialsId: 'production-jwt-refresh-expiration', variable: 'PROD_JWT_REFRESH_EXPIRATION'),
                             string(credentialsId: 'production-front-base-url', variable: 'PROD_FRONT_BASE_URL'),
                             string(credentialsId: 'production-front-redirect-uri', variable: 'PROD_FRONT_REDIRECT_URI'),
-                            string(credentialsId: 'production-ai-api-commit-fetch-url', variable: 'PROD_AI_API_COMMIT_FETCH_URL'),
-                            string(credentialsId: 'production-ai-api-report-url', variable: 'PROD_AI_API_REPORT_URL'),
-                            string(credentialsId: 'production-ai-api-question-url', variable: 'PROD_AI_API_QUESTION_URL'),
                             string(credentialsId: 'production-invite-secret-key', variable: 'PROD_INVITE_SECRET_KEY'),
                             string(credentialsId: 'production-invite-expiration', variable: 'PROD_INVITE_EXPIRATION'),
-                            // --- AI 서비스 관련 Credentials 추가 ---
                             string(credentialsId: 'production-openai-api-key', variable: 'PROD_OPENAI_API_KEY'),
                             string(credentialsId: 'production-openai-api-base', variable: 'PROD_OPENAI_API_BASE'),
                             string(credentialsId: 'production-github-api-base', variable: 'PROD_GITHUB_API_BASE'),
@@ -177,20 +170,18 @@ pipeline {
                             string(credentialsId: 'production-days-to-collect', variable: 'PROD_DAYS_TO_COLLECT'),
                             string(credentialsId: 'production-api-v1-str', variable: 'PROD_API_V1_STR')
                         ]) {
-                            sh "chmod +x ./infra/ci-cd/deploy.sh"
+                            // [수정] deploy.sh 스크립트의 정확한 경로로 수정합니다.
+                            sh "chmod +x ./infra/ci-cd/apps/production/deploy.sh"
                             sh "./infra/ci-cd/apps/production/deploy.sh"
                         }
                     } else if (env.BRANCH_RESOLVED == 'staging') {
                         echo "Deploying applications to Staging environment..."
-                        // Staging 배포에 필요한 모든 Credentials를 로드
+                        // Staging 배포에 필요한 모든 Credentials를 로드합니다.
                         withCredentials([
                             string(credentialsId: 'staging-postgres-user', variable: 'STAGING_POSTGRES_USER'),
                             string(credentialsId: 'staging-postgres-password', variable: 'STAGING_POSTGRES_PASSWORD'),
                             string(credentialsId: 'staging-postgres-db-name', variable: 'STAGING_POSTGRES_DB_NAME'),
                             string(credentialsId: 'staging-redis-password', variable: 'STAGING_REDIS_PASSWORD'),
-                            // string(credentialsId: 'staging-postgres-full-url', variable: 'STAGING_POSTGRES_FULL_URL'),
-                            // string(credentialsId: 'staging-redis-host', variable: 'STAGING_REDIS_HOST'),
-                            // string(credentialsId: 'staging-redis-port', variable: 'STAGING_REDIS_PORT'),
                             string(credentialsId: 'staging-google-client-id', variable: 'STAGING_GOOGLE_CLIENT_ID'),
                             string(credentialsId: 'staging-google-client-password', variable: 'STAGING_GOOGLE_CLIENT_PASSWORD'),
                             string(credentialsId: 'staging-jwt-secret-key', variable: 'STAGING_JWT_SECRET_KEY'),
@@ -198,13 +189,8 @@ pipeline {
                             string(credentialsId: 'staging-jwt-refresh-expiration', variable: 'STAGING_JWT_REFRESH_EXPIRATION'),
                             string(credentialsId: 'staging-front-base-url', variable: 'STAGING_FRONT_BASE_URL'),
                             string(credentialsId: 'staging-front-redirect-uri', variable: 'STAGING_FRONT_REDIRECT_URI'),
-                            // string(credentialsId: 'staging-ai-api-commit-fetch-url', variable: 'STAGING_AI_API_COMMIT_FETCH_URL'),
-                            // string(credentialsId: 'staging-ai-api-report-url', variable: 'STAGING_AI_API_REPORT_URL'),
-                            // string(credentialsId: 'staging-ai-api-question-url', variable: 'STAGING_AI_API_QUESTION_URL'),
-                            // string(credentialsId: 'staging-ai-api-markdown-url', variable: 'STAGING_AI_API_MARKDOWN_URL'),
                             string(credentialsId: 'staging-invite-secret-key', variable: 'STAGING_INVITE_SECRET_KEY'),
                             string(credentialsId: 'staging-invite-expiration', variable: 'STAGING_INVITE_EXPIRATION'),
-                            // --- AI 서비스 관련 Credentials 추가 ---
                             string(credentialsId: 'staging-openai-api-key', variable: 'STAGING_OPENAI_API_KEY'),
                             string(credentialsId: 'staging-openai-api-base', variable: 'STAGING_OPENAI_API_BASE'),
                             string(credentialsId: 'staging-github-api-base', variable: 'STAGING_GITHUB_API_BASE'),
@@ -217,8 +203,13 @@ pipeline {
                             string(credentialsId: 'staging-days-to-collect', variable: 'STAGING_DAYS_TO_COLLECT'),
                             string(credentialsId: 'staging-api-v1-str', variable: 'STAGING_API_V1_STR')
                         ]) {
+                            // [개선] Staging 배포 시 pull, down, up을 순서대로 실행하여 안정성을 확보합니다.
                             dir('./infra/ci-cd/apps/staging') {
-                                sh "docker compose -f docker-compose.staging.yml up -d"
+                                sh """
+                                    docker compose -f docker-compose.staging.yml pull
+                                    docker compose -f docker-compose.staging.yml down --remove-orphans
+                                    docker compose -f docker-compose.staging.yml up -d
+                                """
                             }
                         }
                     }
@@ -233,8 +224,8 @@ pipeline {
                 if (env.DEPLOY_ENV_NAME) {
                     withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                         mattermostSend(
-                            color: '#00FF00',
-                            message: "✅ *빌드 성공* (${env.DEPLOY_ENV_NAME})\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n브랜치: `${env.BRANCH_RESOLVED}`\n자세히 보기: `${env.BUILD_URL}`",
+                            color: '#2A924A', // Green
+                            message: "✅ **SUCCESS**: `${env.JOB_NAME}` 빌드 성공! (Branch: `${env.BRANCH_RESOLVED}`, Build: `${env.BUILD_NUMBER}`)",
                             endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }
@@ -246,8 +237,8 @@ pipeline {
                 if (env.DEPLOY_ENV_NAME) {
                     withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                         mattermostSend(
-                            color: '#FF0000',
-                            message: "❌ *빌드 실패* (${env.DEPLOY_ENV_NAME})\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n브랜치: `${env.BRANCH_RESOLVED}`\n자세히 보기: `${env.BUILD_URL}`",
+                            color: '#C91E1E', // Red
+                            message: "❌ **FAILURE**: `${env.JOB_NAME}` 빌드 실패. (Branch: `${env.BRANCH_RESOLVED}`, Build: `${env.BUILD_NUMBER}`)\n[빌드 로그 보기](${env.BUILD_URL})",
                             endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }
@@ -259,8 +250,8 @@ pipeline {
                 if (env.DEPLOY_ENV_NAME) {
                     withCredentials([string(credentialsId: 'mattermost-webhook-url', variable: 'MATTERMOST_WEBHOOK_URL')]) {
                         mattermostSend(
-                            color: '#808080',
-                            message: "🚫 *빌드 중단* (${env.DEPLOY_ENV_NAME})\n프로젝트: `${env.JOB_NAME}`\n빌드 번호: `${env.BUILD_NUMBER}`\n브랜치: `${env.BRANCH_RESOLVED}`\n자세히 보기: `${env.BUILD_URL}`",
+                            color: '#808080', // Gray
+                            message: "🚫 **ABORTED**: `${env.JOB_NAME}` 빌드 중단. (Branch: `${env.BRANCH_RESOLVED}`, Build: `${env.BUILD_NUMBER}`)\n[빌드 로그 보기](${env.BUILD_URL})",
                             endpoint: MATTERMOST_WEBHOOK_URL
                         )
                     }

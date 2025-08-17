@@ -9,23 +9,20 @@ import DevLogList from '@/components/organisms/DevLogListProps';
 import { Button } from '@/components/atoms/Button'; // 버튼 import 추가
 import { userService } from '@/services/userService';
 import { devlogService } from '@/services/devlogService';
-import type { DevlogsGetItem } from '@/types/devlog';
-// import useProjectStore from '@/store/useProjectStore';
 import useStampStore from '@/store/useStampStore';
 import useUserStore from '@/store/useUserStore';
 import { useNavigate } from 'react-router-dom'; //페이지 이동 네비게이터
-// import { projectService } from '@/services/projectService';
 import { gitService } from '@/services/gitService';
 import type { GitGetItem } from '@/types/git';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
+import useDevlogStore from '@/store/useDevlogStore';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const Home = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // 프로젝트 목록 상태
-  // const { projects, setProjects } = useProjectStore();
   // 개발일지 목록 상태
-  const [logs, setLogs] = useState<DevlogsGetItem[]>([]);
+  const { devlogs, setDevlogs } = useDevlogStore();
   // 고양이 발바닥 도장 목록 상태
   const { stamps, setStamps } = useStampStore();
   // 사용자 정보 상태
@@ -47,31 +44,17 @@ const Home = () => {
 
   //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
   useEffect(() => {
-    if (!logs || logs.length === 0) {
+    if (!devlogs || devlogs.length === 0) {
       devlogService.getDevlogs(
         (data) => {
-          setLogs(data);
+          setDevlogs(data);
         },
         (error) => {
           console.error('개발일지 목록 조회 실패:', error);
         }
       );
     }
-  }, []); // 의존성 배열을 빈 배열로 변경
-
-  // //프로젝트 목록이 zustand에 없다면 프로젝트 목록 조회 api 호출
-  // useEffect(() => {
-  //   if (!projects) {
-  //     projectService.getProjects(
-  //       (data) => {
-  //         setProjects(data);
-  //       },
-  //       (error) => {
-  //         console.error('프로젝트 목록 조회 실패:', error);
-  //       }
-  //     );
-  //   }
-  // }, [projects]);
+  }, []); // 의존성 배열을 빈 배열로 변경: 빈 배열로 변경하면 컴포넌트가 마운트될 때만 실행되도록 함
 
   //고양이 발바닥 도장 목록이 zustand에 없다면 고양이 발바닥 도장 목록 조회 api 호출
   useEffect(() => {
@@ -125,52 +108,11 @@ const Home = () => {
         })
         .catch((err) => {
           console.error('사용자 정보 조회 실패:', err);
-          // 로그인이 필요한 경우 로그인 페이지로 이동
-          navigate('/login');
+          // 로그인이 필요한 경우 랜딩 페이지로 이동
+          navigate('/landing');
         });
     }
   }, [userInfo, setUserInfo, navigate]);
-
-  // 즐겨찾기 토글
-  const handleToggleFavorite = (devlogId: number) => {
-    if (!logs || logs.length === 0) return;
-    const log = logs.find(l => l.devlogId === devlogId);
-    if (!log) return;
-
-    if (log.isFavorite) {
-      // 즐겨찾기 제거
-      devlogService.deleteFavorite(
-        devlogId,
-        () => {
-          console.log('즐겨찾기 제거 성공');
-          setLogs(prev => 
-            prev.map(l => 
-              l.devlogId === devlogId ? { ...l, isFavorite: false } : l
-            )
-          );
-        },
-        (error) => {
-          console.error('즐겨찾기 제거 실패:', error);
-        }
-      );
-    } else {
-      // 즐겨찾기 추가
-      devlogService.postFavorite(
-        devlogId,
-        () => {
-          console.log('즐겨찾기 추가 성공');
-          setLogs(prev => 
-            prev.map(l => 
-              l.devlogId === devlogId ? { ...l, isFavorite: true } : l
-            )
-          );
-        },
-        (error) => {
-          console.error('즐겨찾기 추가 실패:', error);
-        }
-      );
-    }
-  };
 
   // 개발일지 선택 핸들러
   const handleDevLogSelect = (devlogId: number) => {
@@ -182,11 +124,11 @@ const Home = () => {
   const [page, setPage] = useState(1);
   const logsPerPage = 5; // 페이지당 5개씩 보여주도록 변경
   const pagedLogs = useMemo(() => {
-    if (!logs || logs.length === 0) return [];
+    if (!devlogs || devlogs.length === 0) return [];
     const startIdx = (page - 1) * logsPerPage;
-    return logs.slice(startIdx, startIdx + logsPerPage);
-  }, [logs, page]);
-  const totalPages = Math.ceil((logs?.length || 0) / logsPerPage);
+    return devlogs.slice(startIdx, startIdx + logsPerPage);
+  }, [devlogs, page]);
+  const totalPages = Math.ceil((devlogs?.length || 0) / logsPerPage);
 
   // 토큰 등록 모달 확인 버튼 클릭 핸들러
   const handleTokenModalConfirm = () => {
@@ -227,6 +169,9 @@ const Home = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   개발일지 대시보드
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>
@@ -295,7 +240,6 @@ const Home = () => {
                     <DevLogList
                       logs={pagedLogs}
                       onSelect={handleDevLogSelect}
-                      onToggleFavorite={handleToggleFavorite}
                     />
                   )}
 

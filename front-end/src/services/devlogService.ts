@@ -10,6 +10,7 @@ import type {
   DevlogDetailGetResponse,
   DevlogPutRequest,
   DevlogFavoriteGetResponse,
+  devlogCommitGetResponse,
 } from '@/types/devlog';
 import type {
   AiRequest,
@@ -44,7 +45,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -87,7 +88,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -128,7 +129,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -163,7 +164,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -201,7 +202,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -237,7 +238,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -272,7 +273,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -306,7 +307,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -341,7 +342,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -375,7 +376,7 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
@@ -409,7 +410,44 @@ export const devlogService = {
           }
 
           if (error.response?.status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/landing';
+          } else {
+            // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
+            console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);
+          }
+
+          fail(error.response?.data);
+        }
+
+        throw error;
+      });
+  },
+
+  /**
+   * 커밋목록 조회 (선택용)
+   * @param success - 성공 시 콜백 함수
+   * @param fail - 실패 시 콜백 함수
+   */
+  getCommitList: (
+    devlogProjectId: number,
+    success: (data: devlogCommitGetResponse) => void,
+    fail: (error: ApiErrorResponse) => void
+  ) => {
+    axiosInstance
+      .get<devlogCommitGetResponse>(`/devlogs/commits/selection?devlogProjectId=${devlogProjectId}`)
+      .then((response) => {
+        success(response.data);
+      })
+      .catch((error) => {
+        // console.error('Error occurred:', error);
+        if (axios.isAxiosError(error)) {
+          if (error.code === 'ERR_NETWORK') {
+            // console.error('서버에 연결할 수 없습니다.');
+            throw new Error('서버 연결 실패');
+          }
+
+          if (error.response?.status === 401) {
+            window.location.href = '/landing';
           } else {
             // window.location.href = '/error'; // 에러 페이지로 리다이렉트 방지
             console.log(`HTTP ${error.response?.status} 에러 - 에러를 상위로 전파`);

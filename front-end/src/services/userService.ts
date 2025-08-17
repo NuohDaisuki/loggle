@@ -23,7 +23,7 @@ export const userService = {
         if (error.response) {
           switch (error.response.status) {
             case 401:
-              window.location.href = '/login';
+              window.location.href = '/landing';
               break;
             default:
               // console.error('Error occurred:', error);
@@ -97,7 +97,7 @@ export const userService = {
           switch (error.response.status) {
             case 401:
               console.log('401 에러 - 로그인 페이지로 이동');
-              window.location.href = '/login';
+              window.location.href = '/landing';
               break;
             default:
               // window.location.href = '/error'; // 이 줄을 주석 처리

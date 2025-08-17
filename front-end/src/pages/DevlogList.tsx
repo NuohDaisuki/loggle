@@ -6,17 +6,19 @@ import { IoIosArrowBack, IoIosArrowForward, IoMdMenu } from 'react-icons/io';
 import DevlogTable from '@/components/organisms/DevlogTable';
 import { SmallSearchInput } from '@/components/atoms/Input';
 import { Button } from '@/components/atoms/Button';
+import { Icon } from '@/components/atoms/Icon';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { devlogService } from '@/services/devlogService';
-import type { DevlogsGetItem } from '@/types/devlog';
 import { useNavigate } from 'react-router-dom';
+import useDevlogStore from '@/store/useDevlogStore';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const DevlogList = () => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // ✅ 개발일지 데이터
-  const [devlogs, setDevlogs] = useState<DevlogsGetItem[]>([]);
+  const { devlogs, setDevlogs } = useDevlogStore();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,39 +30,39 @@ const DevlogList = () => {
 
   // ✅ 필터 상태
   const [, setAvailableTags] = useState<string[]>([]);
+  const [showFavoriteList, setShowFavoriteList] = useState(false);
 
-  // 개발일지 목록 API 호출
-  useEffect(() => {
-    setIsLoading(true);
-    setError(null);
+  // ✅ 즐겨찾기 개수 표시용
+  const favoriteCount = useMemo(() => {
+    return (devlogs ?? []).filter(d => d.favorite).length;
+  }, [devlogs]);
 
-    devlogService.getDevlogs(
-      (data) => {
-        console.log('개발일지 목록 로드 성공:', data);
-        if (!data || !Array.isArray(data)) {
-          console.warn('개발일지 데이터가 올바르지 않습니다:', data);
-          setDevlogs([]);
-          setIsLoading(false);
-          return;
-        }
-        setDevlogs(data);
-        
-        // 사용 가능한 태그 추출
-        const tags = new Set<string>();
-        data.forEach(devlog => {
-          devlog.tags.forEach(tag => tags.add(tag));
-        });
-        setAvailableTags(Array.from(tags).sort());
-        
-        setIsLoading(false);
-      },
-      (error) => {
-        console.error('개발일지 목록 로드 실패:', error);
-        setError('개발일지 목록을 불러오는데 실패했습니다.');
-        setIsLoading(false);
+  //개발일지 목록이 zustand에 없다면 개발일지 목록 조회 api 호출
+    useEffect(() => {
+      if (!devlogs || devlogs.length === 0) {
+        setIsLoading(true);
+        setError(null);
+
+        devlogService.getDevlogs(
+          (data) => {
+            console.log('개발일지 목록 로드 성공:', data);
+            setDevlogs(data);
+            // 사용 가능한 태그 추출
+            const tags = new Set<string>();
+            data.forEach(devlog => {
+              devlog.tags.forEach(tag => tags.add(tag));
+            });
+            setAvailableTags(Array.from(tags).sort());
+            setIsLoading(false);
+          },
+          (error) => {
+            console.error('개발일지 목록 조회 실패:', error);
+            setError('개발일지 목록을 불러오는데 실패했습니다.');
+            setIsLoading(false);
+          }
+        );
       }
-    );
-  }, []);
+    }, []); // 의존성 배열을 빈 배열로 변경: 빈 배열로 변경하면 컴포넌트가 마운트될 때만 실행되도록 함
 
   // ✅ 검색 + 정렬 필터 적용
   const filteredDevlogs = useMemo(() => {
@@ -76,6 +78,11 @@ const DevlogList = () => {
       );
     }
 
+    // 즐겨찾기 필터
+    if (showFavoriteList) {
+      result = result.filter((devlog) => devlog.favorite);
+    }
+
     // 정렬
     result = [...result].sort((a, b) => {
       const dateA = new Date(a.createdAt ?? 0).getTime();
@@ -84,7 +91,7 @@ const DevlogList = () => {
     });
 
     return result;
-  }, [devlogs, searchTerm, sortOrder]);
+  }, [devlogs, searchTerm, sortOrder, showFavoriteList]);
 
   // ✅ 페이지네이션
   const [page, setPage] = useState(1);
@@ -111,7 +118,25 @@ const DevlogList = () => {
 
   // 즐겨찾기 토글 핸들러
   const handleToggleFavorite = (devlogId: number) => {
-    // TODO: 즐겨찾기 API 호출 구현
+    if(devlogs.find(devlog => devlog.devlogId === devlogId)?.favorite) {
+      devlogService.deleteFavorite(devlogId,
+        () => {
+          console.log('즐겨찾기 토글 성공');
+        },
+        (error) => {
+          console.error('즐겨찾기 토글 실패:', error);
+        }
+      );
+    } else {
+      devlogService.postFavorite(devlogId,
+        () => {
+          console.log('즐겨찾기 토글 성공');
+        },
+        (error) => {
+          console.error('즐겨찾기 토글 실패:', error);
+        }
+      );
+    }
     console.log('즐겨찾기 토글:', devlogId);
   };
 
@@ -151,6 +176,9 @@ const DevlogList = () => {
                   개발일지 대시보드
                 </h1>
               </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
+              </div>
             </div>
           </div>
 
@@ -158,12 +186,38 @@ const DevlogList = () => {
           <div className='flex-1 overflow-y-auto px-4 lg:px-8 py-6 space-y-6'>
             <section className='bg-white rounded-2xl shadow-sm border border-gray-100 p-6'>
               {/* 타이틀 + 검색창 + 정렬 */}
-              <div className='flex items-center justify-between mb-4'>
+              <div className='flex items-center justify-between mb-4 flex-wrap'>
                 <h2 className='text-lg font-medium text-gray-800 flex items-center gap-2'>
                   <div className='w-1 h-6 bg-stone-600 rounded-full'></div>
                   개발일지 목록
                 </h2>
-                <div className='flex items-center gap-2'>
+                <div className='flex items-center gap-2 flex-wrap'>
+                  {/* 즐겨찾기 버튼 (알약 스타일 + 카운트) */}
+                  <Button
+                    variant="toggle"
+                    onClick={() => {
+                      setShowFavoriteList((prev) => !prev);
+                      setPage(1);
+                    }}
+                    active={showFavoriteList}
+                    aria-pressed={showFavoriteList}
+                    className="flex items-center gap-2"
+                  >
+                    <Icon
+                      name={showFavoriteList ? 'starFilled' : 'star'}
+                      size={16}
+                      className={showFavoriteList ? 'text-white' : 'text-gray-500'}
+                    />
+                    <span className="text-sm font-medium">즐겨찾기</span>
+                    {favoriteCount > 0 && (
+                      <span
+                        className={`ml-1 inline-flex items-center justify-center rounded-full px-2 h-5 text-xs font-semibold
+                          ${showFavoriteList ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'}`}
+                      >
+                        {favoriteCount}
+                      </span>
+                    )}
+                  </Button>
                   {/* ✅ 정렬 토글 */}
                   <div className='flex rounded-full bg-gray-100 p-1 text-sm font-medium'>
                     <Button
@@ -189,7 +243,7 @@ const DevlogList = () => {
                   </div>
 
                   {/* ✅ 검색창 */}
-                  <div className='w-64'>
+                  <div className='w-full sm:w-64'>
                     <SmallSearchInput
                       id='devlog-search'
                       name='devlog-search'

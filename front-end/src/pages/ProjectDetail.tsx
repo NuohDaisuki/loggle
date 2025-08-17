@@ -14,6 +14,7 @@ import BlogSummaryModal from '@/components/organisms/BlogSummaryModal';
 import type { ProjectDetailItem } from '@/types/project';
 import type { DevlogsGetItem } from '@/types/devlog';
 import { toast } from 'react-toastify';
+import LogoutButton from '@/components/atoms/LogoutButton';
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -120,11 +121,12 @@ const ProjectDetail = () => {
 
   // 정렬 및 필터링된 로그
   const filteredAndSortedLogs = useMemo(() => {
-    let filtered = devlogs;
+    // 프로젝트 ID로 1차 필터링 (API에서 필터되지 않았을 경우 대비)
+    let filtered = devlogs.filter((log) => log.devlogProjectId === projectId);
 
     // 검색 필터링
     if (searchTerm) {
-      filtered = devlogs.filter(
+      filtered = filtered.filter(
         (log) =>
           log.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
           log.tags.some((tag) =>
@@ -151,7 +153,7 @@ const ProjectDetail = () => {
     });
 
     return sorted;
-  }, [devlogs, searchTerm, sortBy, dateFilter]);
+  }, [devlogs, projectId, searchTerm, sortBy, dateFilter]);
 
   // 페이지네이션된 로그
   const pagedLogs = useMemo(() => {
@@ -245,11 +247,6 @@ const ProjectDetail = () => {
     setShowDeleteModal(false);
   };
 
-  // 블로그 요약 생성 핸들러
-  // const handleGenerateBlogSummary = () => {
-  //   // console.log('블로그 요약 생성 로직 구현 예정');
-  // };
-
   // 오늘 날짜 포맷
   const getTodayString = () => {
     const today = new Date();
@@ -325,7 +322,7 @@ const ProjectDetail = () => {
               <div className='flex items-center gap-3'>
                 {/* 모바일 메뉴 버튼 */}
                 <Button
-                  variant="icon"
+                  variant='icon'
                   onClick={() => setIsSidebarOpen(true)}
                   className='lg:hidden'
                 >
@@ -334,6 +331,9 @@ const ProjectDetail = () => {
                 <h1 className='text-xl font-semibold text-gray-800 hidden sm:block'>
                   프로젝트 대시보드
                 </h1>
+              </div>
+              <div className='flex items-center gap-2'>
+                <LogoutButton />
               </div>
             </div>
           </div>
@@ -351,31 +351,33 @@ const ProjectDetail = () => {
                     {project?.description || '프로젝트 설명'}
                   </p>
                 </div>
-                <div className='flex gap-2'>
+                <div className='flex gap-2 flex-wrap'>
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='primary'
                     onClick={() => setShowBlogModal(true)}
-                    className='text-xs'
+                    className='text-xs font-medium shadow-sm hover:shadow-md transition'
                   >
                     블로그 요약생성
                   </Button>
+
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='secondary'
                     onClick={handleEditProject}
-                    className='text-xs'
+                    className='text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-700 transition rounded-md'
                   >
                     프로젝트 수정
                   </Button>
+
                   <Button
                     size='sm'
                     width='fit'
-                    color='muted'
+                    color='secondary'
                     onClick={() => setShowDeleteModal(true)}
-                    className='text-xs'
+                    className='text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-700 transition rounded-md'
                   >
                     프로젝트 삭제
                   </Button>
@@ -384,13 +386,14 @@ const ProjectDetail = () => {
               <div className='text-sm text-gray-600 relative repository-dropdown'>
                 <div className='flex items-center gap-2'>
                   <button
-                    onClick={() => setShowRepositoryDropdown(!showRepositoryDropdown)}
+                    onClick={() =>
+                      setShowRepositoryDropdown(!showRepositoryDropdown)
+                    }
                     className='text-primary hover:underline flex items-center gap-1'
                   >
-                    {project?.repositories && project.repositories.length > 0 
+                    {project?.repositories && project.repositories.length > 0
                       ? `${project.repositories.length}개 레포지토리 보기`
-                      : '레포지토리 보기'
-                    }
+                      : '레포지토리 보기'}
                     <Icon
                       name='down'
                       size={16}
@@ -400,15 +403,18 @@ const ProjectDetail = () => {
                     />
                   </button>
                 </div>
-                
+
                 {/* 레포지토리 드롭다운 */}
                 {showRepositoryDropdown && (
                   <div className='absolute top-full left-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[300px]'>
                     <div className='p-3 border-b border-gray-100 bg-gray-50'>
-                      <h4 className='text-sm font-medium text-gray-700'>연결된 레포지토리</h4>
+                      <h4 className='text-sm font-medium text-gray-700'>
+                        연결된 레포지토리
+                      </h4>
                     </div>
                     <div className='max-h-48 overflow-y-auto'>
-                      {project?.repositories && project.repositories.length > 0 ? (
+                      {project?.repositories &&
+                      project.repositories.length > 0 ? (
                         project.repositories.map((repo, index) => (
                           <div
                             key={index}
@@ -417,11 +423,14 @@ const ProjectDetail = () => {
                             <div className='flex items-center justify-between'>
                               <div className='flex-1'>
                                 <div className='flex items-center gap-2 mb-1'>
-                                                                  <span className='inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-base-muted-30 text-base-foreground border border-base-muted'>
-                                  {repo.type}
-                                </span>
+                                  <span className='inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-base-muted-30 text-base-foreground border border-base-muted'>
+                                    {repo.type}
+                                  </span>
                                   <span className='text-sm text-gray-600'>
-                                    {repo.url.split('/').pop()?.replace('.git', '') || repo.url}
+                                    {repo.url
+                                      .split('/')
+                                      .pop()
+                                      ?.replace('.git', '') || repo.url}
                                   </span>
                                 </div>
                                 <div className='text-xs text-gray-500 truncate'>
@@ -441,7 +450,9 @@ const ProjectDetail = () => {
                         ))
                       ) : (
                         <div className='p-6 text-center text-gray-500'>
-                          <p className='text-sm'>연결된 레포지토리가 없습니다.</p>
+                          <p className='text-sm'>
+                            연결된 레포지토리가 없습니다.
+                          </p>
                         </div>
                       )}
                     </div>
@@ -455,21 +466,26 @@ const ProjectDetail = () => {
               <h3 className='text-lg font-semibold text-gray-800 mb-4'>
                 오늘의 개발일지 ({getTodayString()})
               </h3>
+
               {hasTodayLog ? (
-                <div className='text-center py-8'>
-                  <p className='text-gray-600 mb-4'>
-                    오늘의 개발일지가 작성되었습니다!
-                  </p>
-                  {/* <Button
-                    size='md'
-                    width='fit'
-                    color='primary'
-                    onClick={() => {}}
-                  >
-                    오늘의 개발일지 보기
-                  </Button> */}
+                // 작성했을 때
+                <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
+                  <div className='flex-1'>
+                    <p className='text-gray-600 mb-4'>
+                      오늘은 이미 "{project?.title}" 프로젝트의 개발일지를
+                      작성하셨어요. <br />
+                      추가적인 개발일지 작성을 원하시면 아래 버튼을
+                      클릭해주세요.
+                    </p>
+                  </div>
+                  <img
+                    src='/images/catDone.png' // 작성했을 때 이미지 경로
+                    alt='개발일지 작성 완료'
+                    className='w-50 h-auto mr-4 hidden sm:block'
+                  />
                 </div>
               ) : (
+                // 작성 안했을 때
                 <div className='flex items-center justify-between p-6 bg-gray-50 rounded-xl'>
                   <div className='flex-1'>
                     <p className='text-gray-600 mb-4'>
@@ -484,13 +500,11 @@ const ProjectDetail = () => {
                       오늘의 개발일지 작성하러 가기
                     </Button>
                   </div>
-                  <div className='ml-6'>
-                    <img
-                      src='/cats/cat1.png'
-                      alt='고양이 일러스트'
-                      className='w-24 h-24 object-contain'
-                    />
-                  </div>
+                  <img
+                    src='/images/catLaptop.png' // 작성 안했을 때 이미지 경로
+                    alt='개발일지 작성 필요'
+                    className='w-50 h-auto mr-4 hidden sm:block'
+                  />
                 </div>
               )}
             </section>
@@ -665,10 +679,10 @@ const ProjectDetail = () => {
                         }}
                       >
                         <Icon
-                          name={log.isFavorite ? 'starFilled' : 'star'}
+                          name={log.favorite ? 'starFilled' : 'star'}
                           size={20}
                           className={
-                            log.isFavorite ? 'text-yellow-400' : 'text-gray-300'
+                            log.favorite ? 'text-yellow-400' : 'text-gray-300'
                           }
                         />
                       </button>
@@ -703,7 +717,7 @@ const ProjectDetail = () => {
               {totalPages > 1 && (
                 <div className='flex justify-center items-center gap-2 pt-4 border-t border-gray-100'>
                   <Button
-                    variant="pagination"
+                    variant='pagination'
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
                   >
@@ -715,7 +729,7 @@ const ProjectDetail = () => {
                       (num) => (
                         <Button
                           key={num}
-                          variant="pagination"
+                          variant='pagination'
                           onClick={() => setPage(num)}
                           active={num === page}
                           className='w-8'
@@ -727,7 +741,7 @@ const ProjectDetail = () => {
                   </div>
 
                   <Button
-                    variant="pagination"
+                    variant='pagination'
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
                   >

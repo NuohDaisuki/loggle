@@ -1,5 +1,11 @@
+// API 응답 공통 타입
+export interface ApiEnvelope<T = any> {
+  message: string;
+  data: T;
+}
+
 // types/retro.ts
-export type RetroTemplate = 'KPT' | 'TIL' | 'CSS' | 'NONE';
+export type RetroTemplate = 'kpt' | 'til' | 'css' | 'NONE';
 
 // 컨텐츠 타입들
 export interface KPTContent {
@@ -67,7 +73,7 @@ export interface AIRetroResponse {
   message: string;
   data: {
     template: RetroTemplate;
-    aiRetro: AIRetroContent;
+    content: AIRetroContent;
   };
 }
 
@@ -82,6 +88,7 @@ export interface Devlog {
   id: number;
   title: string;
   tags: string[];
+  createdAt?: string;
 }
 
 export interface RetroTemplateOption {
@@ -105,10 +112,26 @@ export interface ConfirmModalState {
 export interface RetroFolder {
   retroFolderId: number;
   title: string;
+  description?: string;
+  template?: string;
   createdAt: string;
 }
 
 export interface RetroFoldersResponse {
   message: string;
   data: RetroFolder[];
+}
+
+export interface DevlogForSelection {
+  id: number;
+  title: string;
+  tags: string[];
+  createdAt?: string;
+}
+
+// @/types/retro.ts에 추가
+export interface DevlogProject {
+  projectId: number;
+  title: string;
+  description?: string;
 }

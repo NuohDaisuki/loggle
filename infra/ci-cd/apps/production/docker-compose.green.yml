@@ -1,17 +1,16 @@
 services:
   frontend-green:
-    image: registry.loggle.ideasidus.dev/frontend:master
+    image: registry.loggle.ideasidus.dev/frontend:latest
     container_name: loggle-frontend-green
     restart: unless-stopped
     depends_on:
       - backend-green
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
   backend-green:
-    image: registry.loggle.ideasidus.dev/backend:master
+    image: registry.loggle.ideasidus.dev/backend:latest
     container_name: loggle-backend-green
     restart: unless-stopped
     environment:
@@ -40,11 +39,10 @@ services:
       - ai-green
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
   ai-green:
-    image: registry.loggle.ideasidus.dev/ai:master
+    image: registry.loggle.ideasidus.dev/ai:latest
     container_name: loggle-ai-green
     restart: unless-stopped
     environment:
@@ -61,14 +59,13 @@ services:
       API_V1_STR: ${PROD_API_V1_STR}
     networks:
       - production-green-network
-      - nginx-proxy-manager_default
     
 
 networks:
   production-green-network:
+    name: production-green-network
     driver: bridge
     ipam:
       config:
         - subnet: 172.20.1.0/24
-  nginx-proxy-manager_default:
-    external: true
+  
