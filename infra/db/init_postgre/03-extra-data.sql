@@ -1,36 +1,35 @@
 -- DevlogProject (손댈 것 없음)
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (3, 1, '자바 학습 기록', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITHUB"}]', '2025-08-16 15:24:01.655118', '2025-08-16 15:24:01.672058');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (4, 1, '파이썬 기초 연습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:27:43.823755', '2025-08-16 15:27:43.837153');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (5, 1, '개인 포트폴리오 웹사이트 개발', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:27:59.939223', '2025-08-16 15:27:59.947450');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (6, 1, 'Node.js 기반 REST API', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:28:14.745530', '2025-08-16 15:30:50.166105');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (7, 1, 'CRUD 기능 구현', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:28:31.931796', '2025-08-16 15:28:31.940322');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (8, 1, 'SSAFY 학습 기록', '', '2025-08-16 17:09:06.472656', null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:28:50.752246', '2025-08-16 17:09:06.476544');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (9, 1, '백엔드 서비스 데모 프로젝트', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:29:04.330821', '2025-08-16 15:29:04.339182');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (10, 1, '자바스크립트 미니 프로젝트', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:29:25.034353', '2025-08-16 15:29:39.930047');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (11, 1, 'Vue.js로 만든 To-Do 앱', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:30:08.557850', '2025-08-16 15:30:08.566187');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (12, 1, '풀스택 학습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:30:33.286007', '2025-08-16 15:30:33.294774');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (13, 1, 'Docker 배포 실습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:11.604367', '2025-08-16 15:31:11.609504');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (14, 1, 'React로 만든 영화 정보 앱', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:24.616724', '2025-08-16 15:31:24.626285');
-INSERT INTO public.devlog_project (devlog_project_id, user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (15, 1, 'CSS 레이아웃/반응형 실습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:39.787855', '2025-08-16 15:31:39.793780');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '자바 학습 기록', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITHUB"}]', '2025-08-16 15:24:01.655118', '2025-08-16 15:24:01.672058');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '파이썬 기초 연습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:27:43.823755', '2025-08-16 15:27:43.837153');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '개인 포트폴리오 웹사이트 개발', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:27:59.939223', '2025-08-16 15:27:59.947450');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'Node.js 기반 REST API', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:28:14.745530', '2025-08-16 15:30:50.166105');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'CRUD 기능 구현', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:28:31.931796', '2025-08-16 15:28:31.940322');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'SSAFY 학습 기록', '', '2025-08-16 17:09:06.472656', null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:28:50.752246', '2025-08-16 17:09:06.476544');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '백엔드 서비스 데모 프로젝트', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:29:04.330821', '2025-08-16 15:29:04.339182');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '자바스크립트 미니 프로젝트', '', null, null, '[{"url": "https://github.com/Toondo-Dev/toondo-api", "type": "GITLAB"}]', '2025-08-16 15:29:25.034353', '2025-08-16 15:29:39.930047');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'Vue.js로 만든 To-Do 앱', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:30:08.557850', '2025-08-16 15:30:08.566187');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, '풀스택 학습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207", "type": "GITLAB"}]', '2025-08-16 15:30:33.286007', '2025-08-16 15:30:33.294774');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'Docker 배포 실습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:11.604367', '2025-08-16 15:31:11.609504');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'React로 만든 영화 정보 앱', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:24.616724', '2025-08-16 15:31:24.626285');
+INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories, created_at, updated_at) VALUES (1, 'CSS 레이아웃/반응형 실습', '', null, null, '[{"url": "https://lab.ssafy.com/s13-webmobile2-sub1/S13P11B207.git", "type": "GITLAB"}]', '2025-08-16 15:31:39.787855', '2025-08-16 15:31:39.793780');
 
 -- GitDevlogProject (token_id = 4 : 테스트 깃랩 토큰)
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (3, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (4, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (5, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (6, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (7, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (8, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (9, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (10, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (11, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (12, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (13, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (14, 4);
-INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (15, 4);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (3, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (4, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (5, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (6, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (7, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (8, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (9, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (10, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (11, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (12, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (13, 3);
+INSERT INTO public.git_devlog_project (devlog_project_id, token_id) VALUES (14, 3);
 
 -- Devlog
 
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (5, 8, 1, '프론트엔드 프로젝트 초기 세팅 및 코드 정리', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '프론트엔드 프로젝트 초기 세팅 및 코드 정리', e'# 요약
 
 기본 App.tsx 코드 수정 및 컴포넌트 구조 정리
 
@@ -61,7 +60,7 @@ ESLint, Prettier, Vite 환경설정 및 관련 규칙 적용
 
 리팩토링 전략: 모노레포 확장 시 base config를 두고 프로젝트별로 extends를 적용, 불필요 플러그인은 과감히 제거해 경량화.', '2025-08-01 15:44:06.489000', '2025-08-01 15:44:06.489000');
 
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (6, 8, 1, '홈과 마이페이지 UI 구조 개선 및 공통 컴포넌트 확장', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '홈과 마이페이지 UI 구조 개선 및 공통 컴포넌트 확장', e'# 요약
 
 홈 페이지에 모바일/데스크톱 사이드바 및 Folder 컴포넌트 추가
 
@@ -109,7 +108,7 @@ INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content
 성능 측면: className 조합만으로 처리되기 때문에 불필요한 조건 렌더링이 줄어든다.
 
 앞으로 확장할 때는 버튼 크기나 아이콘 유무 같은 속성도 variant나 size 개념으로 추상화하면 더 깔끔한 구조가 될 거라 본다.', '2025-08-02 16:36:19.553000', '2025-08-02 16:36:19.553000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (7, 8, 1, '리액트 앱 구조 수정 및 SEO 컴포넌트 추가', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '리액트 앱 구조 수정 및 SEO 컴포넌트 추가', e'# 요약
 
 App.tsx에서 기본 구조를 간소화하고 Router만 렌더링하도록 수정
 
@@ -151,7 +150,7 @@ SEO.tsx 컴포넌트 새로 작성하여 메타 태그와 SNS 공유 정보 개�
    *답변:* Helmet 기반 SEO는 클라이언트 렌더링 시점에서 동작하기 때문에, 검색엔진 크롤러가 자바스크립트를 제대로 처리하지 못하면 한계가 있다. SSR(Next.js 같은 환경)에서는 초기 HTML에 메타 태그가 포함되므로 SEO 효과가 훨씬 강력하다.
 
 따라서 현재 구조에서는 클라이언트 SEO 최적화 수준에 그치지만, 장기적으로 서버사이드 렌더링이나 Static Site Generation(SSG)을 도입하면 훨씬 효과적일 것이다. 또, 성능 면에서는 Helmet이 DOM 조작을 하므로 아주 약간의 비용이 발생하지만 체감하기 어려운 수준이다.', '2025-08-03 16:40:25.042000', '2025-08-03 16:40:25.042000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 8, 1, 'SEO, 사이드바, 버튼 컴포넌트 구조 개선', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, 'SEO, 사이드바, 버튼 컴포넌트 구조 개선', e'# 요약
 
 SEO 컴포넌트 재구성 및 메타 태그 최적화
 
@@ -185,7 +184,7 @@ SEO 컴포넌트 재구성 및 메타 태그 최적화
 이렇게 바꾸고 나니 재사용성이 확실히 높아졌다. 앞으로 버튼 크기나 색상을 확장해야 할 때, 객체에 새로운 속성을 추가하기만 하면 된다. 또, 모든 버튼의 hover나 pressed 상태가 일관되게 적용되므로 UI 통일성도 확보됐다.
 
 성능 측면에서도 긍정적이다. 조건문을 매번 돌려서 스타일을 결정하는 대신, 객체에서 바로 찾아오기 때문에 불필요한 렌더링 로직이 줄어들었다. 다만 아직은 기본적인 스타일만 정리된 상태라, 추후에는 variant 개념(예: primary, secondary, danger 등)을 도입해서 디자인 시스템 수준으로 확장하는 게 좋을 것 같다.', '2025-08-04 16:45:43.088000', '2025-08-04 16:45:43.088000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (9, 8, 1, '사이드바 UI 개선 및 구조 재설계', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '사이드바 UI 개선 및 구조 재설계', e'# 요약
 
 사이드바 폭, 라운드 설정 등 UI 수정
 
@@ -233,7 +232,7 @@ floating은 상태 관리(열림/닫힘, 애니메이션 등)에서 복잡성이
 지연 로딩: 사이드바 내부의 무거운 항목(예: 프로필 이미지, 큰 아이콘 등)은 실제로 열릴 때 로드하도록 lazy loading을 적용할 수 있다.
 
 스타일 공통화: 폭과 라운드 값은 CSS 변수나 Tailwind theme에 등록해두면 추후 디자인 변경에도 쉽게 대응할 수 있다.', '2025-08-05 16:49:45.194000', '2025-08-05 16:49:45.194000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (10, 8, 1, '달력, 사이드바, 공통 컴포넌트 구조 개선', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '달력, 사이드바, 공통 컴포넌트 구조 개선', e'# 요약
 
 달력 컴포넌트와 관련 UI 개선 및 기능 추가
 
@@ -276,7 +275,7 @@ INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content
 테스트 용이성: 외부에서 onDateSelect에 더미 함수를 주입해 동작을 검증할 수 있어, 단위 테스트 작성이 쉬워진다.
 
 추가로 고려해야 할 점은, 접근성(A11y)이다. 키보드로 날짜를 탐색하거나 스크린 리더가 날짜를 읽어줄 수 있도록 aria 속성을 넣는다면, UX가 한층 더 좋아질 것이다.', '2025-08-07 16:53:46.827000', '2025-08-07 16:53:46.827000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (11, 8, 1, 'MSW 구조 손보기, 캘린더 반응형 보강, 도장 데이터 인덱싱', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, 'MSW 구조 손보기, 캘린더 반응형 보강, 도장 데이터 인덱싱', e'# 요약
 
 API Mocking 관련 파일 및 핸들러, 서버 설정 추가 작업 수행
 
@@ -305,7 +304,7 @@ API Mocking 관련 파일 및 핸들러, 서버 설정 추가 작업 수행
    *답변:* groupStampsByDate와 hasStampOnDate로 구조를 바꾸면서, 도장 조회가 선형 스캔에서 해시 조회로 바뀌었다. 한 번 그룹화를 끝내면 동일한 날짜 질의는 O(1)에 가깝게 응답하고, 렌더 단계에서는 hasStampOnDate(dateKey)만 부르면 되니 JSX가 훨씬 간결해졌다. 특히 캘린더처럼 많은 날짜 셀을 그릴 때, 이전엔 각 셀마다 필터를 돌렸다면 지금은 사전 계산된 Map/객체를 읽기만 하므로 프레임 드랍이 줄어든다.
 
 더 나은 방법을 꼽자면 두 가지다. 첫째, 그룹화 결과를 메모이즈한다. 원천 데이터가 바뀌지 않았다면 useMemo로 동일 객체를 재사용하고, 날짜 키 생성(YYYY-MM-DD)은 타임존이 포함된 정규화를 거쳐야 한다(로컬/UTC 경계에서 하루가 밀리는 현상 방지). 둘째, 데이터가 커지면 일별 외에 월별 인덱스(예: YYYY-MM → 일 Map) 를 한 겹 더 두어, 해당 월을 렌더할 때 필요한 조각만 메모리에 올린다. 이 방식이면 무한 스크롤이나 월 전환 시 청크 단위 로딩으로 메모리와 초기 계산을 아낄 수 있다. 장기적으로는 스탬프가 시간대별로 겹칠 때를 고려해 dateKey → Set(stampId)처럼 중복 없는 자료구조로 만들어 토글·삭제가 쉬운 형태로 두는 것도 유지보수에 도움이 된다.', '2025-08-09 16:58:05.915000', '2025-08-09 16:58:05.915000');
-INSERT INTO public.devlog (devlog_id, devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (12, 8, 1, '구글 로그인 기능 개선 및 관련 구조 정비', e'# 요약
+INSERT INTO public.devlog (devlog_project_id, user_id, title, content, created_at, updated_at) VALUES (8, 1, '구글 로그인 기능 개선 및 관련 구조 정비', e'# 요약
 
 LoginForm 컴포넌트에서 구글 로그인 버튼 UI 변경 및 주석 처리
 

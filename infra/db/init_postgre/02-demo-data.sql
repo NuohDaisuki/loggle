@@ -9,7 +9,9 @@ VALUES ('gildongloggle@gmail.com', '킬킬동', null, 'google', '118084471511893
 INSERT INTO public.git_token (user_id, type, access_token, name, created_at, updated_at)
 VALUES (1, 'GITHUB', 'REDACTED', null, '2025-08-12 14:24:17.765414',
         '2025-08-12 14:24:17.765414'),
-       (2, 'GITLAB', 'REDACTED', null, '2025-08-12 16:18:41.110449', '2025-08-12 16:18:41.110449');
+       (2, 'GITLAB', 'REDACTED', null, '2025-08-12 16:18:41.110449', '2025-08-12 16:18:41.110449'),
+       (1, 'GITLAB', 'REDACTED', null, '2025-08-12 14:24:17.765414',
+        '2025-08-12 14:24:17.765414');
 
 -- Devlog Project
 INSERT INTO public.devlog_project (user_id, title, description, last_devlog_at, last_commit_at, repositories,
