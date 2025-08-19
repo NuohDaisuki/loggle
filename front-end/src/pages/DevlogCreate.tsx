@@ -18,6 +18,8 @@ import devlogService from '@/services/devlogService';
 import type { AiRequest } from '@/types/ai';
 import useDevlogStore from '@/store/useDevlogStore';
 import CommitSelectModal from '@/components/organisms/CommitSelectModal';
+import useStampStore from '@/store/useStampStore';
+import userService from '@/services/userService';
 
 const Q_HEADER = '## 🤔 생각해볼 질문들';
 
@@ -119,7 +121,7 @@ const DevlogCreate = () => {
     setSelectedCommitHashes,
     setDevlogs,
   } = useDevlogStore();
-
+  const { stamps, setStamps } = useStampStore();
   const clearCommitSelection = () => {
     setCommitList([]);
     setSelectedCommitHashes([]);
@@ -632,6 +634,14 @@ const DevlogCreate = () => {
             },
             () => {
               navigate(`/projects/${selectedProjectId}`);
+            }
+          );
+          userService.stamp(
+            (data) => {
+              setStamps(data);
+            },
+            (error) => {
+              console.error('고양이 발바닥 도장 목록 조회 실패:', error);
             }
           );
         },
