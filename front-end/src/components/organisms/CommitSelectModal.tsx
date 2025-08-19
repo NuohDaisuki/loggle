@@ -138,15 +138,16 @@ const CommitSelectModal: React.FC<CommitSelectModalProps> = ({
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-base-muted-30 text-base-muted border border-base-muted">
                         {c.commitHash.slice(0, 10)}
                       </span>
-                      {c.used && (
+                      {/* {c.used && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 border border-orange-200 font-medium">
                           사용됨
                         </span>
-                      )}
+                      )} */}
                     </div>
-                    <p className={`text-sm mt-1 leading-relaxed ${c.used ? 'text-base-muted' : 'text-base-foreground'}`}>
+                    <p className="text-sm text-base-foreground mt-1 leading-relaxed">{c.message}</p>
+                    {/* <p className={`text-sm mt-1 leading-relaxed ${c.used ? 'text-base-muted' : 'text-base-foreground'}`}>
                       {c.message}
-                    </p>
+                    </p> */}
                   </label>
                 </li>
               ))}
