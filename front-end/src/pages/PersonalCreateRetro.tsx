@@ -240,15 +240,18 @@ const PersonalCreateRetro: React.FC = () => {
         description='개인 회고를 작성하세요.'
       />
 
-      <div className='w-full min-h-screen flex flex-row bg-base-muted-30'>
-        <div className='hidden lg:block w-[14.875rem] shrink-0'>
+      <div className='w-full h-screen flex flex-row bg-base-muted-30'>
+        {/* 데스크톱 Sidebar */}
+        <div className='hidden lg:block w-[14.875rem] shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto'>
           <Sidebar />
         </div>
+        {/* 모바일 Sidebar */}
         <MSidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
-        <div className='flex-1 min-w-0 flex flex-col'>
+        {/* 메인 컨텐츠 영역 */}
+        <div className='flex-1 min-w-0 flex flex-col h-screen overflow-y-auto'>
           {/* 모바일 메뉴 버튼과 헤더 - sticky 영역 */}
           <div className='sticky top-0 z-10 bg-base-muted-30 px-4 lg:px-8 pt-6'>
             <button
