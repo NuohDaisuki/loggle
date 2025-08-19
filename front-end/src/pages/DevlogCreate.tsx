@@ -9,8 +9,6 @@ import { toast } from 'react-toastify';
 import { IoMdMenu } from 'react-icons/io';
 import { IoArrowBack, IoClose, IoChevronDown } from 'react-icons/io5';
 import { useLocation, useNavigate } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import ConfirmModal from '@/components/organisms/ConfirmModal';
 import { projectService } from '@/services/projectService';
 import type { ProjectItem } from '@/types/project';
@@ -21,7 +19,18 @@ import CommitSelectModal from '@/components/organisms/CommitSelectModal';
 import useStampStore from '@/store/useStampStore';
 import userService from '@/services/userService';
 
-const Q_HEADER = '## 🤔 생각해볼 질문들';
+//마크다운 관련 라이브러리
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
+import rehypeSlug from 'rehype-slug';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import rehypeHighlight from 'rehype-highlight';
+
+import 'github-markdown-css/github-markdown.css';
+import 'highlight.js/styles/github.css'; 
+
+const Q_HEADER = '# ❓ 질문 목록';
 
 const formatQuestion = (n: number, q: string) =>
   `${n}. ${q}\n\n   *답변:* \n\n`;
@@ -110,6 +119,45 @@ const DevlogCreate = () => {
 
   //새로운 상태들
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  // Tab 키 처리 함수
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const textarea = e.target as HTMLTextAreaElement;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+
+      if (e.shiftKey) {
+        // Shift+Tab: 들여쓰기 제거
+        const beforeCursor = content.substring(0, start);
+        const afterCursor = content.substring(end);
+        const lines = beforeCursor.split('\n');
+        const currentLine = lines[lines.length - 1];
+        
+        if (currentLine.startsWith('  ')) {
+          // 2칸 스페이스 제거
+          lines[lines.length - 1] = currentLine.substring(2);
+          const newContent = lines.join('\n') + afterCursor;
+          setContent(newContent);
+          
+          // 커서 위치 조정
+          setTimeout(() => {
+            textarea.selectionStart = textarea.selectionEnd = start - 2;
+          }, 0);
+        }
+      } else {
+        // Tab: 들여쓰기 추가 (2칸 스페이스)
+        const newContent = content.substring(0, start) + '  ' + content.substring(end);
+        setContent(newContent);
+        
+        // 커서 위치 조정
+        setTimeout(() => {
+          textarea.selectionStart = textarea.selectionEnd = start + 2;
+        }, 0);
+      }
+    }
+  };
 
   // 커밋 선택 모달 상태 및 저장소 연동
   const [isCommitModalOpen, setIsCommitModalOpen] = useState(false);
@@ -527,8 +575,8 @@ const DevlogCreate = () => {
     
           const summary = data.data.summary;
           const summaryContent = Array.isArray(summary)
-            ? `# 요약\n\n${summary.map((s: string) => s.replace(/`/g, "'")).join('\n\n')}`
-            : (summary ? `# 요약\n\n${summary.replace(/`/g, "'")}` : '');
+            ? `# 💡 요약\n\n${summary.map((s: string) => `- ${s.replace(/`/g, "'")}`).join('\n')}`
+            : (summary ? `# 💡 요약\n\n${summary.replace(/`/g, "'")}` : '');
     
           // 요약 + (문서 끝) 질문 블록 추가
           const nextDoc = appendInitialQuestionsAtEnd(summaryContent, questionsArray);
@@ -1041,7 +1089,7 @@ const DevlogCreate = () => {
                 </label>
 
                 {/* 모바일/태블릿: 탭 전환 */}
-                <div className='xl:hidden mb-3'>
+                <div className='lg:hidden mb-3'>
                   <div className='inline-flex rounded-lg border border-base-muted overflow-hidden'>
                     <button
                       type='button'
@@ -1066,7 +1114,7 @@ const DevlogCreate = () => {
 
                 {/* 모바일/태블릿: 단일 뷰 */}
                 {activePane === 'editor' && (
-                  <div className='xl:hidden flex flex-col'>
+                  <div className='lg:hidden flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
                       <span className='text-sm font-medium text-base-foreground'>마크다운 입력</span>
                       <span className='text-xs text-base-muted'>{content.length} 글자</span>
@@ -1075,6 +1123,7 @@ const DevlogCreate = () => {
                       id='content-textarea'
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
+                      onKeyDown={handleKeyDown}
                       placeholder='마크다운으로 내용을 작성하세요...'
                       className='w-full p-4 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed min-h-[320px] sm:min-h-[380px] md:min-h-[440px]'
                     />
@@ -1082,54 +1131,71 @@ const DevlogCreate = () => {
                 )}
 
                 {activePane === 'preview' && (
-                  <div className='xl:hidden flex flex-col'>
+                  <div className='lg:hidden flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
                       <span className='text-sm font-medium text-base-foreground'>미리보기</span>
                       <span className='text-xs text-base-muted'>실시간 렌더링</span>
                     </div>
                     <div className='border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30 min-h-[320px] sm:min-h-[380px] md:min-h-[440px]'>
                       {content.trim() ? (
-                        <div className='prose prose-sm max-w-none'>
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                              h1: ({ children }) => (
-                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>{children}</h1>
-                              ),
-                              h2: ({ children }) => (
-                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>{children}</h2>
-                              ),
-                              h3: ({ children }) => (
-                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>{children}</h3>
-                              ),
-                              p: ({ children }) => (
-                                <p className='text-base-foreground mb-4 leading-relaxed'>{children}</p>
-                              ),
-                              code: ({ inline, children }: any) =>
-                                inline ? (
-                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>{children}</code>
-                                ) : (
-                                  <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
-                                    <code className='font-mono text-sm'>{children}</code>
-                                  </pre>
-                                ),
-                              ul: ({ children }) => (
-                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>{children}</ul>
-                              ),
-                              ol: ({ children }) => (
-                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>{children}</ol>
-                              ),
-                              blockquote: ({ children }) => (
-                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>{children}</blockquote>
-                              ),
-                              strong: ({ children }) => (
-                                <strong className='font-semibold text-base-foreground'>{children}</strong>
-                              ),
-                            }}
-                          >
-                            {content}
-                          </ReactMarkdown>
-                        </div>
+                        <article
+                        className="markdown-body max-w-none p-4 md:p-6 rounded-xl bg-white"
+                        style={{ tabSize: 2 }}               
+                      >
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm, remarkBreaks]}
+                          rehypePlugins={[
+                            rehypeSlug,
+                            [rehypeAutolinkHeadings, { behavior: 'append' }],
+                            [rehypeHighlight, { ignoreMissing: true }],
+                          ] as any}
+                        >
+                          {content}
+                        </ReactMarkdown>
+                      </article>
+                      
+                        // <div className='prose prose-sm max-w-none'>
+                        //   <ReactMarkdown
+                        //     remarkPlugins={[remarkGfm]}
+                        //     rehypePlugins={[rehypeHighlight]}
+                        //     components={{
+                        //       h1: ({ children }) => (
+                        //         <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>{children}</h1>
+                        //       ),
+                        //       h2: ({ children }) => (
+                        //         <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>{children}</h2>
+                        //       ),
+                        //       h3: ({ children }) => (
+                        //         <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>{children}</h3>
+                        //       ),
+                        //       p: ({ children }) => (
+                        //         <p className='text-base-foreground mb-4 leading-relaxed'>{children}</p>
+                        //       ),
+                        //       code: ({ inline, children }: any) =>
+                        //         inline ? (
+                        //           <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>{children}</code>
+                        //         ) : (
+                        //           <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
+                        //             <code className='font-mono text-sm'>{children}</code>
+                        //           </pre>
+                        //         ),
+                        //       ul: ({ children }) => (
+                        //         <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>{children}</ul>
+                        //       ),
+                        //       ol: ({ children }) => (
+                        //         <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>{children}</ol>
+                        //       ),
+                        //       blockquote: ({ children }) => (
+                        //         <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>{children}</blockquote>
+                        //       ),
+                        //       strong: ({ children }) => (
+                        //         <strong className='font-semibold text-base-foreground'>{children}</strong>
+                        //       ),
+                        //     }}
+                        //   >
+                        //     {content}
+                        //   </ReactMarkdown>
+                        // </div>
                       ) : (
                         <div className='flex items-center justify-center h-full text-base-muted'>
                           <div className='text-center'>
@@ -1144,7 +1210,7 @@ const DevlogCreate = () => {
                 )}
 
                 {/* 데스크톱: 양쪽 컬럼 */}
-                <div className='hidden xl:grid grid-cols-2 gap-6 min-h-[600px]'>
+                <div className='hidden lg:grid grid-cols-2 gap-6 min-h-[600px]'>
                   <div className='flex flex-col'>
                     <div className='flex items-center justify-between mb-3'>
                       <span className='text-sm font-medium text-base-foreground'>마크다운 입력</span>
@@ -1154,6 +1220,7 @@ const DevlogCreate = () => {
                       id='content-textarea'
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
+                      onKeyDown={handleKeyDown}
                       placeholder='마크다운으로 내용을 작성하세요...'
                       className='flex-1 w-full p-4 border border-base-muted rounded-lg outline-none focus:ring-2 focus:ring-primary-20 focus:border-primary font-mono text-sm leading-relaxed'
                     />
@@ -1163,49 +1230,118 @@ const DevlogCreate = () => {
                       <span className='text-sm font-medium text-base-foreground'>미리보기</span>
                       <span className='text-xs text-base-muted'>실시간 렌더링</span>
                     </div>
-                    <div className='flex-1 border border-base-muted rounded-lg p-4 overflow-y-auto bg-base-muted-30'>
+                    <div className='flex-1 border border-base-muted rounded-lg overflow-y-auto bg-base-muted-30'>
                       {content.trim() ? (
-                        <div className='prose prose-sm max-w-none'>
+                        <article className="velog-markdown-body max-w-none p-6">
                           <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
+                            remarkPlugins={[remarkGfm, remarkBreaks]}
+                            rehypePlugins={[
+                              rehypeSlug,
+                              [rehypeAutolinkHeadings, { behavior: 'append' }],
+                              [rehypeHighlight, { ignoreMissing: true }],
+                            ] as any}
                             components={{
                               h1: ({ children }) => (
-                                <h1 className='text-2xl font-bold text-base-foreground mb-4 border-b pb-2'>{children}</h1>
+                                <h1 className='text-3xl font-bold text-gray-900 mb-6 pb-3 border-b border-gray-200 leading-tight'>{children}</h1>
                               ),
                               h2: ({ children }) => (
-                                <h2 className='text-xl font-semibold text-base-foreground mb-3 mt-6'>{children}</h2>
+                                <h2 className='text-2xl font-bold text-gray-900 mb-4 mt-8 leading-tight'>{children}</h2>
                               ),
                               h3: ({ children }) => (
-                                <h3 className='text-lg font-medium text-base-foreground mb-2 mt-4'>{children}</h3>
+                                <h3 className='text-xl font-semibold text-gray-900 mb-3 mt-6 leading-tight'>{children}</h3>
+                              ),
+                              h4: ({ children }) => (
+                                <h4 className='text-lg font-semibold text-gray-900 mb-2 mt-4 leading-tight'>{children}</h4>
                               ),
                               p: ({ children }) => (
-                                <p className='text-base-foreground mb-4 leading-relaxed'>{children}</p>
+                                <p className='text-gray-700 mb-4 leading-relaxed text-base'>{children}</p>
                               ),
-                              code: ({ inline, children }: any) =>
-                                inline ? (
-                                  <code className='bg-base-muted px-1.5 py-0.5 rounded text-sm font-mono text-base-foreground'>{children}</code>
+                              code: ({ inline, className, children, ...props }: any) => {
+                                const match = /language-(\w+)/.exec(className || '');
+                                return !inline && match ? (
+                                  <div className='relative mb-4'>
+                                    <pre className='bg-gray-50 border border-gray-200 rounded-lg p-4 overflow-x-auto'>
+                                      <code 
+                                        className={`${className} text-sm font-mono leading-relaxed`} 
+                                        {...props}
+                                      >
+                                        {children}
+                                      </code>
+                                    </pre>
+                                  </div>
                                 ) : (
-                                  <pre className='bg-base-black text-base-white p-4 rounded-lg overflow-x-auto mb-4'>
-                                    <code className='font-mono text-sm'>{children}</code>
-                                  </pre>
-                                ),
+                                  <code 
+                                    className='bg-gray-100 text-pink-600 px-1.5 py-0.5 rounded text-sm font-mono' 
+                                    {...props}
+                                  >
+                                    {children}
+                                  </code>
+                                );
+                              },
                               ul: ({ children }) => (
-                                <ul className='list-disc list-inside mb-4 space-y-1 text-base-foreground'>{children}</ul>
+                                <ul className='list-disc ml-6 mb-4 space-y-2 text-gray-700'>{children}</ul>
                               ),
                               ol: ({ children }) => (
-                                <ol className='list-decimal list-inside mb-4 space-y-1 text-base-foreground'>{children}</ol>
+                                <ol className='list-decimal ml-6 mb-4 space-y-2 text-gray-700'>{children}</ol>
+                              ),
+                              li: ({ children }) => (
+                                <li className='leading-relaxed'>{children}</li>
                               ),
                               blockquote: ({ children }) => (
-                                <blockquote className='border-l-4 border-base-muted pl-4 italic text-base-muted mb-4'>{children}</blockquote>
+                                <blockquote className='border-l-4 border-gray-300 bg-gray-50 pl-4 py-2 mb-4 italic text-gray-600 rounded-r-lg'>
+                                  {children}
+                                </blockquote>
                               ),
                               strong: ({ children }) => (
-                                <strong className='font-semibold text-base-foreground'>{children}</strong>
+                                <strong className='font-semibold text-gray-900'>{children}</strong>
+                              ),
+                              em: ({ children }) => (
+                                <em className='italic text-gray-700'>{children}</em>
+                              ),
+                              a: ({ children, href }) => (
+                                <a 
+                                  href={href} 
+                                  className='text-blue-600 hover:text-blue-800 underline decoration-1 underline-offset-2 transition-colors'
+                                  target='_blank'
+                                  rel='noopener noreferrer'
+                                >
+                                  {children}
+                                </a>
+                              ),
+                              img: ({ src, alt }) => (
+                                <div className='mb-4'>
+                                  <img 
+                                    src={src} 
+                                    alt={alt} 
+                                    className='max-w-full h-auto rounded-lg shadow-sm border border-gray-200'
+                                  />
+                                </div>
+                              ),
+                              table: ({ children }) => (
+                                <div className='overflow-x-auto mb-4'>
+                                  <table className='min-w-full border border-gray-200 rounded-lg overflow-hidden'>
+                                    {children}
+                                  </table>
+                                </div>
+                              ),
+                              th: ({ children }) => (
+                                <th className='bg-gray-50 border-b border-gray-200 px-4 py-2 text-left font-semibold text-gray-900'>
+                                  {children}
+                                </th>
+                              ),
+                              td: ({ children }) => (
+                                <td className='border-b border-gray-100 px-4 py-2 text-gray-700'>
+                                  {children}
+                                </td>
+                              ),
+                              hr: () => (
+                                <hr className='border-0 border-t border-gray-200 my-8' />
                               ),
                             }}
                           >
                             {content}
                           </ReactMarkdown>
-                        </div>
+                        </article>
                       ) : (
                         <div className='flex items-center justify-center h-full text-base-muted'>
                           <div className='text-center'>
@@ -1228,25 +1364,25 @@ const DevlogCreate = () => {
                     <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                       <div>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             # 제목
                           </code>{' '}
                           → 큰 제목
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             ## 부제목
                           </code>{' '}
                           → 중간 제목
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             **굵은글씨**
                           </code>{' '}
                           → <strong>굵은 텍스트</strong>
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             *기울임*
                           </code>{' '}
                           → <em>기울임 텍스트</em>
@@ -1254,25 +1390,25 @@ const DevlogCreate = () => {
                       </div>
                       <div>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             `코드`
                           </code>{' '}
                           → 인라인 코드
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             - 목록
                           </code>{' '}
                           → 불순서 목록
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             1. 번호
                           </code>{' '}
                           → 순서 목록
                         </p>
                         <p>
-                          <code className='bg-base-white px-2 py-1 rounded'>
+                          <code className='px-2 py-1 rounded'>
                             &gt; 인용
                           </code>{' '}
                           → 인용구
