@@ -121,7 +121,7 @@ const DevlogCreate = () => {
     setSelectedCommitHashes,
     setDevlogs,
   } = useDevlogStore();
-  const { stamps, setStamps } = useStampStore();
+  const { setStamps } = useStampStore();
   const clearCommitSelection = () => {
     setCommitList([]);
     setSelectedCommitHashes([]);
