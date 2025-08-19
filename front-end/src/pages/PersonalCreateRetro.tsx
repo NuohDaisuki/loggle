@@ -73,17 +73,17 @@ const PersonalCreateRetro: React.FC = () => {
   const templates: RetroTemplateOption[] = [
     {
       value: 'kpt',
-      label: 'kpt',
+      label: 'KPT',
       description: 'Keep, Problem, Try 형식으로 회고',
     },
     {
       value: 'til',
-      label: 'til',
+      label: 'TIL',
       description: 'Today I Learned 형식으로 회고',
     },
     {
       value: 'css',
-      label: 'css',
+      label: 'CSS',
       description: 'Continue, Stop, Start 형식으로 회고',
     },
     { value: 'NONE', label: '자유형', description: '자유로운 형식으로 회고' },
