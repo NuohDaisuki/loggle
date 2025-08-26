@@ -100,7 +100,7 @@ Loggle은 커밋을 자동 조회해 **개발일지 초안**을 제공하고, �
 - [와이어프레임 (피그마)](https://www.figma.com/design/VNY5179krTaQ8fm0Ccwj71/%EC%99%80%EC%9D%B4%EC%96%B4%ED%94%84%EB%A0%88%EC%9E%84?t=159n10cfShHJpTOW-0)
 - [요구사항 명세서](https://docs.google.com/spreadsheets/d/1MPJ9HEz1YFK-aOS43Z9TsHn4KY63KyVljvt0QKup2Wo/edit?usp=sharing)
 - [API 명세서](https://docs.google.com/spreadsheets/d/1Rv1egAIONZbPimcI6W6jDaM0_qeD8E3LpwQmK0yADYM/edit?usp=sharing)
-- [발표 자료](https://www.figma.com/slides/er8D33Hv9Dqm46sIwBKZ6u/%EB%A1%9C%EA%B8%80-%EB%B0%9C%ED%91%9C-%EB%B3%B8%EC%84%A0?node-id=20-14&t=udkoDop80qVS7yeY-1)
+- [발표 자료](https://www.figma.com/deck/er8D33Hv9Dqm46sIwBKZ6u/%EB%A1%9C%EA%B8%80-%EB%B0%9C%ED%91%9C-%EB%B3%B8%EC%84%A0?node-id=20-14&t=sa0YITL0AHHnG2Hq-1)
 
 ---
 
