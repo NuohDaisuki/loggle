@@ -86,6 +86,7 @@ Loggle은 커밋을 자동 조회해 **개발일지 초안**을 제공하고, �
 
 ## 🗂️ ERD
 
+![ERD](/loggle-service-gif/Loggle_ERD_최종.png)
 ---
 
 ## 🤝 협업
